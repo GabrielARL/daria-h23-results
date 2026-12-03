@@ -63,7 +63,7 @@ def optimized_environment() -> dict[str, str]:
     )
     env["JULIA_PKG_OFFLINE"] = "true"
     env["JULIA_PKG_PRECOMPILE_AUTO"] = "0"
-    env["JULIA_HEAP_SIZE_HINT"] = "2G"
+    env["JULIA_HEAP_SIZE_HINT"] = "1536M"
     env["MALLOC_ARENA_MAX"] = "2"
     env["MALLOC_TRIM_THRESHOLD_"] = "131072"
     env["DARIA_PORTABLE_RUN"] = "1"
@@ -173,7 +173,7 @@ def run() -> int:
     start_publisher()
     print(
         "OPTIMIZED FOUR-CORE WSL MODE: four pinned single-threaded workers, "
-        "2 GiB heap hint, authenticated gates and per-case receipts enabled.",
+        "1.5 GiB heap hint, authenticated gates and per-case receipts enabled.",
         flush=True,
     )
     print(

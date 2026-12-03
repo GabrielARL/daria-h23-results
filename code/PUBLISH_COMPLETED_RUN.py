@@ -22,7 +22,11 @@ import time
 PACKAGE_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = Path(os.environ.get("DARIA_RESULTS_REPO", r"C:\DARIA_H23_PUBLISH"))
 REMOTE = "https://github.com/GabrielARL/daria-h23-results.git"
-PAYLOAD_BITS = 2284
+PAYLOAD_BITS_BY_PILOT = {
+    "p025": 2284,
+    "p05": 2024,
+    "p15": 1004,
+}
 
 sys.path.insert(0, str(PACKAGE_ROOT / "app"))
 import portable_runner as runner  # noqa: E402
@@ -129,17 +133,24 @@ def write_ber_outputs(cells_path: Path, destination: Path) -> None:
     with cells_path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             snr = int(float(row["snr_db"]))
+            pilot = row["pilot"]
+            try:
+                payload_bits = PAYLOAD_BITS_BY_PILOT[pilot]
+            except KeyError as error:
+                raise PublishError(
+                    f"unsupported pilot ratio in aggregate: {pilot!r}"
+                ) from error
             scored = int(row["candidate_frames_scored"])
             expected = int(row["expected_frames"])
             errors = int(row["candidate_errors"])
             old_errors = int(row["old_errors"])
-            candidate_bits = scored * PAYLOAD_BITS
-            old_bits = expected * PAYLOAD_BITS
+            candidate_bits = scored * payload_bits
+            old_bits = expected * payload_bits
             cell = {
-                "pilot": row["pilot"],
+                "pilot": pilot,
                 "capture": int(row["capture"]),
                 "snr_db": snr,
-                "payload_bits_per_frame": PAYLOAD_BITS,
+                "payload_bits_per_frame": payload_bits,
                 "candidate_frames_scored": scored,
                 "candidate_total_bits": candidate_bits,
                 "candidate_errors": errors,
@@ -156,7 +167,6 @@ def write_ber_outputs(cells_path: Path, destination: Path) -> None:
                 snr,
                 {
                     "snr_db": snr,
-                    "payload_bits_per_frame": PAYLOAD_BITS,
                     "candidate_frames_scored": 0,
                     "candidate_total_bits": 0,
                     "candidate_errors": 0,

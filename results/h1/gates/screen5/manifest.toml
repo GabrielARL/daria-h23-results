@@ -1,0 +1,50 @@
+attempt_id = "DARIA-SIMP-NORMALIZED-ERROR-001"
+bit_kkt_tolerance = 1.0e-8
+bit_max_sweeps = 50
+campaign_scaffold = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runs/rebecca-fast-full-red-h1-curve-001-a3"
+campaign_scaffold_attempt_id = "REBECCA-FAST-FULL-RED-CURVE-001"
+candidate_source = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign-exec-002/source-snapshot/candidate.jl"
+candidate_source_sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+channel_kkt_tolerance = 1.0e-10
+description = "Five-case DARIA simplification screen"
+frozen_source_lock_sha256 = "74d71d8996ad1cd9188d0f545b847c57ca24b97ce145148ef9827ae3043e1c1e"
+julia_executable = "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia"
+julia_version = "1.12.6"
+outer_updates = 50
+profile = "ablation_screen"
+reference_index_sha256 = "535fa93690363e14f06072ab43733ef5332a15cf580631c8184fc109b13bcb19"
+registered_case_ids = ["p025-snr12-red1-h1-f42", "p025-snr16-red2-h1-f10", "p05-snr08-red3-h1-f04", "p05-snr06-red4-h1-f23", "p15-snr02-red4-h1-f25"]
+schema_version = 1
+started_utc = "2026-12-02T11:18:46.312"
+status = "running"
+stop_after_first_failed_case = false
+
+[candidate_config]
+beta = 0.8
+expected_variance_weight = 1.0
+frequency_weight = 0.2
+lambda = 4.0
+noise_subtraction = 1.0
+rho = 3.0
+temporal_weight = 1.0
+
+[sources.adapter]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign-exec-002/source-snapshot/receiver_adapter.jl"
+sha256 = "ef68aab2e83366269c2cdf51211b1f09def65c066ba3354d421ef3fa1bc7525e"
+
+[sources.candidate]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign-exec-002/source-snapshot/candidate.jl"
+sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+
+[sources.cases]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-normalized-error-001/frozen-cases.toml"
+sha256 = "a6c4680a08c7b0b0695c4e27b6f7007586493c1b18fb06cacca1e88218d32d64"
+
+[sources.runner]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign-exec-002/source-snapshot/run_profile.jl"
+sha256 = "35b225f457459c7abe7446e0f66ef06796499b6e76af8d9c496bd7a798c9acec"
+
+[threads]
+blas = 1
+fftw = 1
+julia = 1

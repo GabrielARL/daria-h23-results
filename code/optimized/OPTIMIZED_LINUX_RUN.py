@@ -116,13 +116,18 @@ def start_publisher() -> None:
     windows_script = subprocess.run(
         ["wslpath", "-w", str(script)], check=True, capture_output=True, text=True
     ).stdout.strip()
-    log = (WINDOWS_RESULTS / "publisher.log").open("ab", buffering=0)
-    subprocess.Popen(
-        [str(windows_python), windows_script, "--watch"],
-        stdout=log,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
+    try:
+        log = (WINDOWS_RESULTS / "publisher.log").open("ab", buffering=0)
+        subprocess.Popen(
+            [str(windows_python), windows_script, "--watch"],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    except OSError as error:
+        # A Windows watcher may already own the append handle.  Publication is
+        # deliberately independent and must never block offline computation.
+        print(f"Publisher startup deferred: {error}", flush=True)
 
 
 def resource_record() -> dict[str, float | int]:

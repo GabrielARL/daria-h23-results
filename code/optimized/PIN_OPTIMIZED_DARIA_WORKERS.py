@@ -1,4 +1,4 @@
-"""Pin each optimized DARIA Julia worker lane to a distinct WSL CPU."""
+"""Pin optimized DARIA workers to distinct physical WSL CPU cores."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import time
 
 
 LOCK = Path("/tmp/daria-optimized-affinity-manager.lock")
+WORKER_CPUS = {1: 0, 2: 2}
 
 
 def command_line(process: Path) -> list[str]:
@@ -47,9 +48,10 @@ def main() -> int:
             try:
                 marker = args.index("--worker-index")
                 worker_index = int(args[marker + 1])
-                os.sched_setaffinity(int(process.name), {worker_index - 1})
+                cpu = WORKER_CPUS[worker_index]
+                os.sched_setaffinity(int(process.name), {cpu})
                 workers += 1
-            except (ValueError, IndexError, OSError, ProcessLookupError):
+            except (KeyError, ValueError, IndexError, OSError, ProcessLookupError):
                 continue
         idle_checks = 0 if parent_active or workers else idle_checks + 1
         time.sleep(2)

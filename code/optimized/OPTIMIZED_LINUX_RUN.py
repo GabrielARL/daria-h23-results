@@ -15,7 +15,8 @@ HARNESS = WORK_ROOT / "opt_harness"
 LINUX_DEPOT = Path("/opt/daria-depot")
 NATIVE_RESULTS = Path("/opt/daria-opt-results")
 WINDOWS_RESULTS = Path("/mnt/c/DARIA_H23_OPT_RESULTS")
-WORKERS = 4
+WORKERS = 2
+RSS_LIMIT_MIB = 1800
 CANDIDATE_SHA256 = (
     "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
 )
@@ -29,6 +30,7 @@ import portable_runner as runner  # noqa: E402
 
 
 ORIGINAL_PATHS = runner.paths
+ORIGINAL_RUN_LOGGED = runner.run_logged
 
 
 def release_linux_paths() -> dict[str, Path]:
@@ -63,7 +65,7 @@ def optimized_environment() -> dict[str, str]:
     )
     env["JULIA_PKG_OFFLINE"] = "true"
     env["JULIA_PKG_PRECOMPILE_AUTO"] = "0"
-    env["JULIA_HEAP_SIZE_HINT"] = "1536M"
+    env["JULIA_HEAP_SIZE_HINT"] = "2G"
     env["MALLOC_ARENA_MAX"] = "2"
     env["MALLOC_TRIM_THRESHOLD_"] = "131072"
     env["DARIA_PORTABLE_RUN"] = "1"
@@ -73,12 +75,27 @@ def optimized_environment() -> dict[str, str]:
     return env
 
 
+def optimized_run_logged(command, *, env, log, accepted=(0,)) -> int:
+    """Apply a bounded-RSS restart policy without changing frozen sources."""
+    adjusted = list(command)
+    if any(str(value).endswith("run_campaign_worker.jl") for value in adjusted):
+        try:
+            marker = adjusted.index("--rss-limit-mib")
+            adjusted[marker + 1] = str(RSS_LIMIT_MIB)
+        except (ValueError, IndexError):
+            pass
+    return ORIGINAL_RUN_LOGGED(
+        adjusted, env=env, log=log, accepted=accepted
+    )
+
+
 def install_optimized_identity() -> None:
     runner.PACKAGE_ID = "DARIA_H23_OPTALLOC_WINDOWS_4CORE_001"
     runner.CANDIDATE_SHA256 = CANDIDATE_SHA256
     runner.ATTEMPT_IDS = ATTEMPT_IDS
     runner.paths = optimized_paths
     runner.execution_environment = optimized_environment
+    runner.run_logged = optimized_run_logged
 
 
 def sync_results_to_windows(hydrophone: int | None = None) -> None:
@@ -138,7 +155,9 @@ def resource_record() -> dict[str, float | int]:
         raise runner.PackageError("the verified Linux Julia runtime or depot is absent")
     logical = os.cpu_count() or 0
     if logical < WORKERS:
-        raise runner.PackageError("fewer than four logical processors are available")
+        raise runner.PackageError(
+            f"fewer than {WORKERS} logical processors are available"
+        )
     values: dict[str, int] = {}
     with Path("/proc/meminfo").open(encoding="ascii") as handle:
         for line in handle:
@@ -177,8 +196,9 @@ def run() -> int:
     start_affinity_manager()
     start_publisher()
     print(
-        "OPTIMIZED FOUR-CORE WSL MODE: four pinned single-threaded workers, "
-        "1.5 GiB heap hint, authenticated gates and per-case receipts enabled.",
+        "OPTIMIZED PHYSICAL-CORE WSL MODE: two pinned single-threaded workers, "
+        f"2 GiB heap hint, {RSS_LIMIT_MIB} MiB bounded-RSS restart, "
+        "authenticated gates and per-case receipts enabled.",
         flush=True,
     )
     print(

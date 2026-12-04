@@ -41,6 +41,7 @@ base.runner.ATTEMPT_IDS = ATTEMPT_IDS
 
 CURATED_CODE = (
     (WORK_ROOT / "candidate_opt.jl", "candidate.jl"),
+    (WORK_ROOT / "CREATE_PARTIAL_SNAPSHOT.py", "CREATE_PARTIAL_SNAPSHOT.py"),
     (WORK_ROOT / "OPTIMIZED_LINUX_RUN.py", "OPTIMIZED_LINUX_RUN.py"),
     (WORK_ROOT / "PIN_OPTIMIZED_DARIA_WORKERS.py", "PIN_OPTIMIZED_DARIA_WORKERS.py"),
     (WORK_ROOT / "PUBLISH_OPTIMIZED_RESULTS.py", "PUBLISH_OPTIMIZED_RESULTS.py"),
@@ -185,6 +186,57 @@ def publish_code() -> str:
     return base.commit_and_push("Add algorithm- and allocation-optimized DARIA code")
 
 
+def validate_partial_snapshot(source: Path, hydrophone: int) -> dict:
+    manifest = source / "snapshot.json"
+    if not manifest.is_file():
+        raise base.PublishError(f"partial snapshot manifest is absent: {manifest}")
+    try:
+        record = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise base.PublishError(f"invalid partial snapshot manifest: {error}") from error
+    required = {
+        "status": "authenticated_partial_nonterminal",
+        "terminal": False,
+        "hydrophone": hydrophone,
+        "attempt_id": ATTEMPT_IDS[hydrophone],
+        "candidate_sha256": CANDIDATE_SHA256,
+        "campaign_expected_cases": 9024,
+    }
+    for name, expected in required.items():
+        if record.get(name) != expected:
+            raise base.PublishError(
+                f"partial snapshot {name} differs: {record.get(name)!r}"
+            )
+    artifacts = record.get("artifact_sha256")
+    if not isinstance(artifacts, dict) or not artifacts:
+        raise base.PublishError("partial snapshot artifact hashes are absent")
+    for name, expected in artifacts.items():
+        path = source / name
+        if not path.is_file() or base.sha256_file(path) != expected:
+            raise base.PublishError(f"partial snapshot artifact differs: {name}")
+    cases = record.get("atomic_cases_in_snapshot")
+    if not isinstance(cases, int) or not 0 < cases < 9024:
+        raise base.PublishError("partial snapshot case count is not non-terminal")
+    return record
+
+
+def publish_partial(hydrophone: int, source: Path) -> str:
+    source = source.resolve(strict=True)
+    record = validate_partial_snapshot(source, hydrophone)
+    base.validate_repo()
+    base.pull_if_initialized()
+    sync_code()
+    destination = base.REPO_ROOT / "results" / f"h{hydrophone}" / "partial"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in (*record["artifact_sha256"], "snapshot.json"):
+        copy_file(source / name, destination / name)
+    base.write_export_checksums(destination)
+    cases = int(record["atomic_cases_in_snapshot"])
+    return base.commit_and_push(
+        f"Publish authenticated partial H{hydrophone} snapshot ({cases}/9024 cases)"
+    )
+
+
 def watch(interval: int) -> int:
     RESULTS_ROOT.mkdir(parents=True, exist_ok=True)
     lock_path = RESULTS_ROOT / ".optimized-publisher.lock"
@@ -220,10 +272,17 @@ def main() -> int:
     action.add_argument("--watch", action="store_true")
     action.add_argument("--code", action="store_true")
     action.add_argument("--hydrophone", type=int, choices=(2, 3))
+    action.add_argument("--partial-hydrophone", type=int, choices=(2, 3))
     parser.add_argument("--interval", type=int, default=60)
+    parser.add_argument("--partial-path", type=Path)
     args = parser.parse_args()
     if args.code:
         print(publish_code())
+        return 0
+    if args.partial_hydrophone is not None:
+        if args.partial_path is None:
+            parser.error("--partial-path is required with --partial-hydrophone")
+        print(publish_partial(args.partial_hydrophone, args.partial_path))
         return 0
     if args.hydrophone is not None:
         print(publish(args.hydrophone))

@@ -16,7 +16,7 @@ LINUX_DEPOT = Path("/opt/daria-depot")
 NATIVE_RESULTS = Path("/opt/daria-opt-results")
 WINDOWS_RESULTS = Path("/mnt/c/DARIA_H23_OPT_RESULTS")
 WORKERS = 2
-RSS_LIMIT_MIB = 1800
+RSS_LIMIT_MIB = 2300
 CANDIDATE_SHA256 = (
     "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
 )

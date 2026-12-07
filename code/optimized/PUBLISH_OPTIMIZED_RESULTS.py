@@ -27,6 +27,10 @@ ATTEMPT_IDS = {
     2: "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPTGC-002",
     3: "DARIA-SIMP-NORMALIZED-ERROR-RED-H3-OPTGC-002",
 }
+ARCHIVED_ATTEMPT_IDS = {
+    2: "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPT-001",
+    3: "DARIA-SIMP-NORMALIZED-ERROR-RED-H3-OPT-001",
+}
 
 spec = importlib.util.spec_from_file_location(
     "daria_base_publisher", ORIGINAL_ROOT / "PUBLISH_COMPLETED_RUN.py"
@@ -204,7 +208,6 @@ def validate_partial_snapshot(source: Path, hydrophone: int) -> dict:
         "status": "authenticated_partial_nonterminal",
         "terminal": False,
         "hydrophone": hydrophone,
-        "attempt_id": ATTEMPT_IDS[hydrophone],
         "candidate_sha256": CANDIDATE_SHA256,
         "campaign_expected_cases": 9024,
     }
@@ -213,6 +216,13 @@ def validate_partial_snapshot(source: Path, hydrophone: int) -> dict:
             raise base.PublishError(
                 f"partial snapshot {name} differs: {record.get(name)!r}"
             )
+    if record.get("attempt_id") not in {
+        ATTEMPT_IDS[hydrophone], ARCHIVED_ATTEMPT_IDS[hydrophone]
+    }:
+        raise base.PublishError(
+            f"partial snapshot attempt is not current or archived: "
+            f"{record.get('attempt_id')!r}"
+        )
     artifacts = record.get("artifact_sha256")
     if not isinstance(artifacts, dict) or not artifacts:
         raise base.PublishError("partial snapshot artifact hashes are absent")

@@ -1,0 +1,106 @@
+schema_version = 1
+attempt_id = "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPTGC-002"
+status = "prepared"
+prepared_utc = "2026-12-07T01:58:38.902217+00:00"
+
+[candidate]
+"path" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/candidate.jl"
+"sha256" = "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+"outer_updates" = 50
+"time_limit_seconds" = 60.0
+"bit_kkt_tolerance" = 1e-08
+"bit_max_sweeps" = 50
+"channel_kkt_tolerance" = 1e-10
+
+[candidate.config]
+"beta" = 0.8
+"expected_variance_weight" = 1.0
+"frequency_weight" = 0.2
+"lambda" = 4.0
+"noise_subtraction" = 1.0
+"rho" = 3.0
+"temporal_weight" = 1.0
+
+[scaffold]
+"path" = "/mnt/c/DARIA_H23/app/scaffolds/h2"
+"attempt_id" = "REBECCA-FAST-FULL-RED-H2-CURVE-001"
+"campaign_toml_sha256" = "a91d9b80f4c229d63e41f5a546662b42998e90e8092e6ac66c3679f12cea096b"
+"frozen_lock_sha256" = "ffb0ddab69e2531ef85fcfe0f87c71498c21e1c78f6c3d2c2b7cd087d083eda7"
+"reference_index_sha256" = "7d07642bfd183a2a47ace028f329a76d16db55611303fc6c599ea7bd966a9a89"
+"reference_receipt_sha256" = "595e5beadc802569fedce29313fc2f64bfb6e86ba39e209ec6e0ad939bd227ec"
+
+[anchor]
+"original_path" = "/opt/daria-optgc-results/h2/gates/anchor/completion.toml"
+"sha256" = "050055e1465d642b65ce59e1b40041b49b4ce404a0461a504bb4351cade15287"
+"original_root" = "/opt/daria-optgc-results/h2/gates/anchor"
+"anchor_gate_passed" = true
+"integrity_gate_passed" = true
+"old_daria_stage_performance_diagnostic_only" = true
+"authorization_basis" = "authenticated deterministic execution; old-DARIA case performance is diagnostic only"
+"fixed_case_count" = 1
+"path" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/anchor-completion.toml"
+
+[screen]
+"original_path" = "/opt/daria-optgc-results/h2/gates/screen5/completion.toml"
+"sha256" = "816f1fcad1a5912bda844ac8949e16e9125a60e1acaf4969c8545cf3baedda6a"
+"original_root" = "/opt/daria-optgc-results/h2/gates/screen5"
+"campaign_launch_authorized" = true
+"integrity_gate_passed" = true
+"old_daria_stage_performance_diagnostic_only" = true
+"authorization_basis" = "authenticated valid execution; old-DARIA case performance is diagnostic only"
+"fixed_case_count" = 5
+"path" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/screen-completion.toml"
+
+[gate_scope]
+"hydrophone" = 2
+"fresh_hydrophone_specific_anchor" = true
+"fresh_hydrophone_specific_screen" = true
+"cross_hydrophone_gate_reuse" = false
+"anchor_and_screen_are_integrity_only" = true
+"old_daria_stage_performance_diagnostic_only" = true
+
+[harness]
+"campaign_worker" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/run_campaign_worker.jl"
+"campaign_worker_sha256" = "860c0c6c45d7cef0f360ff93d3a95369933a49dec7bbceedd7da22c4451031bd"
+"profile_runner" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/run_profile.jl"
+"profile_runner_sha256" = "a7e89ab8002359e092135c0015b02f35fbc8b7e09866a6947be80bc1d34b75c4"
+"adapter" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/receiver_adapter.jl"
+"adapter_sha256" = "78dd952cf86fe46961bab149eb20a85492953b98db05d90510999cfa43239cc2"
+"cases" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/cases.toml"
+"cases_sha256" = "c6a11ddfcb6dbd0a61a102c79ed99f8d855835636bf238980a4012b739576d50"
+"prepare_campaign" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/prepare_campaign.py"
+"prepare_campaign_sha256" = "a8dc784bbb2b7cb7ea1dbaf443b445d65001538f73e48da955fec072822a9daf"
+"campaign_aggregate" = "/opt/daria-optgc-results/h2/campaign/source-snapshot/campaign_aggregate.py"
+"campaign_aggregate_sha256" = "896173a719ff3647aa8b63c32b58ab048c1fd0242465f79abac4ca40d35422bc"
+
+[population]
+"expected_cases" = 9024
+"expected_cells" = 192
+"hydrophone" = 2
+"configurations" = ["n1024-p025", "n1024-p05", "n1024-p15"]
+"captures" = [1, 2, 3, 4]
+"snr_db" = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+"frames" = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+
+[execution]
+"initial_workers" = 4
+"maximum_workers" = 4
+"threads_per_worker" = 1
+"second_worker_min_available_mib" = 0
+"cases_per_chunk" = 188
+"expected_chunks" = 48
+"chunks_per_pilot_capture" = 4
+"atomic_per_case" = true
+"restart_by_chunk" = true
+"crc_filters_ber" = false
+
+[full_performance_gate]
+"all_cases_required" = 9024
+"comparison_reference" = "old DARIA only"
+"matched_full_objective_baseline_available" = false
+"provisional_old_daria_only" = true
+"aggregate_error_multiplier_numerator" = 105
+"aggregate_error_multiplier_denominator" = 100
+"candidate_strict_successes_are_diagnostic" = true
+"per_cell_errors_are_diagnostic" = true
+"screen_pass_is_not_full_performance" = true

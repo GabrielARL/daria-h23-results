@@ -192,6 +192,7 @@ def run() -> int:
         "and frozen scientific inputs.", flush=True,
     )
     install_optimized_identity()
+    NATIVE_RESULTS.mkdir(parents=True, exist_ok=True)
     resources = resource_record()
     start_affinity_manager()
     start_publisher()

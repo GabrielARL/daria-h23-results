@@ -13,16 +13,16 @@ PACKAGE_ROOT = Path("/mnt/c/DARIA_H23")
 WORK_ROOT = Path(__file__).resolve().parent
 HARNESS = WORK_ROOT / "opt_harness"
 LINUX_DEPOT = Path("/opt/daria-depot")
-NATIVE_RESULTS = Path("/opt/daria-opt-results")
-WINDOWS_RESULTS = Path("/mnt/c/DARIA_H23_OPT_RESULTS")
+NATIVE_RESULTS = Path("/opt/daria-optgc-results")
+WINDOWS_RESULTS = Path("/mnt/c/DARIA_H23_OPTGC_RESULTS")
 WORKERS = 2
-RSS_LIMIT_MIB = 2300
+RSS_LIMIT_MIB = 2000
 CANDIDATE_SHA256 = (
     "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
 )
 ATTEMPT_IDS = {
-    2: "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPT-001",
-    3: "DARIA-SIMP-NORMALIZED-ERROR-RED-H3-OPT-001",
+    2: "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPTGC-002",
+    3: "DARIA-SIMP-NORMALIZED-ERROR-RED-H3-OPTGC-002",
 }
 
 sys.path.insert(0, str(PACKAGE_ROOT / "app"))
@@ -90,7 +90,7 @@ def optimized_run_logged(command, *, env, log, accepted=(0,)) -> int:
 
 
 def install_optimized_identity() -> None:
-    runner.PACKAGE_ID = "DARIA_H23_OPTALLOC_WINDOWS_4CORE_001"
+    runner.PACKAGE_ID = "DARIA_H23_OPTGC_WINDOWS_2CORE_002"
     runner.CANDIDATE_SHA256 = CANDIDATE_SHA256
     runner.ATTEMPT_IDS = ATTEMPT_IDS
     runner.paths = optimized_paths
@@ -196,7 +196,7 @@ def run() -> int:
     start_affinity_manager()
     start_publisher()
     print(
-        "OPTIMIZED PHYSICAL-CORE WSL MODE: two pinned single-threaded workers, "
+        "GC-OPTIMIZED PHYSICAL-CORE WSL MODE: two pinned single-threaded workers, "
         f"2 GiB heap hint, {RSS_LIMIT_MIB} MiB bounded-RSS restart, "
         "authenticated gates and per-case receipts enabled.",
         flush=True,

@@ -362,7 +362,9 @@ function write_case(parsed, ordinal, worker, modules, context, case, final_path,
     waveform = copy(case.waveform)
     before = copy(waveform)
     try
-        GC.gc(true)
+        # Do not force a full-heap collection before every frame.  The solver
+        # owns reusable workspaces, Julia's generational collector handles
+        # transient allocations, and bounded-RSS worker restarts cap growth.
         timed = @timed Base.invokelatest(
             Adapter.decode_prepared,
             modules.candidate.CAJODE.CoordinateADMM,

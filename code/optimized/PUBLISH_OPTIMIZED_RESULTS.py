@@ -17,13 +17,15 @@ import time
 
 ORIGINAL_ROOT = Path(r"C:\DARIA_H23")
 WORK_ROOT = Path(__file__).resolve().parent
-RESULTS_ROOT = Path(os.environ.get("DARIA_OPT_RESULTS", r"C:\DARIA_H23_OPT_RESULTS"))
+RESULTS_ROOT = Path(
+    os.environ.get("DARIA_OPT_RESULTS", r"C:\DARIA_H23_OPTGC_RESULTS")
+)
 CANDIDATE_SHA256 = (
     "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
 )
 ATTEMPT_IDS = {
-    2: "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPT-001",
-    3: "DARIA-SIMP-NORMALIZED-ERROR-RED-H3-OPT-001",
+    2: "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-OPTGC-002",
+    3: "DARIA-SIMP-NORMALIZED-ERROR-RED-H3-OPTGC-002",
 }
 
 spec = importlib.util.spec_from_file_location(
@@ -35,7 +37,7 @@ base = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = base
 spec.loader.exec_module(base)
 
-base.runner.PACKAGE_ID = "DARIA_H23_OPTALLOC_WINDOWS_4CORE_001"
+base.runner.PACKAGE_ID = "DARIA_H23_OPTGC_WINDOWS_2CORE_002"
 base.runner.CANDIDATE_SHA256 = CANDIDATE_SHA256
 base.runner.ATTEMPT_IDS = ATTEMPT_IDS
 

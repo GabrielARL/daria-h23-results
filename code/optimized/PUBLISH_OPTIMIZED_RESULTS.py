@@ -9,6 +9,7 @@ import msvcrt
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -64,7 +65,10 @@ def copy_file(source: Path, destination: Path) -> None:
     if not source.is_file():
         raise base.PublishError(f"curated source is absent: {source}")
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        destination.chmod(destination.stat().st_mode | stat.S_IWRITE)
     shutil.copy2(source, destination)
+    destination.chmod(destination.stat().st_mode | stat.S_IWRITE)
 
 
 def sync_code() -> None:
@@ -224,7 +228,19 @@ def publish_partial(hydrophone: int, source: Path) -> str:
     source = source.resolve(strict=True)
     record = validate_partial_snapshot(source, hydrophone)
     base.validate_repo()
-    base.pull_if_initialized()
+    dirty = base.git("status", "--porcelain").stdout.strip()
+    if dirty:
+        # A prior interrupted copy may leave a recoverable partial export.
+        # Continue only when the local commit still exactly matches remote main.
+        base.git("fetch", "origin", "main")
+        local = base.git("rev-parse", "HEAD").stdout.strip()
+        remote = base.git("rev-parse", "origin/main").stdout.strip()
+        if local != remote:
+            raise base.PublishError(
+                "dirty partial export cannot be resumed after remote main changed"
+            )
+    else:
+        base.pull_if_initialized()
     sync_code()
     destination = base.REPO_ROOT / "results" / f"h{hydrophone}" / "partial"
     destination.mkdir(parents=True, exist_ok=True)

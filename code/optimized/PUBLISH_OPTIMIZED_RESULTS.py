@@ -52,6 +52,7 @@ CURATED_CODE = (
     (WORK_ROOT / "OPTIMIZED_LINUX_RUN.py", "OPTIMIZED_LINUX_RUN.py"),
     (WORK_ROOT / "PIN_OPTIMIZED_DARIA_WORKERS.py", "PIN_OPTIMIZED_DARIA_WORKERS.py"),
     (WORK_ROOT / "PUBLISH_OPTIMIZED_RESULTS.py", "PUBLISH_OPTIMIZED_RESULTS.py"),
+    (WORK_ROOT / "REPAIR_H3_INELIGIBLE.py", "REPAIR_H3_INELIGIBLE.py"),
     (WORK_ROOT / "opt_harness" / "campaign_aggregate.py", "harness/campaign_aggregate.py"),
     (WORK_ROOT / "opt_harness" / "cases-h2.toml", "harness/cases-h2.toml"),
     (WORK_ROOT / "opt_harness" / "cases-h3.toml", "harness/cases-h3.toml"),
@@ -165,7 +166,19 @@ def marker_matches(hydrophone: int) -> bool:
 
 def publish(hydrophone: int) -> str:
     base.validate_repo()
-    base.pull_if_initialized()
+    dirty = base.git("status", "--porcelain").stdout.strip()
+    if dirty:
+        # A failed validation can leave only the curated copy staged for the
+        # next retry. Resume it when main has not moved underneath us.
+        base.git("fetch", "origin", "main")
+        local = base.git("rev-parse", "HEAD").stdout.strip()
+        remote = base.git("rev-parse", "origin/main").stdout.strip()
+        if local != remote:
+            raise base.PublishError(
+                "dirty optimized export cannot be resumed after remote main changed"
+            )
+    else:
+        base.pull_if_initialized()
     sync_code()
     _, digest = sync_completed_run(hydrophone)
     commit = base.commit_and_push(

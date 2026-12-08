@@ -33,6 +33,14 @@ AGGREGATE_ARTIFACTS = {
     "ber_vs_snr.csv",
     "diagnostics.json",
 }
+PARTIAL_ARTIFACTS = {
+    "snapshot.json",
+    "frames.csv",
+    "cells.csv",
+    "ber_vs_snr.csv",
+    "diagnostics.json",
+    "campaign.toml",
+}
 
 spec = importlib.util.spec_from_file_location(
     "daria_n2048_base_publisher", PACKAGE_ROOT / "PUBLISH_COMPLETED_RUN.py"
@@ -60,6 +68,10 @@ CURATED_CODE = (
     (
         WORK_ROOT / "n2048_harness" / "campaign_aggregate.py",
         "harness/campaign_aggregate.py",
+    ),
+    (
+        WORK_ROOT / "n2048_harness" / "create_partial_snapshot.py",
+        "harness/create_partial_snapshot.py",
     ),
     (WORK_ROOT / "n2048_harness" / "cases.toml", "harness/cases.toml"),
 )
@@ -164,6 +176,109 @@ def validate_final(hydrophone: int) -> tuple[dict, str]:
     return summary, base.sha256_file(completion_path)
 
 
+def validate_partial(source: Path, hydrophone: int) -> tuple[dict, str]:
+    completion_path = source / "completion.json"
+    snapshot_path = source / "snapshot.json"
+    try:
+        completion = json.loads(completion_path.read_text(encoding="utf-8"))
+        snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise base.PublishError(f"invalid N=2048 H{hydrophone} partial: {error}")
+    hashes = completion.get("artifact_sha256")
+    if (
+        completion.get("status") != "authenticated_partial_nonterminal"
+        or completion.get("attempt_id") != ATTEMPT_IDS[hydrophone]
+        or completion.get("hydrophone") != hydrophone
+        or not isinstance(hashes, dict)
+        or set(hashes) != PARTIAL_ARTIFACTS
+    ):
+        raise base.PublishError("N=2048 partial completion identity differs")
+    for name, expected in hashes.items():
+        path = source / name
+        if not path.is_file() or base.sha256_file(path) != expected:
+            raise base.PublishError(f"N=2048 partial artifact differs: {name}")
+    cases = snapshot.get("atomic_cases_in_snapshot")
+    scored = snapshot.get("scored_payloads_in_snapshot")
+    ineligible = snapshot.get("ineligible_cases")
+    required = {
+        "status": "authenticated_partial_nonterminal",
+        "terminal": False,
+        "attempt_id": ATTEMPT_IDS[hydrophone],
+        "hydrophone": hydrophone,
+        "ofdm_nc": 2048,
+        "ldpc_rate": "1/4",
+        "expected_cases": 9024,
+        "integrity_verified_for_included_cases": True,
+        "invalid_cases": 0,
+        "performance_gate_evaluated": False,
+        "candidate_sha256": CANDIDATE_SHA256,
+    }
+    for name, expected in required.items():
+        if snapshot.get(name) != expected:
+            raise base.PublishError(
+                f"N=2048 H{hydrophone} partial {name} differs: "
+                f"{snapshot.get(name)!r}"
+            )
+    if not isinstance(cases, int) or not 0 < cases < 9024:
+        raise base.PublishError("N=2048 partial case count is not nonterminal")
+    if (
+        not isinstance(scored, int)
+        or not isinstance(ineligible, int)
+        or scored < 0
+        or ineligible < 0
+        or scored + ineligible != cases
+    ):
+        raise base.PublishError("N=2048 partial scored/ineligible counts differ")
+    if completion.get("atomic_cases_in_snapshot") != cases:
+        raise base.PublishError("N=2048 partial case count differs")
+    if snapshot.get("campaign_manifest_sha256") != base.sha256_file(
+        source / "campaign.toml"
+    ):
+        raise base.PublishError("N=2048 partial campaign manifest hash differs")
+    return snapshot, base.sha256_file(completion_path)
+
+
+def publish_partial(hydrophone: int, source: Path) -> str:
+    source = source.resolve(strict=True)
+    snapshot, digest = validate_partial(source, hydrophone)
+    prepare_repo()
+    sync_code()
+    destination = (
+        base.REPO_ROOT / "results" / "n2048" / f"h{hydrophone}" / "partial"
+    )
+    destination.mkdir(parents=True, exist_ok=True)
+    expected_files = PARTIAL_ARTIFACTS | {"completion.json", "publication.json", "SHA256SUMS.txt"}
+    for existing in destination.iterdir():
+        if existing.is_file() and existing.name not in expected_files:
+            raise base.PublishError(f"unexpected existing partial artifact: {existing.name}")
+    for name in (*sorted(PARTIAL_ARTIFACTS), "completion.json"):
+        copy_file(source / name, destination / name)
+    publication = {
+        "schema_version": 1,
+        "status": "authenticated_partial_nonterminal",
+        "terminal": False,
+        "attempt_id": ATTEMPT_IDS[hydrophone],
+        "candidate_sha256": CANDIDATE_SHA256,
+        "hydrophone": hydrophone,
+        "ofdm_nc": 2048,
+        "ldpc_rate": "1/4",
+        "partial_completion_sha256": digest,
+        "atomic_cases_in_snapshot": snapshot["atomic_cases_in_snapshot"],
+        "scored_payloads_in_snapshot": snapshot["scored_payloads_in_snapshot"],
+        "ineligible_cases": snapshot["ineligible_cases"],
+        "scope": "curated nonterminal N=2048 progress snapshot; per-case binaries excluded",
+        "published_utc": base.utc_now(),
+    }
+    (destination / "publication.json").write_text(
+        json.dumps(publication, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    base.write_export_checksums(destination)
+    cases = snapshot["atomic_cases_in_snapshot"]
+    return base.commit_and_push(
+        f"Publish authenticated partial N=2048 H{hydrophone} results ({cases}/9024 cases)"
+    )
+
+
 def publish(hydrophone: int) -> str:
     summary, digest = validate_final(hydrophone)
     prepare_repo()
@@ -262,6 +377,8 @@ def main() -> int:
     action.add_argument("--watch", action="store_true")
     action.add_argument("--code", action="store_true")
     action.add_argument("--hydrophone", type=int, choices=(1, 2, 3))
+    action.add_argument("--partial-hydrophone", type=int, choices=(1, 2, 3))
+    parser.add_argument("--partial-path", type=Path)
     parser.add_argument("--interval", type=int, default=60)
     args = parser.parse_args()
     if args.code:
@@ -271,6 +388,11 @@ def main() -> int:
         return 0
     if args.hydrophone is not None:
         print(publish(args.hydrophone))
+        return 0
+    if args.partial_hydrophone is not None:
+        if args.partial_path is None:
+            parser.error("--partial-path is required with --partial-hydrophone")
+        print(publish_partial(args.partial_hydrophone, args.partial_path))
         return 0
     return watch(max(30, args.interval))
 

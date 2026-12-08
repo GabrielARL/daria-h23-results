@@ -112,7 +112,8 @@ function _effective_config(config)
 end
 
 function _audit_registered_mechanism(result, config,
-                                     profile::ReceiverProfile)
+                                     profile::ReceiverProfile,
+                                     time_limit::Float64)
     trace = result.trace
     haskey(profile.config, :delta) && error(
         "plain normalized-error profile must omit delta")
@@ -143,14 +144,46 @@ function _audit_registered_mechanism(result, config,
         "terminal state step count differs from completed updates")
     result.numerical_status === trace.numerical_status || error(
         "result and trace numerical status differ")
+    trace.time_limit_seconds == time_limit || error(
+        "solver time limit differs from the registered deadline")
+    trace.deadline_enforcement === :between_completed_outer_updates || error(
+        "solver deadline enforcement is not at complete-update boundaries")
+    trace.early_stop_on_accepted === true || error(
+        "solver CRC early-stop policy differs")
+    endpoint_complete = false
     if result.numerical_status === :passed
-        completed == profile.outer_updates || error(
-            "numerically passed result did not complete the fixed schedule")
-        trace.update_attempts == profile.outer_updates || error(
-            "numerically passed result did not attempt the fixed schedule")
         all(update -> update.completed &&
             update.numerical_status === :passed, trace.updates) || error(
                 "numerically passed result contains a failed update")
+        if result.termination_reason === :iteration_budget_exhausted
+            completed == profile.outer_updates || error(
+                "iteration-budget endpoint did not complete the schedule")
+            trace.update_attempts == profile.outer_updates || error(
+                "iteration-budget endpoint did not attempt the schedule")
+            trace.deadline_reached === false || error(
+                "full-schedule endpoint claims a deadline")
+        elseif result.termination_reason === :crc_accepted
+            result.accepted === true || error(
+                "CRC endpoint is not marked accepted")
+            result.syndrome == 0 || error(
+                "CRC endpoint has a nonzero syndrome")
+            trace.first_accepted_iteration == completed || error(
+                "CRC endpoint iteration differs")
+            trace.deadline_reached === false || error(
+                "CRC endpoint also claims a deadline")
+        elseif result.termination_reason === :time_limit
+            completed < profile.outer_updates || error(
+                "deadline endpoint completed the full schedule")
+            result.accepted === false || error(
+                "deadline endpoint is also marked accepted")
+            trace.deadline_reached === true || error(
+                "deadline endpoint omits the deadline receipt")
+            trace.solver_elapsed_seconds >= time_limit || error(
+                "deadline endpoint stopped before the limit")
+        else
+            error("numerically passed result has an unregistered endpoint")
+        end
+        endpoint_complete = true
     elseif result.numerical_status === :failed
         completed < profile.outer_updates || error(
             "numerically failed result claims the full schedule")
@@ -186,6 +219,8 @@ function _audit_registered_mechanism(result, config,
        protocol_consistent=true,
        schedule_complete=completed == profile.outer_updates &&
            result.numerical_status === :passed,
+       endpoint_complete,
+       termination_reason=result.termination_reason,
        updates_requested=profile.outer_updates,
        updates_attempted=trace.update_attempts,
        updates_completed=completed,
@@ -297,7 +332,8 @@ function _decode_loaded(solver, plan, waveform, noise_power::Float64,
             bit_max_sweeps=profile.bit_max_sweeps,
             channel_kkt_tolerance=profile.channel_kkt_tolerance,
             accept_word=word -> _crc_valid(plan, word),
-            early_stop_on_accepted=false,
+            early_stop_on_accepted=true,
+            time_limit_seconds=time_limit,
             workspace,
             frontend,
         )
@@ -310,7 +346,7 @@ function _decode_loaded(solver, plan, waveform, noise_power::Float64,
     decoder_audit.zero || error("candidate adapter invoked a decoder path")
 
     mechanism = _audit_registered_mechanism(
-        result, config, profile)
+        result, config, profile, time_limit)
     problem = materialized.problem
     word = BitVector(result.word)
     payload = _payload_from_word(plan, word)
@@ -323,14 +359,13 @@ function _decode_loaded(solver, plan, waveform, noise_power::Float64,
         "returned-word syndrome differs from the solver record")
     independent_known_bits_valid == result.known_bits_valid || error(
         "returned-word fixed-bit check differs from the solver record")
-    numerical_valid = mechanism.schedule_complete &&
+    numerical_valid = mechanism.endpoint_complete &&
         mechanism.terminal_state_finite
     deadline_passed = timed.time <= time_limit
-    usable_output = numerical_valid && deadline_passed &&
+    usable_output = numerical_valid &&
         length(word) == problem.nbits && length(payload) == plan.payload_length
     posterior = 2.0 .* result.state.b .- 1.0
-    status = !deadline_passed ? :post_return_time_limit :
-        result.termination_reason
+    status = result.termination_reason
     initialization_bits = BitVector(initialization.b .>= 0.5)
     trace = merge(result.trace, (;
         attempt_id=profile.attempt_id,
@@ -351,6 +386,7 @@ function _decode_loaded(solver, plan, waveform, noise_power::Float64,
         effective_config=mechanism.effective_config,
         registered_mechanism_verified=mechanism.protocol_consistent,
         registered_schedule_complete=mechanism.schedule_complete,
+        registered_endpoint_complete=mechanism.endpoint_complete,
         registered_updates_requested=mechanism.updates_requested,
         registered_updates_attempted=mechanism.updates_attempted,
         registered_updates_completed=mechanism.updates_completed,
@@ -373,9 +409,11 @@ function _decode_loaded(solver, plan, waveform, noise_power::Float64,
         gc_seconds=timed.gctime,
         compile_seconds=timed.compile_time,
         requested_time_limit_seconds=time_limit,
-        deadline_enforcement=:post_return_only_solver_has_no_deadline_hook,
+        deadline_enforcement=:inside_solver_between_completed_updates,
         deadline_passed,
-        early_stop_on_accepted=false,
+        deadline_triggered=result.termination_reason === :time_limit,
+        deadline_overrun_seconds=max(0.0, timed.time - time_limit),
+        early_stop_on_accepted=true,
         decoder_audit,
         decoder_derivative_calls=0,
         fallback_calls=0,

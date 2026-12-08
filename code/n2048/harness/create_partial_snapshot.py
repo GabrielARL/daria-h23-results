@@ -16,7 +16,7 @@ import campaign_aggregate as aggregate
 
 
 CANDIDATE_SHA256 = (
-    "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+    "9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f"
 )
 OUTPUT_ARTIFACTS = (
     "snapshot.json",
@@ -152,7 +152,8 @@ def create_snapshot(campaign: Path, output: Path) -> dict:
     attempt_id = str(manifest.get("attempt_id", ""))
     candidate_sha = manifest.get("candidate", {}).get("sha256")
     expected_attempt = (
-        f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-N2048-OPTGC-001"
+        f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-"
+        "N2048-OPTGC-DEADLINE-SINGLE-003"
     )
     if hydrophone not in (1, 2, 3):
         raise RuntimeError("campaign hydrophone differs")

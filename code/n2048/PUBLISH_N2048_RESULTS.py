@@ -18,12 +18,15 @@ import time
 
 PACKAGE_ROOT = Path(r"C:\DARIA_H23")
 WORK_ROOT = Path(__file__).resolve().parent
-RESULTS_ROOT = Path(r"C:\DARIA_N2048_OPTGC_RESULTS")
+RESULTS_ROOT = Path(r"C:\DARIA_N2048_OPTGC_DEADLINE_RESULTS")
 CANDIDATE_SHA256 = (
-    "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+    "9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f"
 )
 ATTEMPT_IDS = {
-    hydrophone: f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-N2048-OPTGC-001"
+    hydrophone: (
+        f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-"
+        "N2048-OPTGC-DEADLINE-SINGLE-003"
+    )
     for hydrophone in (1, 2, 3)
 }
 AGGREGATE_ARTIFACTS = {
@@ -57,6 +60,10 @@ CURATED_CODE = (
     (WORK_ROOT / "N2048_CAMPAIGN.py", "N2048_CAMPAIGN.py"),
     (WORK_ROOT / "PUBLISH_N2048_RESULTS.py", "PUBLISH_N2048_RESULTS.py"),
     (WORK_ROOT / "WATCH_N2048_CAMPAIGN.sh", "WATCH_N2048_CAMPAIGN.sh"),
+    (
+        WORK_ROOT / "VALIDATE_N2048_ENDPOINT.jl",
+        "VALIDATE_N2048_ENDPOINT.jl",
+    ),
     (
         WORK_ROOT / "n2048_harness" / "run_campaign_worker.jl",
         "harness/run_campaign_worker.jl",
@@ -116,6 +123,10 @@ def sync_code() -> None:
         "pilot_fractions": [0.024509803921568627, 0.05, 0.15],
         "hydrophones": [1, 2, 3],
         "comparison_scope": "standalone_n2048_no_matched_baseline",
+        "deadline_enforcement": "between_completed_outer_updates",
+        "early_stop_on_crc": True,
+        "ber_requires_syndrome_zero": False,
+        "worker_policy": "one_physical_core_memory_stable",
     }
     (root / "EXPERIMENT.json").write_text(
         json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8"

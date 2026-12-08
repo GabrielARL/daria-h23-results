@@ -2289,6 +2289,7 @@ function solve(problem, initial_C, initial_b;
                channel_kkt_tolerance::Real=1e-10,
                accept_word::Function=word -> false,
                early_stop_on_accepted::Bool=true,
+               time_limit_seconds::Real=Inf,
                workspace=nothing,
                frontend=nothing)
     _validate(config)
@@ -2296,6 +2297,11 @@ function solve(problem, initial_C, initial_b;
     iterations > 0 || throw(ArgumentError("iteration count must be positive"))
     _validate_bit_block_settings(bit_kkt_tolerance, bit_max_sweeps)
     _validate_channel_tolerance(channel_kkt_tolerance)
+    time_limit = Float64(time_limit_seconds)
+    (isinf(time_limit) && time_limit > 0) ||
+        (isfinite(time_limit) && time_limit > 0) || throw(ArgumentError(
+            "time_limit_seconds must be positive and finite or Inf"))
+    solver_started_ns = time_ns()
     state = initialize(problem, initial_C, initial_b; plan)
     work = _workspace(problem, workspace)
     if frontend !== nothing
@@ -2315,6 +2321,7 @@ function solve(problem, initial_C, initial_b;
     numerical_reason = :all_completed_updates_passed
     numerical_failure_update = nothing
     termination_reason = :iteration_budget_exhausted
+    deadline_reached = false
 
     for iteration in 1:Int(iterations)
         update = _step_validated!(problem, state, plan, config,
@@ -2346,7 +2353,18 @@ function solve(problem, initial_C, initial_b;
                 break
             end
         end
+        # Stop only between complete, audited outer updates. This leaves a
+        # finite, reproducible endpoint and bounds long-tail cases without
+        # changing any objective or block-update calculation.
+        if iteration < Int(iterations) && isfinite(time_limit) &&
+                (time_ns() - solver_started_ns) / 1.0e9 >= time_limit
+            deadline_reached = true
+            termination_reason = :time_limit
+            break
+        end
     end
+
+    solver_elapsed_seconds = (time_ns() - solver_started_ns) / 1.0e9
 
     word = _hard_word_owned(problem, state)
     syndrome = syndrome_weight(plan, word)
@@ -2469,6 +2487,11 @@ function solve(problem, initial_C, initial_b;
         final_maximum_abs_b_minus_z,
         numerical_status, numerical_reason, numerical_failure_update,
         termination_reason,
+        time_limit_seconds=time_limit,
+        deadline_enforcement=:between_completed_outer_updates,
+        deadline_reached,
+        solver_elapsed_seconds,
+        early_stop_on_accepted,
         decoder_calls=0, bp_calls=0, minsum_calls=0,
         first_accepted_iteration, accepted, updates=traces)
     (; state, word, syndrome, known_bits_valid, accepted,

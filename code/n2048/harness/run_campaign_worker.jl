@@ -238,7 +238,14 @@ function validate_manifest(parsed)
     manifest["candidate"]["outer_updates"] == parsed.outer_updates || error(
         "outer-update schedule changed")
     manifest["candidate"]["time_limit_seconds"] == parsed.time_limit || error(
-        "post-return time-limit classification changed")
+        "solver time limit changed")
+    manifest["candidate"]["deadline_enforcement"] ==
+        "between_completed_outer_updates" || error(
+            "solver deadline enforcement changed")
+    manifest["candidate"]["early_stop_on_crc"] === true || error(
+        "CRC early-stop policy changed")
+    manifest["candidate"]["ber_requires_syndrome_zero"] === false || error(
+        "BER eligibility policy changed")
     manifest["candidate"]["bit_kkt_tolerance"] == parsed.bit_kkt_tolerance ||
         error("bit KKT tolerance changed")
     manifest["candidate"]["bit_max_sweeps"] == parsed.bit_max_sweeps || error(
@@ -248,14 +255,14 @@ function validate_manifest(parsed)
     execution = manifest["execution"]
     execution["cases_per_chunk"] == CASES_PER_CHUNK || error(
         "registered chunk size changed")
-    execution["initial_workers"] == 2 || error(
+    execution["initial_workers"] == 1 || error(
         "registered initial worker count changed")
-    execution["maximum_workers"] == 2 || error(
-        "registered two-physical-core worker policy changed")
+    execution["maximum_workers"] == 1 || error(
+        "registered memory-stable worker policy changed")
     execution["second_worker_min_available_mib"] == 0 || error(
         "registered worker threshold changed")
     parsed.worker <= execution["maximum_workers"] || error(
-        "worker index exceeds the registered physical-core policy")
+        "worker index exceeds the registered memory-stable policy")
     execution["expected_chunks"] == EXPECTED_CHUNKS || error(
         "registered chunk count changed")
     execution["chunks_per_pilot_capture"] == 4 || error(
@@ -443,10 +450,13 @@ function write_case(parsed, ordinal, worker, modules, context, case, final_path,
         Int(outcome.trace.registered_updates_attempted) : -1
     schedule_complete = execution_succeeded &&
         Bool(outcome.trace.registered_schedule_complete)
+    endpoint_complete = execution_succeeded &&
+        Bool(outcome.trace.registered_endpoint_complete)
     numerical_status = execution_succeeded ?
         string(outcome.trace.numerical_status) : "exception"
     endpoint_kind = !execution_succeeded ? "absent" :
         schedule_complete ? "completed_fixed_schedule" :
+        endpoint_complete ? "completed_$(outcome.status)" :
         "numerical_failure_partial_state"
     status = !execution_succeeded ? "decoder_exception" :
         !audit_passed ? "audit_failed" :
@@ -468,6 +478,7 @@ function write_case(parsed, ordinal, worker, modules, context, case, final_path,
         "strict_packet_success" => strict,
         "endpoint_kind" => endpoint_kind,
         "fixed_schedule_complete" => schedule_complete,
+        "registered_endpoint_complete" => endpoint_complete,
         "iterations_run" => updates_completed,
         "update_attempts" => update_attempts,
         "numerical_status" => numerical_status,

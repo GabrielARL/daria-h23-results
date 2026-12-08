@@ -25,12 +25,12 @@ WORK_ROOT = Path(__file__).resolve().parent
 HARNESS_ROOT = WORK_ROOT / "n2048_harness"
 SOURCE_SCAFFOLD = PACKAGE_ROOT / "app" / "scaffolds" / "h2"
 SCAFFOLD_ROOT = Path("/opt/daria-n2048-scaffolds")
-RESULTS_ROOT = Path("/opt/daria-n2048-optgc-results")
-WINDOWS_RESULTS = Path("/mnt/c/DARIA_N2048_OPTGC_RESULTS")
+RESULTS_ROOT = Path("/opt/daria-n2048-optgc-deadline-results")
+WINDOWS_RESULTS = Path("/mnt/c/DARIA_N2048_OPTGC_DEADLINE_RESULTS")
 JULIA = PACKAGE_ROOT / "runtime" / "julia-linux" / "bin" / "julia"
 CANDIDATE_SOURCE = WORK_ROOT / "candidate_opt.jl"
 CANDIDATE_SHA256 = (
-    "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+    "9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f"
 )
 CONFIG = (
     "beta=0.8",
@@ -52,10 +52,13 @@ FRAMES = range(1, 48)
 EXPECTED_CASES = 9024
 CASES_PER_CHUNK = 188
 EXPECTED_CHUNKS = 48
-WORKERS = 2
+WORKERS = 1
 RSS_LIMIT_MIB = 2800
 ATTEMPT_IDS = {
-    hydrophone: f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-N2048-OPTGC-001"
+    hydrophone: (
+        f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-"
+        "N2048-OPTGC-DEADLINE-SINGLE-003"
+    )
     for hydrophone in (1, 2, 3)
 }
 SCAFFOLD_ATTEMPTS = {
@@ -487,6 +490,9 @@ path = "{snapshot / 'candidate.jl'}"
 sha256 = "{CANDIDATE_SHA256}"
 outer_updates = 50
 time_limit_seconds = 60.0
+deadline_enforcement = "between_completed_outer_updates"
+early_stop_on_crc = true
+ber_requires_syndrome_zero = false
 bit_kkt_tolerance = 1e-08
 bit_max_sweeps = 50
 channel_kkt_tolerance = 1e-10
@@ -542,8 +548,8 @@ snr_db = [{snrs}]
 frames = [{frames}]
 
 [execution]
-initial_workers = 2
-maximum_workers = 2
+initial_workers = 1
+maximum_workers = 1
 threads_per_worker = 1
 second_worker_min_available_mib = 0
 cases_per_chunk = {CASES_PER_CHUNK}
@@ -552,7 +558,7 @@ chunks_per_pilot_capture = 4
 atomic_per_case = true
 restart_by_chunk = true
 crc_filters_ber = false
-physical_cpu_affinity = [0, 2]
+physical_cpu_affinity = [0]
 rss_limit_mib = {RSS_LIMIT_MIB}
 
 [comparison]
@@ -866,7 +872,7 @@ def run_hydrophone(hydrophone: int) -> None:
             _, _, label = chunk_bounds(index)
             print(f"H{hydrophone}: {label} complete", flush=True)
 
-    lanes = [pending[0::2], pending[1::2]]
+    lanes = [pending[lane::WORKERS] for lane in range(WORKERS)]
     with ThreadPoolExecutor(max_workers=WORKERS) as executor:
         futures = [
             executor.submit(lane_run, lane + 1, indices)
@@ -934,6 +940,10 @@ def run() -> int:
                     "expected_cases": 3 * EXPECTED_CASES,
                     "candidate_sha256": CANDIDATE_SHA256,
                     "network_required_for_computation": False,
+                    "deadline_enforcement": "between_completed_outer_updates",
+                    "early_stop_on_crc": True,
+                    "ber_requires_syndrome_zero": False,
+                    "worker_policy": "one_physical_core_memory_stable",
                     "started_utc": utc_now(),
                 },
                 indent=2,

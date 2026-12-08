@@ -1,0 +1,89 @@
+all_certificates_valid = true
+all_payloads_exact = true
+attempt_id = "R3-REBECCA-ANALYTIC-SP-NEWTON-SPEED-001"
+case_id = "p05-snr10-red1-h1-f36"
+claim_boundary = "one authenticated Red anchor; no BER or population-speed claim"
+contention_disclosed = true
+pairs = 6
+
+[comparison]
+candidate_faster_end_to_end_pairs = 6
+candidate_faster_solve_pairs = 6
+maximum_accepted_outer_difference = 0
+maximum_objective_difference = 1.2696473277173936e-6
+
+    [comparison.paired_allocation_ratio]
+    maximum = 1.1175201742586653
+    mean = 1.1175179652844902
+    median = 1.1175181135343326
+    minimum = 1.1175154839066959
+    q1 = 1.1175166866218529
+    q3 = 1.117519299999999
+
+    [comparison.paired_end_to_end_speedup]
+    maximum = 1.6280689004255375
+    mean = 1.4466571552451397
+    median = 1.42625494954774
+    minimum = 1.3460240518652244
+    q1 = 1.37096113520703
+    q3 = 1.482171399630288
+
+    [comparison.paired_solve_speedup]
+    maximum = 1.629887219466233
+    mean = 1.4477320152060205
+    median = 1.426875440999769
+    minimum = 1.347847145744404
+    q1 = 1.3717462064613224
+    q3 = 1.482871647058022
+
+[fast.allocated_bytes]
+maximum = 5.45771824e8
+mean = 5.457711466666666e8
+median = 5.45771056e8
+minimum = 5.45770736e8
+q1 = 5.4577084e8
+q3 = 5.45771344e8
+
+[fast.end_to_end_seconds]
+maximum = 54.846966227
+mean = 51.36939069333334
+median = 52.155277624
+minimum = 46.199625508
+q1 = 49.27882253675
+q3 = 53.943214157999996
+
+[fast.solve_seconds]
+maximum = 54.73872494697571
+mean = 51.27489105860392
+median = 52.05009460449219
+minimum = 46.13638401031494
+q1 = 49.17043823003769
+q3 = 53.86014521121979
+
+[old.allocated_bytes]
+maximum = 6.09909808e8
+mean = 6.099090613333334e8
+median = 6.0990896e8
+minimum = 6.09908464e8
+q1 = 6.09908504e8
+q3 = 6.09909608e8
+
+[old.end_to_end_seconds]
+maximum = 83.451481686
+mean = 74.2790611685
+median = 73.9106773135
+minimum = 65.442493956
+q1 = 69.68910077625
+q3 = 78.985515437
+
+[old.solve_seconds]
+maximum = 83.36927080154419
+mean = 74.1969541311264
+median = 73.8216301202774
+minimum = 65.38470387458801
+q1 = 69.61783063411713
+q3 = 78.88135182857513
+
+[speed_gate]
+passed = true
+requirements = "median end-to-end and solve speedup > 1; faster in at least five of six pairs; median old/fast allocation ratio >= 1"

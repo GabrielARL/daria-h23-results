@@ -1,8 +1,10 @@
-# DARIA: receiver variants, code and H1–H3 results
+# DARIA and REBECCA: receiver variants, code and H1–H3 results
 
 This repository brings together the DARIA paper implementation, subsequent
 objective and implementation variants, their recorded results, and reproducible
-plots for hydrophones H1, H2 and H3. Start with the complete N=1024 comparisons
+plots for hydrophones H1, H2 and H3. [REBECCA implementations and results](rebecca/README.md)
+include the complete fast-full H1–H3 campaigns and earlier CCCP experiments.
+Start with the complete N=1024 comparisons
 below; the development archive and N=2048 results have their own coverage records.
 
 ![H1–H3 BER overview](plots/h1_h2_h3_overview.png)
@@ -12,11 +14,17 @@ below; the development archive and N=2048 results have their own coverage record
 [H3 by pilot ratio](plots/h3_by_pilot.png) ·
 [all plots, PDFs and data](plots/README.md).
 
+**REBECCA plots:** [H1–H3 overview](rebecca/figures/h1_h2_h3_overview.png) ·
+[H1](rebecca/figures/h1_by_pilot.png) · [H2](rebecca/figures/h2_by_pilot.png) ·
+[H3](rebecca/figures/h3_by_pilot.png).
+
 ## Which code produced which results?
 
 | Version or comparison receiver | Code and configuration | Results and coverage |
 | --- | --- | --- |
 | DARIA used in the v4 paper | [Archived implementation and settings](paper_v4/README.md) | Complete H1, H2 and H3; 9,024 frames per hydrophone. |
+| REBECCA (fast-full) | [Implementation, frozen campaigns and plots](rebecca/README.md) | Complete H1, H2 and H3; 9,024 cases per hydrophone. |
+| Earlier REBECCA CCCP and development variants | [Source and evidence inventory](rebecca/INVENTORY.md) | Anchor tests, paired timing results, alternative implementations and partial campaigns. |
 | Later full-objective DARIA | [Frozen source and configuration](variants/README.md#complete-later-full-objective-h1-run) | Complete H1; 9,024 frames. H2/H3 have no completed population in this archive. |
 | Normalized-error DARIA, original implementation | [Candidate](code/app/harness/candidate.jl), [H1 configuration](results/h1/campaign.toml) | [Complete H1](results/h1/). |
 | Normalized-error DARIA, optimized implementation | [Candidate](code/optimized/candidate.jl), [implementation record](code/optimized/OPTIMIZATION.json) | [Complete H2](results/h2/) and [H3](results/h3/); each has 9,024 frames. |
@@ -40,6 +48,7 @@ Each hydrophone contributes 15,978,496 scored payload bits per receiver.
 
 | Receiver/version | H1 payload-bit errors | H2 payload-bit errors | H3 payload-bit errors |
 | --- | ---: | ---: | ---: |
+| REBECCA (fast-full) | 674,922 | 410,049 | 320,494 |
 | DARIA — paper | 857,567 | 546,477 | 417,467 |
 | DARIA — later full objective | 838,840 | Not run to completion | Not run to completion |
 | DARIA — normalized error | 847,118 | 529,869 | 402,605 |
@@ -51,6 +60,8 @@ Each hydrophone contributes 15,978,496 scored payload bits per receiver.
 [BER by SNR](plots/data/ber_vs_snr.csv) ·
 [BER by pilot ratio](plots/data/ber_vs_snr_by_pilot.csv) ·
 [individual conditions](plots/data/by_condition.csv).
+REBECCA has its own [summary](rebecca/data/summary.csv) and
+[condition records](rebecca/data/by_condition.csv).
 
 BER is the sum of payload-bit errors divided by the sum of scored payload
 bits. The N=1024 payload lengths are 2,284, 2,024 and 1,004 bits for the three
@@ -59,6 +70,9 @@ is recorded separately in the native results.
 
 Comparison conditions:
 
+- REBECCA's complete campaigns use the fast-full implementation. The verifier
+  checks all six sample-identity hashes against each frozen reference index.
+  The earlier CCCP implementation has separate anchor and timing evidence.
 - The later DARIA campaigns record identity checks against the archived DARIA
   cases. The plotting verifier checks every condition's archived error count,
   case coverage and eligibility.
@@ -83,7 +97,10 @@ python3 -B variants/verify_release.py
 python3 -B plots/build_plots.py --check
 python3 -B -m unittest discover -s plots -p 'test_*.py' -v
 python3 -B -m unittest discover -s variants -p 'test_*.py' -v
+python3 -B rebecca/reproduce.py --check
+python3 -B -m unittest discover -s rebecca -p 'test_*.py' -v
 python3 -B plots/build_plots.py --output /tmp/daria-plots-rebuilt
+python3 -B rebecca/reproduce.py --output /tmp/rebecca-plots-rebuilt
 ```
 
 Choose a new output directory. These commands verify saved records and rebuild
@@ -93,7 +110,7 @@ for byte-level checks, historical CSV line-ending restoration and source gaps.
 ## Archive and publication scope
 
 The public package includes source, configurations and derived experiment
-results under PUB-01 and the subsequent request to include the variants.
+results under PUB-01 and the subsequent requests to include the variants and REBECCA.
 Original notices are retained; no new blanket license is assigned.
 Raw Red recordings, receiver-state binaries, Julia binaries and package depots
 are excluded. Fresh receiver replay requires those external inputs and the

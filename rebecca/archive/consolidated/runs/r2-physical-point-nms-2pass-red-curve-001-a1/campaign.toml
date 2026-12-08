@@ -1,0 +1,157 @@
+prepared_utc = "2026-11-25T04:12:07.666"
+schema_version = 1
+status = "prepared"
+
+[decoder]
+attempt_id = "R2-PHYSICAL-POINT-NMS-2PASS-RED-CURVE-001"
+low_level_warmup_enabled = false
+max_bp_calls = 0
+max_decoder_derivative_calls = 0
+max_minsum_calls = 0
+module = "PhysicalPointNMS2PassRedCurveReceiver"
+source_file = "experiments/rebecca_physical_point_nms_2pass_red_curve_001/receiver_extension.jl"
+source_sha256 = "b9b484274301efab85aa1f073bc6616254b11f8ca695c3d2db21cf169d9d15d9"
+symbol = "decode_physical_point_nms_2pass_red_curve"
+time_limit_seconds = 5.0
+warmup_inner_limit = 80
+warmup_solver = "analytic_sp_newton"
+warmup_symbol = ""
+
+    [decoder.trace_contract.required_trace]
+    applied_llr_clip = 50.0
+    bp_calls = 0
+    campaign_launch_authorized = true
+    cfo_candidate_count = 1
+    channel_parameter_count = 12
+    channel_representation = "shared_12_complex_delay_doppler_point_map"
+    check_rule = "normalized_min_sum"
+    coded_cavity_refits = 1
+    covariance_used_in_likelihood = false
+    decoder_derivative_calls = 0
+    factor_counting_weight = 1.0
+    fallback_calls = 0
+    formulation = "prepared_physical_point_map_persistent_normalized_min_sum"
+    gaussian_channel_updates = 2
+    geometry_generalization = "registered_p025_p05_p15"
+    implementation = "prepared_unscaled_basis_and_reusable_workspaces"
+    message_damping = 1.0
+    message_rebases = 1
+    message_retention = 1.0
+    message_state_initializations = 1
+    minsum_calls = 0
+    no_decoder_derivative = true
+    no_external_decoder = true
+    no_fallback_output = true
+    normalized_minsum_alpha = 0.8
+    normalized_minsum_sweeps = 6
+    point_channel_updates = 2
+    point_likelihood_passes = 2
+    residual_cfo_subcarriers = 0.0
+    truth_dependent_selection = false
+    update_operator = "point_map_three_nms_coded_cavity_refit_three_nms"
+
+[execution]
+blas_threads_per_worker = 1
+fftw_threads_per_worker = 1
+julia_threads_per_worker = 1
+julia_version = "1.12.6"
+omp_threads_per_worker = 1
+result_policy = "atomic per-case directory; failed cases retained and excluded from complete BER cells"
+truth_policy = "decoder output and trace durable before truth scoring"
+workers = 2
+
+    [execution.thread_environment]
+    BLIS_NUM_THREADS = "1"
+    FFTW_NUM_THREADS = "1"
+    GOTO_NUM_THREADS = "1"
+    JULIA_NUM_THREADS = "1"
+    MKL_DYNAMIC = "FALSE"
+    MKL_NUM_THREADS = "1"
+    NUMEXPR_NUM_THREADS = "1"
+    OMP_DYNAMIC = "FALSE"
+    OMP_NUM_THREADS = "1"
+    OPENBLAS_NUM_THREADS = "1"
+    VECLIB_MAXIMUM_THREADS = "1"
+
+[paths]
+data_root = "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data"
+frozen_environment = "frozen/environment"
+frozen_runtime = "frozen/runtime"
+frozen_sonique = "frozen/sonique"
+reference_index = "frozen/evidence/reference_index.csv"
+reference_receipt = "frozen/evidence/reference_receipt.toml"
+source_lock = "frozen_sha256.csv"
+speed_receipt = "frozen/evidence/speed_receipt.toml"
+
+[population]
+captures = [1, 2, 3, 4]
+configurations = ["n1024-p025", "n1024-p05", "n1024-p15"]
+expected_cases = 9024
+frames = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+hydrophone = 1
+snr_db = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+
+[provenance]
+environment_manifest_sha256 = "44398dad45cbf4bbbaba1e4dbd16438705bec1d400c69d35557cd78f7ba8c056"
+environment_project_sha256 = "6a8bf70e3d31a834f569178f7c892a1fd5c92947219f32c17b25012d5032bf13"
+frozen_files = 184
+frozen_lock_sha256 = "9cac486b73496d8f34b3360203747bfd66d0084a60c82531a7386fd9cf08a5b2"
+reference_index_sha256 = "535fa93690363e14f06072ab43733ef5332a15cf580631c8184fc109b13bcb19"
+reference_receipt_sha256 = "090ebe5c11c7701be5a2b7f1b222cf2c0dd9df3dc3d1722a95c83639f80cdf95"
+runtime_files = 94
+runtime_manifest_sha256 = "1e3425a79d2a87ad306e69f5277e37549eeb5727e38b14b7d002cc0448ba0fcc"
+runtime_project_sha256 = "7ea80a1fc1d0d46aa81b91eb4dfb4a2848b77e74588d72c7208a9a37d4930f54"
+runtime_src_julia_files = 13
+sonique_commit = "590347bb8fb09af2e8b4f8bd5d7322a411853a1e"
+sonique_files = 85
+source_environment_manifest_sha256 = "44398dad45cbf4bbbaba1e4dbd16438705bec1d400c69d35557cd78f7ba8c056"
+source_environment_project_sha256 = "6a8bf70e3d31a834f569178f7c892a1fd5c92947219f32c17b25012d5032bf13"
+source_runtime = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime"
+source_sonique = "/home/gabiel/Documents/GitHub/BP/sonique-worktrees/jcade-paper-590347-20261004"
+speed_frame_seconds = 0.070932374
+speed_receipt_sha256 = "ad5133c56e7af73e273ecbd9a75474d5a5b2f4a768fc64cef4b2ca9987b6e18b"
+speed_seconds_per_1000_payload_bits = 0.07064977490039842
+trace_contract_sha256 = "6fb5a2a7559e717f94b230e11cfe88da6afbf58cb08f444706a721f8e364ef55"
+
+    [provenance.data_capture_sha256]
+    "red_1.mat" = "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45"
+    "red_2.mat" = "0e42027cd51137e0c4519c7a9c109568ab513a5eece1abfc60b0073fe605f6eb"
+    "red_3.mat" = "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179"
+    "red_4.mat" = "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"
+
+    [provenance.speed_source_hashes]
+    "Manifest.toml" = "1e3425a79d2a87ad306e69f5277e37549eeb5727e38b14b7d002cc0448ba0fcc"
+    "Project.toml" = "7ea80a1fc1d0d46aa81b91eb4dfb4a2848b77e74588d72c7208a9a37d4930f54"
+    "experiments/rebecca_physical_basis_gaussian_sp_001/EXPERIMENT_CARD.md" = "be2d348f3adb49b5f084859c2e7b39bce8bb2cc679d5af6bdbd1729ad76c64f7"
+    "experiments/rebecca_physical_basis_gaussian_sp_001/physical_basis_gaussian_sp.jl" = "d59256492c9672fdf6fc2a7cc3eeae4931d2a58c9fd5287ffb45411629a1b9b0"
+    "experiments/rebecca_physical_basis_gaussian_sp_p15_xfer_001/run_p15_xfer.jl" = "b61aba29935c1f40aeb077a1a545b3aca21cec27b53239dc5114ebb5368fb2ca"
+    "experiments/rebecca_physical_basis_gaussian_sp_speed_002/EXPERIMENT_CARD.md" = "78f77219bd4c0adf4e782d519d4b09752019be1d568800d9d4a7db5dc9bd1234"
+    "experiments/rebecca_physical_basis_gaussian_sp_speed_002/physical_basis_gaussian_sp_speed.jl" = "b703db0f9e4c2a7b3c4bb74b38464286f1b2c303b92f96a411d630068100c10b"
+    "experiments/rebecca_physical_point_nms_2pass_p15_001/EXPERIMENT_CARD.md" = "cbf7d789c2d44dfa9fbb23f0feb424ec640c099756c2f304ac6c9cdff8a96544"
+    "experiments/rebecca_physical_point_nms_2pass_p15_001/physical_point_nms_2pass.jl" = "cb148380211d1d8e90a77a9d7be33e8343d7661d292ce3d661529b34fe0c97cc"
+    "experiments/rebecca_physical_point_nms_2pass_p15_001/receiver_extension.jl" = "4dfb7c5548197eb782ac0385e5737ac09914f825b7cd9e50e11d5341c5e55138"
+    "experiments/rebecca_physical_point_nms_2pass_p15_001/run_p15_speed.jl" = "43a24145ed7d51d84b8c68949081d509b3e174d75813031d91a2d95e81c1275a"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/CAMPAIGN_CARD.md" = "0d57dc4a57494c5de3a92983617b164f6727514991911b07d483e71da5a729ff"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/campaign_local_basis_loader.jl" = "a113c12c6384985921ca260385068cc6174926679b999c10fcbe5edfd4f80c3e"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/fixed_path_channel.jl" = "585676077e55e6c29c3c31208b6066860dc33754491fc503e808c3c6b5e4655b"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/geometry_generalized_receiver.jl" = "edfb38d3027a679a3d3a056fce1b2411cda3ae09dceb1b14179485f8ac9f7128"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/launch_staged_two_worker.sh" = "91b74e004c847460147b64a76906ed401d3c0a337a5c41c52ff8810509fe5e54"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/receiver_extension.jl" = "b9b484274301efab85aa1f073bc6616254b11f8ca695c3d2db21cf169d9d15d9"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/run_p15_regression_speed_gate.jl" = "f4a9ab4315c6d009892d01ca29f10c99a538388d119be324d839835943f7a12b"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/run_three_layout_authenticated_smoke.jl" = "6bde54bf7ebe88b1a2db38eec46d38c4f7d2ca8d8d2645250360f86910819338"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/source_list.txt" = "7ba6b791b74f1cb8c56f326cccb1e22269dde3a446fcfed3305b42b518c76747"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/test_physical_point_nms_2pass_red_curve.jl" = "2009730ec55c2ce0de3a6dd5c6f9a288b76ae632ef10b6f3a648c69a26676c24"
+    "experiments/rebecca_physical_point_nms_2pass_red_curve_001/trace_contract.toml" = "6fb5a2a7559e717f94b230e11cfe88da6afbf58cb08f444706a721f8e364ef55"
+    "src/JadeJcade.jl" = "edb1e56ecfbd0d7a08871c38ce0a312685b8527ee5193fa09d15cae3869110a4"
+    "src/LDPC.jl" = "e7bd15a6f42f3319245c661a28b25a545071256c1f8d46263808f52b6da846d0"
+    "src/Modulations.jl" = "50abaec021f07c8f9aba8063b5186ab1dcc9ad92b0ae5bb1b79bb567eb5f9c5a"
+    "src/ReceiverCore.jl" = "23ad20f51421309d4a4aa4fff24ab3e2e863269202c52afe027b60436315d15e"
+    "src/core/baseline_likelihood.jl" = "568ad500601e6b6cb47e4dc5a372045cee6314f2263c19888f587a95b004a5e1"
+    "src/core/common.jl" = "a0de5b17af781f6f46102c93c15d07201baf355cd9666930d29b14af1b33df75"
+    "src/core/jcade.jl" = "e7c4da4c01df900b3be97a769155bc29eaa92dd98bda60a864bffac3c6791c19"
+    "src/core/joint_cz_projected_gradient.jl" = "8349fec77101292ef19d88f085358672bab8002bf9a3ca2f022a7f79875578ab"
+    "src/core/normalized_minsum_sensitivity.jl" = "c1d420204e0ad62a1a5e55501d10f79efd86a43fd532fa76d40918fde8e1e4f3"
+    "src/core/normalized_minsum_trace.jl" = "4cfb55ae99270e657f8565dd8a1bb438646ceb618ef2f3202bc39a5ed30311bd"
+    "src/core/persistent_edge.jl" = "b8a3f3f6f46e2216f06cb667d920395c5c04a7b36cf639357a6e15a280aee770"
+    "src/core/projected_parity_polytope.jl" = "430e91ff321b791799904c9f827f6863fc59dae84ef555c9cbde60aa511fe6dd"
+    "src/core/soft_minsum_lagrangian.jl" = "70dbc7418c29699f0959840f4b46ddec1098740136e0e4648633747ccae1ac46"

@@ -1,0 +1,151 @@
+attempt_id = "R3-LS-PARITY-ADMM-RED-H1-REPEAT-001"
+display_label = "R3-LS-PARITY-ADMM-RED-H1-REPEAT-001"
+prepared_utc = "2026-11-30T06:59:02.289"
+schema_version = 1
+status = "prepared"
+
+[decoder]
+attempt_id = "R3-LS-PARITY-ADMM-RED-H1-REPEAT-001"
+max_bp_calls = 0
+max_decoder_derivative_calls = 0
+max_minsum_calls = 0
+module = "LSParityADMMRedH1Receiver"
+prepare_symbol = "prepare_registered_plan"
+scrub_symbol = "dynamic_scrub_issues"
+source_file = "experiments/ls_parity_admm_red_h1_curve_001/receiver.jl"
+source_sha256 = "7d7e1175b40efe0578f4257e819ce6b234d4a8dcb85efb89e928bbe65317444d"
+symbol = "decode_prepared"
+time_limit_seconds = 60.0
+warmup_symbol = ""
+
+    [decoder.trace_contract.required_trace]
+    algorithm = "least_squares_anchor_block_coordinate_parity_admm"
+    beta = 0.0
+    bit_kkt_tolerance = 1.0e-8
+    bit_max_sweeps = 50
+    bp_calls = 0
+    campaign_launch_authorized = false
+    channel_kkt_tolerance = 1.0e-10
+    channel_smoothness_weight = 0.0
+    channel_solver = "rowwise_closed_form_ridge"
+    conditional_channel_minimization = true
+    convergence_class = "nonconvex_block_coordinate_admm"
+    crc_role = "post_update_acceptance_only"
+    deadline_enforcement = "post_return_only_solver_has_no_deadline_hook"
+    decoder_calls = 0
+    decoder_derivative_calls = 0
+    early_stop_on_accepted = false
+    exact_local_parity_projections = true
+    exact_replay_noise_power_used_by_objective = false
+    expected_variance_weight = 0.0
+    fallback_calls = 0
+    formulation = "experimental_route3_objective_ablation"
+    full_array_anchor = true
+    iterations_requested = 50
+    lambda = 4.0
+    minsum_calls = 0
+    no_external_decoder = true
+    no_fallback_output = true
+    parameterization = "full_banded_C_bit_probabilities_edge_replicas"
+    parity_state_initializations = 1
+    persistent_parity_state = true
+    rho = 3.0
+    truth_dependent_selection = false
+    x_from_b = "one_minus_two_b"
+
+[execution]
+blas_threads_per_worker = 1
+cpu_affinity = [0, 2]
+fftw_threads_per_worker = 1
+julia_threads_per_worker = 1
+julia_version = "1.12.6"
+omp_threads_per_worker = 1
+plan_policy = "one persistent static plan per configuration and worker; fresh problem, parity state, and workspace per frame"
+result_policy = "compact atomic per-case directory; no certificate filtering of BER"
+truth_policy = "raw decoder output and trace durable before truth scoring"
+workers = 2
+
+    [execution.thread_environment]
+    BLIS_NUM_THREADS = "1"
+    FFTW_NUM_THREADS = "1"
+    GOTO_NUM_THREADS = "1"
+    JULIA_NUM_THREADS = "1"
+    MKL_DYNAMIC = "FALSE"
+    MKL_NUM_THREADS = "1"
+    NUMEXPR_NUM_THREADS = "1"
+    OMP_DYNAMIC = "FALSE"
+    OMP_NUM_THREADS = "1"
+    OPENBLAS_NUM_THREADS = "1"
+    VECLIB_MAXIMUM_THREADS = "1"
+
+[paths]
+anchor_measured_time_artifact = "frozen/evidence/resource-usage.time-v.txt"
+anchor_receipt = "frozen/evidence/anchor_receipt.toml"
+data_root = "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data"
+frozen_daria = "frozen/daria"
+frozen_environment = "frozen/environment"
+frozen_runtime = "frozen/rebecca/runtime"
+frozen_sonique = "frozen/sonique"
+preflight_receipt = "preflight/receipt.toml"
+reference_index = "frozen/evidence/reference_index.csv"
+reference_receipt = "frozen/evidence/reference_receipt.toml"
+source_lock = "frozen_sha256.csv"
+
+[population]
+captures = [1, 2, 3, 4]
+configurations = ["n1024-p025", "n1024-p05", "n1024-p15"]
+expected_cases = 9024
+expected_cells = 192
+frames = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+frames_per_cell = 47
+hydrophone = 1
+snr_db = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+
+[preflight]
+ber_gate = false
+capture = 1
+configurations = ["n1024-p025", "n1024-p05", "n1024-p15"]
+frame = 23
+hydrophone = 1
+receipt = "preflight/receipt.toml"
+repeats = 2
+required = true
+retuning_authorized = false
+snr_db = 30.0
+warmed_allocation_gate_bytes = 6442450944
+warmed_time_gate_seconds = 60.0
+
+[provenance]
+adapter_source_sha256 = "88e1ab45f89b792a037a09b2213f10145da13be6ec3b614676001a02ceb3072f"
+anchor_measured_time_artifact_sha256 = "da499d5b78b413edaf99a0c44b4affcb8892547f6978c09671c74f769a84ed87"
+anchor_measured_time_max_rss_kib = 1458908
+anchor_receipt_sha256 = "ad68c9c5217a0815d3b0fce3b7eeccd063a839bb13b4469b5a8bdf831bbfa7cd"
+campaign_attempt_id = "R3-LS-PARITY-ADMM-RED-H1-REPEAT-001"
+daria_source_files = 8
+environment_manifest_sha256 = "b995118c84172719d69871bd164681575950014ca63e688accb9c6fb0dc8200c"
+environment_project_sha256 = "6a8bf70e3d31a834f569178f7c892a1fd5c92947219f32c17b25012d5032bf13"
+frozen_files = 202
+frozen_lock_sha256 = "2fff3bcc223723154ea0a34775e10d20e38147d620199022e42f4a690847bba5"
+least_squares_source_sha256 = "05aa8b5dd44428f3a101f76555de65eec52f38911519b1057fee6c47db5fe4f7"
+receiver_source_sha256 = "7d7e1175b40efe0578f4257e819ce6b234d4a8dcb85efb89e928bbe65317444d"
+reference_hydrophone = 1
+reference_index_sha256 = "535fa93690363e14f06072ab43733ef5332a15cf580631c8184fc109b13bcb19"
+reference_receipt_sha256 = "090ebe5c11c7701be5a2b7f1b222cf2c0dd9df3dc3d1722a95c83639f80cdf95"
+runtime_files = 103
+runtime_manifest_sha256 = "1e3425a79d2a87ad306e69f5277e37549eeb5727e38b14b7d002cc0448ba0fcc"
+runtime_project_sha256 = "7ea80a1fc1d0d46aa81b91eb4dfb4a2848b77e74588d72c7208a9a37d4930f54"
+runtime_src_julia_files = 13
+sonique_commit = "590347bb8fb09af2e8b4f8bd5d7322a411853a1e"
+sonique_files = 85
+source_daria = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runs/rebecca-fast-full-red-h1-curve-001-a3/frozen/daria"
+source_environment_manifest_sha256 = "b995118c84172719d69871bd164681575950014ca63e688accb9c6fb0dc8200c"
+source_environment_project_sha256 = "6a8bf70e3d31a834f569178f7c892a1fd5c92947219f32c17b25012d5032bf13"
+source_runtime = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime"
+source_sonique = "/home/gabiel/Documents/GitHub/BP/sonique-worktrees/jcade-paper-590347-20261004"
+trace_contract_sha256 = "21e4d7da8e170fe478f00ca0eb1d65514f87d4b06605a5e0b70aa672dda50551"
+
+    [provenance.data_capture_sha256]
+    "red_1.mat" = "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45"
+    "red_2.mat" = "0e42027cd51137e0c4519c7a9c109568ab513a5eece1abfc60b0073fe605f6eb"
+    "red_3.mat" = "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179"
+    "red_4.mat" = "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"

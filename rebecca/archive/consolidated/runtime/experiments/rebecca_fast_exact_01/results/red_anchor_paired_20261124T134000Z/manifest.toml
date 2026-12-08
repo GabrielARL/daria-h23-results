@@ -1,0 +1,46 @@
+attempt_id = "R3-REBECCA-EXACT-COORD-SPEED-001"
+blas_threads = 1
+case_id = "p05-snr10-red1-h1-f36"
+contention_disclosed = true
+contention_note = "unrelated iris-bp-h2 production worker active; benchmark externally pinned to one logical CPU"
+cpu_affinity = "2"
+evidence_root = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/evidence/terminal"
+failure = """fast failed the receiver certificate: time_limit\nStacktrace:\n [1] error(s::String)\n   @ Base ./error.jl:44\n [2] run_arm(old_candidate::Module, fast_candidate::Module, arm::Symbol, frozen::@NamedTuple{config::String, waveform_file::String, truth_file::String, settings::@NamedTuple{nbits::Int64, seed::Int64, fc::Float64, fs::Float64}, modem::JadeJcade.ReceiverCore.Modulation, waveform::Vector{ComplexF64}}, output::String, label::String; measured::Bool)\n   @ Main.RunRebeccaFastPairedBenchmark ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_exact_01/run_paired_benchmark.jl:248\n [3] run_loaded(options::@NamedTuple{out::String, evidence::String, baseline::String, pairs::Int64, contention::Bool}, old_candidate::Module, fast_candidate::Module, output::String)\n   @ Main.RunRebeccaFastPairedBenchmark ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_exact_01/run_paired_benchmark.jl:357\n [4] main(args::Vector{String})\n   @ Main.RunRebeccaFastPairedBenchmark ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_exact_01/run_paired_benchmark.jl:442\n [5] main()\n   @ Main.RunRebeccaFastPairedBenchmark ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_exact_01/run_paired_benchmark.jl:421\n [6] top-level scope\n   @ ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_exact_01/run_paired_benchmark.jl:506\n [7] include(mod::Module, _path::String)\n   @ Base ./Base.jl:306\n [8] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:317\n [9] _start()\n   @ Base ./client.jl:550"""
+finished_utc = "2026-11-24T13:44:50.306"
+frozen_baseline_receiver_sha256 = "5b043603387de511333989834d85b3a8cb968a3a53105fc29b3db451aab50e13"
+frozen_baseline_root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/rebecca-red-anchor-01-v4-20261124/source"
+full_receiver_warmup = true
+julia_threads = 1
+julia_version = "1.12.6"
+omp_threads = "1"
+order = "alternating old-fast / fast-old"
+pairs = 6
+source_root = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/"
+source_unchanged = true
+started_utc = "2026-11-24T13:40:23.438"
+status = "execution_failed"
+truth_policy = "truth deserialized only after every measured output and trace was persisted"
+wall_clock_limit_seconds_per_call = 120.0
+
+[frozen_baseline_source_hashes]
+"experiments/jade_awgn/bethe_cccp.jl" = "6aebdfbf5b45399ce335192409215d48698d5e48f792cf2db7734a3221fc826a"
+"experiments/jade_awgn/bethe_cccp_newton.jl" = "a9b8a2994300be6446f5d28c305b47f7ec01e7af4068991243027ce39c452cce"
+"experiments/jade_red12/bethe_cccp_conditioning.jl" = "8252e8431d4042484d26b74bd19cfbc204890630bd6e55a202e4920cb9433566"
+"experiments/jade_red12/bethe_cccp_coupled.jl" = "db00e5ad78ac234e941c550c5296af777d5adca215957f0155c23e956ebbf4f5"
+"experiments/jade_red12/bethe_cccp_physical.jl" = "d0e0565d2e543c6b22efda1e72e433883d6c8f42c366cb0e5209f41bae617f12"
+"experiments/jade_red12/bethe_cccp_receiver.jl" = "5b043603387de511333989834d85b3a8cb968a3a53105fc29b3db451aab50e13"
+
+[source_hashes]
+"experiments/jade_awgn/bethe_cccp.jl" = "6f4c46c88c087ea0b0d3b5e237eb8a38bb70fcce3c7dd8d75e38a62f3b6a5bca"
+"experiments/jade_awgn/bethe_cccp_coordinate.jl" = "0406581cbc6760febd6b529d732fcc3e8506923c71a8e737841fa1e29ab4b2ba"
+"experiments/jade_awgn/bethe_cccp_newton.jl" = "a9b8a2994300be6446f5d28c305b47f7ec01e7af4068991243027ce39c452cce"
+"experiments/jade_awgn/test_bethe_cccp_coordinate.jl" = "8d9dafd949f27f0292f6ed53fac0502ee1b4d89233c4b6dacc3d02abd8b84285"
+"experiments/jade_red12/bethe_cccp_conditioning.jl" = "8252e8431d4042484d26b74bd19cfbc204890630bd6e55a202e4920cb9433566"
+"experiments/jade_red12/bethe_cccp_coupled.jl" = "81cfd7c29658a7ad1de447ef8a4c2e654a4882b7aa209250c76120a9012fa0c6"
+"experiments/jade_red12/bethe_cccp_physical.jl" = "d0e0565d2e543c6b22efda1e72e433883d6c8f42c366cb0e5209f41bae617f12"
+"experiments/jade_red12/bethe_cccp_receiver.jl" = "187d89db28bd90253451cd06fa33cb2f13728708e5820b28e17b2be2c3141e77"
+"experiments/jade_red12/run_paper_graph.jl" = "ffc89ecd0817e015ee86105987501b80210ef932bb0f31d30e2c99c23e18c58c"
+"experiments/rebecca_fast_exact_01/EXPERIMENT_CARD.md" = "11c9cd808b5ec94bde0f7642265c98d94407c9c5a5e15593ccf3e3a6afc26dc7"
+"experiments/rebecca_fast_exact_01/run_paired_benchmark.jl" = "9436f708476b34b151a9debc384c28c7225ddbc3a1121327a833e032e86e405b"
+
+[summary]

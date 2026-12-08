@@ -1,0 +1,35 @@
+schema_version = 2
+canonical_receivers = ["standard", "partial_fft", "jade", "jade_p", "receiver7"]
+
+[facades]
+standard = "StandardOFDM"
+partial_fft = "PartialFFT"
+jade = "JADE"
+jade_p = "JADEP"
+receiver7 = "Receiver7"
+
+[receiver_aliases]
+pfft = "partial_fft"
+receiver6 = "jade"
+joint_cz = "jade"
+joint-cz = "jade"
+joint_CZ = "jade"
+joint_cwz = "jade_p"
+
+[option_aliases]
+joint_ici_half_width = "jade_ici_half_width"
+receiver6_update_response = "jade_update_channel_response"
+receiver6_update_bits = "jade_update_relaxed_bits"
+receiver6_steps = "jade_gradient_steps"
+receiver6_step_size = "jade_initial_step_size"
+receiver6_rounds = "jade_feedback_rounds"
+receiver6_parity_weight = "jade_parity_weight"
+receiver6_binary_weight = "jade_binary_weight"
+receiver6_channel_anchor = "jade_channel_anchor_weight"
+receiver6_channel_smoothness = "jade_channel_smoothness_weight"
+receiver6_feedback_damping = "jade_feedback_damping"
+receiver6_cfo_candidates = "jade_residual_cfo_candidates"
+receiver6_cfo_keep = "jade_retained_cfo_count"
+receiver6_temperatures = "jade_relaxation_temperatures"
+cwz_update_weights = "jade_p_update_phases"
+cwz_phase_anchor = "jade_p_phase_penalty_weight"

@@ -1,0 +1,63 @@
+attempt_id = "R2-PHYSICAL-GAUSSIAN-SP-SPEED-002"
+blas_threads = 1
+campaign_launch_authorized = false
+case_id = "p05-snr10-red1-h1-f36"
+configuration_sha256 = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+contention_disclosed = true
+corrected_waveform_sha256 = "b3edd5cb78f7ce4f9d69fdd1bcb0e3bfd527b26cecc5aa7a704819d3b7951217"
+cpu_affinity = "1"
+cpu_thread_siblings = "0-1"
+expected_terminal_crc_valid = false
+expected_terminal_syndrome = 3072
+failure = """UndefVarError: `Options` not defined in `Main.PhysicalBasisGaussianSPSpeedTerminal.PhysicalBasisGaussianSPSpeedReceiver.PhysicalBasisGaussianSPSpeed`\nThe binding may be too new: running in world age 38966, while current world is 39564.\nStacktrace:\n [1] getproperty(x::Module, f::Symbol)\n   @ Base ./Base_compiler.jl:47\n [2] main(args::Vector{String})\n   @ Main.RunPhysicalBasisGaussianSPSpeedTerminal ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/run_terminal_speed.jl:728\n [3] main()\n   @ Main.RunPhysicalBasisGaussianSPSpeedTerminal ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/run_terminal_speed.jl:646\n [4] top-level scope\n   @ ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/run_terminal_speed.jl:895\n [5] include(mod::Module, _path::String)\n   @ Base ./Base.jl:306\n [6] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:317\n [7] _start()\n   @ Base ./client.jl:550"""
+fftw_threads = 1
+finished_utc = "2026-11-25T02:13:33.592"
+graph_sha256 = "fd8a50fb12c3206cbed2df604168bc2aa7d338b5a4317efdc4974a7c913bf9e7"
+julia_threads = 1
+julia_version = "1.12.6"
+omp_threads = "1"
+openblas_threads = "1"
+schema_version = 1
+serialized_waveform_sha256 = "44d81c71c57c16a40d443734f0c6ef5286aa7d33adb09d3a938d289f18a7d24e"
+source_attempt_id = "R2-PHYSICAL-GAUSSIAN-SP-001"
+source_root = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/"
+source_unchanged = true
+started_utc = "2026-11-25T02:11:44.996"
+status = "execution_failed"
+timing_boundary = "complete receiver call including acquisition, physical-problem construction, 80 sweeps, certificate, and payload reconstruction"
+timing_protocol = "raw 80-sweep equivalence, full-wrapper equivalence, one untimed candidate warmup, GC outside timing, exactly one timed full candidate call"
+truth_policy = "frozen loader authenticated the truth artifact hash; runner never deserialized, inspected, scored, or selected with truth"
+
+[public_evidence_hashes]
+"config.toml" = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+"input_identity.toml" = "e894fd613970e8918cf26094e0b91cf25923a3420a78fff2323d0689245ae356"
+"inputs/acquired_samples.bin" = "44d81c71c57c16a40d443734f0c6ef5286aa7d33adb09d3a938d289f18a7d24e"
+
+[result]
+
+[source_hashes]
+"runtime/Manifest.toml" = "1e3425a79d2a87ad306e69f5277e37549eeb5727e38b14b7d002cc0448ba0fcc"
+"runtime/Project.toml" = "7ea80a1fc1d0d46aa81b91eb4dfb4a2848b77e74588d72c7208a9a37d4930f54"
+"runtime/experiments/rebecca_fast_exact_01/run_paired_benchmark.jl" = "9cb91a1b3176904560ab207e7cf95c5389d4b55d8a34d48420f9565748360425"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_001/EXPERIMENT_CARD.md" = "be2d348f3adb49b5f084859c2e7b39bce8bb2cc679d5af6bdbd1729ad76c64f7"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_001/physical_basis_gaussian_sp.jl" = "d59256492c9672fdf6fc2a7cc3eeae4931d2a58c9fd5287ffb45411629a1b9b0"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_001/receiver_extension.jl" = "00a6e3301a7b272edbfc5471701f8509d161c2ffafc49056cc7d002acd54862c"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/EXPERIMENT_CARD.md" = "78f77219bd4c0adf4e782d519d4b09752019be1d568800d9d4a7db5dc9bd1234"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/physical_basis_gaussian_sp_speed.jl" = "b703db0f9e4c2a7b3c4bb74b38464286f1b2c303b92f96a411d630068100c10b"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/receiver_extension.jl" = "a5397d9b9b8b9bad7400a24469e54bafe079bfb5df8f72f67c3e9c96758c0c88"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/run_terminal_speed.jl" = "ff9bba4b0e39ea7dbfcd3e3c8adad7b296821e4b41a0438d6b91dffdc0ba0bb1"
+"runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/test_speed_equivalence.jl" = "581f712a5aa943e426fdd994ac40249b721f54dc7d953be3aa989a57a02f74e6"
+"runtime/src/JadeJcade.jl" = "edb1e56ecfbd0d7a08871c38ce0a312685b8527ee5193fa09d15cae3869110a4"
+"runtime/src/LDPC.jl" = "e7bd15a6f42f3319245c661a28b25a545071256c1f8d46263808f52b6da846d0"
+"runtime/src/Modulations.jl" = "50abaec021f07c8f9aba8063b5186ab1dcc9ad92b0ae5bb1b79bb567eb5f9c5a"
+"runtime/src/ReceiverCore.jl" = "23ad20f51421309d4a4aa4fff24ab3e2e863269202c52afe027b60436315d15e"
+"runtime/src/core/baseline_likelihood.jl" = "568ad500601e6b6cb47e4dc5a372045cee6314f2263c19888f587a95b004a5e1"
+"runtime/src/core/common.jl" = "a0de5b17af781f6f46102c93c15d07201baf355cd9666930d29b14af1b33df75"
+"runtime/src/core/jcade.jl" = "e7c4da4c01df900b3be97a769155bc29eaa92dd98bda60a864bffac3c6791c19"
+"runtime/src/core/joint_cz_projected_gradient.jl" = "8349fec77101292ef19d88f085358672bab8002bf9a3ca2f022a7f79875578ab"
+"runtime/src/core/normalized_minsum_sensitivity.jl" = "c1d420204e0ad62a1a5e55501d10f79efd86a43fd532fa76d40918fde8e1e4f3"
+"runtime/src/core/normalized_minsum_trace.jl" = "4cfb55ae99270e657f8565dd8a1bb438646ceb618ef2f3202bc39a5ed30311bd"
+"runtime/src/core/persistent_edge.jl" = "b8a3f3f6f46e2216f06cb667d920395c5c04a7b36cf639357a6e15a280aee770"
+"runtime/src/core/projected_parity_polytope.jl" = "430e91ff321b791799904c9f827f6863fc59dae84ef555c9cbde60aa511fe6dd"
+"runtime/src/core/soft_minsum_lagrangian.jl" = "70dbc7418c29699f0959840f4b46ddec1098740136e0e4648633747ccae1ac46"
+"vendor/JunaCore/src/FixedPathChannel.jl" = "585676077e55e6c29c3c31208b6066860dc33754491fc503e808c3c6b5e4655b"

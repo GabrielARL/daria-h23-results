@@ -1,0 +1,168 @@
+attempt_id = "REBECCA-FAST-FULL-RED-CURVE-001"
+display_label = "REBECCA (fast-full)"
+prepared_utc = "2026-11-25T10:13:10.205"
+schema_version = 1
+status = "prepared"
+
+[decoder]
+attempt_id = "FIX-FAST-FULLC-01"
+max_bp_calls = 0
+max_decoder_derivative_calls = 0
+max_minsum_calls = 0
+module = "FixFastFullC01"
+prepare_symbol = "prepare_registered_plan"
+scrub_symbol = "dynamic_scrub_issues"
+source_file = "experiments/fix_fast_fullc_01/fullc_nms_2pass.jl"
+source_sha256 = "037f55eb0d5b610a768730beeb2d1241c036a6e3898a432f160f6aa784baa990"
+symbol = "decode_prepared"
+time_limit_seconds = 5.0
+warmup_symbol = ""
+
+    [decoder.trace_contract.required_nested]
+    "audit.cccp_updates" = 0
+    "audit.channel_gradient_steps" = 0
+    "audit.coded_cavity_refits" = 1
+    "audit.daria_bit_workspace_builds" = 0
+    "audit.daria_initialization_projection_calls" = 0
+    "audit.daria_joint_steps" = 0
+    "audit.daria_parity_projections_after_initialization" = 0
+    "audit.daria_parity_updates" = 0
+    "audit.decision_directed_refits" = 1
+    "audit.decoder_entrypoint_calls" = 0
+    "audit.droot_updates" = 0
+    "audit.fallback_calls" = 0
+    "audit.full_channel_likelihood_passes" = 2
+    "audit.full_channel_updates" = 2
+    "audit.gaussian_channel_updates" = 0
+    "audit.message_rebases" = 1
+    "audit.message_state_initializations" = 1
+    "audit.point_channel_updates" = 0
+    "audit.sum_product_sweeps" = 0
+    "cache_record.linear_solves" = 2
+    "cache_record.numeric_factorizations" = 2
+    "cache_record.numeric_refills" = 1
+    "cache_record.pattern_builds" = 1
+    "cache_record.pattern_fallbacks" = 0
+    "cache_record.pattern_intact" = true
+    "cache_record.pattern_mismatches" = 0
+    "cache_record.poisoned" = false
+    "cache_record.symbolic_analyses" = 1
+    "workspace_record.bit_workspace_builds" = 0
+    "workspace_record.bit_workspace_refills" = 0
+
+    [decoder.trace_contract.required_trace]
+    bp_calls = 0
+    campaign_launch_authorized = false
+    channel_parameter_count = 15360
+    channel_representation = "full_banded_k1_per_carrier_per_symbol"
+    channel_updates = 2
+    check_rule = "normalized_min_sum"
+    coded_cavity_refits = 1
+    decoder_derivative_calls = 0
+    factor_counting_weight = 1.0
+    fallback_calls = 0
+    formulation = "persistent_nms_with_full_k1_robust_temporal_channel"
+    full_channel_likelihood_passes = 2
+    full_channel_updates = 2
+    gaussian_channel_updates = 0
+    geometry_generalization = "registered_p025_p05_p15"
+    ici_half_width = 1
+    implementation = "cached_speed_s2_channel_only"
+    message_damping = 1.0
+    message_rebases = 1
+    message_retention = 1.0
+    message_state_initializations = 1
+    minsum_calls = 0
+    no_daria_bit_or_parity_step = true
+    no_decoder_derivative = true
+    no_external_decoder = true
+    no_fallback_output = true
+    normalized_minsum_alpha = 0.8
+    point_channel_updates = 0
+    truth_dependent_selection = false
+    update_operator = "fullc_three_nms_cavity_fullc_three_nms"
+
+[execution]
+blas_threads_per_worker = 1
+fftw_threads_per_worker = 1
+julia_threads_per_worker = 1
+julia_version = "1.12.6"
+omp_threads_per_worker = 1
+plan_policy = "one persistent prepared plan per configuration and worker"
+result_policy = "compact atomic per-case directory; no certificate filtering of BER"
+truth_policy = "decoder output and trace durable before truth scoring"
+workers = 2
+
+    [execution.thread_environment]
+    BLIS_NUM_THREADS = "1"
+    FFTW_NUM_THREADS = "1"
+    GOTO_NUM_THREADS = "1"
+    JULIA_NUM_THREADS = "1"
+    MKL_DYNAMIC = "FALSE"
+    MKL_NUM_THREADS = "1"
+    NUMEXPR_NUM_THREADS = "1"
+    OMP_DYNAMIC = "FALSE"
+    OMP_NUM_THREADS = "1"
+    OPENBLAS_NUM_THREADS = "1"
+    VECLIB_MAXIMUM_THREADS = "1"
+
+[paths]
+data_root = "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data"
+frozen_daria = "frozen/daria"
+frozen_environment = "frozen/environment"
+frozen_runtime = "frozen/rebecca/runtime"
+frozen_sonique = "frozen/sonique"
+preflight_receipt = "preflight/receipt.toml"
+reference_index = "frozen/evidence/reference_index.csv"
+reference_receipt = "frozen/evidence/reference_receipt.toml"
+source_lock = "frozen_sha256.csv"
+
+[population]
+captures = [1, 2, 3, 4]
+configurations = ["n1024-p025", "n1024-p05", "n1024-p15"]
+expected_cases = 9024
+expected_cells = 192
+frames = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+frames_per_cell = 47
+hydrophone = 1
+snr_db = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+
+[preflight]
+capture = 1
+configurations = ["n1024-p025", "n1024-p05", "n1024-p15"]
+frame = 23
+frame_threshold_seconds = 2.0
+hydrophone = 1
+normalized_threshold_seconds_per_1000_payload_bits = 1.0
+receipt = "preflight/receipt.toml"
+repeats = 2
+required = true
+snr_db = 30.0
+
+[provenance]
+daria_source_files = 8
+environment_manifest_sha256 = "b995118c84172719d69871bd164681575950014ca63e688accb9c6fb0dc8200c"
+environment_project_sha256 = "6a8bf70e3d31a834f569178f7c892a1fd5c92947219f32c17b25012d5032bf13"
+frozen_files = 194
+frozen_lock_sha256 = "dea3bbf731ed089d45eb057cbd31d68be7efe585e5cfd08991d1f8a98edcdd62"
+receiver_source_sha256 = "037f55eb0d5b610a768730beeb2d1241c036a6e3898a432f160f6aa784baa990"
+reference_index_sha256 = "535fa93690363e14f06072ab43733ef5332a15cf580631c8184fc109b13bcb19"
+reference_receipt_sha256 = "090ebe5c11c7701be5a2b7f1b222cf2c0dd9df3dc3d1722a95c83639f80cdf95"
+runtime_files = 97
+runtime_manifest_sha256 = "1e3425a79d2a87ad306e69f5277e37549eeb5727e38b14b7d002cc0448ba0fcc"
+runtime_project_sha256 = "7ea80a1fc1d0d46aa81b91eb4dfb4a2848b77e74588d72c7208a9a37d4930f54"
+runtime_src_julia_files = 13
+sonique_commit = "590347bb8fb09af2e8b4f8bd5d7322a411853a1e"
+sonique_files = 85
+source_daria = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/daria"
+source_environment_manifest_sha256 = "44398dad45cbf4bbbaba1e4dbd16438705bec1d400c69d35557cd78f7ba8c056"
+source_environment_project_sha256 = "6a8bf70e3d31a834f569178f7c892a1fd5c92947219f32c17b25012d5032bf13"
+source_runtime = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime"
+source_sonique = "/home/gabiel/Documents/GitHub/BP/sonique-worktrees/jcade-paper-590347-20261004"
+trace_contract_sha256 = "4df912f38f9474cf9d8fa0e645b8f3cd8e4c5d77329fb5d977a9dd75614582e7"
+
+    [provenance.data_capture_sha256]
+    "red_1.mat" = "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45"
+    "red_2.mat" = "0e42027cd51137e0c4519c7a9c109568ab513a5eece1abfc60b0073fe605f6eb"
+    "red_3.mat" = "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179"
+    "red_4.mat" = "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"

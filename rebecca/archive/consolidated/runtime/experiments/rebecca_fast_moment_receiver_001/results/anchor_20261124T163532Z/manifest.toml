@@ -1,0 +1,83 @@
+attempt_id = "R3-REBECCA-FAST-MOMENT-RECEIVER-001"
+blas_threads = 1
+case_id = "p05-snr10-red1-h1-f36"
+configuration_sha256 = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+contention_disclosed = true
+contention_note = "unrelated one-thread JunaV2 OFDM/BP feedback production worker remained active"
+corrected_waveform_sha256 = "b3edd5cb78f7ce4f9d69fdd1bcb0e3bfd527b26cecc5aa7a704819d3b7951217"
+cpu_affinity = "1"
+early_stop_seconds = 5.0
+evidence_unchanged = true
+failure = """ArgumentError: Collection has multiple elements, must contain exactly 1 element\nStacktrace:\n [1] _only\n   @ ./iterators.jl:1554 [inlined]\n [2] only\n   @ ./iterators.jl:1545 [inlined]\n [3] main(args::Vector{String})\n   @ Main.RunRebeccaFastMomentReceiverAnchor ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_moment_receiver_001/run_anchor.jl:325\n [4] main()\n   @ Main.RunRebeccaFastMomentReceiverAnchor ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_moment_receiver_001/run_anchor.jl:272\n [5] top-level scope\n   @ ~/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/experiments/rebecca_fast_moment_receiver_001/run_anchor.jl:447\n [6] include(mod::Module, _path::String)\n   @ Base ./Base.jl:306\n [7] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:317\n [8] _start()\n   @ Base ./client.jl:550"""
+fftw_threads = 1
+finished_utc = "2026-11-24T16:36:53.181"
+graph_sha256 = "fd8a50fb12c3206cbed2df604168bc2aa7d338b5a4317efdc4974a7c913bf9e7"
+julia_threads = 1
+julia_version = "1.12.6"
+omp_threads = "1"
+required_measured_calls = 3
+retained_receipt_unchanged = true
+schema_version = 1
+source_file_count = 39
+source_root = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime/"
+source_unchanged = true
+started_utc = "2026-11-24T16:35:55.230"
+status = "execution_failed"
+time_limit_seconds_per_call = 120.0
+truth_payload_sha256 = "dd58f66736bebb7a90e008615b64a0cbff46e85b0896811b45f5b947543e5075"
+truth_policy = "truth deserialized only after all selected measured artifacts and raw timings were durable"
+
+[evidence_hashes]
+"config.toml" = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+"input_identity.toml" = "e894fd613970e8918cf26094e0b91cf25923a3420a78fff2323d0689245ae356"
+"inputs/acquired_samples.bin" = "44d81c71c57c16a40d443734f0c6ef5286aa7d33adb09d3a938d289f18a7d24e"
+"truth/transmitted_bits.bin" = "2ae1b1bfa8e13538cee8f6794674a0ff215853dc9ffb03cf8d40ef2d44d0714b"
+
+[result]
+
+[retained_receipt_hashes]
+"completion.toml" = "9308217a595bf1649f2f6d52ae0cdc2dde17f64adf9bfcfc274086e20265fd79"
+"manifest.toml" = "8d153a8c7ea9af6bf6e83fb7efe9df6cb446f1b5517fb09da94fbf8912311a29"
+"measured/payload.bin" = "127d24f129e233150867ab6e24030097ad232bdb93d7dadb278b3b119c5d5bc7"
+"measured/trace.bin" = "fa5f7033388b68f690fe33c1017882bb334da8255c6e5585df70a2ed44d9ef06"
+
+[source_hashes]
+"Manifest.toml" = "1e3425a79d2a87ad306e69f5277e37549eeb5727e38b14b7d002cc0448ba0fcc"
+"Project.toml" = "7ea80a1fc1d0d46aa81b91eb4dfb4a2848b77e74588d72c7208a9a37d4930f54"
+"experiments/jade_awgn/bethe_cccp.jl" = "9b63d3ed867685dcffc3d702aabc26c773a83239490e7e205c1670bac6f23655"
+"experiments/jade_awgn/bethe_cccp_analytic_flat_kernels.jl" = "9b9ee90a52cc42689040e6d3083cfc18015f883dd5802d2a1242a519f25493a6"
+"experiments/jade_awgn/bethe_cccp_analytic_newton.jl" = "0d7c3ce1b7e63873e4ca46eb931a8db62e33056c094f3be1d0fd718e29db76c1"
+"experiments/jade_awgn/bethe_cccp_anderson.jl" = "e105f5d975180cc33fa093364e0fdb655d50e6782cf4423fefa9c242276284c6"
+"experiments/jade_awgn/bethe_cccp_coordinate.jl" = "0406581cbc6760febd6b529d732fcc3e8506923c71a8e737841fa1e29ab4b2ba"
+"experiments/jade_awgn/bethe_cccp_fast_lbfgs.jl" = "9f056901b6f32577734678a40a06b4f85ce4fe5d5b1734232fbf3e7103fff747"
+"experiments/jade_awgn/bethe_cccp_fast_moment_newton.jl" = "c9767696f968875ae120d53da3f6eb72f0d644219f891a682bf91720c78a8850"
+"experiments/jade_awgn/bethe_cccp_fast_moment_newton_bound.jl" = "d2ec39dfa171705c742c8df9ca0f5184f7aeaf9a26e387ede6b324763bb44698"
+"experiments/jade_awgn/bethe_cccp_fast_moments.jl" = "25e3f9700867a6ff1acc4f931f7e63e29b4a305b784e20b6e8c8928062ee0cdc"
+"experiments/jade_awgn/bethe_cccp_flat_schwarz_preconditioner.jl" = "3dded9d54a83b52177862d8983d6ff8aa5f8f4d38cf4fb57375583ad9bafd655"
+"experiments/jade_awgn/bethe_cccp_newton.jl" = "a9b8a2994300be6446f5d28c305b47f7ec01e7af4068991243027ce39c452cce"
+"experiments/jade_awgn/test_bethe_cccp_analytic_flat_kernels.jl" = "138d34882e40dc0538ff7f8be90ef2105c767478a621ff4b0aeb41c28b2384ec"
+"experiments/jade_awgn/test_bethe_cccp_fast_moment_newton.jl" = "893207590ae7ae4b2c99515bbbf6646e0f6875ee692a1fcd59d2ba45bcfad83f"
+"experiments/jade_awgn/test_bethe_cccp_fast_moment_newton_bound.jl" = "88655493b6cba658d69f17bd3a27abc1caf3c613e49f8bf8e48d4d90bfb4a219"
+"experiments/jade_awgn/test_bethe_cccp_fast_moments.jl" = "12f30d8ca6588ec186a83a5fff181086884ee95a2b8f242cbb4526ef1f1ea548"
+"experiments/jade_awgn/test_bethe_cccp_flat_schwarz_preconditioner.jl" = "c72cbe3f7dd2bff7cd2d079f38f077b34857f1e2feb2cdf443fef1da79b2c8b3"
+"experiments/jade_red12/bethe_cccp_conditioning.jl" = "8252e8431d4042484d26b74bd19cfbc204890630bd6e55a202e4920cb9433566"
+"experiments/jade_red12/bethe_cccp_coupled.jl" = "9dbdfe23f3b1733ae0dda9157219bd2aa8e867c2721f02090858b6847bc399ff"
+"experiments/jade_red12/bethe_cccp_physical.jl" = "d0e0565d2e543c6b22efda1e72e433883d6c8f42c366cb0e5209f41bae617f12"
+"experiments/jade_red12/bethe_cccp_receiver.jl" = "d801901d1507e2002c33ae0ea9f4a39b0695cb7c58d1c79b070b6fda24d8866e"
+"experiments/rebecca_fast_exact_01/run_paired_benchmark.jl" = "9cb91a1b3176904560ab207e7cf95c5389d4b55d8a34d48420f9565748360425"
+"experiments/rebecca_fast_moment_receiver_001/EXPERIMENT_CARD.md" = "f520cf0f245bd3ecf064d7c526c1f07fc945010e07229e5ff3eb425f49ccdd00"
+"experiments/rebecca_fast_moment_receiver_001/receiver_extension.jl" = "afd2024fc9cea6ffe79c03ab3aa63f46b7e7daa877efc8bdda8ba3d3dcb4c720"
+"experiments/rebecca_fast_moment_receiver_001/run_anchor.jl" = "9021135b4a1428532a5042e5871f48049474e482983bc78186a9aa67f3b93991"
+"src/JadeJcade.jl" = "edb1e56ecfbd0d7a08871c38ce0a312685b8527ee5193fa09d15cae3869110a4"
+"src/LDPC.jl" = "e7bd15a6f42f3319245c661a28b25a545071256c1f8d46263808f52b6da846d0"
+"src/Modulations.jl" = "50abaec021f07c8f9aba8063b5186ab1dcc9ad92b0ae5bb1b79bb567eb5f9c5a"
+"src/ReceiverCore.jl" = "23ad20f51421309d4a4aa4fff24ab3e2e863269202c52afe027b60436315d15e"
+"src/core/baseline_likelihood.jl" = "568ad500601e6b6cb47e4dc5a372045cee6314f2263c19888f587a95b004a5e1"
+"src/core/common.jl" = "a0de5b17af781f6f46102c93c15d07201baf355cd9666930d29b14af1b33df75"
+"src/core/jcade.jl" = "e7c4da4c01df900b3be97a769155bc29eaa92dd98bda60a864bffac3c6791c19"
+"src/core/joint_cz_projected_gradient.jl" = "8349fec77101292ef19d88f085358672bab8002bf9a3ca2f022a7f79875578ab"
+"src/core/normalized_minsum_sensitivity.jl" = "c1d420204e0ad62a1a5e55501d10f79efd86a43fd532fa76d40918fde8e1e4f3"
+"src/core/normalized_minsum_trace.jl" = "4cfb55ae99270e657f8565dd8a1bb438646ceb618ef2f3202bc39a5ed30311bd"
+"src/core/persistent_edge.jl" = "b8a3f3f6f46e2216f06cb667d920395c5c04a7b36cf639357a6e15a280aee770"
+"src/core/projected_parity_polytope.jl" = "430e91ff321b791799904c9f827f6863fc59dae84ef555c9cbde60aa511fe6dd"
+"src/core/soft_minsum_lagrangian.jl" = "70dbc7418c29699f0959840f4b46ddec1098740136e0e4648633747ccae1ac46"

@@ -1,0 +1,217 @@
+schema_version = 1
+name = "paired-jade-jcade-red12"
+paper_url = "https://github.com/org-arl/sonique/blob/jade-import/manuscripts/jade/PAPER.md"
+paper_source_commit = "590347bb8fb09af2e8b4f8bd5d7322a411853a1e"
+jcade_source_commit = "701b02054982fbbcccc19d6dd402e024027f61a3"
+julia_version = "1.12.6"
+thread_policy = "one Julia thread; BLAS, FFTW, OpenMP, and MKL limited to one thread"
+early_stop = false
+
+[environment]
+modem_sample_rate_hz = 9600.0
+carrier_frequency_hz = 25000.0
+bandwidth_hz = 9600.0
+cyclic_prefix_samples = 512
+lfm_samples_each = 480
+guard_samples_each = 480
+lfm_bandwidth_fraction = 0.8
+frame_duration_s = 1.0
+modulation = "QPSK"
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+
+[captures]
+filenames = ["red_1.mat", "red_2.mat", "red_3.mat", "red_4.mat"]
+sha256 = [
+  "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45",
+  "0e42027cd51137e0c4519c7a9c109568ab513a5eece1abfc60b0073fe605f6eb",
+  "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179",
+  "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa",
+]
+hydrophones = [1, 2, 3]
+frames_per_pair = 47
+
+[receivers.jade]
+constructor = "Jade.Modulation"
+decoding_route = "bp_feedback"
+projected_gradient_steps = 30
+projected_gradient_step_size = 0.2
+iterative_refinement_rounds = 3
+parity_penalty_weight = 2.0
+binary_penalty_weight = 0.2
+
+[receivers.jcade]
+constructor = "Jcade.Modulation"
+decoding_route = "jcade"
+projected_gradient_steps = 200
+projected_gradient_step_size = 0.2
+parity_penalty_weight = 8.0
+binary_penalty_weight = 0.2
+required_total_bp_calls = 0
+required_total_minsum_calls = 0
+required_message_passing = "none"
+
+[receivers.documented_option_b]
+constructor = "DocumentedOptionB.Modulation"
+decoding_route = "lagrangian_soft"
+projected_gradient_steps = 30
+projected_gradient_step_size = 0.2
+iterative_refinement_rounds = 3
+parity_penalty_weight = 2.0
+binary_penalty_weight = 0.2
+lagrangian_penalty = 1.0
+feedback_damping = 0.5
+relaxed_bit_initialization_temperatures = [1.0, 4.0]
+required_total_bp_calls = 0
+required_message_passing = "finite_normalized_min_sum"
+required_decoder_vjp = true
+
+[phases.smoke]
+configs = ["n1024-p05"]
+captures = [1]
+hydrophones = [1]
+frames = [1]
+snr_db = [0, 10, 30]
+
+[phases.curve_red1_h1]
+description = "BER-to-SNR comparison for Red capture 1, hydrophone 1"
+configs = ["n1024-p05"]
+captures = [1]
+hydrophones = [1]
+frames = "all"
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+
+[phases.regular_power_dc4_red1_h1]
+description = "Paired JADE/Jcade confirmation curve for the committed winning regularized-power profile on the regular dc=4,dv=3 graph"
+configs = ["n1024-p05"]
+captures = [1]
+hydrophones = [1]
+receivers = ["jade_bp", "jcade_regularized_power"]
+frames = "all"
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+frame_shards = 4
+parallel_jobs = 4
+check_degree = 4
+variable_degree = 3
+projected_gradient_steps = 170
+parity_gradient_model = "regularized_power"
+parity_gradient_exponent = 0.0665
+parity_gradient_regularization = 0.001
+initialization_temperatures = [4.0, 1.0]
+crc_syndrome_early_exit = true
+
+[phases.curve_red1_h1_option_b]
+description = "Documented Option B BER-to-SNR curve for Red capture 1, hydrophone 1"
+configs = ["n1024-p05"]
+captures = [1]
+hydrophones = [1]
+receivers = ["documented_option_b"]
+frames = "all"
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+frame_shards = 3
+parallel_jobs = 3
+
+[phases.curve_red1_h1_p12_option_b]
+description = "Paired JADE and Documented Option B BER-to-SNR curve at 12% coded-bit pilots"
+configs = ["n1024-p12"]
+captures = [1]
+hydrophones = [1]
+receivers = ["jade", "documented_option_b"]
+frames = "all"
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+frame_shards = 3
+parallel_jobs = 3
+expected_payload_bits = 1314
+expected_pilot_fraction = 0.11960784313725491
+
+[phases.pilot_ratios_red1_h1]
+description = "JADE/Jcade BER-to-SNR curves for every paper-valid rate-quarter pilot ratio on Red 1, hydrophone 1"
+configs = [
+  "n1024-p025", "n1024-p05", "n1024-p075", "n1024-p12", "n1024-p15", "n1024-p20",
+  "n2048-p025", "n2048-p05", "n2048-p075", "n2048-p12", "n2048-p15",
+]
+captures = [1]
+hydrophones = [1]
+receivers = ["jade", "jcade"]
+frames = "all"
+snr_db = "all"
+frame_shards = 4
+parallel_jobs = 4
+
+[phases.option_b_optimization_equivalence]
+description = "Measured BER equivalence gate for the allocation-optimized Option B backpropagation"
+configs = ["n1024-p05"]
+captures = [1]
+hydrophones = [1]
+receivers = ["documented_option_b"]
+frames = [1, 2, 3]
+snr_db = [0, 2, 4]
+
+[phases.paper_4272]
+description = "Reproduce the paper's 4272 bit/s operating point on its exact 101 shared replay positions"
+configs = ["n2048-r05-p12"]
+captures = [2, 3, 4]
+hydrophones = [2]
+receivers = ["jade"]
+frames = "paper_scan_common_101"
+snr_db = [20]
+
+[phases.paper_4272.frames_by_capture]
+"2" = [2, 5, 8, 9, 10, 11, 13, 14, 16, 17, 18, 21, 22, 23, 24, 27, 31, 32, 34, 35, 39, 40, 41, 43, 44, 45, 47]
+"3" = [1, 2, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 38, 39, 40, 41, 43, 44, 45, 46, 47]
+"4" = [5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 40, 43, 44, 45, 46, 47]
+
+[phases.core]
+configs = ["n1024-p05", "n2048-p05"]
+captures = [1, 2, 3, 4]
+hydrophones = [1, 2, 3]
+frames = "all"
+snr_db = "all"
+
+[phases.rate_quarter]
+configs = [
+  "n1024-p025", "n1024-p05", "n1024-p075", "n1024-p12", "n1024-p15", "n1024-p20",
+  "n2048-p025", "n2048-p05", "n2048-p075", "n2048-p12", "n2048-p15",
+]
+captures = [1, 2, 3, 4]
+hydrophones = [1, 2, 3]
+frames = "all"
+snr_db = "all"
+
+[phases.full]
+configs = [
+  "n1024-p025", "n1024-p05", "n1024-p075", "n1024-p12", "n1024-p15", "n1024-p20",
+  "n2048-p025", "n2048-p05", "n2048-p075", "n2048-p12", "n2048-p15",
+  "n1024-r05-p025", "n1024-r05-p05", "n1024-r05-p075", "n1024-r05-p12", "n1024-r05-p15", "n1024-r05-p20",
+  "n2048-r05-p025", "n2048-r05-p05", "n2048-r05-p075", "n2048-r05-p12", "n2048-r05-p15",
+]
+captures = [1, 2, 3, 4]
+hydrophones = [1, 2, 3]
+frames = "all"
+snr_db = "all"
+
+[acceptance]
+require_shared_transmit_hash = true
+require_shared_received_hash = true
+require_shared_acquired_hash = true
+require_shared_ldpc_hashes = true
+require_shared_pilot_hashes = true
+require_clean_source_trees = true
+require_complete_paired_rows = true
+primary_metrics = ["payload_ber", "packet_success_rate", "delivered_payload_bps"]
+secondary_metrics = ["decode_seconds", "syndrome_validity", "accepted_gradient_steps"]
+
+[targets.paper_4272]
+paper_figure = 20
+paper_snr_db = 20
+paper_receiver = "receiver6"
+paper_headline_receiver = "joint_cwz"
+configuration = "n2048-r05-p12"
+captures = [2, 3, 4]
+hydrophone = 2
+common_positions = 101
+payload_bits = 4640
+exact_frames = 93
+exact_delivered_payload_bps = 4272.475247524752
+paper_rounded_payload_bps = 4272
+population_source = "manuscripts/jade/short_paper_assets/data/choice_rates.json"
+population_source_commit = "590347bb8fb09af2e8b4f8bd5d7322a411853a1e"

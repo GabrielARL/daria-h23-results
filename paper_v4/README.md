@@ -69,6 +69,8 @@ Entry points:
 - [IRIS-BP implementation, H1 snapshot](archive/JunaV2-runs/ofdm-bp-feedback-ici-h1-20261124/ctrl-ofdm-bp-ici-h1-001-a1/_frozen_source/JunaV2/JunaCore/src/juna/ofdm_bp_feedback_ici.jl).
 - [Historical Partial FFT source versions](archive/baseline_sources/).
 - [Source index and manuscript identity](SOURCE_INDEX.json).
+- [Verified manuscript snapshots](MANUSCRIPT_SNAPSHOTS.json), including the
+  concurrent revision with unchanged result artifacts.
 - [Summary counts](reference/data/summary.csv) and
   [comparison provenance](reference/data/provenance.json).
 

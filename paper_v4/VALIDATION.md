@@ -49,9 +49,12 @@ byte-for-byte identical to the paper's archived outputs:
 - `figures/replay_h2.pdf`
 - `figures/replay_h3.pdf`
 
-The manuscript identity in `SOURCE_INDEX.json` refers to the current DARIA
-v4 source and PDF after the approved TR01--TR05 transition repairs. Those
-edits left the experimental results and figure assets unchanged.
+The manuscript identity in `SOURCE_INDEX.json` refers to the DARIA v4
+source and PDF captured after the approved TR01--TR05 transition repairs.
+A concurrent manuscript revision appeared during publication. Both
+snapshots are identified in `MANUSCRIPT_SNAPSHOTS.json`; the current result
+builder and all eight generated outputs still match this release byte for
+byte. The concurrent manuscript edits were left unchanged.
 
 ## Implementation import checks
 

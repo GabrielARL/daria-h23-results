@@ -15,7 +15,8 @@ availability.
 
 The [additional checkout files](checkout_archive/README.md) preserve the
 implementation and historical results from `JunaV2-publish-n1024r5-h1`,
-including missing experiment records and saved figures.
+`CAJODE_simulations` and `JadeJcade-results`, including missing experiment
+records, saved figures, the pinned CAJODE implementation and decoder diagnostics.
 
 ![H1–H3 BER overview](plots/h1_h2_h3_overview.png)
 
@@ -44,6 +45,8 @@ including missing experiment records and saved figures.
 | Historical N=2048 and 20%-pilot curves | [Original experiment records](variants/README.md#historical-additional-curves) | 32 complete configuration/capture/hydrophone curves across separate attempts; [plots](plots/README.md#historical-additional-curves). |
 | Additional JunaV2 receiver variants | [Source and run archive](run_archive/README.md) | [N, rate, hydrophone and completion inventory](run_archive/juna_runs.csv); includes rate-1/2 and N=2048 evaluations. |
 | Historical N1024R5: Standard, Partial FFT, Receivers 3–5 | [Checkout implementation and saved records](checkout_archive/README.md) | N=1024, rate 1/4; 41/60 planned jobs across H1–H3. [Coverage and curves](#historical-n1024r5-results). |
+| Historical CAJODE simulation workflow | [Pinned implementation, runner and baseline tables](checkout_archive/README.md#cajode-simulation-workflow) | Cached four-receiver baseline data; the CAJODE launch failed before measurement. |
+| JadeJcade decoder diagnostics | [Results, recovered sources and source gaps](checkout_archive/README.md#jadejcade-decoder-diagnostics) | Four reports and 21 trials on one H1 frame at 6 dB; two earlier runner revisions remain unrecovered. |
 | BP–GD decoder experiments | [Source and run archive](run_archive/README.md) | AWGN comparisons, tuning, diagnostic and failed-continuation records; separate from the OFDM populations. |
 | Normalized-error N=2048 | [Code and settings](code/n2048/), [published H1 snapshot](results/n2048/h1/partial/) | H1 partial; H2/H3 unavailable in this snapshot. [Coverage plot](plots/n2048_partial_coverage.png). |
 
@@ -160,6 +163,9 @@ python3 -B -m unittest discover -s rebecca -p 'test_*.py' -v
 python3 -B run_archive/verify_release.py
 python3 -B run_archive/archive.py
 python3 -B checkout_archive/build_plots.py --check
+python3 -B checkout_archive/supplement.py --check
+python3 -B checkout_archive/snapshot.py --snapshot checkout_archive/CAJODE_simulations
+python3 -B checkout_archive/snapshot.py --snapshot checkout_archive/JadeJcade-results
 python3 -B -m unittest discover -s checkout_archive -p 'test_*.py' -v
 python3 -B plots/build_plots.py --output /tmp/daria-plots-rebuilt
 python3 -B rebecca/reproduce.py --output /tmp/rebecca-plots-rebuilt
@@ -175,6 +181,8 @@ for byte-level checks, historical CSV line-ending restoration and source gaps.
 The public package includes source, configurations and derived experiment
 results under PUB-01 and the subsequent requests to include the variants,
 REBECCA, and all variants/results from `JunaV2-runs` and `bp-gd-runs`.
+The owner also approved the three-folder checkout export under
+[PUB-03](checkout_archive/PUBLICATION.md), including its updated README plots.
 Original notices are retained; no new blanket license is assigned.
 Raw Red recordings, receiver-state binaries, Julia binaries and package depots
 are excluded. Fresh receiver replay requires those external inputs and the

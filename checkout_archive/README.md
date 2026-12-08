@@ -1,4 +1,16 @@
-# Additional checkout files
+# Additional implementations and result snapshots
+
+PUB-03 covers the eligible implementation and results from all three folders:
+
+| Folder | Recorded revision | Included original paths | Contents |
+| --- | --- | ---: | --- |
+| `JunaV2-publish-n1024r5-h1` | `e3b2406a` | 148,579 | Implementation, historical experiments and expanded ZIP contents; 41 N1024R5 jobs |
+| `CAJODE_simulations` | `d46059b0`; CAJODE submodule `37bec8a3` | 35 | Simulation workflow, pinned receiver, cached baseline tables and recorded launch failure |
+| `JadeJcade-results` | Plain folder; each file identified by SHA-256 | 6 | Four decoder reports and the original two-file Julia environment |
+
+[Publication approval and notices](PUBLICATION.md) ·
+[CAJODE inventory](CAJODE_simulations/FILES.csv) ·
+[JadeJcade result inventory](JadeJcade-results/FILES.csv).
 
 We preserve the implementation and experiment records from
 `JunaV2-publish-n1024r5-h1` at commit
@@ -113,6 +125,51 @@ zero BER. On logarithmic plots, any zero-error point uses an open marker at
 0.5 divided by its bit count solely for display. Missing data produce no BER
 point. `exact_frames` counts zero payload errors.
 
+## CAJODE simulation workflow
+
+The [saved files](CAJODE_simulations/added/) include the original runner,
+configuration, tests, plotting code and all seven source files from its pinned
+CAJODE submodule. The [source record](CAJODE_simulations/SOURCE.json) records
+both revisions. Extraction restores the submodule contents as ordinary files,
+so reading the implementation requires no private submodule download.
+
+The cached baseline CSV contains 44,186 histogram rows for the original
+`standard`, `partial_fft`, `receiver6` and `joint_cwz` labels. Each row records
+the number of frames with a particular bit-error count. The original JSON
+sidecar gives their provenance and coverage. These aggregated records contain
+no per-frame identities from which to construct additional H1–H3 curves.
+
+The [registered launch failure](CAJODE_simulations/added/results/cajode/anchor-launch-failure-20261018.md)
+occurred before a measured packet was constructed or scored. This snapshot
+therefore contributes zero new CAJODE measurements. Its plotter retains the
+requirement for complete CAJODE results before generating the five-receiver
+comparison. All 16 original Python tests pass, including that coverage check.
+
+## JadeJcade decoder diagnostics
+
+The [four original JSON reports](JadeJcade-results/added/) preserve 21 decoder
+trials on the same Red 1, H1, frame 1 case at 6 dB, with N=1024, nominally
+5% pilots and 2,024 payload bits. They are parameter trials on one case;
+the [derived trial table](diagnostics/trials.csv) retains each report and trial
+identity instead of pooling them as independent frames.
+
+| Report | Recorded trials | Exact runner recovered |
+| --- | ---: | --- |
+| `parity-admm-gate-f1-s6-20261005.json` | 6 | No; original hash retained |
+| `parity-admm-gate-f1-s6-long-20261005.json` | 4 | No; original hash retained |
+| `parity-admm-gate-f1-s6-penalty-20261005.json` | 8 | No; same unrecovered revision as the preceding report |
+| `terminal-decoder-gates-f1-s6-20261005.json` | 3 | Yes |
+
+The exact decoder hash used by all four reports and the final runner hash
+are verified against recovered source. The package also contains the
+[recorded base implementation](diagnostics/source/JadeJcade-base/),
+[decoder and runner sources](diagnostics/source/JadeJcade-gate/), and the
+original configuration. The affine decoder and `test_parity_admm_decoder.jl`
+come from the identified Git revision; the reports do not independently pin
+their hashes.
+The [source recovery table](diagnostics/source_recovery.csv) identifies the two
+unrecovered earlier runner revisions. The original results remain unchanged.
+
 ## Verify and restore
 
 Run these commands from the repository root using Python 3.10 or later:
@@ -120,16 +177,24 @@ Run these commands from the repository root using Python 3.10 or later:
 ```sh
 python3 -B checkout_archive/snapshot.py
 python3 -B checkout_archive/build_plots.py --check
+python3 -B checkout_archive/snapshot.py --snapshot checkout_archive/CAJODE_simulations
+python3 -B checkout_archive/snapshot.py --snapshot checkout_archive/JadeJcade-results
+python3 -B checkout_archive/supplement.py --check
 python3 -B -m unittest discover -s checkout_archive -p 'test_*.py' -v
 python3 -B checkout_archive/build_plots.py --output /tmp/n1024r5-plots-rebuilt
 python3 -B checkout_archive/snapshot.py --list --prefix JunaCore/
 python3 -B checkout_archive/snapshot.py --extract /tmp/junav2-checkout-restored
+python3 -B checkout_archive/snapshot.py --snapshot checkout_archive/CAJODE_simulations --extract /tmp/cajode-simulations-restored
+python3 -B checkout_archive/snapshot.py --snapshot checkout_archive/JadeJcade-results --extract /tmp/jadejcade-results-restored
 ```
 
 Choose a new extraction directory. Restoration verifies every file against
 its recorded byte count and SHA-256 before writing, and refuses to overwrite
 an existing destination. Archived Git control files are stored with an
 `.original` suffix and regain their original names only in the restored copy.
+The JunaV2 restoration also adds the two explicitly indexed upstream license
+texts described in [PUBLICATION.md](PUBLICATION.md); all original files retain
+their exact bytes.
 
 The verifier also checks all 41 N1024R5 completion records against their
 aggregate, frame and manifest hashes, and checks the recorded row counts.
@@ -140,12 +205,13 @@ receivers, and verifies the saved CSVs, figure hashes and README summary tables.
 The [plot provenance record](plots/PROVENANCE.json) contains the input and
 output checksums. Generating figures also requires Matplotlib; the read-only
 `--check` command uses the Python standard library.
-The [validation record](VALIDATION.json) reports the file checks, restoration
-checks and archive tests.
+The [PUB-03 validation record](PUB03_VALIDATION.json) reports the three-folder
+file checks, restoration checks and tests. The earlier
+[JunaV2 check-in record](VALIDATION.json) is retained separately.
 Fresh execution requires the original environments, external recordings,
 machine-local path adjustments and executable permissions for helper programs.
 
 The original copyright and license notices remain in the restored source.
-This package assigns no new license. The source repository's recorded
-redistribution restrictions continue to apply. This check-in is prepared
-locally; public publication is a separate decision.
+This package assigns no new blanket license. PUB-03 authorizes this public
+export of the owner's implementation and derived results. Third-party terms
+remain in force, and the raw recordings remain excluded.

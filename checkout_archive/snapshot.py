@@ -87,9 +87,25 @@ class Snapshot:
         expected_added = {str(stored_path(row['path'])) for row in self.rows if row['storage'] == 'added'}
         if actual_added != expected_added:
             raise ValueError('Added file inventory mismatch')
+        supplemental = list(self.supplemental_files())
         return dict(included_files=included, excluded_files=counts['excluded'],
                     reused_files=counts['run_archive'], added_files=counts['added'],
-                    verified_storage_entries=len(checked))
+                    verified_storage_entries=len(checked), verified_supplemental_files=len(supplemental))
+
+    def supplemental_files(self):
+        seen = set()
+        for entry in self.source.get('supplemental_files', []):
+            target = str(safe_relative(entry['path']))
+            if target in self.by_path or target in seen:
+                raise ValueError('Supplement would overwrite a source file: ' + target)
+            seen.add(target)
+            path = ROOT / safe_relative(entry['package_path'])
+            if path.is_symlink() or not path.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError('Supplement escapes archive')
+            raw = path.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != entry['sha256']:
+                raise ValueError('Supplement hash mismatch: ' + target)
+            yield target, raw
 
     def verify_n1024r5(self):
         counts = collections.Counter()
@@ -132,7 +148,15 @@ class Snapshot:
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open('xb') as stream:
                 stream.write(self.read(row))
-        return len(selected)
+        supplemental_count = 0
+        for name, raw in self.supplemental_files():
+            if name.startswith(prefix):
+                target = destination / safe_relative(name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open('xb') as stream:
+                    stream.write(raw)
+                supplemental_count += 1
+        return len(selected) + supplemental_count
 
 
 def main():

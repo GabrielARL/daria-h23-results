@@ -1,0 +1,997 @@
+#!/usr/bin/env julia
+
+module RunCheckLocalPredictorCorrectorAWGN
+
+const BP_GD_ROOT = realpath(joinpath(@__DIR__, "..", ".."))
+const JADE_ROOT = "/home/gabiel/Documents/GitHub/JadeJcade"
+pushfirst!(LOAD_PATH, JADE_ROOT)
+
+using Dates
+using JadeJcade
+using LinearAlgebra
+using Printf
+using Random
+using SHA
+using Statistics
+using TOML
+
+include(joinpath(JADE_ROOT, "experiments", "jade_awgn",
+                 "run_three_receivers.jl"))
+using .AWGNThreeReceivers
+include(joinpath(@__DIR__, "predictor_corrector_solver.jl"))
+using .CheckLocalPredictorCorrectorAWGN
+
+const AWGN = AWGNThreeReceivers
+const PC = CheckLocalPredictorCorrectorAWGN
+const EXPERIMENT_ID = "RQ3-CHECK-LOCAL-PREDICTOR-CORRECTOR-AWGN-001"
+const RECEIVER = "check_local_predictor_corrector_0111"
+const N = 10_200
+const K = 5_100
+const FRAMES = 200
+const SNR_DB = collect(0.0:0.5:6.0)
+const ANCHOR_SNR_DB = 1.5
+const ANCHOR_FRAMES = 1:24
+const UPDATE_CAP = 100
+const ALPHA = 0.8
+const ANCHOR_WALL_SECONDS = 15 * 60
+const CURVE_WALL_SECONDS = 180 * 60
+const EXPECTED_GRAPH_SHA256 =
+    "94d94376995c6eb9e21a5859dde6354d7233f61634b5dbdc91fd70653f5f6e2d"
+const EXPECTED_SCHEDULE_SHA256 =
+    "8b18d95d1161cf3da6892801b9e5f1da7747cfd40034dba7cf24b6fb2ecc8e8f"
+const EXPECTED_REFERENCE_SHA256 = String[
+    "df95baf9efa9680f29b267b2639442cc8a2ee23ca850596e3a67113b57299b52",
+    "c035c34b0d49e12129d6f828b8eaa2ce240e681e16ef9f37741ec5d236587d3a",
+]
+const REFERENCE_TABLES = String[
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/" *
+        "awgn-jade-coral-r050-ebn0-0to2-step0p5-20261012/frames.csv",
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/" *
+        "awgn-jade-coral-r050-ebn0-2p5to10-step0p5-20261013/frames.csv",
+]
+const SCHEDULE_PATH =
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/" *
+    "r3-trained-parity-admm-awgn-001/train/frozen_schedule.toml"
+const CARD_PATH = joinpath(BP_GD_ROOT, "research",
+    "rq3_check_local_predictor_corrector_awgn_001_card.md")
+const SOLVER_PATH = joinpath(@__DIR__, "predictor_corrector_solver.jl")
+const TEST_PATH = joinpath(@__DIR__, "test_predictor_corrector.jl")
+const RUNNER_PATH = @__FILE__
+const PROJECTOR_PATH = joinpath(BP_GD_ROOT, "implementation",
+    "check_local_parity_awgn", "src", "CheckLocalParityAWGN.jl")
+const GENERATOR_PATH = joinpath(JADE_ROOT, "experiments", "jade_awgn",
+    "run_three_receivers.jl")
+const RETAINED_SCHEDULE_RUNNER_PATH = joinpath(JADE_ROOT, "experiments",
+    "jade_awgn", "run_trained_parity_admm_awgn.jl")
+const SOURCE_TEST_MARKER = "PREDICTOR_CORRECTOR_SOURCE_TESTS_PASSED"
+const RUN_ROOT =
+    "/home/gabiel/Documents/GitHub/bp-gd-runs/" *
+    "rq3-check-local-predictor-corrector-awgn-001-20261115"
+const TEST_LOG_PATH = joinpath(RUN_ROOT, "source_tests.log")
+
+file_sha256(path) = open(io -> bytes2hex(sha256(io)), path)
+
+function hash_values(values...)
+    io = IOBuffer()
+    for valueset in values
+        if valueset isa AbstractArray{Bool}
+            write(io, UInt8.(vec(valueset)))
+        elseif valueset isa AbstractArray && isbitstype(eltype(valueset))
+            array = collect(vec(valueset))
+            write(io, reinterpret(UInt8, array))
+        elseif valueset isa AbstractArray
+            for value in valueset
+                print(io, repr(value), '\n')
+            end
+        else
+            print(io, repr(valueset), '\n')
+        end
+    end
+    bytes2hex(sha256(take!(io)))
+end
+
+function git_output(root, args...)
+    try
+        strip(read(`git -C $root $args`, String))
+    catch
+        "unavailable"
+    end
+end
+
+function require_single_thread()
+    Threads.nthreads() == 1 || error("execution requires one Julia thread")
+    get(ENV, "OPENBLAS_NUM_THREADS", "") == "1" || error(
+        "OPENBLAS_NUM_THREADS must equal 1")
+    get(ENV, "OMP_NUM_THREADS", "") == "1" || error(
+        "OMP_NUM_THREADS must equal 1")
+    BLAS.set_num_threads(1)
+    BLAS.get_num_threads() == 1 || error("BLAS thread gate failed")
+    nothing
+end
+
+function require_empty_output(path::AbstractString)
+    output = abspath(path)
+    ispath(output) && !isempty(readdir(output)) && error(
+        "output directory must be absent or empty: $output")
+    mkpath(output)
+    output
+end
+
+function write_toml(path, value)
+    open(path, "w") do io
+        TOML.print(io, value; sorted=true)
+    end
+    path
+end
+
+function csv_value(value)
+    value isa AbstractFloat && return @sprintf("%.17g", value)
+    value isa Bool && return value ? "true" : "false"
+    string(value)
+end
+
+function write_csv(path, rows, columns)
+    open(path, "w") do io
+        println(io, join(string.(columns), ','))
+        for row in rows
+            println(io, join((csv_value(getproperty(row, column))
+                              for column in columns), ','))
+        end
+    end
+    path
+end
+
+function read_simple_csv(path::AbstractString)
+    lines = readlines(path)
+    isempty(lines) && error("empty CSV: $path")
+    header = split(first(lines), ',')
+    rows = Dict{String,String}[]
+    for (offset, line) in enumerate(lines[2:end])
+        isempty(line) && continue
+        fields = split(line, ','; keepempty=true)
+        length(fields) == length(header) || error(
+            "CSV quoting changed at $path:$(offset + 1)")
+        push!(rows, Dict(header[index] => fields[index]
+                         for index in eachindex(header)))
+    end
+    rows
+end
+
+function required_sources()
+    [CARD_PATH, SOLVER_PATH, TEST_PATH, RUNNER_PATH, PROJECTOR_PATH,
+     GENERATOR_PATH, RETAINED_SCHEDULE_RUNNER_PATH]
+end
+
+function source_hashes()
+    Dict(
+        "card" => file_sha256(CARD_PATH),
+        "solver" => file_sha256(SOLVER_PATH),
+        "tests" => file_sha256(TEST_PATH),
+        "runner" => file_sha256(RUNNER_PATH),
+        "projector" => file_sha256(PROJECTOR_PATH),
+        "generator" => file_sha256(GENERATOR_PATH),
+        "retained_schedule_runner" =>
+            file_sha256(RETAINED_SCHEDULE_RUNNER_PATH),
+    )
+end
+
+function archive_sources(output)
+    destination = joinpath(output, "source")
+    mkpath(destination)
+    for path in required_sources()
+        cp(path, joinpath(destination, basename(path)); force=false)
+    end
+    destination
+end
+
+function audit_candidate_source()
+    forbidden = Pair{String,Regex}[
+        "BP decoder call" => r"\b_bp_decode\s*\(",
+        "normalized-min-sum call" => r"\bnormalized_?min_?sum\w*\s*\(",
+        "min-sum call" => r"\bmin_?sum\w*\s*\(",
+    ]
+    source = read(SOLVER_PATH, String)
+    for (label, pattern) in forbidden
+        occursin(pattern, source) && error("$label found in candidate source")
+    end
+    true
+end
+
+function reference_records()
+    references = Dict{Tuple{Float64,Int},NamedTuple}()
+    for path in REFERENCE_TABLES
+        for row in read_simple_csv(path)
+            row["receiver"] == "ofdm_fec_bp" || continue
+            snr = parse(Float64, row["snr_db"])
+            snr in SNR_DB || continue
+            frame = parse(Int, row["frame"])
+            1 <= frame <= FRAMES || continue
+            key = (snr, frame)
+            haskey(references, key) && error("duplicate retained reference $key")
+            references[key] = (;
+                noise=row["noise_sha256"],
+                received=row["received_sha256"],
+                llr=row["llr_sha256"],
+                coded_errors=parse(Int, row["coded_bit_errors"]),
+                information_errors=parse(Int, row["information_bit_errors"]),
+                parity_valid=row["parity_valid"] == "true",
+                syndrome_weight=parse(Int, row["syndrome_weight"]),
+            )
+        end
+    end
+    length(references) == length(SNR_DB) * FRAMES || error(
+        "retained reference population has $(length(references)) cases")
+    references
+end
+
+function evaluation_context()
+    references = reference_records()
+    modem, code = AWGN._modem_and_code(
+        ; k=K, n=N, variable_degree=3, coded_pilot_fraction=0.0)
+    graph_hash = AWGN._sha_graph(code)
+    graph_hash == EXPECTED_GRAPH_SHA256 || error(
+        "frozen graph hash differs: $graph_hash")
+    plan = PC.prepare_plan(code.check_vars, code.n)
+    pilot = AWGN._pilot_spec(modem, code, 0.0)
+    pilot.payload_count == K || error("information-bit count differs")
+    transmitted = pilot.transmitted_bits
+    all(!, transmitted) || error("frozen word is not all zero")
+    symbols = AWGN.qpsk_symbols(1.0 .- 2.0 .* Float64.(transmitted))
+    schedule = PC.load_schedule(SCHEDULE_PATH)
+    length(schedule) == UPDATE_CAP || error("frozen schedule depth differs")
+    schedule.alpha == ALPHA || error("frozen objective alpha differs")
+    (; references, code, plan, pilot, transmitted, symbols, schedule,
+       graph_hash, codeword_sha256=AWGN._sha_vector(transmitted))
+end
+
+function evaluation_input(context, snr::Real, frame::Integer)
+    snr_value = Float64(snr)
+    frame_value = Int(frame)
+    variance = AWGN.noise_variance_from_ebn0(snr_value, K / N)
+    rng = MersenneTwister(AWGN.NOISE_SEED + frame_value)
+    unit_noise = complex.(randn(rng, length(context.symbols)),
+                          randn(rng, length(context.symbols))) ./ sqrt(2.0)
+    received = context.symbols .+ sqrt(variance) .* unit_noise
+    llr = clamp.(AWGN.awgn_llrs(received, variance),
+                 -AWGN.LLR_CLIP, AWGN.LLR_CLIP)
+    hashes = (;
+        noise=AWGN._sha_vector(unit_noise),
+        received=AWGN._sha_vector(received),
+        llr=AWGN._sha_vector(llr),
+    )
+    reference = context.references[(snr_value, frame_value)]
+    hashes.noise == reference.noise || error(
+        "unit-noise hash differs at $snr_value dB frame $frame_value")
+    hashes.received == reference.received || error(
+        "received hash differs at $snr_value dB frame $frame_value")
+    hashes.llr == reference.llr || error(
+        "LLR hash differs at $snr_value dB frame $frame_value")
+    (; variance, llr, hashes, reference)
+end
+
+function launch_contract()
+    environment = "env JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 " *
+                  "OMP_NUM_THREADS=1"
+    prefix = "$environment julia --startup-file=no --project=$JADE_ROOT"
+    Dict(
+        "test" => "set -o pipefail; timeout --signal=TERM " *
+                  "--kill-after=30s 300s $prefix --check-bounds=yes " *
+                  "$TEST_PATH 2>&1 | tee $TEST_LOG_PATH",
+        "preflight" => "timeout --signal=TERM --kill-after=30s 300s " *
+                       "$prefix $RUNNER_PATH preflight $RUN_ROOT/preflight " *
+                       "$TEST_LOG_PATH",
+        "anchor" => "timeout --signal=TERM --kill-after=30s " *
+                    "$(ANCHOR_WALL_SECONDS)s $prefix $RUNNER_PATH anchor " *
+                    "$RUN_ROOT/anchor $RUN_ROOT/preflight",
+        "curve" => "timeout --signal=TERM --kill-after=30s " *
+                   "$(CURVE_WALL_SECONDS)s $prefix $RUNNER_PATH curve " *
+                   "$RUN_ROOT/curve $RUN_ROOT/preflight $RUN_ROOT/anchor",
+    )
+end
+
+function require_source_bound_test_log(path::AbstractString)
+    abspath(path) == TEST_LOG_PATH || error(
+        "preflight requires the registered source-test log path")
+    isfile(path) || error("source-test log is missing")
+    log = read(path, String)
+    occursin(SOURCE_TEST_MARKER, log) || error(
+        "source-test pass marker is missing")
+    tested = Dict(
+        "SOLVER" => SOLVER_PATH,
+        "TEST" => TEST_PATH,
+        "RUNNER" => RUNNER_PATH,
+        "CARD" => CARD_PATH,
+        "PROJECTOR" => PROJECTOR_PATH,
+    )
+    for (label, source_path) in tested
+        binding = "TESTED_$(label)_SHA256=$(file_sha256(source_path))"
+        occursin(binding, log) || error(
+            "source-test log is not bound to the current $label source")
+    end
+    true
+end
+
+function run_preflight(output_path::AbstractString,
+                       test_log_path::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    for path in vcat(required_sources(), REFERENCE_TABLES, [SCHEDULE_PATH])
+        isfile(path) || error("required frozen input is missing: $path")
+    end
+    file_sha256(SCHEDULE_PATH) == EXPECTED_SCHEDULE_SHA256 || error(
+        "frozen schedule file hash differs")
+    file_sha256.(REFERENCE_TABLES) == EXPECTED_REFERENCE_SHA256 || error(
+        "retained reference-table hash differs")
+    require_source_bound_test_log(test_log_path)
+    audit_candidate_source()
+    context = evaluation_context()
+    contracts = launch_contract()
+    contracts_sha256 = hash_values(sort(collect(contracts)))
+    archive_sources(output)
+    manifest = Dict(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "mode" => "preflight",
+        "status" => "passed",
+        "created_utc" => string(now(UTC)),
+        "source_sha256" => source_hashes(),
+        "schedule_path" => SCHEDULE_PATH,
+        "schedule_sha256" => file_sha256(SCHEDULE_PATH),
+        "reference_paths" => REFERENCE_TABLES,
+        "reference_sha256" => file_sha256.(REFERENCE_TABLES),
+        "graph_sha256" => context.graph_hash,
+        "test_log" => abspath(test_log_path),
+        "test_log_sha256" => file_sha256(test_log_path),
+        "launch_commands" => contracts,
+        "launch_contract_sha256" => contracts_sha256,
+        "environment" => Dict(
+            "julia_version" => string(VERSION),
+            "julia_threads" => Threads.nthreads(),
+            "blas_threads" => BLAS.get_num_threads(),
+            "openblas_num_threads" => get(ENV, "OPENBLAS_NUM_THREADS", ""),
+            "omp_num_threads" => get(ENV, "OMP_NUM_THREADS", ""),
+        ),
+        "repository" => Dict(
+            "bp_gd_root" => BP_GD_ROOT,
+            "bp_gd_head" => git_output(BP_GD_ROOT, "rev-parse", "HEAD"),
+            "jade_root" => JADE_ROOT,
+            "jade_head" => git_output(JADE_ROOT, "rev-parse", "HEAD"),
+        ),
+        "inference_firewall" => Dict(
+            "candidate_inputs" => ["Tanner plan", "clipped channel LLR",
+                                   "frozen schedule"],
+            "bp_calls" => 0,
+            "normalized_min_sum_calls" => 0,
+            "transmitted_word_used_by_candidate" => false,
+        ),
+    )
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "mode" => "preflight",
+        "status" => "passed",
+        "manifest_sha256" => file_sha256(manifest_path),
+        "source_sha256" => source_hashes(),
+        "schedule_sha256" => file_sha256(SCHEDULE_PATH),
+        "reference_sha256" => file_sha256.(REFERENCE_TABLES),
+        "graph_sha256" => context.graph_hash,
+        "test_log_sha256" => file_sha256(test_log_path),
+        "launch_contract_sha256" => contracts_sha256,
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+    output
+end
+
+function require_preflight(path::AbstractString)
+    directory = abspath(path)
+    completion_path = joinpath(directory, "completion.toml")
+    manifest_path = joinpath(directory, "manifest.toml")
+    isfile(completion_path) && isfile(manifest_path) || error(
+        "preflight receipt is incomplete: $directory")
+    receipt = TOML.parsefile(completion_path)
+    receipt["experiment_id"] == EXPERIMENT_ID || error(
+        "preflight experiment ID differs")
+    receipt["mode"] == "preflight" && receipt["status"] == "passed" ||
+        error("preflight did not pass")
+    file_sha256(manifest_path) == receipt["manifest_sha256"] || error(
+        "preflight manifest hash differs")
+    source_hashes() == receipt["source_sha256"] || error(
+        "scientific source changed after preflight")
+    file_sha256(SCHEDULE_PATH) == receipt["schedule_sha256"] || error(
+        "schedule changed after preflight")
+    file_sha256.(REFERENCE_TABLES) == receipt["reference_sha256"] || error(
+        "reference tables changed after preflight")
+    receipt, completion_path, manifest_path
+end
+
+function decode_timed(plan, llr, schedule)
+    peak_rss_before_bytes = Int(Sys.maxrss())
+    timed = @timed PC.decode(plan, llr, schedule; updates=UPDATE_CAP)
+    (; result=timed.value, seconds=Float64(timed.time),
+       allocated_bytes=Int(timed.bytes),
+       peak_rss_before_bytes,
+       peak_rss_after_bytes=Int(Sys.maxrss()))
+end
+
+function candidate_commit_record(result::PC.DecodeResult)
+    commit_sha256 = hash_values(
+        result.hard, result.b, result.z, result.lambda,
+        [result.syndrome_weight, result.tie_count, result.fractional_bits],
+        [result.max_local_violation, result.consensus_inf,
+         result.consensus_rms],
+        [result.soft_sha256, result.replicas_sha256,
+         result.multipliers_sha256, result.hard_sha256,
+         result.trace_sha256])
+    Dict{String,Any}(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "syndrome_weight" => result.syndrome_weight,
+        "parity_valid" => result.parity_valid,
+        "tie_count" => result.tie_count,
+        "local_feasible" => result.local_feasible,
+        "max_local_violation" => result.max_local_violation,
+        "consensus_inf" => result.consensus_inf,
+        "consensus_rms" => result.consensus_rms,
+        "fractional_bits" => result.fractional_bits,
+        "max_multiplier" => maximum(abs, result.lambda),
+        "soft_sha256" => result.soft_sha256,
+        "replicas_sha256" => result.replicas_sha256,
+        "multipliers_sha256" => result.multipliers_sha256,
+        "hard_sha256" => result.hard_sha256,
+        "trace_sha256" => result.trace_sha256,
+        "scientific_commit_sha256" => commit_sha256,
+    )
+end
+
+function case_stem(snr::Real, frame::Integer)
+    snr_tag = replace(@sprintf("%.1f", Float64(snr)), "-" => "m", "." => "p")
+    @sprintf("snr_%s_frame_%03d", snr_tag, Int(frame))
+end
+
+function write_candidate_commit(output::AbstractString, snr::Real,
+                                frame::Integer, result::PC.DecodeResult)
+    directory = joinpath(output, "candidate_commits")
+    mkpath(directory)
+    stem = case_stem(snr, frame)
+    hard_path = joinpath(directory, stem * ".hard.bin")
+    open(hard_path, "w") do io
+        write(io, UInt8.(result.hard))
+    end
+    hard_file_sha256 = file_sha256(hard_path)
+    hard_file_sha256 == result.hard_sha256 || error(
+        "durable hard artifact differs from candidate hard estimate")
+    record = candidate_commit_record(result)
+    record["snr_db"] = Float64(snr)
+    record["frame"] = Int(frame)
+    record["hard_artifact"] = abspath(hard_path)
+    record["hard_artifact_sha256"] = hard_file_sha256
+    commit_path = joinpath(directory, stem * ".toml")
+    write_toml(commit_path, record)
+    (;
+        commit_path=abspath(commit_path),
+        commit_file_sha256=file_sha256(commit_path),
+        hard_path=abspath(hard_path),
+        hard_file_sha256,
+    )
+end
+
+function read_candidate_commit(artifact, snr::Real, frame::Integer)
+    file_sha256(artifact.commit_path) == artifact.commit_file_sha256 || error(
+        "candidate commit changed before scoring")
+    file_sha256(artifact.hard_path) == artifact.hard_file_sha256 || error(
+        "candidate hard artifact changed before scoring")
+    record = TOML.parsefile(artifact.commit_path)
+    record["experiment_id"] == EXPERIMENT_ID || error(
+        "candidate commit experiment ID differs")
+    record["snr_db"] == Float64(snr) && record["frame"] == Int(frame) ||
+        error("candidate commit case identity differs")
+    record["hard_artifact"] == artifact.hard_path || error(
+        "candidate commit points to another hard artifact")
+    record["hard_artifact_sha256"] == artifact.hard_file_sha256 || error(
+        "candidate commit hard hash differs")
+    bytes = read(artifact.hard_path)
+    length(bytes) == N || error("candidate hard artifact length differs")
+    all(value -> value == 0x00 || value == 0x01, bytes) || error(
+        "candidate hard artifact is not binary")
+    bytes2hex(sha256(bytes)) == record["hard_sha256"] || error(
+        "candidate hard artifact differs from recorded hard hash")
+    hard = BitVector(bytes .== 0x01)
+    (; record, hard)
+end
+
+function score_candidate_artifact(artifact, context, snr, frame)
+    # Only this function reads the transmitted word, after the candidate files
+    # have been closed and their SHA-256 values fixed.
+    committed = read_candidate_commit(artifact, snr, frame)
+    coded_errors = count(committed.hard .!= context.transmitted)
+    information_errors = count(
+        committed.hard[context.pilot.payload_positions] .!=
+        context.transmitted[context.pilot.payload_positions])
+    exact_word = iszero(coded_errors)
+    (;
+        commit=committed.record,
+        coded_errors,
+        information_errors,
+        frame_error=information_errors > 0,
+        exact_word,
+        wrong_valid_word=committed.record["parity_valid"] && !exact_word,
+    )
+end
+
+function evaluate_case(output, context, snr, frame)
+    input = evaluation_input(context, snr, frame)
+    primary = decode_timed(context.plan, input.llr, context.schedule)
+    replay = decode_timed(context.plan, input.llr, context.schedule)
+    PC.require_replay_equal(primary.result, replay.result)
+    artifact = write_candidate_commit(output, snr, frame, primary.result)
+    score = score_candidate_artifact(artifact, context, snr, frame)
+    commit = score.commit
+    reference = input.reference
+    control_exact = iszero(reference.coded_errors)
+    control_valid = reference.parity_valid && iszero(reference.syndrome_weight)
+    (;
+        snr_db=Float64(snr), ebn0_db=Float64(snr), esn0_db=Float64(snr),
+        frame=Int(frame), receiver=RECEIVER,
+        noise_variance=input.variance,
+        coded_bit_errors=score.coded_errors,
+        information_bit_errors=score.information_errors,
+        frame_error=score.frame_error,
+        parity_valid=commit["parity_valid"],
+        exact_word=score.exact_word,
+        wrong_valid_word=score.wrong_valid_word,
+        syndrome_weight=commit["syndrome_weight"],
+        tie_count=commit["tie_count"],
+        local_feasible=commit["local_feasible"],
+        max_local_violation=commit["max_local_violation"],
+        consensus_inf=commit["consensus_inf"],
+        consensus_rms=commit["consensus_rms"],
+        fractional_bits=commit["fractional_bits"],
+        max_multiplier=commit["max_multiplier"],
+        primary_seconds=primary.seconds,
+        replay_seconds=replay.seconds,
+        primary_allocated_bytes=primary.allocated_bytes,
+        replay_allocated_bytes=replay.allocated_bytes,
+        primary_peak_rss_before_bytes=primary.peak_rss_before_bytes,
+        primary_peak_rss_after_bytes=primary.peak_rss_after_bytes,
+        replay_peak_rss_before_bytes=replay.peak_rss_before_bytes,
+        replay_peak_rss_after_bytes=replay.peak_rss_after_bytes,
+        replay_equal=true,
+        control_exact_word=control_exact,
+        control_parity_valid=control_valid,
+        control_coded_bit_errors=reference.coded_errors,
+        control_information_bit_errors=reference.information_errors,
+        codeword_sha256=context.codeword_sha256,
+        noise_sha256=input.hashes.noise,
+        received_sha256=input.hashes.received,
+        llr_sha256=input.hashes.llr,
+        soft_sha256=commit["soft_sha256"],
+        replicas_sha256=commit["replicas_sha256"],
+        multipliers_sha256=commit["multipliers_sha256"],
+        hard_sha256=commit["hard_sha256"],
+        trace_sha256=commit["trace_sha256"],
+        scientific_commit_sha256=commit["scientific_commit_sha256"],
+        candidate_commit_path=artifact.commit_path,
+        candidate_commit_file_sha256=artifact.commit_file_sha256,
+        candidate_hard_path=artifact.hard_path,
+        candidate_hard_file_sha256=artifact.hard_file_sha256,
+    )
+end
+
+const FRAME_COLUMNS = (
+    :snr_db, :ebn0_db, :esn0_db, :frame, :receiver, :noise_variance,
+    :coded_bit_errors, :information_bit_errors, :frame_error, :parity_valid,
+    :exact_word, :wrong_valid_word, :syndrome_weight, :tie_count,
+    :local_feasible, :max_local_violation, :consensus_inf, :consensus_rms,
+    :fractional_bits, :max_multiplier, :primary_seconds, :replay_seconds,
+    :primary_allocated_bytes, :replay_allocated_bytes, :replay_equal,
+    :primary_peak_rss_before_bytes, :primary_peak_rss_after_bytes,
+    :replay_peak_rss_before_bytes, :replay_peak_rss_after_bytes,
+    :control_exact_word, :control_parity_valid, :control_coded_bit_errors,
+    :control_information_bit_errors, :codeword_sha256, :noise_sha256,
+    :received_sha256, :llr_sha256, :soft_sha256, :replicas_sha256,
+    :multipliers_sha256, :hard_sha256, :trace_sha256,
+    :scientific_commit_sha256, :candidate_commit_path,
+    :candidate_commit_file_sha256, :candidate_hard_path,
+    :candidate_hard_file_sha256,
+)
+
+function parse_frame_row(row)
+    boolean(name) = row[name] == "true" ? true :
+        row[name] == "false" ? false : error("invalid Boolean $name")
+    (;
+        snr_db=parse(Float64, row["snr_db"]),
+        ebn0_db=parse(Float64, row["ebn0_db"]),
+        esn0_db=parse(Float64, row["esn0_db"]),
+        frame=parse(Int, row["frame"]), receiver=row["receiver"],
+        noise_variance=parse(Float64, row["noise_variance"]),
+        coded_bit_errors=parse(Int, row["coded_bit_errors"]),
+        information_bit_errors=parse(Int, row["information_bit_errors"]),
+        frame_error=boolean("frame_error"),
+        parity_valid=boolean("parity_valid"),
+        exact_word=boolean("exact_word"),
+        wrong_valid_word=boolean("wrong_valid_word"),
+        syndrome_weight=parse(Int, row["syndrome_weight"]),
+        tie_count=parse(Int, row["tie_count"]),
+        local_feasible=boolean("local_feasible"),
+        max_local_violation=parse(Float64, row["max_local_violation"]),
+        consensus_inf=parse(Float64, row["consensus_inf"]),
+        consensus_rms=parse(Float64, row["consensus_rms"]),
+        fractional_bits=parse(Int, row["fractional_bits"]),
+        max_multiplier=parse(Float64, row["max_multiplier"]),
+        primary_seconds=parse(Float64, row["primary_seconds"]),
+        replay_seconds=parse(Float64, row["replay_seconds"]),
+        primary_allocated_bytes=parse(Int, row["primary_allocated_bytes"]),
+        replay_allocated_bytes=parse(Int, row["replay_allocated_bytes"]),
+        primary_peak_rss_before_bytes=
+            parse(Int, row["primary_peak_rss_before_bytes"]),
+        primary_peak_rss_after_bytes=
+            parse(Int, row["primary_peak_rss_after_bytes"]),
+        replay_peak_rss_before_bytes=
+            parse(Int, row["replay_peak_rss_before_bytes"]),
+        replay_peak_rss_after_bytes=
+            parse(Int, row["replay_peak_rss_after_bytes"]),
+        replay_equal=boolean("replay_equal"),
+        control_exact_word=boolean("control_exact_word"),
+        control_parity_valid=boolean("control_parity_valid"),
+        control_coded_bit_errors=parse(Int, row["control_coded_bit_errors"]),
+        control_information_bit_errors=
+            parse(Int, row["control_information_bit_errors"]),
+        codeword_sha256=row["codeword_sha256"],
+        noise_sha256=row["noise_sha256"],
+        received_sha256=row["received_sha256"],
+        llr_sha256=row["llr_sha256"],
+        soft_sha256=row["soft_sha256"],
+        replicas_sha256=row["replicas_sha256"],
+        multipliers_sha256=row["multipliers_sha256"],
+        hard_sha256=row["hard_sha256"],
+        trace_sha256=row["trace_sha256"],
+        scientific_commit_sha256=row["scientific_commit_sha256"],
+        candidate_commit_path=row["candidate_commit_path"],
+        candidate_commit_file_sha256=row["candidate_commit_file_sha256"],
+        candidate_hard_path=row["candidate_hard_path"],
+        candidate_hard_file_sha256=row["candidate_hard_file_sha256"],
+    )
+end
+
+function anchor_summary(rows)
+    length(rows) == length(ANCHOR_FRAMES) || error("anchor row count differs")
+    expected = Set((ANCHOR_SNR_DB, frame) for frame in ANCHOR_FRAMES)
+    Set((row.snr_db, row.frame) for row in rows) == expected || error(
+        "anchor population differs")
+    exact_words = count(row -> row.exact_word, rows)
+    valid_words = count(row -> row.parity_valid, rows)
+    wrong_valid_words = count(row -> row.wrong_valid_word, rows)
+    ties = sum(row.tie_count for row in rows)
+    control_exact_words = count(row -> row.control_exact_word, rows)
+    control_valid_words = count(row -> row.control_parity_valid, rows)
+    checks = Dict{String,Bool}(
+        "candidate_exact_at_least_23_of_24" => exact_words >= 23,
+        "candidate_valid_at_least_23_of_24" => valid_words >= 23,
+        "zero_candidate_wrong_valid_words" => iszero(wrong_valid_words),
+        "zero_readout_ties" => iszero(ties),
+        "all_local_replicas_feasible" => all(row.local_feasible for row in rows),
+        "local_violation_at_most_1e_10" =>
+            all(row.max_local_violation <= 1.0e-10 for row in rows),
+        "all_replays_equal" => all(row.replay_equal for row in rows),
+        "retained_control_exact_24_of_24" => control_exact_words == 24,
+        "retained_control_valid_24_of_24" => control_valid_words == 24,
+    )
+    (;
+        passed=all(values(checks)), checks, exact_words, valid_words,
+        wrong_valid_words, ties, control_exact_words, control_valid_words,
+        coded_bit_errors=sum(row.coded_bit_errors for row in rows),
+        information_bit_errors=sum(row.information_bit_errors for row in rows),
+    )
+end
+
+function write_anchor_packet(output, rows, summary, preflight_completion,
+                             preflight_manifest, elapsed)
+    frames_path = write_csv(joinpath(output, "frames.csv"), rows, FRAME_COLUMNS)
+    archive_sources(output)
+    manifest = Dict(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "mode" => "anchor",
+        "status" => summary.passed ? "passed" : "failed",
+        "created_utc" => string(now(UTC)),
+        "source_sha256" => source_hashes(),
+        "prerequisite" => Dict(
+            "preflight_completion" => abspath(preflight_completion),
+            "preflight_completion_sha256" => file_sha256(preflight_completion),
+            "preflight_manifest" => abspath(preflight_manifest),
+            "preflight_manifest_sha256" => file_sha256(preflight_manifest),
+        ),
+        "population" => Dict(
+            "n" => N, "k" => K, "snr_db" => ANCHOR_SNR_DB,
+            "frames" => collect(ANCHOR_FRAMES),
+            "graph_sha256" => EXPECTED_GRAPH_SHA256,
+            "noise_seed_base" => AWGN.NOISE_SEED,
+            "all_input_hashes_matched" => true,
+        ),
+        "gate" => Dict(
+            "passed" => summary.passed,
+            "checks" => summary.checks,
+            "candidate_exact_words" => summary.exact_words,
+            "candidate_parity_valid_words" => summary.valid_words,
+            "candidate_wrong_valid_words" => summary.wrong_valid_words,
+            "candidate_ties" => summary.ties,
+            "candidate_coded_bit_errors" => summary.coded_bit_errors,
+            "candidate_information_bit_errors" =>
+                summary.information_bit_errors,
+            "retained_control_exact_words" => summary.control_exact_words,
+            "retained_control_valid_words" => summary.control_valid_words,
+        ),
+        "telemetry" => Dict(
+            "wall_seconds" => elapsed,
+            "wall_limit_seconds" => ANCHOR_WALL_SECONDS,
+        ),
+    )
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "mode" => "anchor",
+        "status" => summary.passed ? "passed" : "failed",
+        "case_count" => length(rows),
+        "source_sha256" => source_hashes(),
+        "frames_sha256" => file_sha256(frames_path),
+        "manifest_sha256" => file_sha256(manifest_path),
+        "all_input_hashes_matched" => true,
+        "all_replays_equal" => all(row.replay_equal for row in rows),
+        "gate_passed" => summary.passed,
+        "bp_calls" => 0,
+        "normalized_min_sum_calls" => 0,
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+end
+
+function run_anchor(output_path::AbstractString,
+                    preflight_directory::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    _, preflight_completion, preflight_manifest =
+        require_preflight(preflight_directory)
+    context = evaluation_context()
+    rows = NamedTuple[]
+    started = time()
+    deadline = started + ANCHOR_WALL_SECONDS
+    for frame in ANCHOR_FRAMES
+        time() <= deadline || error("anchor wall limit exceeded")
+        row = evaluate_case(output, context, ANCHOR_SNR_DB, frame)
+        push!(rows, row)
+        write_csv(joinpath(output, "progress.csv"), rows, FRAME_COLUMNS)
+        time() <= deadline || error("anchor wall limit exceeded")
+        @printf("anchor 1.5 dB frame %d: exact=%s valid=%s coded_errors=%d\n",
+                frame, row.exact_word, row.parity_valid, row.coded_bit_errors)
+        flush(stdout)
+    end
+    time() <= deadline || error("anchor wall limit exceeded")
+    summary = anchor_summary(rows)
+    write_anchor_packet(output, rows, summary, preflight_completion,
+                        preflight_manifest, time() - started)
+    rm(joinpath(output, "progress.csv"); force=true)
+    summary.passed || error("registered anchor failed; full curve is closed")
+    summary
+end
+
+function require_anchor(path::AbstractString)
+    directory = abspath(path)
+    completion_path = joinpath(directory, "completion.toml")
+    manifest_path = joinpath(directory, "manifest.toml")
+    frames_path = joinpath(directory, "frames.csv")
+    all(isfile, (completion_path, manifest_path, frames_path)) || error(
+        "anchor packet is incomplete")
+    receipt = TOML.parsefile(completion_path)
+    receipt["experiment_id"] == EXPERIMENT_ID || error(
+        "anchor experiment ID differs")
+    receipt["mode"] == "anchor" && receipt["status"] == "passed" &&
+        receipt["gate_passed"] || error("anchor did not pass")
+    file_sha256(manifest_path) == receipt["manifest_sha256"] || error(
+        "anchor manifest hash differs")
+    file_sha256(frames_path) == receipt["frames_sha256"] || error(
+        "anchor frame hash differs")
+    source_hashes() == receipt["source_sha256"] || error(
+        "scientific source changed after anchor")
+    rows = parse_frame_row.(read_simple_csv(frames_path))
+    for row in rows
+        artifact = (;
+            commit_path=row.candidate_commit_path,
+            commit_file_sha256=row.candidate_commit_file_sha256,
+            hard_path=row.candidate_hard_path,
+            hard_file_sha256=row.candidate_hard_file_sha256,
+        )
+        read_candidate_commit(artifact, row.snr_db, row.frame)
+    end
+    anchor_summary(rows).passed || error("recomputed anchor gate failed")
+    rows, receipt, completion_path, manifest_path, frames_path
+end
+
+function aggregate_rows(rows)
+    aggregates = NamedTuple[]
+    for snr in SNR_DB
+        group = [row for row in rows if row.snr_db == snr]
+        length(group) == FRAMES || error("incomplete $snr dB aggregate")
+        coded_errors = sum(row.coded_bit_errors for row in group)
+        information_errors = sum(row.information_bit_errors for row in group)
+        push!(aggregates, (;
+            snr_db=snr, ebn0_db=snr, esn0_db=snr, receiver=RECEIVER,
+            frames=FRAMES, coded_bits=FRAMES * N,
+            coded_bit_errors=coded_errors,
+            coded_ber=coded_errors / (FRAMES * N),
+            information_bits=FRAMES * K,
+            information_bit_errors=information_errors,
+            information_ber=information_errors / (FRAMES * K),
+            frame_errors=count(row -> row.frame_error, group),
+            frame_error_rate=mean(row.frame_error for row in group),
+            parity_valid_frames=count(row -> row.parity_valid, group),
+            exact_words=count(row -> row.exact_word, group),
+            wrong_valid_words=count(row -> row.wrong_valid_word, group),
+            ties=sum(row.tie_count for row in group),
+            mean_syndrome=mean(row.syndrome_weight for row in group),
+            mean_consensus_inf=mean(row.consensus_inf for row in group),
+            mean_primary_seconds=mean(row.primary_seconds for row in group),
+            mean_replay_seconds=mean(row.replay_seconds for row in group),
+            mean_primary_allocated_bytes=
+                mean(row.primary_allocated_bytes for row in group),
+            mean_replay_allocated_bytes=
+                mean(row.replay_allocated_bytes for row in group),
+            max_primary_peak_rss_after_bytes=
+                maximum(row.primary_peak_rss_after_bytes for row in group),
+            max_replay_peak_rss_after_bytes=
+                maximum(row.replay_peak_rss_after_bytes for row in group),
+            replay_equal_frames=count(row -> row.replay_equal, group),
+        ))
+    end
+    aggregates
+end
+
+const AGGREGATE_COLUMNS = (
+    :snr_db, :ebn0_db, :esn0_db, :receiver, :frames, :coded_bits,
+    :coded_bit_errors, :coded_ber, :information_bits,
+    :information_bit_errors, :information_ber, :frame_errors,
+    :frame_error_rate, :parity_valid_frames, :exact_words,
+    :wrong_valid_words, :ties, :mean_syndrome, :mean_consensus_inf,
+    :mean_primary_seconds, :mean_replay_seconds, :replay_equal_frames,
+    :mean_primary_allocated_bytes, :mean_replay_allocated_bytes,
+    :max_primary_peak_rss_after_bytes, :max_replay_peak_rss_after_bytes,
+)
+
+function curve_case_keys()
+    [(snr, frame) for snr in SNR_DB for frame in 1:FRAMES
+     if !(snr == ANCHOR_SNR_DB && frame in ANCHOR_FRAMES)]
+end
+
+function run_curve(output_path::AbstractString,
+                   preflight_directory::AbstractString,
+                   anchor_directory::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    _, preflight_completion, preflight_manifest =
+        require_preflight(preflight_directory)
+    anchor_rows, _, anchor_completion, anchor_manifest, anchor_frames =
+        require_anchor(anchor_directory)
+    context = evaluation_context()
+    rows = NamedTuple[anchor_rows...]
+    started = time()
+    deadline = started + CURVE_WALL_SECONDS
+    last_snr = -Inf
+    for (snr, frame) in curve_case_keys()
+        time() <= deadline || error("curve wall limit exceeded")
+        push!(rows, evaluate_case(output, context, snr, frame))
+        time() <= deadline || error("curve wall limit exceeded")
+        if snr != last_snr
+            last_snr = snr
+            @printf("curve entered %.1f dB\n", snr)
+            flush(stdout)
+        end
+        if frame == FRAMES
+            sort!(rows; by=row -> (row.snr_db, row.frame))
+            write_csv(joinpath(output, "progress.csv"), rows, FRAME_COLUMNS)
+            group = [row for row in rows if row.snr_db == snr]
+            @printf("curve %.1f dB: exact=%d/%d information_errors=%d\n",
+                    snr, count(row -> row.exact_word, group), length(group),
+                    sum(row.information_bit_errors for row in group))
+            flush(stdout)
+        end
+    end
+    time() <= deadline || error("curve wall limit exceeded")
+    sort!(rows; by=row -> (row.snr_db, row.frame))
+    length(rows) == length(SNR_DB) * FRAMES || error("curve case count differs")
+    length(Set((row.snr_db, row.frame) for row in rows)) == length(rows) ||
+        error("curve contains duplicate cases")
+    all(row.replay_equal for row in rows) || error("curve replay differs")
+    frames_path = write_csv(joinpath(output, "frames.csv"), rows, FRAME_COLUMNS)
+    aggregates = aggregate_rows(rows)
+    aggregate_path = write_csv(joinpath(output, "aggregate.csv"), aggregates,
+                               AGGREGATE_COLUMNS)
+    archive_sources(output)
+    manifest = Dict(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "mode" => "curve",
+        "status" => "complete",
+        "created_utc" => string(now(UTC)),
+        "source_sha256" => source_hashes(),
+        "prerequisite" => Dict(
+            "preflight_completion" => abspath(preflight_completion),
+            "preflight_completion_sha256" => file_sha256(preflight_completion),
+            "preflight_manifest" => abspath(preflight_manifest),
+            "preflight_manifest_sha256" => file_sha256(preflight_manifest),
+            "anchor_completion" => abspath(anchor_completion),
+            "anchor_completion_sha256" => file_sha256(anchor_completion),
+            "anchor_manifest" => abspath(anchor_manifest),
+            "anchor_manifest_sha256" => file_sha256(anchor_manifest),
+            "anchor_frames" => abspath(anchor_frames),
+            "anchor_frames_sha256" => file_sha256(anchor_frames),
+        ),
+        "population" => Dict(
+            "n" => N, "k" => K, "snr_db" => SNR_DB,
+            "frames_per_snr" => FRAMES,
+            "graph_sha256" => context.graph_hash,
+            "noise_seed_base" => AWGN.NOISE_SEED,
+            "all_input_hashes_matched" => true,
+            "reused_anchor_rows" => length(anchor_rows),
+            "newly_evaluated_rows" => length(curve_case_keys()),
+        ),
+        "candidate" => Dict(
+            "receiver" => RECEIVER, "updates" => UPDATE_CAP,
+            "objective_alpha" => ALPHA,
+            "bp_calls" => 0, "normalized_min_sum_calls" => 0,
+        ),
+        "telemetry" => Dict(
+            "wall_seconds" => time() - started,
+            "wall_limit_seconds" => CURVE_WALL_SECONDS,
+        ),
+    )
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "experiment_id" => EXPERIMENT_ID,
+        "mode" => "curve", "status" => "complete",
+        "case_count" => length(rows),
+        "aggregate_rows" => length(aggregates),
+        "reused_anchor_rows" => length(anchor_rows),
+        "source_sha256" => source_hashes(),
+        "frames_sha256" => file_sha256(frames_path),
+        "aggregate_sha256" => file_sha256(aggregate_path),
+        "manifest_sha256" => file_sha256(manifest_path),
+        "all_input_hashes_matched" => true,
+        "all_replays_equal" => true,
+        "bp_calls" => 0, "normalized_min_sum_calls" => 0,
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+    rm(joinpath(output, "progress.csv"); force=true)
+    aggregates
+end
+
+function usage()
+    "usage:\n" *
+    "  run_awgn.jl preflight OUTPUT TEST_LOG\n" *
+    "  run_awgn.jl anchor OUTPUT PREFLIGHT_DIR\n" *
+    "  run_awgn.jl curve OUTPUT PREFLIGHT_DIR ANCHOR_DIR"
+end
+
+function main(args=ARGS)
+    isempty(args) && error(usage())
+    mode = args[1]
+    if mode == "preflight"
+        length(args) == 3 || error(usage())
+        run_preflight(args[2], args[3])
+    elseif mode == "anchor"
+        length(args) == 3 || error(usage())
+        run_anchor(args[2], args[3])
+    elseif mode == "curve"
+        length(args) == 4 || error(usage())
+        run_curve(args[2], args[3], args[4])
+    else
+        error(usage())
+    end
+    nothing
+end
+
+end # module
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    RunCheckLocalPredictorCorrectorAWGN.main()
+end

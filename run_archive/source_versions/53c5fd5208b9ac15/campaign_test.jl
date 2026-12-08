@@ -1,0 +1,78 @@
+using Test
+include(joinpath(@__DIR__, "run.jl"))
+using .Red12Campaign
+
+@testset "decoded errors and erased payloads have separate denominators" begin
+    common = (; capture=1, hydrophone=1, snr_db=12.0, receiver="standard",
+                payload_bits=8, transmit_seconds=0.5)
+    records = [
+        (; common..., status="decoded", decoded_bits=8, bit_errors=0,
+           frame_success=true, decode_seconds=0.1),
+        (; common..., status="decoded", decoded_bits=8, bit_errors=3,
+           frame_success=false, decode_seconds=0.2),
+        (; common..., status="decode_error", decoded_bits=0, bit_errors=nothing,
+           frame_success=false, decode_seconds=0.3),
+    ]
+    result = only(Red12Campaign.aggregate(records))
+    @test result.frames == 3 && result.decode_errors == 1
+    @test result.decoded_ber == 3 / 16
+    @test result.ber_lower == 3 / 24 && result.ber_upper == 11 / 24
+    @test result.psr == 1 / 3
+    @test result.payload_goodput_bps == 8 / 1.5
+    @test result.configured_rate_bps == 16
+    @test result.decode_seconds_median == 0.2
+end
+
+@testset "before-encoding pilot evidence follows the real systematic mapping" begin
+    settings = (; modem=Dict("nc" => 512, "np" => 128, "bw" => 0.4, "dc0" => 1, "bpc" => 2,
+        "pilot_ratio" => 0.0, "pilot_placement" => "before_encoding", "inner_pilot_ratio" => 0.2,
+        "ldpc_k" => 40, "ldpc_n" => 80, "ldpc_npc" => 2, "partial_fft_parts" => 4,
+        "partial_fft_nbands" => 1, "compatibility_profile" => "juna"), config=Dict(), fc=25000.0, fs=9600.0)
+    methods = Red12Campaign.receivers(settings)
+    @test all(m.code === methods[1].code for m in methods)
+    @test all(m.pilot_placement === :before_encoding for m in methods)
+    audits = Red12Campaign.pilot_evidence.(methods)
+    @test all(audit == first(audits) for audit in audits)
+    audit = first(audits)
+    @test audit.known_input_bits == 8 && audit.known_coded_bits == 8
+    @test audit.known_coded_symbols == 4 && audit.partial_known_coded_symbols == 0
+    @test audit.outer_comb_symbols == 0 && audit.filler_symbols == 0
+    @test audit.payload_bits_per_block == 32
+    @test audit.input_pilot_fraction == 0.2 && audit.coded_pilot_fraction == 0.1
+    @test audit.known_message_positions == collect(1:8)
+    @test sort(audit.bit_indices) == collect(1:80)
+    @test audit.known_codeword_indices == methods[1].code.invperm[41:48]
+    @test audit.null_carriers == 512 - 40
+    code = Red12Campaign.code_evidence(methods[1])
+    @test code.parity_shape == [40, 80] && code.generator_shape == [40, 40]
+    @test code.graph_edges == sum(methods[1].code.H)
+    @test sum(values(code.variable_degree_histogram)) == 80
+    @test sum(values(code.check_degree_histogram)) == 40
+    @test code.systematic_permutation[code.inverse_systematic_permutation] == collect(1:80)
+    changed = merge(settings, (; config=Dict("receivers" => Dict("receiver4" => Dict("ldpc_seed" => 25)))))
+    # Native :auto uses a geometry-derived seed, so select an explicit helper method
+    # to make the changed seed a real construction identity change.
+    changed.modem["ldpc_method"] = "evenboth"
+    @test_throws ErrorException Red12Campaign.receivers(changed)
+end
+
+@testset "sample-rate conversion preserves duration and an interior tone" begin
+    fs = 9600.0
+    x = cispi.(2 .* 300 .* (0:2047) ./ fs)
+    y = Red12Campaign.channel_input(x, 19200.0, fs)
+    z = Red12Campaign.modem_output(y, 19200.0, fs)
+    @test length(y) == 2length(x)
+    @test length(z) == length(x)
+    @test maximum(abs, z[200:end-200] .- x[200:end-200]) < 0.003
+    @test Red12Campaign.channel_input(x, fs, fs) == x
+end
+
+@testset "distinct packet positions remain inside measured support" begin
+    capture = Red12Campaign.ReplayLane.ReplayCapture(
+        ones(ComplexF64, 2, 120), zeros(2400), 20, 100, 20, 1, "schedule")
+    schedule = Red12Campaign.snapshots(capture, 10, 32)
+    @test length(unique(schedule.starts)) == 32
+    @test all(s.tap_snapshot_stop <= s.tap_snapshot_limit for s in schedule.support)
+    @test !schedule.overlapping_windows
+    @test_throws ArgumentError Red12Campaign.snapshots(capture, 2398, 32)
+end

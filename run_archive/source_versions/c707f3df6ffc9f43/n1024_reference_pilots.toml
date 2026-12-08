@@ -1,0 +1,43 @@
+# gabiel-ThinkPad-L440: item 2, reference pilot/coding layout.
+# Run on Julia 1.12.6; graph identity also depends on the Julia RNG version.
+# Five symbols, one global LDPC(8880,2220), 278 periodic inner bits,
+# 1926 user bits plus CRC16. Native outer spacing 8 gives 128 pilots,
+# 888 coded QPSK tones and 7 fixed filler tones per symbol (1023 active).
+# CP512/no preamble are retained; five blocks + 1920 zeros = one second.
+[campaign]
+configuration_status = "experiment"
+noise = "awgn"
+frames = 47
+snr_db = [0, 5, 10, 15, 20, 25, 30]
+modem_fs = 9600.0
+modem_fc = 25000.0
+payload_bits = 1926
+seed = 4
+timing = "known_frame_start"
+
+[modem]
+nc = 1024
+np = 512
+bw = 0.4
+dc0 = 1
+bpc = 2
+pilot_placement = "outer_comb"
+pilot_ratio = 0.125
+inner_pilot_ratio = 0.125
+ldpc_scope = "frame"
+frame_duration_s = 1.0
+frame_ofdm_symbols = 5
+frame_crc_bits = 16
+ldpc_k = 2220
+ldpc_n = 8880
+ldpc_npc = 14
+ldpc_method = "frame_sparse"
+ldpc_seed = 169616412
+# The reference sparse builder records this flag but does not remove cycles.
+ldpc_no4cycle = true
+bp_iterations = 8
+partial_fft_parts = 4
+partial_fft_nbands = 6
+sync = false
+sync_profile = "rpchan"
+compatibility_profile = "juna"

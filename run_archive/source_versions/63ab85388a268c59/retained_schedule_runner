@@ -1,0 +1,1246 @@
+#!/usr/bin/env julia
+
+module RunTrainedParityADMMAWGN
+
+const REPOSITORY_ROOT = realpath(joinpath(@__DIR__, "..", ".."))
+pushfirst!(LOAD_PATH, REPOSITORY_ROOT)
+
+using Dates
+using JadeJcade
+using LinearAlgebra
+using Printf
+using Random
+using SHA
+using Statistics
+using TOML
+
+include(joinpath(@__DIR__, "trained_parity_admm.jl"))
+include(joinpath(@__DIR__, "run_three_receivers.jl"))
+using .TrainedParityADMM
+using .AWGNThreeReceivers
+
+const TPA = TrainedParityADMM
+const AWGN = AWGNThreeReceivers
+const CORE = JadeJcade.ReceiverCore
+
+const ATTEMPT_ID = "R3-TRAINED-PARITY-ADMM-AWGN-001"
+const RECEIVER = "trained_parity_admm"
+const CONTROL_RECEIVER = "untrained_parity_admm_same_forward"
+const CARD_PATH = joinpath(@__DIR__, "R3-TRAINED-PARITY-ADMM-AWGN-001.md")
+const CORE_PATH = joinpath(@__DIR__, "trained_parity_admm.jl")
+const CORE_TEST_PATH = joinpath(@__DIR__, "test_trained_parity_admm.jl")
+const RUNNER_PATH = @__FILE__
+const PROTOCOL_TEST_PATH = joinpath(@__DIR__, "test_trained_parity_admm_protocol.jl")
+const GENERATOR_PATH = joinpath(@__DIR__, "run_three_receivers.jl")
+
+const GRAPH_SEED = 169_616_412
+const TRAINING_SEED = 2_026_101_301
+const VALIDATION_SEED = 2_026_101_302
+const TRAIN_N = 204
+const TRAIN_K = 102
+const TRAIN_SNR_DB = 1.5
+const DEPTH = 100
+const UPDATES_PER_DEPTH = 10
+const BATCH_SIZE = 8
+const LEARNING_RATE = 0.005
+const VALIDATION_FRAMES = 64
+const ALPHA = 0.8
+const TRAIN_WALL_SECONDS = 45 * 60
+const ANCHOR_WALL_SECONDS = 15 * 60
+const CURVE_WALL_SECONDS = 60 * 60
+
+const EVAL_N = 10_200
+const EVAL_K = 5_100
+const EVAL_FRAMES = 200
+const SNR_DB = collect(0.0:0.5:6.0)
+const ANCHOR_SNR_DB = 1.5
+const ANCHOR_FRAMES = 1:24
+const EXPECTED_GRAPH_SHA256 =
+    "94d94376995c6eb9e21a5859dde6354d7233f61634b5dbdc91fd70653f5f6e2d"
+const REFERENCE_TABLES = String[
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/" *
+        "awgn-jade-coral-r050-ebn0-0to2-step0p5-20261012/frames.csv",
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/" *
+        "awgn-jade-coral-r050-ebn0-2p5to10-step0p5-20261013/frames.csv",
+]
+
+const FRAME_COLUMNS = (
+    :snr_db, :ebn0_db, :esn0_db, :frame, :receiver, :role, :noise_variance,
+    :coded_bit_errors, :information_bit_errors, :frame_error,
+    :parity_valid, :exact_word, :wrong_valid_word, :syndrome_weight,
+    :primary_seconds, :replay_seconds, :primary_allocated_bytes,
+    :replay_allocated_bytes, :replay_equal, :codeword_sha256,
+    :noise_sha256, :received_sha256, :llr_sha256, :soft_sha256,
+    :replicas_sha256, :multipliers_sha256, :hard_sha256, :trace_sha256,
+)
+
+const AGGREGATE_COLUMNS = (
+    :snr_db, :ebn0_db, :esn0_db, :receiver, :frames,
+    :coded_bits, :coded_bit_errors, :coded_ber,
+    :information_bits, :information_bit_errors, :information_ber,
+    :frame_errors, :frame_error_rate, :parity_valid_frames,
+    :parity_valid_rate, :exact_words, :wrong_valid_words,
+    :mean_syndrome, :mean_seconds, :median_seconds, :mean_replay_seconds,
+    :replay_equal_frames,
+)
+
+export aggregate_rows, assert_anchor_gate, assert_curve_authorized,
+       audit_decoder_source, curve_case_keys, load_reference_hashes,
+       main, require_scientific_replay_equal, run_anchor, run_curve,
+       run_preflight, run_training, scientific_digest
+
+file_sha256(path) = open(io -> bytes2hex(sha256(io)), path)
+
+function git_output(args...)
+    try
+        strip(read(`git -C $REPOSITORY_ROOT $args`, String))
+    catch
+        "unavailable"
+    end
+end
+
+function require_empty_output(path::AbstractString)
+    output = abspath(path)
+    ispath(output) && !isempty(readdir(output)) &&
+        throw(ArgumentError("output directory must be absent or empty: $output"))
+    mkpath(output)
+    output
+end
+
+function require_single_thread()
+    Threads.nthreads() == 1 || error("registered run requires one Julia thread")
+    BLAS.set_num_threads(1)
+    BLAS.get_num_threads() == 1 || error("could not set BLAS to one thread")
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+        value = get(ENV, name, "1")
+        value == "1" || error("$name must equal 1, got $value")
+    end
+    true
+end
+
+function required_sources()
+    [CARD_PATH, CORE_PATH, CORE_TEST_PATH, RUNNER_PATH, PROTOCOL_TEST_PATH,
+     GENERATOR_PATH]
+end
+
+"""Reject direct calls to a BP or min-sum decoder in candidate source."""
+function audit_decoder_source(paths::AbstractVector{<:AbstractString}=String[CORE_PATH])
+    forbidden = Pair{String,Regex}[
+        "BP decoder call" => r"\b_bp_decode\s*\(",
+        "normalized-min-sum call" => r"\bnormalized_?min_?sum\w*\s*\(",
+        "min-sum call" => r"\bmin_?sum\w*\s*\(",
+    ]
+    for path in paths
+        isfile(path) || error("required source is missing: $path")
+        source = read(path, String)
+        for (label, pattern) in forbidden
+            occursin(pattern, source) && error("$label found in $path")
+        end
+    end
+    true
+end
+
+function source_hashes()
+    Dict(basename(path) => file_sha256(path) for path in required_sources())
+end
+
+function archive_sources(output)
+    destination = joinpath(output, "source")
+    mkpath(destination)
+    for path in required_sources()
+        isfile(path) || error("required source is missing: $path")
+        cp(path, joinpath(destination, basename(path)); force=false)
+    end
+    destination
+end
+
+function write_toml(path, value)
+    open(path, "w") do io
+        TOML.print(io, value; sorted=true)
+    end
+    path
+end
+
+function csv_value(value)
+    value isa AbstractFloat && return @sprintf("%.17g", value)
+    value isa Bool && return value ? "true" : "false"
+    string(value)
+end
+
+function write_csv(path, rows, columns=propertynames(first(rows)))
+    isempty(rows) && throw(ArgumentError("cannot write an empty CSV"))
+    open(path, "w") do io
+        println(io, join(string.(columns), ','))
+        for row in rows
+            println(io, join((csv_value(getproperty(row, column))
+                              for column in columns), ','))
+        end
+    end
+    path
+end
+
+function read_simple_csv(path::AbstractString)
+    lines = readlines(path)
+    isempty(lines) && error("empty CSV: $path")
+    header = split(first(lines), ',')
+    rows = Dict{String,String}[]
+    for (offset, line) in enumerate(lines[2:end])
+        isempty(line) && continue
+        fields = split(line, ','; keepempty=true)
+        length(fields) == length(header) ||
+            error("CSV quoting changed at $path:$(offset + 1)")
+        push!(rows, Dict(header[index] => fields[index]
+                         for index in eachindex(header)))
+    end
+    rows
+end
+
+function load_reference_hashes(paths=REFERENCE_TABLES;
+                               snr_values=SNR_DB, frames=EVAL_FRAMES)
+    references = Dict{Tuple{Float64,Int},NamedTuple}()
+    for path in paths
+        isfile(path) || error("missing retained reference table: $path")
+        for row in read_simple_csv(path)
+            get(row, "receiver", "") == "ofdm_fec_bp" || continue
+            snr = parse(Float64, row["snr_db"])
+            snr in snr_values || continue
+            frame = parse(Int, row["frame"])
+            1 <= frame <= frames || continue
+            key = (snr, frame)
+            haskey(references, key) && error("duplicate retained reference $key")
+            references[key] = (;
+                noise=row["noise_sha256"],
+                received=row["received_sha256"],
+                llr=row["llr_sha256"],
+            )
+        end
+    end
+    expected = length(snr_values) * frames
+    length(references) == expected || error(
+        "retained reference population has $(length(references)); expected $expected")
+    references
+end
+
+function hash_values(values...)
+    io = IOBuffer()
+    for valueset in values
+        if valueset isa AbstractArray{Bool}
+            write(io, UInt8.(vec(valueset)))
+        elseif valueset isa AbstractArray
+            array = collect(vec(valueset))
+            write(io, reinterpret(UInt8, array))
+        else
+            print(io, repr(valueset), '\n')
+        end
+    end
+    bytes2hex(sha256(take!(io)))
+end
+
+function scientific_digest(result)
+    hash_values(result.soft, result.z, result.multipliers, result.hard,
+                [result.syndrome_weight], result.schedule.rho,
+                result.schedule.gamma, [result.schedule.tau])
+end
+
+function require_scientific_replay_equal(primary, replay; label="case")
+    fields = (:syndrome_weight, :parity_valid, :soft_sha256,
+              :replicas_sha256, :multipliers_sha256, :hard_sha256,
+              :trace_sha256)
+    for field in fields
+        getproperty(primary, field) == getproperty(replay, field) ||
+            error("deterministic replay differs for $field at $label")
+    end
+    primary.hard == replay.hard ||
+        error("deterministic replay hard word differs at $label")
+    true
+end
+
+function raw_copy(raw)
+    TPA.raw_schedule(copy(raw.raw_rho), copy(raw.raw_gamma), raw.raw_tau)
+end
+
+function raw_slice(raw, depth)
+    TPA.raw_schedule(copy(raw.raw_rho[1:depth]),
+                     copy(raw.raw_gamma[1:depth]), raw.raw_tau)
+end
+
+function raw_replace(raw; raw_rho=raw.raw_rho,
+                     raw_gamma=raw.raw_gamma, raw_tau=raw.raw_tau)
+    TPA.raw_schedule(copy(raw_rho), copy(raw_gamma), raw_tau)
+end
+
+function schedule_dictionary(raw)
+    schedule = TPA.materialize_schedule(raw; alpha=ALPHA)
+    Dict{String,Any}(
+        "schema_version" => 1,
+        "attempt_id" => ATTEMPT_ID,
+        "alpha" => ALPHA,
+        "depth" => length(raw.raw_rho),
+        "raw_rho" => raw.raw_rho,
+        "raw_gamma" => raw.raw_gamma,
+        "raw_tau" => raw.raw_tau,
+        "rho" => schedule.rho,
+        "gamma" => schedule.gamma,
+        "tau" => schedule.tau,
+    )
+end
+
+function schedule_digest(raw)
+    data = schedule_dictionary(raw)
+    hash_values(data["raw_rho"], data["raw_gamma"], [data["raw_tau"]],
+                data["rho"], data["gamma"], [data["tau"]])
+end
+
+function save_schedule(path, raw)
+    write_toml(path, schedule_dictionary(raw))
+end
+
+function load_schedule(path)
+    data = TOML.parsefile(path)
+    data["schema_version"] == 1 || error("unsupported schedule schema")
+    data["attempt_id"] == ATTEMPT_ID || error("schedule attempt ID differs")
+    data["depth"] == DEPTH || error("frozen schedule depth differs")
+    data["alpha"] == ALPHA || error("frozen objective alpha differs")
+    raw = TPA.raw_schedule(Float64.(data["raw_rho"]),
+                           Float64.(data["raw_gamma"]),
+                           Float64(data["raw_tau"]))
+    schedule = TPA.materialize_schedule(raw; alpha=ALPHA)
+    schedule.rho == Float64.(data["rho"]) || error("stored rho differs")
+    schedule.gamma == Float64.(data["gamma"]) || error("stored gamma differs")
+    schedule.tau == Float64(data["tau"]) || error("stored tau differs")
+    raw
+end
+
+function code_and_plan(n, k)
+    modem, code = AWGN._modem_and_code(
+        ; n, k, variable_degree=3, coded_pilot_fraction=0.0)
+    plan = TPA.prepare_plan(code.check_vars, code.n)
+    modem, code, plan
+end
+
+function random_training_example(rng, code)
+    message = BitVector(rand(rng, Bool, code.k))
+    word = CORE._encode(code, message)
+    symbols = AWGN.qpsk_symbols(1.0 .- 2.0 .* Float64.(word))
+    variance = AWGN.noise_variance_from_esn0(TRAIN_SNR_DB)
+    noise = complex.(randn(rng, length(symbols)),
+                     randn(rng, length(symbols))) ./ sqrt(2.0)
+    received = symbols .+ sqrt(variance) .* noise
+    llr = clamp.(AWGN.awgn_llrs(received, variance),
+                 -AWGN.LLR_CLIP, AWGN.LLR_CLIP)
+    (; llr, target=Float64.(word), word)
+end
+
+function fixed_validation_examples(code)
+    rng = MersenneTwister(VALIDATION_SEED)
+    [random_training_example(rng, code) for _ in 1:VALIDATION_FRAMES]
+end
+
+function mean_validation_loss(plan, examples, raw)
+    total = 0.0
+    for example in examples
+        result = TPA.forward(plan, example.llr, raw; alpha=ALPHA)
+        total += sum(abs2, result.soft .- example.target) / length(example.target)
+    end
+    total / length(examples)
+end
+
+function adam_vector!(parameter, first_moment, second_moment, gradient,
+                      ages, active, rate)
+    beta1, beta2, epsilon = 0.9, 0.999, 1.0e-8
+    @inbounds for index in 1:active
+        ages[index] += 1
+        first_moment[index] = beta1 * first_moment[index] +
+            (1 - beta1) * gradient[index]
+        second_moment[index] = beta2 * second_moment[index] +
+            (1 - beta2) * gradient[index]^2
+        first_hat = first_moment[index] / (1 - beta1^ages[index])
+        second_hat = second_moment[index] / (1 - beta2^ages[index])
+        parameter[index] -= rate * first_hat / (sqrt(second_hat) + epsilon)
+    end
+end
+
+function adam_scalar(parameter, first_moment, second_moment, gradient,
+                     age, rate)
+    beta1, beta2, epsilon = 0.9, 0.999, 1.0e-8
+    age += 1
+    first_moment = beta1 * first_moment + (1 - beta1) * gradient
+    second_moment = beta2 * second_moment + (1 - beta2) * gradient^2
+    first_hat = first_moment / (1 - beta1^age)
+    second_hat = second_moment / (1 - beta2^age)
+    parameter -= rate * first_hat / (sqrt(second_hat) + epsilon)
+    parameter, first_moment, second_moment, age
+end
+
+function train_once(plan, code, validation; deadline=Inf)
+    rng = MersenneTwister(TRAINING_SEED)
+    raw = TPA.initial_raw_schedule(DEPTH; rho=3.0, gamma=1.0,
+                                   tau=1.0, alpha=ALPHA)
+    initial_raw = raw_copy(raw)
+    initial_loss = mean_validation_loss(plan, validation, raw)
+    best_loss = initial_loss
+    best_raw = raw_copy(raw)
+    best_depth = 0
+    best_update = 0
+    validation_history = NamedTuple[(;
+        depth=0, normalized_soft_loss=initial_loss,
+        lowest_so_far=true, schedule_scientific_sha256=schedule_digest(raw))]
+
+    rho_m = zeros(DEPTH); rho_v = zeros(DEPTH); rho_age = zeros(Int, DEPTH)
+    gamma_m = zeros(DEPTH); gamma_v = zeros(DEPTH); gamma_age = zeros(Int, DEPTH)
+    tau_m = 0.0; tau_v = 0.0; tau_age = 0
+    history = NamedTuple[]
+
+    for depth in 1:DEPTH
+        for update in 1:UPDATES_PER_DEPTH
+            time() <= deadline || error("training wall limit exceeded")
+            batch_loss = 0.0
+            rho_gradient = zeros(depth)
+            gamma_gradient = zeros(depth)
+            tau_gradient = 0.0
+            active_raw = raw_slice(raw, depth)
+            for _ in 1:BATCH_SIZE
+                example = random_training_example(rng, code)
+                gradient = TPA.terminal_loss_gradient(
+                    plan, example.llr, example.target, active_raw; alpha=ALPHA)
+                batch_loss += gradient.loss
+                rho_gradient .+= gradient.raw_rho
+                gamma_gradient .+= gradient.raw_gamma
+                tau_gradient += gradient.raw_tau
+            end
+            scale = inv(Float64(BATCH_SIZE))
+            rho_gradient .*= scale
+            gamma_gradient .*= scale
+            tau_gradient *= scale
+            batch_loss *= scale
+            all(isfinite, rho_gradient) && all(isfinite, gamma_gradient) &&
+                isfinite(tau_gradient) && isfinite(batch_loss) ||
+                error("training produced a non-finite loss or gradient")
+
+            rho = copy(raw.raw_rho)
+            gamma = copy(raw.raw_gamma)
+            tau = raw.raw_tau
+            adam_vector!(rho, rho_m, rho_v, rho_gradient, rho_age,
+                         depth, LEARNING_RATE)
+            adam_vector!(gamma, gamma_m, gamma_v, gamma_gradient, gamma_age,
+                         depth, LEARNING_RATE)
+            tau, tau_m, tau_v, tau_age = adam_scalar(
+                tau, tau_m, tau_v, tau_gradient, tau_age, LEARNING_RATE)
+            raw = TPA.raw_schedule(rho, gamma, tau)
+            materialized = TPA.materialize_schedule(raw; alpha=ALPHA)
+            push!(history, (;
+                depth, update, normalized_batch_loss=batch_loss,
+                raw_rho=raw.raw_rho[depth], raw_gamma=raw.raw_gamma[depth],
+                raw_tau=raw.raw_tau, rho=materialized.rho[depth],
+                gamma=materialized.gamma[depth], tau=materialized.tau,
+                rho_gradient_norm=norm(rho_gradient),
+                gamma_gradient_norm=norm(gamma_gradient),
+                tau_gradient,
+            ))
+        end
+        validation_loss = mean_validation_loss(plan, validation, raw)
+        if validation_loss < best_loss
+            best_loss = validation_loss
+            best_raw = raw_copy(raw)
+            best_depth = depth
+            best_update = UPDATES_PER_DEPTH
+        end
+        push!(validation_history, (;
+            depth, normalized_soft_loss=validation_loss,
+            lowest_so_far=validation_loss == best_loss,
+            schedule_scientific_sha256=schedule_digest(raw)))
+        if depth == 1 || depth == DEPTH || iszero(depth % 10)
+            @printf("depth=%d/%d validation_loss=%.9g best=%.9g\n",
+                    depth, DEPTH, validation_loss, best_loss)
+            flush(stdout)
+        end
+    end
+    (; initial_raw, initial_loss, best_raw, best_loss, best_depth, best_update,
+       history, validation_history)
+end
+
+function training_scientific_digest(result)
+    io = IOBuffer()
+    print(io, schedule_digest(result.best_raw), '\n',
+          repr(result.initial_loss), '\n', repr(result.best_loss), '\n',
+          result.best_depth, '\n', result.best_update, '\n')
+    for row in result.history
+        for field in propertynames(row)
+            print(io, field, '=', repr(getproperty(row, field)), ';')
+        end
+        print(io, '\n')
+    end
+    for row in result.validation_history
+        for field in propertynames(row)
+            print(io, field, '=', repr(getproperty(row, field)), ';')
+        end
+        print(io, '\n')
+    end
+    bytes2hex(sha256(take!(io)))
+end
+
+function parameter_change(initial_raw, trained_raw)
+    initial = TPA.materialize_schedule(initial_raw; alpha=ALPHA)
+    trained = TPA.materialize_schedule(trained_raw; alpha=ALPHA)
+    maximum(vcat(abs.(initial.rho .- trained.rho),
+                 abs.(initial.gamma .- trained.gamma),
+                 [abs(initial.tau - trained.tau)]))
+end
+
+function common_manifest(mode, output)
+    Dict{String,Any}(
+        "schema_version" => 1,
+        "attempt_id" => ATTEMPT_ID,
+        "mode" => mode,
+        "created_utc" => string(now(UTC)),
+        "status" => "complete",
+        "repository" => Dict(
+            "root" => REPOSITORY_ROOT,
+            "head" => git_output("rev-parse", "HEAD"),
+            "branch" => git_output("branch", "--show-current"),
+            "source_sha256" => source_hashes(),
+        ),
+        "environment" => Dict(
+            "julia_version" => string(VERSION),
+            "julia_threads" => Threads.nthreads(),
+            "blas_threads" => BLAS.get_num_threads(),
+            "omp_threads" => parse(Int, get(ENV, "OMP_NUM_THREADS", "1")),
+            "cpu" => Sys.CPU_NAME,
+        ),
+        "output" => output,
+        "decoder_boundary" => Dict(
+            "bp_calls" => 0,
+            "normalized_min_sum_calls" => 0,
+            "transmitted_word_read_by_inference" => false,
+        ),
+    )
+end
+
+function verify_source_receipt(receipt)
+    saved = receipt["source_sha256"]
+    current = source_hashes()
+    saved == current || error("source hashes differ from prerequisite receipt")
+    true
+end
+
+relative_error(a, b) = abs(a - b) / max(1.0, abs(a), abs(b))
+
+function preflight_finite_differences(; epsilon=1.0e-6)
+    checks = [collect(1:6), collect(1:6), collect(1:6)]
+    plan = TPA.prepare_plan(checks, 6)
+    llr = [0.31, -0.77, 1.13, -0.42, 0.58, -1.07]
+    target = [0.0, 1.0, 0.0, 1.0, 0.0, 1.0]
+    raw = TPA.initial_raw_schedule(3; rho=3.0, gamma=1.0,
+                                   tau=1.0, alpha=ALPHA)
+    projection_input = [0.90, 0.10, 0.12, 0.08, 0.11, 0.09]
+    projection_adjoint = [0.31, -0.43, 0.57, -0.29, 0.17, 0.23]
+    projection_direction = normalize([-0.2, 0.3, 0.5, -0.7, 0.4, 0.1])
+    projection_input_adjoint = zeros(6)
+    TPA.projection_vjp!(projection_input_adjoint, projection_input,
+                        projection_adjoint)
+    projection_plus = zeros(6)
+    projection_minus = zeros(6)
+    TPA.project_even!(projection_plus,
+                      projection_input .+ epsilon .* projection_direction)
+    TPA.project_even!(projection_minus,
+                      projection_input .- epsilon .* projection_direction)
+    projection_numeric = dot(
+        projection_adjoint,
+        (projection_plus .- projection_minus) ./ (2epsilon))
+    projection_analytic = dot(projection_input_adjoint, projection_direction)
+    projection_relative_error = relative_error(
+        projection_analytic, projection_numeric)
+    analytic = TPA.terminal_loss_gradient(plan, llr, target, raw; alpha=ALPHA)
+    all(isfinite, analytic.raw_rho) && all(isfinite, analytic.raw_gamma) &&
+        isfinite(analytic.raw_tau) && all(isfinite, analytic.llr) ||
+        error("non-finite backward derivative in preflight")
+    loss(test_llr, test_raw) = begin
+        result = TPA.forward(plan, test_llr, test_raw; alpha=ALPHA)
+        sum(abs2, result.soft .- target) / length(target)
+    end
+    rows = NamedTuple[]
+    push!(rows, (; parameter="projection_vjp_directional",
+                 analytic=projection_analytic, numeric=projection_numeric,
+                 relative_error=projection_relative_error))
+    for index in eachindex(raw.raw_rho)
+        plus = copy(raw.raw_rho); plus[index] += epsilon
+        minus = copy(raw.raw_rho); minus[index] -= epsilon
+        numeric = (loss(llr, raw_replace(raw; raw_rho=plus)) -
+                   loss(llr, raw_replace(raw; raw_rho=minus))) / (2epsilon)
+        value = analytic.raw_rho[index]
+        push!(rows, (; parameter="raw_rho[$index]", analytic=value,
+                     numeric, relative_error=relative_error(value, numeric)))
+    end
+    for index in eachindex(raw.raw_gamma)
+        plus = copy(raw.raw_gamma); plus[index] += epsilon
+        minus = copy(raw.raw_gamma); minus[index] -= epsilon
+        numeric = (loss(llr, raw_replace(raw; raw_gamma=plus)) -
+                   loss(llr, raw_replace(raw; raw_gamma=minus))) / (2epsilon)
+        value = analytic.raw_gamma[index]
+        push!(rows, (; parameter="raw_gamma[$index]", analytic=value,
+                     numeric, relative_error=relative_error(value, numeric)))
+    end
+    numeric_tau = (loss(llr, raw_replace(raw; raw_tau=raw.raw_tau + epsilon)) -
+                   loss(llr, raw_replace(raw; raw_tau=raw.raw_tau - epsilon))) /
+                  (2epsilon)
+    push!(rows, (; parameter="raw_tau", analytic=analytic.raw_tau,
+                 numeric=numeric_tau,
+                 relative_error=relative_error(analytic.raw_tau, numeric_tau)))
+    for index in eachindex(llr)
+        plus = copy(llr); plus[index] += epsilon
+        minus = copy(llr); minus[index] -= epsilon
+        numeric = (loss(plus, raw) - loss(minus, raw)) / (2epsilon)
+        value = analytic.llr[index]
+        push!(rows, (; parameter="llr[$index]", analytic=value,
+                     numeric, relative_error=relative_error(value, numeric)))
+    end
+
+    # This supplied-state check independently verifies the closed-form b update.
+    supplied_z = fill(0.25, 18)
+    supplied_multipliers = zeros(18)
+    step = TPA.forward_step(plan, llr, supplied_z, supplied_multipliers,
+                            3.0, 1.0; alpha=ALPHA)
+    step_soft = hasproperty(step, :soft) ? step.soft : step.b
+    expected_soft = clamp.((3.0 .* (3 * 0.25) .- llr .- ALPHA) ./
+                           (3.0 * 3.0 .- 2ALPHA), 0.0, 1.0)
+    forward_error = maximum(abs.(step_soft .- expected_soft))
+    all(isfinite, step.z) && all(isfinite, step.multipliers) ||
+        error("non-finite primal/dual state in preflight")
+    all(TPA.parity_polytope_contains(@view(step.z[6check-5:6check]))
+        for check in 1:3) ||
+        error("projected check state is outside the parity polytope")
+
+    maximum(row.relative_error for row in rows) <= 1.0e-5 ||
+        error("complete backward finite-difference gate failed")
+    maximum(abs, vcat(analytic.raw_rho, analytic.raw_gamma,
+                      [analytic.raw_tau])) > 0.0 ||
+        error("all schedule derivatives are zero")
+    forward_error <= 1.0e-12 || error("supplied-state forward update differs")
+    (; rows, maximum_relative_error=maximum(row.relative_error for row in rows),
+       forward_error, projection_inside=true,
+       nonzero_schedule_gradient=true)
+end
+
+function run_preflight(output_path::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    realpath(dirname(dirname(pathof(JadeJcade)))) == REPOSITORY_ROOT ||
+        error("loaded JadeJcade from a different checkout")
+    audit_decoder_source()
+    all(isfile, required_sources()) || error("a registered source is missing")
+    started = time()
+    result = preflight_finite_differences()
+    write_csv(joinpath(output, "finite_difference.csv"), result.rows)
+    archive_sources(output)
+    manifest = common_manifest("preflight", output)
+    manifest["gates"] = Dict(
+        "mathematical_implementation" => true,
+        "backward_finite_difference" => true,
+        "maximum_relative_error" => result.maximum_relative_error,
+        "relative_error_limit" => 1.0e-5,
+        "supplied_state_forward_error" => result.forward_error,
+        "exact_parity_projection" => result.projection_inside,
+        "finite_primal_dual_state" => true,
+        "nonzero_schedule_gradient" => result.nonzero_schedule_gradient,
+    )
+    manifest["telemetry"] = Dict("wall_seconds" => time() - started)
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "attempt_id" => ATTEMPT_ID,
+        "mode" => "preflight",
+        "status" => "passed",
+        "source_sha256" => source_hashes(),
+        "finite_difference_sha256" =>
+            file_sha256(joinpath(output, "finite_difference.csv")),
+        "manifest_sha256" => file_sha256(manifest_path),
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+    result
+end
+
+function require_prerequisite(directory, mode; status="passed")
+    path = joinpath(abspath(directory), "completion.toml")
+    isfile(path) || error("missing $mode completion receipt: $path")
+    receipt = TOML.parsefile(path)
+    receipt["attempt_id"] == ATTEMPT_ID || error("prerequisite attempt differs")
+    receipt["mode"] == mode || error("expected $mode prerequisite")
+    receipt["status"] == status || error("$mode prerequisite did not pass")
+    verify_source_receipt(receipt)
+    receipt, path
+end
+
+function run_training(output_path::AbstractString, preflight_directory::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    audit_decoder_source()
+    preflight, preflight_path = require_prerequisite(
+        preflight_directory, "preflight")
+    started = time()
+    deadline = started + TRAIN_WALL_SECONDS
+    _, code, plan = code_and_plan(TRAIN_N, TRAIN_K)
+    code.n == TRAIN_N && code.k == TRAIN_K || error("training graph size differs")
+    all(length(edges) == 3 for edges in code.var_edges) ||
+        error("training variable degree differs")
+    all(length(check) == 6 for check in code.check_vars) ||
+        error("training check degree differs")
+    validation = fixed_validation_examples(code)
+
+    primary_timed = @timed train_once(plan, code, validation; deadline)
+    primary = primary_timed.value
+    replay_timed = @timed train_once(plan, code, validation; deadline)
+    replay = replay_timed.value
+    primary_digest = training_scientific_digest(primary)
+    replay_digest = training_scientific_digest(replay)
+    replay_equal = primary_digest == replay_digest &&
+        schedule_digest(primary.best_raw) == schedule_digest(replay.best_raw)
+    replay_equal || error("primary/replay training scientific traces differ")
+
+    validation_primary = mean_validation_loss(plan, validation, primary.best_raw)
+    validation_replay = mean_validation_loss(plan, validation, replay.best_raw)
+    validation_primary == validation_replay ||
+        error("frozen validation replay differs")
+    reduction = (primary.initial_loss - primary.best_loss) / primary.initial_loss
+    change = parameter_change(primary.initial_raw, primary.best_raw)
+    gate_passed = replay_equal && reduction >= 0.005 && change > 1.0e-6
+
+    schedule_path = save_schedule(joinpath(output, "frozen_schedule.toml"),
+                                  primary.best_raw)
+    write_csv(joinpath(output, "training_history.csv"), primary.history)
+    write_csv(joinpath(output, "validation_history.csv"),
+              [merge(row, (; selected=row.depth == primary.best_depth))
+               for row in primary.validation_history])
+    validation_rows = [
+        (; schedule="initial", normalized_soft_loss=primary.initial_loss),
+        (; schedule="lowest_validation", normalized_soft_loss=primary.best_loss),
+        (; schedule="frozen_replay", normalized_soft_loss=validation_replay),
+    ]
+    write_csv(joinpath(output, "validation.csv"), validation_rows)
+    archive_sources(output)
+    manifest = common_manifest("train", output)
+    manifest["prerequisite"] = Dict(
+        "preflight_completion" => abspath(preflight_path),
+        "preflight_completion_sha256" => file_sha256(preflight_path),
+    )
+    manifest["training"] = Dict(
+        "graph_seed" => GRAPH_SEED, "n" => TRAIN_N, "k" => TRAIN_K,
+        "graph_sha256" => AWGN._sha_graph(code),
+        "physical_esn0_db" => TRAIN_SNR_DB,
+        "llr_clip" => AWGN.LLR_CLIP,
+        "training_seed" => TRAINING_SEED,
+        "validation_seed" => VALIDATION_SEED,
+        "incremental_depths" => DEPTH,
+        "adam_minibatches_per_depth" => UPDATES_PER_DEPTH,
+        "batch_size" => BATCH_SIZE,
+        "learning_rate" => LEARNING_RATE,
+        "optimizer" => "Adam",
+        "adam_beta1" => 0.9, "adam_beta2" => 0.999,
+        "adam_epsilon" => 1.0e-8,
+        "validation_frames" => VALIDATION_FRAMES,
+        "objective_alpha" => ALPHA,
+        "initial_rho" => 3.0, "initial_gamma" => 1.0,
+        "initial_tau" => 1.0,
+        "selection" => "lowest fixed-validation normalized soft loss",
+    )
+    manifest["gate"] = Dict(
+        "passed" => gate_passed,
+        "initial_validation_loss" => primary.initial_loss,
+        "lowest_validation_loss" => primary.best_loss,
+        "relative_validation_reduction" => reduction,
+        "required_relative_reduction" => 0.005,
+        "maximum_material_parameter_change" => change,
+        "required_parameter_change" => 1.0e-6,
+        "selected_after_depth" => primary.best_depth,
+        "selected_after_update" => primary.best_update,
+        "primary_scientific_sha256" => primary_digest,
+        "replay_scientific_sha256" => replay_digest,
+        "deterministic_training_replay" => replay_equal,
+        "deterministic_validation_replay" => validation_primary == validation_replay,
+    )
+    manifest["telemetry"] = Dict(
+        "wall_seconds" => time() - started,
+        "primary_seconds" => primary_timed.time,
+        "primary_allocated_bytes" => primary_timed.bytes,
+        "replay_seconds" => replay_timed.time,
+        "replay_allocated_bytes" => replay_timed.bytes,
+        "wall_limit_seconds" => TRAIN_WALL_SECONDS,
+    )
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "attempt_id" => ATTEMPT_ID,
+        "mode" => "train",
+        "status" => gate_passed ? "passed" : "failed",
+        "source_sha256" => source_hashes(),
+        "schedule_sha256" => file_sha256(schedule_path),
+        "schedule_scientific_sha256" => schedule_digest(primary.best_raw),
+        "training_history_sha256" =>
+            file_sha256(joinpath(output, "training_history.csv")),
+        "validation_sha256" => file_sha256(joinpath(output, "validation.csv")),
+        "validation_history_sha256" =>
+            file_sha256(joinpath(output, "validation_history.csv")),
+        "manifest_sha256" => file_sha256(manifest_path),
+        "relative_validation_reduction" => reduction,
+        "maximum_material_parameter_change" => change,
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+    gate_passed || error("registered training gate failed; evaluation is closed")
+    (; primary, replay, gate_passed, output)
+end
+
+function load_frozen_training(training_directory)
+    receipt, completion_path = require_prerequisite(training_directory, "train")
+    schedule_path = joinpath(abspath(training_directory), "frozen_schedule.toml")
+    isfile(schedule_path) || error("missing frozen schedule: $schedule_path")
+    file_sha256(schedule_path) == receipt["schedule_sha256"] ||
+        error("frozen schedule file hash differs from training receipt")
+    raw = load_schedule(schedule_path)
+    schedule_digest(raw) == receipt["schedule_scientific_sha256"] ||
+        error("frozen schedule scientific hash differs from training receipt")
+    raw, receipt, completion_path, schedule_path
+end
+
+function evaluation_context(; reference_paths=REFERENCE_TABLES)
+    references = load_reference_hashes(reference_paths)
+    modem, code, plan = code_and_plan(EVAL_N, EVAL_K)
+    graph_hash = AWGN._sha_graph(code)
+    graph_hash == EXPECTED_GRAPH_SHA256 ||
+        error("frozen graph hash differs: $graph_hash")
+    pilot = AWGN._pilot_spec(modem, code, 0.0)
+    pilot.payload_count == EVAL_K || error("information-bit count differs")
+    transmitted = pilot.transmitted_bits
+    all(!, transmitted) || error("frozen evaluation word is not all zero")
+    symbols = AWGN.qpsk_symbols(1.0 .- 2.0 .* Float64.(transmitted))
+    (; references, modem, code, plan, pilot, transmitted, symbols,
+       graph_hash, codeword_sha256=AWGN._sha_vector(transmitted))
+end
+
+function evaluation_input(context, snr::Real, frame::Integer)
+    variance = AWGN.noise_variance_from_ebn0(Float64(snr), EVAL_K / EVAL_N)
+    rng = MersenneTwister(AWGN.NOISE_SEED + Int(frame))
+    unit_noise = complex.(randn(rng, length(context.symbols)),
+                          randn(rng, length(context.symbols))) ./ sqrt(2.0)
+    received = context.symbols .+ sqrt(variance) .* unit_noise
+    llr = clamp.(AWGN.awgn_llrs(received, variance),
+                 -AWGN.LLR_CLIP, AWGN.LLR_CLIP)
+    hashes = (;
+        noise=AWGN._sha_vector(unit_noise),
+        received=AWGN._sha_vector(received),
+        llr=AWGN._sha_vector(llr),
+    )
+    reference = context.references[(Float64(snr), Int(frame))]
+    hashes == reference || error(
+        "retained input hash differs at $(Float64(snr)) dB frame $(Int(frame))")
+    (; variance, llr, hashes)
+end
+
+function decode_schedule(plan, llr, raw)
+    timed = @timed begin
+        forward = TPA.forward(plan, llr, raw; alpha=ALPHA)
+        terminal = TPA.hard_terminal(plan, forward.soft)
+        (; forward, terminal)
+    end
+    forward = timed.value.forward
+    terminal = timed.value.terminal
+    hard = BitVector(terminal.word)
+    syndrome_weight = Int(terminal.syndrome)
+    parity_valid = Bool(terminal.valid)
+    parity_valid == iszero(syndrome_weight) ||
+        error("terminal syndrome and valid flag disagree")
+    soft_sha256 = hash_values(forward.soft)
+    replicas_sha256 = hash_values(forward.z)
+    multipliers_sha256 = hash_values(forward.multipliers)
+    hard_sha256 = hash_values(hard)
+    trace_sha256 = hash_values(
+        forward.soft, forward.z, forward.multipliers, hard,
+        [syndrome_weight], forward.schedule.rho, forward.schedule.gamma,
+        [forward.schedule.tau])
+    (;
+        hard, syndrome_weight, parity_valid,
+        soft_sha256, replicas_sha256, multipliers_sha256,
+        hard_sha256, trace_sha256,
+        seconds=Float64(timed.time), allocated_bytes=Int(timed.bytes),
+    )
+end
+
+function evaluate_schedule_row(context, raw, snr, frame, receiver, role)
+    input = evaluation_input(context, snr, frame)
+    primary = decode_schedule(context.plan, input.llr, raw)
+    replay = decode_schedule(context.plan, input.llr, raw)
+    replay_equal = require_scientific_replay_equal(
+        primary, replay; label="$role $snr dB frame $frame")
+    coded_errors = count(primary.hard .!= context.transmitted)
+    information_errors = count(
+        primary.hard[context.pilot.payload_positions] .!=
+        context.transmitted[context.pilot.payload_positions])
+    exact_word = iszero(coded_errors)
+    wrong_valid_word = primary.parity_valid && !exact_word
+    (;
+        snr_db=Float64(snr), ebn0_db=Float64(snr), esn0_db=Float64(snr),
+        frame=Int(frame), receiver=String(receiver),
+        role=String(role), noise_variance=input.variance,
+        coded_bit_errors=coded_errors,
+        information_bit_errors=information_errors,
+        frame_error=information_errors > 0,
+        parity_valid=primary.parity_valid,
+        exact_word, wrong_valid_word,
+        syndrome_weight=primary.syndrome_weight,
+        primary_seconds=primary.seconds,
+        replay_seconds=replay.seconds,
+        primary_allocated_bytes=primary.allocated_bytes,
+        replay_allocated_bytes=replay.allocated_bytes,
+        replay_equal,
+        codeword_sha256=context.codeword_sha256,
+        noise_sha256=input.hashes.noise,
+        received_sha256=input.hashes.received,
+        llr_sha256=input.hashes.llr,
+        soft_sha256=primary.soft_sha256,
+        replicas_sha256=primary.replicas_sha256,
+        multipliers_sha256=primary.multipliers_sha256,
+        hard_sha256=primary.hard_sha256,
+        trace_sha256=primary.trace_sha256,
+    )
+end
+
+function anchor_gate_summary(rows)
+    candidate = [row for row in rows if row.role == "candidate"]
+    control = [row for row in rows if row.role == "control"]
+    candidate_keys = Set((row.snr_db, row.frame) for row in candidate)
+    control_keys = Set((row.snr_db, row.frame) for row in control)
+    expected = Set((ANCHOR_SNR_DB, frame) for frame in ANCHOR_FRAMES)
+    candidate_keys == expected || error("candidate anchor population differs")
+    control_keys == expected || error("control anchor population differs")
+    candidate_exact = count(row -> row.exact_word, candidate)
+    candidate_valid = count(row -> row.parity_valid, candidate)
+    candidate_wrong_valid = count(row -> row.wrong_valid_word, candidate)
+    candidate_information_errors = sum(row.information_bit_errors
+                                       for row in candidate)
+    control_exact = count(row -> row.exact_word, control)
+    control_information_errors = sum(row.information_bit_errors for row in control)
+    checks = Dict{String,Bool}(
+        "candidate_exact_at_least_22" => candidate_exact >= 22,
+        "candidate_valid_at_least_22" => candidate_valid >= 22,
+        "candidate_information_errors_at_most_301" =>
+            candidate_information_errors <= 301,
+        "zero_candidate_wrong_valid_words" => iszero(candidate_wrong_valid),
+        "candidate_exact_no_worse_than_control" =>
+            candidate_exact >= control_exact,
+        "candidate_information_errors_no_worse_than_control" =>
+            candidate_information_errors <= control_information_errors,
+        "all_replays_equal" => all(row.replay_equal for row in rows),
+    )
+    (;
+        passed=all(values(checks)), checks, candidate_exact, candidate_valid,
+        candidate_wrong_valid, candidate_information_errors, control_exact,
+        control_information_errors,
+    )
+end
+
+function assert_anchor_gate(rows)
+    summary = anchor_gate_summary(rows)
+    summary.passed || error("registered 1.5 dB anchor gate failed")
+    summary
+end
+
+function run_anchor(output_path::AbstractString, training_directory::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    audit_decoder_source()
+    trained_raw, training_receipt, training_completion, schedule_path =
+        load_frozen_training(training_directory)
+    control_raw = TPA.initial_raw_schedule(DEPTH; rho=3.0, gamma=1.0,
+                                           tau=1.0, alpha=ALPHA)
+    context = evaluation_context()
+    started = time()
+    deadline = started + ANCHOR_WALL_SECONDS
+    rows = NamedTuple[]
+    for frame in ANCHOR_FRAMES
+        time() <= deadline || error("anchor wall limit exceeded")
+        push!(rows, evaluate_schedule_row(
+            context, trained_raw, ANCHOR_SNR_DB, frame,
+            RECEIVER, "candidate"))
+        time() <= deadline || error("anchor wall limit exceeded")
+        push!(rows, evaluate_schedule_row(
+            context, control_raw, ANCHOR_SNR_DB, frame,
+            CONTROL_RECEIVER, "control"))
+    end
+    write_csv(joinpath(output, "frames.csv"), rows, FRAME_COLUMNS)
+    summary = anchor_gate_summary(rows)
+    archive_sources(output)
+    manifest = common_manifest("anchor", output)
+    manifest["prerequisite"] = Dict(
+        "training_completion" => abspath(training_completion),
+        "training_completion_sha256" => file_sha256(training_completion),
+        "frozen_schedule" => abspath(schedule_path),
+        "frozen_schedule_sha256" => training_receipt["schedule_sha256"],
+        "frozen_schedule_scientific_sha256" =>
+            training_receipt["schedule_scientific_sha256"],
+    )
+    manifest["population"] = Dict(
+        "n" => EVAL_N, "k" => EVAL_K,
+        "graph_sha256" => context.graph_hash,
+        "snr_db" => ANCHOR_SNR_DB,
+        "frames" => collect(ANCHOR_FRAMES),
+        "noise_seed_base" => AWGN.NOISE_SEED,
+        "reference_table_sha256" => file_sha256.(REFERENCE_TABLES),
+        "all_input_hashes_matched" => true,
+    )
+    manifest["gate"] = Dict(
+        "passed" => summary.passed,
+        "checks" => summary.checks,
+        "candidate_exact_words" => summary.candidate_exact,
+        "candidate_parity_valid_words" => summary.candidate_valid,
+        "candidate_wrong_valid_words" => summary.candidate_wrong_valid,
+        "candidate_information_bit_errors" => summary.candidate_information_errors,
+        "control_exact_words" => summary.control_exact,
+        "control_information_bit_errors" => summary.control_information_errors,
+    )
+    manifest["telemetry"] = Dict(
+        "wall_seconds" => time() - started,
+        "wall_limit_seconds" => ANCHOR_WALL_SECONDS,
+    )
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "attempt_id" => ATTEMPT_ID,
+        "mode" => "anchor",
+        "status" => summary.passed ? "passed" : "failed",
+        "source_sha256" => source_hashes(),
+        "schedule_sha256" => training_receipt["schedule_sha256"],
+        "schedule_scientific_sha256" =>
+            training_receipt["schedule_scientific_sha256"],
+        "case_count" => length(rows),
+        "candidate_case_count" => length(ANCHOR_FRAMES),
+        "frames_sha256" => file_sha256(joinpath(output, "frames.csv")),
+        "manifest_sha256" => file_sha256(manifest_path),
+        "all_input_hashes_matched" => true,
+        "all_replays_equal" => all(row.replay_equal for row in rows),
+        "bp_calls" => 0,
+        "normalized_min_sum_calls" => 0,
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+    summary.passed || error("registered anchor gate failed; curve is closed")
+    (; rows, summary, output)
+end
+
+function parse_frame_row(row)
+    boolean(name) = row[name] == "true" ? true :
+        row[name] == "false" ? false : error("invalid Boolean $name")
+    (;
+        snr_db=parse(Float64, row["snr_db"]),
+        ebn0_db=parse(Float64, row["ebn0_db"]),
+        esn0_db=parse(Float64, row["esn0_db"]),
+        frame=parse(Int, row["frame"]),
+        receiver=row["receiver"], role=row["role"],
+        noise_variance=parse(Float64, row["noise_variance"]),
+        coded_bit_errors=parse(Int, row["coded_bit_errors"]),
+        information_bit_errors=parse(Int, row["information_bit_errors"]),
+        frame_error=boolean("frame_error"),
+        parity_valid=boolean("parity_valid"),
+        exact_word=boolean("exact_word"),
+        wrong_valid_word=boolean("wrong_valid_word"),
+        syndrome_weight=parse(Int, row["syndrome_weight"]),
+        primary_seconds=parse(Float64, row["primary_seconds"]),
+        replay_seconds=parse(Float64, row["replay_seconds"]),
+        primary_allocated_bytes=parse(Int, row["primary_allocated_bytes"]),
+        replay_allocated_bytes=parse(Int, row["replay_allocated_bytes"]),
+        replay_equal=boolean("replay_equal"),
+        codeword_sha256=row["codeword_sha256"],
+        noise_sha256=row["noise_sha256"],
+        received_sha256=row["received_sha256"],
+        llr_sha256=row["llr_sha256"],
+        soft_sha256=row["soft_sha256"],
+        replicas_sha256=row["replicas_sha256"],
+        multipliers_sha256=row["multipliers_sha256"],
+        hard_sha256=row["hard_sha256"],
+        trace_sha256=row["trace_sha256"],
+    )
+end
+
+function assert_curve_authorized(anchor_directory, training_receipt)
+    receipt, completion_path = require_prerequisite(anchor_directory, "anchor")
+    receipt["schedule_sha256"] == training_receipt["schedule_sha256"] ||
+        error("anchor used a different frozen schedule file")
+    receipt["schedule_scientific_sha256"] ==
+        training_receipt["schedule_scientific_sha256"] ||
+        error("anchor used a different frozen schedule")
+    frames_path = joinpath(abspath(anchor_directory), "frames.csv")
+    isfile(frames_path) || error("missing anchor frames")
+    file_sha256(frames_path) == receipt["frames_sha256"] ||
+        error("anchor frames hash differs from receipt")
+    rows = parse_frame_row.(read_simple_csv(frames_path))
+    summary = assert_anchor_gate(rows)
+    candidate = [row for row in rows if row.role == "candidate"]
+    candidate, summary, receipt, completion_path, frames_path
+end
+
+function curve_case_keys()
+    [(snr, frame) for snr in SNR_DB for frame in 1:EVAL_FRAMES
+     if !(snr == ANCHOR_SNR_DB && frame in ANCHOR_FRAMES)]
+end
+
+function aggregate_rows(rows)
+    aggregates = NamedTuple[]
+    for snr in SNR_DB
+        group = [row for row in rows if row.snr_db == snr]
+        length(group) == EVAL_FRAMES || error("incomplete $snr dB aggregate")
+        coded_errors = sum(row.coded_bit_errors for row in group)
+        information_errors = sum(row.information_bit_errors for row in group)
+        push!(aggregates, (;
+            snr_db=snr, ebn0_db=snr, esn0_db=snr,
+            receiver=RECEIVER, frames=EVAL_FRAMES,
+            coded_bits=EVAL_FRAMES * EVAL_N,
+            coded_bit_errors=coded_errors,
+            coded_ber=coded_errors / (EVAL_FRAMES * EVAL_N),
+            information_bits=EVAL_FRAMES * EVAL_K,
+            information_bit_errors=information_errors,
+            information_ber=information_errors / (EVAL_FRAMES * EVAL_K),
+            frame_errors=count(row -> row.frame_error, group),
+            frame_error_rate=mean(row.frame_error for row in group),
+            parity_valid_frames=count(row -> row.parity_valid, group),
+            parity_valid_rate=mean(row.parity_valid for row in group),
+            exact_words=count(row -> row.exact_word, group),
+            wrong_valid_words=count(row -> row.wrong_valid_word, group),
+            mean_syndrome=mean(row.syndrome_weight for row in group),
+            mean_seconds=mean(row.primary_seconds for row in group),
+            median_seconds=median(row.primary_seconds for row in group),
+            mean_replay_seconds=mean(row.replay_seconds for row in group),
+            replay_equal_frames=count(row -> row.replay_equal, group),
+        ))
+    end
+    aggregates
+end
+
+function run_curve(output_path::AbstractString,
+                   training_directory::AbstractString,
+                   anchor_directory::AbstractString)
+    output = require_empty_output(output_path)
+    require_single_thread()
+    audit_decoder_source()
+    trained_raw, training_receipt, training_completion, schedule_path =
+        load_frozen_training(training_directory)
+    anchor_rows, _, anchor_receipt, anchor_completion, anchor_frames_path =
+        assert_curve_authorized(anchor_directory, training_receipt)
+    context = evaluation_context()
+    started = time()
+    deadline = started + CURVE_WALL_SECONDS
+
+    # Validate the retained hashes in the accepted anchor rows before reusing them.
+    for row in anchor_rows
+        reference = context.references[(row.snr_db, row.frame)]
+        (noise=row.noise_sha256, received=row.received_sha256,
+         llr=row.llr_sha256) == reference ||
+            error("reused anchor input hashes differ at frame $(row.frame)")
+    end
+    rows = NamedTuple[anchor_rows...]
+    for (snr, frame) in curve_case_keys()
+        time() <= deadline || error("curve wall limit exceeded")
+        push!(rows, evaluate_schedule_row(
+            context, trained_raw, snr, frame, RECEIVER, "candidate"))
+    end
+    sort!(rows; by=row -> (row.snr_db, row.frame))
+    length(rows) == length(SNR_DB) * EVAL_FRAMES ||
+        error("curve case count differs")
+    length(Set((row.snr_db, row.frame) for row in rows)) == length(rows) ||
+        error("curve contains duplicate cases")
+    all(row.replay_equal for row in rows) || error("curve replay differs")
+    all(!row.wrong_valid_word for row in rows) ||
+        @warn "curve contains wrong parity-valid words; recorded without suppression"
+    write_csv(joinpath(output, "frames.csv"), rows, FRAME_COLUMNS)
+    aggregates = aggregate_rows(rows)
+    write_csv(joinpath(output, "aggregate.csv"), aggregates, AGGREGATE_COLUMNS)
+    archive_sources(output)
+    manifest = common_manifest("curve", output)
+    manifest["prerequisite"] = Dict(
+        "training_completion" => abspath(training_completion),
+        "training_completion_sha256" => file_sha256(training_completion),
+        "anchor_completion" => abspath(anchor_completion),
+        "anchor_completion_sha256" => file_sha256(anchor_completion),
+        "anchor_frames" => abspath(anchor_frames_path),
+        "anchor_frames_sha256" => anchor_receipt["frames_sha256"],
+        "frozen_schedule" => abspath(schedule_path),
+        "frozen_schedule_sha256" => training_receipt["schedule_sha256"],
+        "frozen_schedule_scientific_sha256" =>
+            training_receipt["schedule_scientific_sha256"],
+    )
+    manifest["population"] = Dict(
+        "n" => EVAL_N, "k" => EVAL_K,
+        "graph_sha256" => context.graph_hash,
+        "snr_db" => SNR_DB, "frames_per_snr" => EVAL_FRAMES,
+        "noise_seed_base" => AWGN.NOISE_SEED,
+        "reference_table_sha256" => file_sha256.(REFERENCE_TABLES),
+        "all_input_hashes_matched" => true,
+        "reused_anchor_rows" => length(anchor_rows),
+        "newly_evaluated_rows" => length(curve_case_keys()),
+    )
+    manifest["candidate"] = Dict(
+        "receiver" => RECEIVER, "updates" => DEPTH,
+        "objective_alpha" => ALPHA,
+        "wrong_valid_words" => count(row -> row.wrong_valid_word, rows),
+        "bp_calls" => 0, "normalized_min_sum_calls" => 0,
+        "replay_equal_cases" => count(row -> row.replay_equal, rows),
+    )
+    manifest["telemetry"] = Dict(
+        "wall_seconds" => time() - started,
+        "wall_limit_seconds" => CURVE_WALL_SECONDS,
+    )
+    manifest_path = write_toml(joinpath(output, "manifest.toml"), manifest)
+    completion = Dict(
+        "schema_version" => 1,
+        "attempt_id" => ATTEMPT_ID,
+        "mode" => "curve",
+        "status" => "passed",
+        "source_sha256" => source_hashes(),
+        "schedule_sha256" => training_receipt["schedule_sha256"],
+        "schedule_scientific_sha256" =>
+            training_receipt["schedule_scientific_sha256"],
+        "case_count" => length(rows),
+        "aggregate_rows" => length(aggregates),
+        "reused_anchor_rows" => length(anchor_rows),
+        "all_input_hashes_matched" => true,
+        "all_replays_equal" => all(row.replay_equal for row in rows),
+        "bp_calls" => 0, "normalized_min_sum_calls" => 0,
+        "frames_sha256" => file_sha256(joinpath(output, "frames.csv")),
+        "aggregate_sha256" => file_sha256(joinpath(output, "aggregate.csv")),
+        "manifest_sha256" => file_sha256(manifest_path),
+    )
+    write_toml(joinpath(output, "completion.toml"), completion)
+    aggregates
+end
+
+function usage()
+    "usage:\n" *
+    "  run_trained_parity_admm_awgn.jl preflight OUTPUT\n" *
+    "  run_trained_parity_admm_awgn.jl train OUTPUT PREFLIGHT_DIR\n" *
+    "  run_trained_parity_admm_awgn.jl anchor OUTPUT TRAINING_DIR\n" *
+    "  run_trained_parity_admm_awgn.jl curve OUTPUT TRAINING_DIR ANCHOR_DIR"
+end
+
+function main(args=ARGS)
+    isempty(args) && error(usage())
+    mode = args[1]
+    if mode == "preflight"
+        length(args) == 2 || error(usage())
+        run_preflight(args[2])
+    elseif mode == "train"
+        length(args) == 3 || error(usage())
+        run_training(args[2], args[3])
+    elseif mode == "anchor"
+        length(args) == 3 || error(usage())
+        run_anchor(args[2], args[3])
+    elseif mode == "curve"
+        length(args) == 4 || error(usage())
+        run_curve(args[2], args[3], args[4])
+    else
+        error("unknown mode $mode\n$(usage())")
+    end
+    nothing
+end
+
+end # module RunTrainedParityADMMAWGN
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    RunTrainedParityADMMAWGN.main()
+end
+
+

@@ -1,0 +1,663 @@
+{
+  "schema_version": 1,
+  "study": "n1024r5",
+  "report": "N1024R5.pdf",
+  "status": "queued",
+  "launch_policy": "User authorized launch on 2026-09-11; each owner starts its assigned jobs once with --run",
+  "replaces": [
+    "N1024R3",
+    "N2048R3",
+    "N1024 Receiver 5 only"
+  ],
+  "nfft": 1024,
+  "cp": 384,
+  "ldpc_npc": 14,
+  "ldpc_degree_definition": "14 ones per message column; parity columns have degree one; mean check degree 17/3",
+  "ldpc_rate": 0.25,
+  "ldpc_n": 28560,
+  "ldpc_k": 7140,
+  "ofdm_symbols": 14,
+  "packet_samples": 21632,
+  "frame_seconds": 2.2533333333333334,
+  "fs": 9600,
+  "fc": 25000,
+  "frames": 47,
+  "snr_db": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+  ],
+  "receivers": [
+    "standard",
+    "partial_fft",
+    "receiver3",
+    "receiver4",
+    "receiver5"
+  ],
+  "partial_fft_parts": 4,
+  "joint_ici_half_width": 1,
+  "configurations": [
+    "n1024-p025",
+    "n1024-p05",
+    "n1024-p075",
+    "n1024-p12",
+    "n1024-p15"
+  ],
+  "nominal_pilot_percent": [
+    2.5,
+    5,
+    7.5,
+    12,
+    15
+  ],
+  "receiver_evaluations": 155100,
+  "input_sha256": {
+    "red_1.mat": "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45",
+    "red_2.mat": "0e42027cd51137e0c4519c7a9c109568ab513a5eece1abfc60b0073fe605f6eb",
+    "red_3.mat": "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179",
+    "red_4.mat": "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"
+  },
+  "source_sha256": {
+    "JunaCore/Project.toml": "21d7f00a926051dd77d92eb204e6e3cb1c425fd38b97f84caefb29ad9a78f4fd",
+    "JunaCore/src/FixedPathChannel.jl": "585676077e55e6c29c3c31208b6066860dc33754491fc503e808c3c6b5e4655b",
+    "JunaCore/src/Juna.jl": "7164dc2843f411748f343542a8044d979ca6d7db0738240cc3ccf46d404f14e0",
+    "JunaCore/src/JunaCore.jl": "c8282d63e2963fb9577067a9f17b86b2c428e2cc0d63827f42cd9a6f94c23535",
+    "JunaCore/src/LDPC.jl": "e7bd15a6f42f3319245c661a28b25a545071256c1f8d46263808f52b6da846d0",
+    "JunaCore/src/Modulations.jl": "50abaec021f07c8f9aba8063b5186ab1dcc9ad92b0ae5bb1b79bb567eb5f9c5a",
+    "JunaCore/src/juna/common.jl": "4331073cc3c2c9e8ce871f2f2bf45a84bf917c2de1e0f3305fab06f40b241bb4",
+    "JunaCore/src/juna/joint_receivers.jl": "a6b65bc18faea4358578fcc49a9e8dd113dd8353b736f06fb42990c1253b0364",
+    "JunaCore/src/juna/joint_wcz.jl": "a5bdb8e66e59042d2045a0a17fb4e536f0ae1d723797fda01714711499096478",
+    "experiments/n1024r5/QUEUE.md": "665f565486962c339b58b0f39940474b1690a893df793e23e1603bfea79457f2",
+    "experiments/n1024r5/configs/n1024-p025.toml": "e160680cafbad7e1bf29f1a5582d713640e399cb148bab0bfaae2a6299eeaedc",
+    "experiments/n1024r5/configs/n1024-p05.toml": "7d67a6dbd4df92059158359232bc8cb3e07540040d8de723c41453503f9b361e",
+    "experiments/n1024r5/configs/n1024-p075.toml": "8cb141833032ed38ab60150a297eb18d639f3d89961216441f9302aa8b190dee",
+    "experiments/n1024r5/configs/n1024-p12.toml": "e2f0ad28139617473c863022b95e17deef26da9c0ced6517a556b82c32a42a88",
+    "experiments/n1024r5/configs/n1024-p15.toml": "6f41f539027b9edbd557131ced8cecfd0ec4ef12dffc69844726330cfe576c4f",
+    "experiments/n1024r5/contract_test.py": "d87f96a20128483d00a06906b59256d111bb33e4b4b2c593b2180bc56def1b62",
+    "experiments/n1024r5/launch.py": "464345fdb4bb85bbc352a678d4ba2b3711a31060a7915707ae007fd9bf189a4c",
+    "experiments/n1024r5/ldpc_identity.toml": "5a5b9bfd646a5a39b6fac47aeab22a7171b76ffb1057b4ff2a8969d6d7753667",
+    "experiments/n1024r5/plot.py": "ec7ab4557fc6792f33083936ae71766c66f27d274c099ba335a1961c3ac0f31a",
+    "experiments/n1024r5/publish.py": "eac427cc2ace163d42204e5ffecb083a00d0c8074070b6ffba2764d4e5283cea",
+    "experiments/n1024r5/run.jl": "c8d3e07010b102dc9d42d46691cb4c391f9f9782078e6cd179df0455a36511e6",
+    "experiments/n1024r5/validate.py": "41edf891de9787cf2e44f2ed29ae71849c10e124092ee24c6949d439e6fbf9d7",
+    "experiments/n1024r5/validate_test.py": "b9af7d0782a5c6083d53350d49e1f9e668ac7f67cd64bcda2ea85c5e4637ea1e",
+    "experiments/receiver_diagnostics/Project.toml": "1b0346a0450a83bbc6119798342c0dc8390715612dd9a767cdd166bc23139ee1",
+    "experiments/receiver_diagnostics/tracking.jl": "40423742c02400d924d77e0a3adde41e3899bfa362ed486a155028b3cb751a01",
+    "experiments/red12_four_receivers/replay.jl": "cef000c4e1761e8cc3cba119d1e48da87de18f654fa98851d76d52f7a481603f",
+    "experiments/red12_four_receivers/run.jl": "14a348329098449ff18e30ce249b8b34ca08922f69ddf87ee35a6c0d1281d24d",
+    "experiments/two_lfm/frontend.jl": "db295a170df6bd3f20e2d676d879030f2b3d2383514b03df018c62abe237471e"
+  },
+  "assignments": [
+    {
+      "machine": "gabiel-ThinkPad-L440",
+      "hydrophone": 1,
+      "jobs": 20,
+      "receiver_evaluations": 51700,
+      "data_dir": "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data",
+      "output_dir": "/home/gabiel/Documents/GitHub/JunaV2-runs/n1024r5-20260911-h1",
+      "command": [
+        "python3",
+        "-B",
+        "experiments/n1024r5/launch.py",
+        "--run",
+        "--hydrophone",
+        "1",
+        "--data-dir",
+        "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data",
+        "--output",
+        "/home/gabiel/Documents/GitHub/JunaV2-runs/n1024r5-20260911-h1"
+      ]
+    },
+    {
+      "machine": "DESKTOP-18TO2OC",
+      "hydrophone": 2,
+      "jobs": 20,
+      "receiver_evaluations": 51700,
+      "data_dir": "C:/Users/Admin/Documents/JunaV2-runs/rate025-f47-630d749-20260909/inputs",
+      "output_dir": "C:/Users/Admin/Documents/JunaV2-runs/n1024r5-20260911-h2",
+      "command": [
+        "python",
+        "-B",
+        "experiments/n1024r5/launch.py",
+        "--run",
+        "--hydrophone",
+        "2",
+        "--data-dir",
+        "C:/Users/Admin/Documents/JunaV2-runs/rate025-f47-630d749-20260909/inputs",
+        "--output",
+        "C:/Users/Admin/Documents/JunaV2-runs/n1024r5-20260911-h2"
+      ]
+    },
+    {
+      "machine": "DESKTOP-BIIAJA2",
+      "hydrophone": 3,
+      "jobs": 20,
+      "receiver_evaluations": 51700,
+      "data_dir": "C:/Users/ARL/Documents/juna/runs/junav2-red12-10292a0-n2048-20260908/inputs",
+      "output_dir": "C:/Users/ARL/Documents/juna/runs/n1024r5-20260911-h3",
+      "command": [
+        "python",
+        "-B",
+        "experiments/n1024r5/launch.py",
+        "--run",
+        "--hydrophone",
+        "3",
+        "--data-dir",
+        "C:/Users/ARL/Documents/juna/runs/junav2-red12-10292a0-n2048-20260908/inputs",
+        "--output",
+        "C:/Users/ARL/Documents/juna/runs/n1024r5-20260911-h3"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "n1024r5-n1024-p025-red1-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p025",
+      "capture": 1,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red2-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p025",
+      "capture": 2,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red3-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p025",
+      "capture": 3,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red4-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p025",
+      "capture": 4,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red1-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p05",
+      "capture": 1,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red2-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p05",
+      "capture": 2,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red3-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p05",
+      "capture": 3,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red4-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p05",
+      "capture": 4,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red1-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p075",
+      "capture": 1,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red2-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p075",
+      "capture": 2,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red3-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p075",
+      "capture": 3,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red4-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p075",
+      "capture": 4,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red1-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p12",
+      "capture": 1,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red2-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p12",
+      "capture": 2,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red3-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p12",
+      "capture": 3,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red4-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p12",
+      "capture": 4,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red1-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p15",
+      "capture": 1,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red2-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p15",
+      "capture": 2,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red3-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p15",
+      "capture": 3,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red4-h1",
+      "machine": "gabiel-ThinkPad-L440",
+      "configuration": "n1024-p15",
+      "capture": 4,
+      "hydrophone": 1,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red1-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p025",
+      "capture": 1,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red2-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p025",
+      "capture": 2,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red3-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p025",
+      "capture": 3,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red4-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p025",
+      "capture": 4,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red1-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p05",
+      "capture": 1,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red2-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p05",
+      "capture": 2,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red3-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p05",
+      "capture": 3,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red4-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p05",
+      "capture": 4,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red1-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p075",
+      "capture": 1,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red2-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p075",
+      "capture": 2,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red3-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p075",
+      "capture": 3,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red4-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p075",
+      "capture": 4,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red1-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p12",
+      "capture": 1,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red2-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p12",
+      "capture": 2,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red3-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p12",
+      "capture": 3,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red4-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p12",
+      "capture": 4,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red1-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p15",
+      "capture": 1,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red2-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p15",
+      "capture": 2,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red3-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p15",
+      "capture": 3,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red4-h2",
+      "machine": "DESKTOP-18TO2OC",
+      "configuration": "n1024-p15",
+      "capture": 4,
+      "hydrophone": 2,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red1-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p025",
+      "capture": 1,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red2-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p025",
+      "capture": 2,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red3-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p025",
+      "capture": 3,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p025-red4-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p025",
+      "capture": 4,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red1-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p05",
+      "capture": 1,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red2-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p05",
+      "capture": 2,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red3-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p05",
+      "capture": 3,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p05-red4-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p05",
+      "capture": 4,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red1-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p075",
+      "capture": 1,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red2-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p075",
+      "capture": 2,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red3-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p075",
+      "capture": 3,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p075-red4-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p075",
+      "capture": 4,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red1-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p12",
+      "capture": 1,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red2-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p12",
+      "capture": 2,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red3-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p12",
+      "capture": 3,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p12-red4-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p12",
+      "capture": 4,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red1-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p15",
+      "capture": 1,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red2-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p15",
+      "capture": 2,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red3-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p15",
+      "capture": 3,
+      "hydrophone": 3,
+      "status": "queued"
+    },
+    {
+      "id": "n1024r5-n1024-p15-red4-h3",
+      "machine": "DESKTOP-BIIAJA2",
+      "configuration": "n1024-p15",
+      "capture": 4,
+      "hydrophone": 3,
+      "status": "queued"
+    }
+  ],
+  "runtime_sha256": {
+    "JunaCore/Project.toml": "21d7f00a926051dd77d92eb204e6e3cb1c425fd38b97f84caefb29ad9a78f4fd",
+    "JunaCore/src/FixedPathChannel.jl": "585676077e55e6c29c3c31208b6066860dc33754491fc503e808c3c6b5e4655b",
+    "JunaCore/src/Juna.jl": "7164dc2843f411748f343542a8044d979ca6d7db0738240cc3ccf46d404f14e0",
+    "JunaCore/src/JunaCore.jl": "c8282d63e2963fb9577067a9f17b86b2c428e2cc0d63827f42cd9a6f94c23535",
+    "JunaCore/src/LDPC.jl": "e7bd15a6f42f3319245c661a28b25a545071256c1f8d46263808f52b6da846d0",
+    "JunaCore/src/Modulations.jl": "50abaec021f07c8f9aba8063b5186ab1dcc9ad92b0ae5bb1b79bb567eb5f9c5a",
+    "JunaCore/src/juna/common.jl": "4331073cc3c2c9e8ce871f2f2bf45a84bf917c2de1e0f3305fab06f40b241bb4",
+    "JunaCore/src/juna/joint_receivers.jl": "a6b65bc18faea4358578fcc49a9e8dd113dd8353b736f06fb42990c1253b0364",
+    "JunaCore/src/juna/joint_wcz.jl": "a5bdb8e66e59042d2045a0a17fb4e536f0ae1d723797fda01714711499096478",
+    "experiments/n1024r5/run.jl": "c8d3e07010b102dc9d42d46691cb4c391f9f9782078e6cd179df0455a36511e6",
+    "experiments/receiver_diagnostics/tracking.jl": "40423742c02400d924d77e0a3adde41e3899bfa362ed486a155028b3cb751a01",
+    "experiments/red12_four_receivers/replay.jl": "cef000c4e1761e8cc3cba119d1e48da87de18f654fa98851d76d52f7a481603f",
+    "experiments/red12_four_receivers/run.jl": "14a348329098449ff18e30ce249b8b34ca08922f69ddf87ee35a6c0d1281d24d",
+    "experiments/two_lfm/frontend.jl": "db295a170df6bd3f20e2d676d879030f2b3d2383514b03df018c62abe237471e"
+  },
+  "desktop_stop_commits": {
+    "DESKTOP-18TO2OC": "964fc15",
+    "DESKTOP-BIIAJA2": "a0208eb"
+  },
+  "launch_authorized": true
+}

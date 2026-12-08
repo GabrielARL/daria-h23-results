@@ -1,0 +1,318 @@
+# Receiver 6 uses the full FFT, whose noise is white for white noise at its
+# time-sample input. Prior resampling can violate this approximation.
+# Its banded response is independent of the redundant partial views.
+# The continuous bipolar-bit and code-polynomial objective is a MAP
+# relaxation, not a posterior likelihood or a globally optimal decoder.
+
+function _receiver6_code_gradient(x, checks, fixed, parity_weight, binary_weight)
+  length(x) == length(fixed) || throw(DimensionMismatch("fixed-bit mask differs"))
+  all(isfinite, x) || throw(ArgumentError("finite relaxed bits required"))
+  n = length(x)
+  n > 0 || throw(ArgumentError("empty codeword"))
+  parity = _joint_parity(x, checks)
+  factor = parity_weight * length(checks) / n
+  gradient = factor .* parity.gradient
+  binary = 0.0
+  for i in eachindex(x)
+    fixed[i] && continue
+    binary += binary_weight * (1-x[i]^2)^2 / n
+    gradient[i] += 4binary_weight * x[i] * (x[i]^2-1) / n
+  end
+  gradient[fixed] .= 0.0
+  (; loss=factor*parity.loss+binary, gradient,
+     parity=factor*parity.loss, binary)
+end
+
+function _receiver6_problem(m, code, layouts, observations; cfo=0.0)
+  length(layouts) == length(observations) > 0 || throw(DimensionMismatch("one observation per symbol required"))
+  all(length(l.pilot_idx) >= 3 for l in layouts) || throw(ArgumentError("Receiver 6 needs at least three pilots per symbol"))
+  N, S, K = Int(m.nc), length(layouts), m.joint_ici_half_width
+  all(size(y) == (m.partial_fft_parts,N) && all(isfinite,y) for y in observations) ||
+    throw(ArgumentError("finite partial FFT observations with the configured dimensions required"))
+  isfinite(cfo) && abs(cfo) < N/2 || throw(ArgumentError("invalid residual carrier offset"))
+  locals = map(eachindex(layouts)) do symbol
+    full = _sum_branches(observations[symbol])
+    if !iszero(cfo)
+      times = ((symbol-1)*_blocklen(m)+Int(m.np)) .+ (0:N-1)
+      full = fft(ifft(full) .* cis.(-2pi*cfo .* times ./ N))
+    end
+    # Only the full FFT is used below; the shared layout helper preserves
+    # global frame bit positions and exact pre-encoding pilot constraints.
+    parts = zeros(ComplexF64,m.partial_fft_parts,N)
+    parts[1,:] .= full
+    _joint_problem(m, code, layouts[symbol], parts;
+      ici_half_width=K, frame_slice=m.ldpc_scope === :frame)
+  end
+  y = zeros(ComplexF64,N,S)
+  C0 = zeros(ComplexF64,2K+1,N,S)
+  variances = Float64[]
+  scales = Float64[]
+  pilot_scores = Float64[]
+  for (symbol,p) in enumerate(locals)
+    scale = sqrt(max(mean(abs2,p.h0),eps(Float64)))
+    variance = _baseline_pilot_variance(p.layout,p.full_fft)
+    push!(scales,scale); push!(variances,variance/scale^2)
+    push!(pilot_scores,variance/max(mean(abs2,p.full_fft[p.pilot_idx]),eps(Float64)))
+    y[:,symbol] .= p.full_fft ./ scale
+    C0[K+1,p.active,symbol] .= p.h0 ./ scale
+  end
+  p = first(locals)
+  (; m, code, locals, y, C0, variances, scales, cfo=Float64(cfo),
+     fixed=p.inner_mask, fixed_bits=p.inner_bits, nbits=code.n,
+     pilot_score=mean(pilot_scores))
+end
+
+function _receiver6_symbols(p, x)
+  s = copy(p.fixed_symbols)
+  for (tone,k) in enumerate(p.data_idx)
+    i,j = p.bit_indices[:,tone]
+    a = p.inner_mask[i] ? _pm(p.inner_bits[i]) : x[i]
+    b = j == 0 ? 1.0 : p.inner_mask[j] ? _pm(p.inner_bits[j]) : x[j]
+    s[k] = complex(a,b)/sqrt(2.0)
+  end
+  s
+end
+
+function _receiver6_objective_gradient(problem, state)
+  (; m,locals,nbits) = problem
+  size(state.C) == size(problem.C0) && length(state.x) == nbits ||
+    throw(DimensionMismatch("Receiver 6 parameter shape differs"))
+  all(isfinite,state.C) && all(isfinite,state.x) || throw(ArgumentError("finite parameters required"))
+  # Evaluate on the feasible set: known bits are constants even if a caller
+  # perturbs their unused state coordinates during a gradient check.
+  x = copy(state.x); x[problem.fixed] .= _pm.(problem.fixed_bits[problem.fixed])
+  code = _receiver6_code_gradient(x,problem.code.check_vars,problem.fixed,
+    m.receiver6_parity_weight,m.receiver6_binary_weight)
+  gx, gC = copy(code.gradient), zero(state.C)
+  physical, anchor, smoothness = 0.0,0.0,0.0
+  for (symbol,p) in enumerate(locals)
+    s = _receiver6_symbols(p,x)
+    gs = zeros(ComplexF64,length(s))
+    a = 1/(nbits*problem.variances[symbol])
+    for k in p.active
+      prediction = zero(ComplexF64)
+      for d in axes(state.C,1)
+        q = p.neighbor_idx[d,k]
+        q == 0 || (prediction += state.C[d,k,symbol]*s[q])
+      end
+      residual = prediction-problem.y[k,symbol]
+      physical += a*abs2(residual)
+      for d in axes(state.C,1)
+        q = p.neighbor_idx[d,k]
+        q == 0 && continue
+        delta = state.C[d,k,symbol]-problem.C0[d,k,symbol]
+        gC[d,k,symbol] += a*(residual*conj(s[q])+m.receiver6_channel_anchor*delta)
+        gs[q] += a*conj(state.C[d,k,symbol])*residual
+        anchor += a*m.receiver6_channel_anchor*abs2(delta)
+      end
+    end
+    # Smooth corrections to the pilot response, preserving its resolved
+    # frequency selectivity. Never connect across DC, inactive bins or wrap.
+    for (l,r) in p.smooth_edges, d in axes(state.C,1)
+      left,right = p.active[l],p.active[r]
+      p.neighbor_idx[d,left] > 0 && p.neighbor_idx[d,right] > 0 || continue
+      delta = (state.C[d,right,symbol]-problem.C0[d,right,symbol])-
+              (state.C[d,left,symbol]-problem.C0[d,left,symbol])
+      b = a*m.receiver6_channel_smoothness
+      smoothness += b*abs2(delta)
+      gC[d,right,symbol] += b*delta
+      gC[d,left,symbol] -= b*delta
+    end
+    for (tone,k) in enumerate(p.data_idx)
+      i,j = p.bit_indices[:,tone]
+      gx[i] += sqrt(2.0)*real(gs[k])
+      j > 0 && (gx[j] += sqrt(2.0)*imag(gs[k]))
+    end
+  end
+  gx[problem.fixed] .= 0.0
+  terms = (; physical,anchor,smoothness,parity=code.parity,binary=code.binary)
+  (; loss=sum(values(terms)), gradient=(C=gC,x=gx), terms)
+end
+
+function _receiver6_solve(problem, initial)
+  m = problem.m
+  state = (C=copy(initial.C),x=clamp.(initial.x,-1.0,1.0))
+  state.x[problem.fixed] .= _pm.(problem.fixed_bits[problem.fixed])
+  current = _receiver6_objective_gradient(problem,state)
+  first = current
+  history = [current.loss]
+  status = :steps_completed
+  for iteration in 1:m.receiver6_steps
+    # Independent positive block scalings retain a descent direction. The
+    # box coordinates avoid the saturated tanh chain derivative entirely.
+    gC = 2 .* current.gradient.C
+    gx = current.gradient.x
+    dC = -gC ./ max(sqrt(mean(abs2,gC)),eps(Float64))
+    dx = -gx ./ max(sqrt(mean(abs2,gx)),eps(Float64))
+    accepted = false
+    for backtrack in 0:16
+      step = m.receiver6_step_size*0.5^backtrack
+      trial = (C=state.C+step*dC,x=clamp.(state.x+step*dx,-1.0,1.0))
+      trial.x[problem.fixed] .= state.x[problem.fixed]
+      evaluation = _receiver6_objective_gradient(problem,trial)
+      if isfinite(evaluation.loss) && evaluation.loss < current.loss
+        state,current = trial,evaluation
+        push!(history,current.loss)
+        accepted = true
+        break
+      end
+    end
+    if !accepted
+      status = :line_search_stalled
+      break
+    end
+  end
+  (; state, trace=(; initial_objective=first.loss,final_objective=current.loss,
+    initial_terms=first.terms,final_terms=current.terms,objective_history=history,
+    accepted_steps=length(history)-1,steps_requested=m.receiver6_steps,status,
+    bit_rms_change=sqrt(mean(abs2,state.x-initial.x)),
+    bit_sign_changes=count(i -> signbit(state.x[i]) != signbit(initial.x[i]), eachindex(state.x)),
+    response_change=norm(state.C-initial.C)))
+end
+
+# Conditional Gaussian QPSK messages on a frozen fitted channel. The target
+# symbol is excluded from both interference and its variance. Uncertainty of
+# other relaxed symbols is approximated as independent proper complex noise.
+# Correlations across rows sharing an uncertain symbol are also omitted.
+function _receiver6_channel_llrs(problem, state)
+  llrs = zeros(Float64,problem.nbits)
+  assigned = falses(problem.nbits)
+  for (symbol,p) in enumerate(problem.locals)
+    s = _receiver6_symbols(p,state.x)
+    sufficient = zeros(ComplexF64,length(s))
+    for k in p.active
+      for target in axes(state.C,1)
+        q = p.neighbor_idx[target,k]
+        q == 0 && continue
+        residual = problem.y[k,symbol]
+        variance = problem.variances[symbol]
+        for d in axes(state.C,1)
+          neighbor = p.neighbor_idx[d,k]
+          (neighbor == 0 || d == target) && continue
+          response = state.C[d,k,symbol]
+          residual -= response*s[neighbor]
+          variance += abs2(response)*max(0.0,1-abs2(s[neighbor]))
+        end
+        sufficient[q] += conj(state.C[target,k,symbol])*residual/variance
+      end
+    end
+    for (tone,k) in enumerate(p.data_idx), coordinate in 1:2
+      bit = p.bit_indices[coordinate,tone]
+      bit == 0 && continue
+      assigned[bit] && throw(ArgumentError("duplicate coded-bit mapping"))
+      llrs[bit] = 2sqrt(2.0)*(coordinate == 1 ? real(sufficient[k]) : imag(sufficient[k]))
+      assigned[bit] = true
+    end
+  end
+  all(assigned) || throw(ArgumentError("incomplete coded-bit mapping"))
+  all(isfinite,llrs) || throw(ArgumentError("non-finite channel likelihood"))
+  llrs
+end
+
+function _receiver6_decoder_pass(m, code, llrs)
+  applied = clamp.(llrs,-_LLR_CLIP,_LLR_CLIP)
+  _apply_inner_clamps!(m,code,applied)
+  bp = _bp_decode(m,code,-applied)
+  posterior = -bp.lpost_metric
+  # Subtract exactly the clipped, pilot-clamped input, without accumulating
+  # earlier posteriors. No parity term is passed to BP as channel evidence.
+  extrinsic = posterior-applied
+  (; bp,applied,posterior,extrinsic)
+end
+
+function _receiver6_candidate_score(problem, metrics)
+  x = ifelse.(metrics .> 0,-1.0,1.0)
+  score = 0.0
+  for (symbol,p) in enumerate(problem.locals)
+    s = _receiver6_symbols(p,x)
+    variance = problem.variances[symbol]
+    # The pilot-only response and variance stay frozen for every decoded
+    # candidate, so a more flexible response cannot win by fitting itself.
+    for k in eachindex(s)
+      residual = problem.y[k,symbol]-problem.C0[p.ici_half_width+1,k,symbol]*s[k]
+      score += abs2(residual)/variance + log(variance*problem.scales[symbol]^2)
+    end
+  end
+  score/problem.nbits
+end
+
+function _receiver6_candidate(m, code, layouts, observations)
+  problems = [_receiver6_problem(m,code,layouts,observations;cfo) for cfo in m.receiver6_cfo_candidates]
+  zero_index = findfirst(p -> iszero(p.cfo),problems)
+  order = sortperm(problems;by=p -> (p.pilot_score,abs(p.cfo),p.cfo))
+  chosen = [zero_index; filter(!=(zero_index),order)[1:m.receiver6_cfo_keep-1]]
+  records = NamedTuple[]
+  traces = NamedTuple[]
+  decoder_calls = 0
+  best = nothing
+  best_key = nothing
+  function retain(problem,pass;kind,temperature=0.0,round=0)
+    score = _receiver6_candidate_score(problem,pass.bp.lpost_metric)
+    known_ok = all((pass.bp.lpost_metric[problem.fixed] .> 0) .== problem.fixed_bits[problem.fixed])
+    key = (!known_ok,pass.bp.syndrome != 0,pass.bp.syndrome,score)
+    record = (; cfo_subcarriers=problem.cfo,kind,temperature,round,
+      syndrome=pass.bp.syndrome,known_bits_valid=known_ok,score,
+      decoder_iterations=pass.bp.iterations)
+    push!(records,record)
+    if best === nothing || key < best_key
+      best = (; pass,problem,record,index=length(records))
+      best_key = key
+    end
+  end
+  for index in chosen
+    problem = problems[index]
+    initial_state = (C=copy(problem.C0),x=zeros(code.n))
+    channel = _receiver6_channel_llrs(problem,initial_state)
+    initial_pass = _receiver6_decoder_pass(m,code,channel); decoder_calls += 1
+    retain(problem,initial_pass;kind=:calibrated_seed)
+    for temperature in m.receiver6_temperatures
+      # A softened start gives code-inconsistent coordinates room to move.
+      state = (C=copy(problem.C0),x=tanh.(clamp.(channel,-_LLR_CLIP,_LLR_CLIP)./(2temperature)))
+      for round in 1:m.receiver6_rounds
+        solved = _receiver6_solve(problem,state)
+        state = solved.state
+        physical = _receiver6_channel_llrs(problem,state)
+        pass = _receiver6_decoder_pass(m,code,physical); decoder_calls += 1
+        retain(problem,pass;kind=:joint_gradient,temperature,round)
+        push!(traces,merge(solved.trace,(; cfo_subcarriers=problem.cfo,temperature,round,
+          decoder_syndrome=pass.bp.syndrome,extrinsic_rms=sqrt(mean(abs2,pass.extrinsic)),
+          extrinsic_identity_error=maximum(abs,pass.posterior-pass.applied-pass.extrinsic))))
+        # Feedback is an initialization for the next constrained solve, not
+        # another term in its objective. We do not differentiate through BP.
+        if round < m.receiver6_rounds
+          feedback = pass.applied + m.receiver6_feedback_damping .* pass.extrinsic
+          state = (C=state.C,x=tanh.(clamp.(feedback,-_LLR_CLIP,_LLR_CLIP)./(2temperature)))
+        end
+      end
+    end
+  end
+  selected = best
+  # Restore BP scratch to the selected candidate, not the last tested one.
+  final_pass = _receiver6_decoder_pass(m,code,selected.pass.applied); decoder_calls += 1
+  bp = final_pass.bp
+  all(bp.lpost_metric .== selected.pass.bp.lpost_metric) || error("Receiver 6 decoder replay differs")
+  trace = (; mode=:receiver6,receiver6_algorithm=:joint_gradient,
+    ldpc_scope=m.ldpc_scope,ofdm_symbols=length(layouts),codewords=1,
+    parameterization=:continuous_bipolar_bits,objective=:gaussian_residual_code_polynomial,
+    likelihood=:pilot_variance,noise_model=:full_fft_diagonal,
+    ici_half_width=m.joint_ici_half_width,decoder_calls,
+    decoder_syndrome=bp.syndrome,decoder_valid=bp.valid,
+    bp_iterations=m.bp_iterations,decoder_iterations=bp.iterations,
+    bp_input=:conditional_channel_llrs,feedback=:damped_extrinsic_initialization,
+    selection=:known_bits_syndrome_fixed_pilot_likelihood,
+    fallback_used=selected.record.kind === :calibrated_seed,
+    selected_candidate=selected.index,selected_kind=selected.record.kind,
+    selected_cfo_subcarriers=selected.problem.cfo,
+    returned_cfo=:shared_acquisition_only,
+    pilot_variance=selected.problem.variances .* selected.problem.scales.^2,
+    acquisition_candidates=[(;cfo_subcarriers=p.cfo,pilot_score=p.pilot_score,retained=i in chosen)
+                            for (i,p) in enumerate(problems)],
+    candidates=records,rounds=traces,
+    accepted_steps=sum(t.accepted_steps for t in traces),
+    gradient_rounds=length(traces),parity_checks=length(code.check_vars))
+  m.receiver_trace === nothing && (m.receiver_trace = NamedTuple[])
+  push!(m.receiver_trace,trace)
+  pilot_mse = mean(_pilot_mse(p.layout,
+    _residual_pilot_equalize(m,p.layout,copy(p.full_fft))) for p in selected.problem.locals)
+  (; bp.lpost_metric,bp.valid,bp.syndrome,pilot_mse)
+end

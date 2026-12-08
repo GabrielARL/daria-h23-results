@@ -1,0 +1,266 @@
+# Prospective check-local predictor--corrector AWGN transfer
+
+Experiment ID: `RQ3-CHECK-LOCAL-PREDICTOR-CORRECTOR-AWGN-001`
+
+Registration date: 15 November 2026
+
+Status: **user-authorized prospective anchor with a conditional descriptive
+curve**.  No scientific case may open until the source tests pass and this
+card, the implementation, the runner, the retained input tables, the inherited
+schedule, and the exact launch command are bound by SHA-256 in a preflight
+record.
+
+## Research objective branch and question
+
+This experiment stays on the check-local parity-polytope branch.  It leaves
+the two-hop \(J_C\) chain and its reserved cases unchanged.
+
+The question is:
+
+> If the successful `0111` constrained problem keeps its shared soft values,
+> exact check-local replicas, and persistent Lagrange multipliers, but replaces
+> the sequential learned-ADMM recurrence by simultaneous projected
+> predictor--corrector steps, does its AWGN waterfall remain near the retained
+> normalized-min-sum control?
+
+Classification: **user-requested exposed-population solver transfer and
+ablation**.  It is not a new objective, coordinate system, parity
+representation, or receiver route.
+
+## Anti-duplication boundary
+
+The closest retained method is `R3-TRAINED-PARITY-ADMM-AWGN-001`.  It uses the
+same constrained problem, state dimension, initialization, exact degree-six
+parity-polytope projection, and inherited 100-entry \((\rho_t,\gamma_t)\)
+schedule.  Its update is sequential: calculate the shared-bit block minimizer,
+project each local block using that new shared state, then update the
+multipliers.  It recovered 199/200 transmitted words at 1.5 dB after 100
+updates.  That retained curve is prior evidence and is not rerun here.
+
+The only changed operation is the solver step.  The candidate predicts all
+three state blocks from the old state, reevaluates the directions at that
+predictor, and corrects all three blocks from the same old state.  It invokes
+no sequential block-solve routine and does not consume a newly completed
+shared-bit update inside either local projection.  With the algebraic steps
+frozen below, an isolated predictor update of either primal block equals that
+block's retained minimizer; the operational change is that both predictors
+are formed simultaneously and the correction is evaluated at the joint
+predictor while still starting from the old state.
+
+The three-bit construction in
+`animation2/src/gradient_multipliers_0111.html` is source-level teaching
+evidence only.  This card is its first degree-six long-code performance test.
+The smooth even-pattern predictor--corrector experiment
+`RQ3-GBPE-G1-SMOOTH-EXACT-SUPPORT-AWGN-001` used a softmax probability
+distribution, unconstrained shared coordinates, and no active-set projection;
+it is not this execution.  `R3-CONVEX-DUAL-FIXED-GD-AWGN-001` eliminated the
+shared and replica variables and solved a different convex relaxation.
+`R3-EDGE-FIRSTORDER-001` used bit/check beliefs and a different feasibility
+operator.  Their failures are warnings, not duplicate measurements.
+
+## Fixed graph, observations, and populations
+
+The graph and observations are frozen as follows:
+
+```text
+regular (3,6) LDPC graph
+n = 10200 coded bits
+k = 5100 information bits
+checks = 5100
+Tanner-graph edges = 30600
+graph seed = 169616412
+graph SHA-256 = 94d94376995c6eb9e21a5859dde6354d7233f61634b5dbdc91fd70653f5f6e2d
+transmitted word = all zero
+known unit-gain QPSK AWGN channel
+LLR clipping = [-20,20]
+noise seed = 20261012 + frame
+```
+
+A positive channel LLR favours bit zero.  For every compared case the
+parity-check matrix, transmitted word, unit-noise realization, received
+samples, and clipped channel-LLR vector are held fixed.  Candidate inputs are
+regenerated deterministically and must match the retained per-case hashes in:
+
+```text
+/home/gabiel/Documents/GitHub/JadeJcade-runs/
+  awgn-jade-coral-r050-ebn0-0to2-step0p5-20261012/frames.csv
+/home/gabiel/Documents/GitHub/JadeJcade-runs/
+  awgn-jade-coral-r050-ebn0-2p5to10-step0p5-20261013/frames.csv
+```
+
+The anchor uses 1.5 dB, frames 1--24.  If and only if the anchor gate passes,
+the unchanged candidate runs on frames 1--200 at each level in
+\(0:0.5:6\) dB.  These are exposed development cases.  The curve is a
+descriptive solver transfer, not untouched confirmation.
+
+## Fixed constrained problem and state
+
+Let \(b_i\in[0,1]\) be the shared soft value for coded bit \(i\), let
+\(S_cb\) extract the six values incident on check \(c\), let
+\(z_c\in\mathcal P_c\) be its exact local parity-polytope replica, and let
+\(\lambda_c\) contain one unscaled Lagrange multiplier per check edge.  The
+single fixed problem is
+
+\[
+\begin{aligned}
+\min_{b,\{z_c\}}\quad &
+L^{\mathsf T}b-\alpha\sum_i(b_i-\tfrac12)^2\\
+\text{subject to}\quad&
+0\le b\le1,\qquad S_cb=z_c,\qquad z_c\in\mathcal P_c,
+\end{aligned}
+\]
+
+with \(\alpha=0.8\).  The persistent state has \(n+2E=71{,}400\) scalar
+coordinates: \(b\), \(z\), and \(\lambda\).  No BP or normalized-min-sum
+message is part of candidate inference.
+
+For update \(t\), define
+
+\[
+r_c=S_cb-z_c,\qquad q_c=\lambda_c+\rho_t r_c,
+\]
+
+\[
+D_{b,i}=L_i-2\alpha(b_i-\tfrac12)
+          +\sum_{c\ni i}q_{ci},\qquad D_{z,c}=q_c.
+\]
+
+Here (D_b=\partial\mathcal A_{\rho_t}/\partial b), whereas
+(D_z=-\partial\mathcal A_{\rho_t}/\partial z): (D_z) is named for the
+replica descent direction that is added before exact projection.  The
+multiplier partial derivative is
+(\partial\mathcal A_{\rho_t}/\partial\lambda=r), and that coordinate is
+updated by ascent.  This sign convention is fixed below.
+
+The inherited frozen schedule is the retained file
+
+```text
+/home/gabiel/Documents/GitHub/JadeJcade-runs/
+  r3-trained-parity-admm-awgn-001/train/frozen_schedule.toml
+SHA-256 = 8b18d95d1161cf3da6892801b9e5f1da7747cfd40034dba7cf24b6fb2ecc8e8f
+```
+
+and supplies 100 values of \(\rho_t\), 100 values of \(\gamma_t\), and the
+initialization temperature \(\tau\).  It was learned for the retained ADMM
+execution, not for this solver.  No candidate parameter is selected from the
+anchor or curve.
+
+The diagonal steps are fixed algebraically from that schedule:
+
+\[
+\eta_{b,i,t}=\frac{1}{\rho_t d_i-2\alpha},\qquad
+\eta_{z,t}=\frac{1}{\rho_t},\qquad
+\eta_{\lambda,t}=\gamma_t\rho_t,
+\]
+
+where \(d_i=3\).  Every denominator must be positive.
+
+Initialization is
+
+\[
+b_i^0=\operatorname{sigmoid}(-L_i/\tau),\qquad
+z_c^0=\Pi_{\mathcal P_c}(S_cb^0),\qquad
+\lambda_c^0=0.
+\]
+
+One completed update first predicts from the old state:
+
+\[
+\widehat b_i=\Pi_{[0,1]}(b_i-\eta_{b,i,t}D_{b,i}),\qquad
+\widehat z_c=\Pi_{\mathcal P_c}(z_c+\eta_{z,t}D_{z,c}),\qquad
+\widehat\lambda_c=\lambda_c+\eta_{\lambda,t}r_c.
+\]
+
+After recomputing \(\widehat D_b,\widehat D_z,\widehat r\) at the predicted
+state, the correction starts from the old state:
+
+\[
+b_i^+=\Pi_{[0,1]}(b_i-\eta_{b,i,t}\widehat D_{b,i}),\qquad
+z_c^+=\Pi_{\mathcal P_c}(z_c+\eta_{z,t}\widehat D_{z,c}),\qquad
+\lambda_c^+=\lambda_c+\eta_{\lambda,t}\widehat r_c.
+\]
+
+Every case performs exactly 100 updates.  The terminal hard-decision estimate
+uses bit one iff \(b_i>0.5\).  Ties are counted separately.  Syndrome testing
+does not alter the fixed execution, choose an earlier iterate, or provide a
+fallback.
+
+## Frozen predictions
+
+1. The source gates will confirm the displayed partial derivatives,
+   projections, state dimensions, and predictor--corrector order.
+2. The solver change may reduce recovery relative to the retained learned-ADMM
+   curve because the inherited schedule was not trained for simultaneous
+   first-order steps.
+3. No numerical recovery count or waterfall location is predicted.  The
+   anchor decides whether a curve is warranted.
+
+## Source and correctness gates
+
+Before an AWGN case opens:
+
+1. centered finite differences of the smooth augmented-Lagrangian part must
+   match its displayed partial derivatives with maximum absolute error at most
+   \(10^{-8}\) and maximum relative error at most \(10^{-6}\);
+2. independent one-update calculations must match the production predictor and
+   correction within \(10^{-12}\);
+3. every local replica must lie in its degree-six parity polytope after
+   initialization, prediction, and correction;
+4. deterministic synthetic replay must agree exactly on every scientific
+   state and hash;
+5. source inspection must find zero BP and normalized-min-sum calls in the
+   candidate; and
+6. all required source, schedule, graph, reference-table, and command hashes
+   must be written before the anchor starts.
+
+Candidate inference reads only the graph, clipped LLR vector, frozen schedule,
+and fixed constants.  Before the scorer reads the transmitted word, the
+candidate closes a binary hard-estimate artifact and a TOML scientific-commit
+artifact, then fixes and verifies both file hashes.  Primary and replay must
+agree on all scientific arrays, terminal decisions, diagnostics, and
+trajectory hashes.  Timing, allocation, and process peak-resident-memory
+telemetry are recorded separately at each pass boundary.
+
+## Anchor, continuation, and stopping rules
+
+The retained normalized-min-sum reference must report 24/24 exact,
+parity-valid words on the anchor's same received-sample and LLR hashes.  The
+candidate anchor passes only if all of the following hold:
+
+- at least 23/24 terminal hard estimates equal the transmitted word;
+- at least 23/24 terminal hard estimates satisfy every parity check;
+- no wrong parity-valid word and no readout tie occurs;
+- every candidate case completes 100 updates with finite state and exact local
+  replica feasibility;
+- every primary/replay scientific comparison is equal; and
+- all input and graph identities match their retained records.
+
+If any anchor gate fails, retain its artifacts and stop.  Do not change the
+steps, inherited schedule, initialization, depth, projection, readout, or gate,
+and do not start the 0--6 dB curve under this ID.
+
+If every anchor gate passes, launch the unchanged 2,600-case curve.  At each
+SNR report information-bit and coded-bit BER, exact transmitted-word recovery,
+parity-valid outputs, wrong valid outputs, ties, syndrome weight, consensus
+residual, runtime, allocation, and deterministic replay.  No curve-level
+performance threshold controls publication: after a passing anchor, the full
+descriptive curve is retained whether it is strong or weak.
+
+The anchor wall limit is 15 minutes and the conditional curve wall limit is
+180 minutes on one Julia thread with BLAS and OpenMP restricted to one thread.
+A preflight synthetic long-code timing audit measured about 1.55--1.77 seconds
+per pass, so the earlier 90-minute draft could not accommodate primary plus
+replay for all 2,576 new cases; this prospective correction was frozen before
+any registered frame opened.  The registered launch commands also apply an
+external wall-time watchdog.
+A wall-limit or nonfinite failure retains the partial packet and publishes no
+complete curve.
+
+## Claim boundary
+
+A passing anchor and curve measure only this frozen solver transfer on this
+graph, population, schedule, and 100-update budget.  A failure closes only this
+execution.  It does not show that every projected primal--dual method, every
+state schedule, or the retained constrained objective must fail.  The
+backward pass already checked on the three-bit construction is not executed in
+this BER experiment, and by itself would not change the forward BER.

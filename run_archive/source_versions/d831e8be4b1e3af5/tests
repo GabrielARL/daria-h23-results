@@ -1,0 +1,176 @@
+using SHA
+using Test
+
+include(joinpath(@__DIR__, "predictor_corrector_solver.jl"))
+using .CheckLocalPredictorCorrectorAWGN
+
+const PC = CheckLocalPredictorCorrectorAWGN
+const SCHEDULE_PATH = joinpath(
+    "/home", "gabiel", "Documents", "GitHub", "JadeJcade-runs",
+    "r3-trained-parity-admm-awgn-001", "train", "frozen_schedule.toml",
+)
+
+# Three identical degree-six checks give every bit the registered degree three.
+const PLAN = prepare_plan([collect(1:6) for _ in 1:3], 6)
+
+function every_replica_is_feasible(plan, replicas; atol=1.0e-10)
+    all(1:plan.nchecks) do check
+        first_edge = plan.check_offsets[check]
+        local_values = view(replicas,
+                            first_edge:(first_edge + PC.CHECK_DEGREE - 1))
+        parity_polytope_contains(local_values; atol=atol)
+    end
+end
+
+@testset "frozen schedule and registered dimensions" begin
+    schedule = load_schedule(SCHEDULE_PATH)
+    @test length(schedule) == 100
+    @test schedule.alpha == 0.8
+    @test all(3.0 .* schedule.rho .- 2.0 .* schedule.alpha .> 0.0)
+
+    initial = initialize_state(PLAN, [0.7, -0.6, 1.2, -1.0, 0.2, -0.1],
+                               schedule)
+    @test length(initial.b) + length(initial.z) + length(initial.lambda) ==
+          PLAN.nbits + 2 * PLAN.edge_count
+    @test every_replica_is_feasible(PLAN, initial.z)
+end
+
+@testset "augmented-Lagrangian analytic partials" begin
+    llr = [1.2, -0.8, 0.35, -1.1, 0.62, -0.27]
+    b = [0.13, 0.27, 0.41, 0.56, 0.72, 0.88]
+    local_z = [0.21, 0.34, 0.49, 0.63, 0.77, 0.91]
+    z = vcat(local_z, local_z .+ 0.015, local_z .- 0.012)
+    lambda = collect(range(-0.31, 0.43; length=PLAN.edge_count))
+    state = PredictorCorrectorState(b, z, lambda)
+    rho = 3.4
+    alpha = 0.8
+    analytic = augmented_partials(PLAN, llr, state, rho, alpha)
+    @test analytic.replica_descent == -analytic.z
+
+    absolute_errors = Float64[]
+    relative_errors = Float64[]
+    epsilon = 1.0e-6
+    for (values, expected) in ((state.b, analytic.b),
+                               (state.z, analytic.z),
+                               (state.lambda, analytic.lambda))
+        for index in eachindex(values)
+            original = values[index]
+            values[index] = original + epsilon
+            above = augmented_smooth_value(PLAN, llr, state, rho, alpha)
+            values[index] = original - epsilon
+            below = augmented_smooth_value(PLAN, llr, state, rho, alpha)
+            values[index] = original
+            numeric = (above - below) / (2.0 * epsilon)
+            error = abs(numeric - expected[index])
+            push!(absolute_errors, error)
+            push!(relative_errors,
+                  error / max(abs(numeric), abs(expected[index]), 1.0e-12))
+        end
+    end
+    @test maximum(absolute_errors) <= 1.0e-8
+    @test maximum(relative_errors) <= 1.0e-6
+end
+
+@testset "independent one-update oracle" begin
+    rho = 3.4
+    gamma = 0.9
+    tau = 1.2
+    alpha = 0.8
+    schedule = PredictorCorrectorSchedule([rho], [gamma];
+                                           tau=tau, alpha=alpha)
+    llr = fill(0.7, PLAN.nbits)
+    base = initialize_state(PLAN, llr, schedule)
+    stages = predictor_corrector_stages(PLAN, llr, base, schedule, 1)
+
+    b0 = 1.0 / (1.0 + exp(llr[1] / tau))
+    denominator = 3.0 * rho - 2.0 * alpha
+    db0 = llr[1] - 2.0 * alpha * (b0 - 0.5)
+    b_hat = clamp(b0 - db0 / denominator, 0.0, 1.0)
+    r_hat = b_hat - b0
+    q_hat = rho * r_hat
+    db_hat = llr[1] - 2.0 * alpha * (b_hat - 0.5) + 3.0 * q_hat
+    b_plus = clamp(b0 - db_hat / denominator, 0.0, 1.0)
+
+    @test maximum(abs.(base.b .- b0)) <= 1.0e-15
+    @test maximum(abs.(base.z .- b0)) <= 1.0e-15
+    @test stages.predictor.b ≈ fill(b_hat, PLAN.nbits) atol=1.0e-12 rtol=0.0
+    @test stages.predictor.z ≈ fill(b0, PLAN.edge_count) atol=1.0e-12 rtol=0.0
+    @test stages.predictor.lambda == zeros(PLAN.edge_count)
+    @test stages.corrected.b ≈ fill(b_plus, PLAN.nbits) atol=1.0e-12 rtol=0.0
+    @test stages.corrected.z ≈ fill(b_hat, PLAN.edge_count) atol=1.0e-12 rtol=0.0
+    @test stages.corrected.lambda ≈
+          fill(gamma * rho * r_hat, PLAN.edge_count) atol=1.0e-12 rtol=0.0
+end
+
+@testset "exact local support after initialization, prediction, correction" begin
+    schedule = PredictorCorrectorSchedule([3.4, 3.2], [0.9, 1.1];
+                                           tau=1.2, alpha=0.8)
+    llr = [1.7, -0.9, 0.25, -1.35, 0.55, -0.15]
+    initial = initialize_state(PLAN, llr, schedule)
+    stages = predictor_corrector_stages(PLAN, llr, initial, schedule, 1)
+    @test every_replica_is_feasible(PLAN, initial.z)
+    @test every_replica_is_feasible(PLAN, stages.predictor.z)
+    @test every_replica_is_feasible(PLAN, stages.corrected.z)
+end
+
+@testset "deterministic scientific replay" begin
+    schedule = PredictorCorrectorSchedule(fill(3.4, 4), fill(0.9, 4);
+                                           tau=1.2, alpha=0.8)
+    llr = [1.7, -0.9, 0.25, -1.35, 0.55, -0.15]
+    primary = decode(PLAN, llr, schedule; updates=4)
+    replay = decode(PLAN, llr, schedule; updates=4)
+    @test require_replay_equal(primary, replay)
+    @test primary.local_feasible
+    @test every_replica_is_feasible(PLAN, primary.z)
+    @test length(primary.soft_sha256) == 64
+    @test length(primary.replicas_sha256) == 64
+    @test length(primary.multipliers_sha256) == 64
+    @test length(primary.hard_sha256) == 64
+    @test length(primary.trace_sha256) == 64
+end
+
+@testset "OpenSSL trajectory SHA-256 preserves the SHA.jl byte stream" begin
+    states = PredictorCorrectorState[
+        PredictorCorrectorState([0.0, -0.0, 0.25],
+                                [0.5, 0.75, 1.0, -1.25],
+                                [2.0, -2.5, 3.0, -3.5]),
+        PredictorCorrectorState([0.125, 0.375, 0.625],
+                                [-0.875, 1.125, -1.375, 1.625],
+                                [4.0, 5.0, 6.0, 7.0]),
+        PredictorCorrectorState([nextfloat(0.5), prevfloat(0.5), 1.0],
+                                [8.0, 9.0, 10.0, 11.0],
+                                [-4.0, -5.0, -6.0, -7.0]),
+    ]
+
+    reference = SHA.SHA256_CTX()
+    candidate = PC._trace_context()
+    for state in states
+        SHA.update!(reference, reinterpret(UInt8, state.b))
+        SHA.update!(reference, reinterpret(UInt8, state.z))
+        SHA.update!(reference, reinterpret(UInt8, state.lambda))
+        PC._update_trace!(candidate, state)
+    end
+    @test PC._finalize_trace!(candidate) == SHA.digest!(reference)
+end
+
+@testset "candidate source excludes BP and normalized-min-sum calls" begin
+    source = read(joinpath(@__DIR__, "predictor_corrector_solver.jl"), String)
+    forbidden_call = r"(?i)\b(?:bp|bp_decode|belief_propagation|normalized[_-]?min[_-]?sum|minsum|min_sum)\s*\("
+    @test !occursin(forbidden_call, source)
+end
+
+file_sha256(path) = open(io -> bytes2hex(sha256(io)), path)
+const BP_GD_ROOT = realpath(joinpath(@__DIR__, "..", ".."))
+const TESTED_SOURCES = Dict(
+    "SOLVER" => joinpath(@__DIR__, "predictor_corrector_solver.jl"),
+    "TEST" => @__FILE__,
+    "RUNNER" => joinpath(@__DIR__, "run_awgn.jl"),
+    "CARD" => joinpath(BP_GD_ROOT, "research",
+        "rq3_check_local_predictor_corrector_awgn_001_card.md"),
+    "PROJECTOR" => joinpath(BP_GD_ROOT, "implementation",
+        "check_local_parity_awgn", "src", "CheckLocalParityAWGN.jl"),
+)
+for label in sort(collect(keys(TESTED_SOURCES)))
+    println("TESTED_$(label)_SHA256=$(file_sha256(TESTED_SOURCES[label]))")
+end
+println("PREDICTOR_CORRECTOR_SOURCE_TESTS_PASSED")

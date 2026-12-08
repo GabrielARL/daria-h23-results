@@ -1,0 +1,884 @@
+{
+  "schema_version": 1,
+  "study": "joint_gradient_red1_h1",
+  "report": "N1024R3.pdf",
+  "status": "queued",
+  "launch_authorized": true,
+  "launch_policy": "User requested one gradient-based joint receiver per machine. Run only Receiver 3, Receiver 4 and Receiver 5 on Red 1 / hydrophone 1, and reuse Standard and Partial FFT rows as baselines.",
+  "receivers": [
+    "receiver3",
+    "receiver4",
+    "receiver5"
+  ],
+  "reuse_receivers": [
+    "standard",
+    "partial_fft"
+  ],
+  "nfft": 1024,
+  "cp": 512,
+  "ldpc_npc": 14,
+  "ldpc_rate": 0.25,
+  "ldpc_n": 10200,
+  "ldpc_k": 2550,
+  "ofdm_symbols": 5,
+  "packet_samples": 9600,
+  "fs": 9600,
+  "fc": 25000,
+  "frames": 47,
+  "snr_db": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30
+  ],
+  "partial_fft_parts": 4,
+  "joint_ici_half_width": 1,
+  "pilot_percent_labels": [
+    2.5,
+    5,
+    7.5,
+    12,
+    15
+  ],
+  "reference_cases": 3760,
+  "baseline_rows_reused": 7520,
+  "total_jobs": 15,
+  "receiver_evaluations": 11280,
+  "package_root": "experiments/joint_gradient_red1_h1/results/20260912-red1-h1-gradient-receivers",
+  "input_sha256": {
+    "red_1.mat": "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45",
+    "red_2.mat": "0e42027cd51137e0c4519c7a9c109568ab513a5eece1abfc60b0073fe605f6eb",
+    "red_3.mat": "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179",
+    "red_4.mat": "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"
+  },
+  "source_sha256": {
+    "JunaCore/Project.toml": "21d7f00a926051dd77d92eb204e6e3cb1c425fd38b97f84caefb29ad9a78f4fd",
+    "JunaCore/src/FixedPathChannel.jl": "585676077e55e6c29c3c31208b6066860dc33754491fc503e808c3c6b5e4655b",
+    "JunaCore/src/Juna.jl": "5bbde5ff6d460a69d3760f864b8dbebc663cb42a01fbc30d616295c0614bdb54",
+    "JunaCore/src/JunaCore.jl": "e4d1c42a3975123444c9e04de78736f33b88c3ffd3f33577170ef75b0c45de7c",
+    "JunaCore/src/LDPC.jl": "e7bd15a6f42f3319245c661a28b25a545071256c1f8d46263808f52b6da846d0",
+    "JunaCore/src/Modulations.jl": "50abaec021f07c8f9aba8063b5186ab1dcc9ad92b0ae5bb1b79bb567eb5f9c5a",
+    "JunaCore/src/juna/common.jl": "d6565e7a51de90f8d98c0fd973fbbe7c46a195ffdd53145cea0555433c62288e",
+    "JunaCore/src/juna/joint_receivers.jl": "a6b65bc18faea4358578fcc49a9e8dd113dd8353b736f06fb42990c1253b0364",
+    "JunaCore/src/juna/joint_wcz.jl": "a5bdb8e66e59042d2045a0a17fb4e536f0ae1d723797fda01714711499096478",
+    "experiments/red12_four_receivers/replay.jl": "cef000c4e1761e8cc3cba119d1e48da87de18f654fa98851d76d52f7a481603f",
+    "experiments/red12_four_receivers/run.jl": "80533fb162a2d4f0aed7f7eae54024324b8a4fdc276e1045d61702dcf1091c65",
+    "experiments/two_lfm/frontend.jl": "db295a170df6bd3f20e2d676d879030f2b3d2383514b03df018c62abe237471e",
+    "experiments/two_lfm/run.jl": "6d71b355ed69f12ad48b7b87608eee6db81a32ecd55f901b0aad2a8eeaf10dd7",
+    "experiments/two_lfm/receiver5_queue.py": "31b13555d188f1cd519c457ca60c65783ba169c3588f618caf0496965a097427",
+    "experiments/two_lfm/publish_incremental.py": "e948fe934faac74c4c0f9dbd4d70528668e2984dd80c0468375588c55cbd3cee",
+    "experiments/receiver_diagnostics/Project.toml": "1b0346a0450a83bbc6119798342c0dc8390715612dd9a767cdd166bc23139ee1",
+    "experiments/receiver_diagnostics/tracking.jl": "40423742c02400d924d77e0a3adde41e3899bfa362ed486a155028b3cb751a01",
+    "experiments/joint_gradient_red1_h1/QUEUE.md": "51c68b499265229d960345da45088014a634110110f56af90b05fa085ef3c348",
+    "experiments/joint_gradient_red1_h1/baseline_reference.csv": "143de77273920df907c632263e124d275de4a3cac4322a12716c41e7f8d582b0",
+    "experiments/joint_gradient_red1_h1/compare.py": "8304adbc05f7d913e4e71efacd94006e12ec979eb2f98d918c8a1c39a80221dc",
+    "experiments/joint_gradient_red1_h1/queue.py": "c848f3cb67b179f0c7f6afb32e4aeb7f5c0bcd211e16973056c527a946e86e48",
+    "experiments/joint_gradient_red1_h1/replay_contract.jl": "f2440194291c90355d4bd53b4fb35b9fc450b44915adf0e6ad81d991257078fb",
+    "experiments/joint_gradient_red1_h1/run.jl": "f49876cbb3cd5524a9c5cbd9501d724b1ba8479d35cf351e26aab17e61d6cf81"
+  },
+  "assignments": [
+    {
+      "machine": "gabiel-ThinkPad-L440",
+      "receiver": "receiver3",
+      "jobs": 5,
+      "receiver_evaluations": 3760,
+      "data_dir": "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data",
+      "output_dir": "/home/gabiel/Documents/GitHub/JunaV2-runs/joint-gradient-red1-h1-20260912-r3",
+      "command": [
+        "python3",
+        "-B",
+        "experiments/joint_gradient_red1_h1/queue.py",
+        "--run",
+        "--data-dir",
+        "/home/gabiel/Documents/GitHub/Juna/JunaCore/experiments/2026-08-01-red-lite-search/data",
+        "--output",
+        "/home/gabiel/Documents/GitHub/JunaV2-runs/joint-gradient-red1-h1-20260912-r3"
+      ]
+    },
+    {
+      "machine": "DESKTOP-18TO2OC",
+      "receiver": "receiver4",
+      "jobs": 5,
+      "receiver_evaluations": 3760,
+      "data_dir": "C:/Users/Admin/Documents/JunaV2-runs/rate025-f47-630d749-20260909/inputs",
+      "output_dir": "C:/Users/Admin/Documents/JunaV2-runs/joint-gradient-red1-h1-20260912-r4",
+      "command": [
+        "python",
+        "-B",
+        "experiments/joint_gradient_red1_h1/queue.py",
+        "--run",
+        "--data-dir",
+        "C:/Users/Admin/Documents/JunaV2-runs/rate025-f47-630d749-20260909/inputs",
+        "--output",
+        "C:/Users/Admin/Documents/JunaV2-runs/joint-gradient-red1-h1-20260912-r4"
+      ]
+    },
+    {
+      "machine": "DESKTOP-BIIAJA2",
+      "receiver": "receiver5",
+      "jobs": 5,
+      "receiver_evaluations": 3760,
+      "data_dir": "C:/Users/ARL/Documents/juna/runs/junav2-red12-10292a0-n2048-20260908/inputs",
+      "output_dir": "C:/Users/ARL/Documents/juna/runs/joint-gradient-red1-h1-20260912-r5",
+      "command": [
+        "python",
+        "-B",
+        "experiments/joint_gradient_red1_h1/queue.py",
+        "--run",
+        "--data-dir",
+        "C:/Users/ARL/Documents/juna/runs/junav2-red12-10292a0-n2048-20260908/inputs",
+        "--output",
+        "C:/Users/ARL/Documents/juna/runs/joint-gradient-red1-h1-20260912-r5"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "n1024-p025-red1-h1-receiver3",
+      "configuration": "n1024-p025",
+      "nominal_pilot_percent": 2.5,
+      "pilot_fraction": 0.024509803921568627,
+      "payload_bits": 2284,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver3",
+      "receivers": [
+        "receiver3"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "gabiel-ThinkPad-L440",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p025-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "58721e723a1aea2024dccd74a4b32e8d9cb15d0bf1bf8a92b5c1022d6bd00aac",
+        "aggregate.csv": "a0eb28ffb6800feead22d9a952a0b46143681df2001e9555a96d823329fc083c",
+        "config.toml": "6f1d9c3579c17c377a8372cc6f58c1509765fe49fb95d020fc3f6cf7eb66a3da",
+        "manifest.json": "a58adc962712f5ef80a1ec1bf649212676698d6f2f4393b9eade7c73e99299d7",
+        "completion.json": "622d0e4e395e1d3815600c51afda46ab7acb8553c1634ef38e8954993680ebfb"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p05-red1-h1-receiver3",
+      "configuration": "n1024-p05",
+      "nominal_pilot_percent": 5.0,
+      "pilot_fraction": 0.05,
+      "payload_bits": 2024,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver3",
+      "receivers": [
+        "receiver3"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "gabiel-ThinkPad-L440",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p05-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "34fbd80a2ec3c39e01aae30d5ab9e88dd86017de38f69604591800eebafd3fff",
+        "aggregate.csv": "e7d2297785be7511552d3eb5a747e5e82511eb45f15819e968dd70242e551873",
+        "config.toml": "d1478b68d08fb2468b8b748a9dedf092bb9b5ac629d9a83840eb03c604666bba",
+        "manifest.json": "cd3ad8bb5769f785edc63563b425e4c745afded467faea0c71b8a71474c61fe3",
+        "completion.json": "d21f8a9688bce817a1fddc4813f6346f8d02ef7138712c2019208ec30fdd0b3b"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p075-red1-h1-receiver3",
+      "configuration": "n1024-p075",
+      "nominal_pilot_percent": 7.5,
+      "pilot_fraction": 0.07450980392156863,
+      "payload_bits": 1774,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver3",
+      "receivers": [
+        "receiver3"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "gabiel-ThinkPad-L440",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p075-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "fae374ed2ffc6ed18d90233538c7adb43065eca6dddb13da0588ea5449c2a352",
+        "aggregate.csv": "c1e7f8e979af2ab32f814f1dcc05f6c3a2a9975d9554d9901934e2557ebf8151",
+        "config.toml": "84d6bcc588e11153213a0a0b27b178117d332e5a2375a22c3b52d65b0d073952",
+        "manifest.json": "0db379189b5d3a06ebaaa6e1dfb188c9112e38a3d4376fe6563965f32e05846a",
+        "completion.json": "7f716be4e34e7b6ed10d9af944d3c4d530c5c2ad5127fd696197cc5fd5644e1b"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p12-red1-h1-receiver3",
+      "configuration": "n1024-p12",
+      "nominal_pilot_percent": 12.0,
+      "pilot_fraction": 0.11960784313725491,
+      "payload_bits": 1314,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver3",
+      "receivers": [
+        "receiver3"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "gabiel-ThinkPad-L440",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p12-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "d62736152d446f6927f21ead8ebb088ef898896db268c00a21226a5cb36c3029",
+        "aggregate.csv": "152a4cf72afe055c5e07907a5b5a5f022066ee7c650704bd1ee7d1164f8010a7",
+        "config.toml": "911e9880d5f99083e39dc055327e4e62417e8fcf9b8184ed5c8486dacb5ae90e",
+        "manifest.json": "f495a5141094b7fd17adbbe15ffaf5255f52c7d5e70e8d482290c4609709893e",
+        "completion.json": "af0417161d61c656cad4aa9823b46ab82806d3679181d69c7277d967757e6d87"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p15-red1-h1-receiver3",
+      "configuration": "n1024-p15",
+      "nominal_pilot_percent": 15.0,
+      "pilot_fraction": 0.15,
+      "payload_bits": 1004,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver3",
+      "receivers": [
+        "receiver3"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "gabiel-ThinkPad-L440",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p15-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "788f5087a8b738954c8ff0ea6439ce2375d247f9f7a07da70515815a50e7a53d",
+        "aggregate.csv": "25471482b07ecb4e03840a0e366b6191dab07638f6c2d7e18578ba467b484c3c",
+        "config.toml": "c4620bce5a9a5913d5e7ca32e1f88c9eebfed9343a87af7a7eb118f44973e976",
+        "manifest.json": "5be604b50eadcd38d80283d0f045df0054ab3b3baa871f3b0a11d949f4a5c226",
+        "completion.json": "50eff586769fa53d1ddc0258804c5b03dfc616260f4810664c973baaadb4c1b9"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p025-red1-h1-receiver4",
+      "configuration": "n1024-p025",
+      "nominal_pilot_percent": 2.5,
+      "pilot_fraction": 0.024509803921568627,
+      "payload_bits": 2284,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver4",
+      "receivers": [
+        "receiver4"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-18TO2OC",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p025-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "58721e723a1aea2024dccd74a4b32e8d9cb15d0bf1bf8a92b5c1022d6bd00aac",
+        "aggregate.csv": "a0eb28ffb6800feead22d9a952a0b46143681df2001e9555a96d823329fc083c",
+        "config.toml": "6f1d9c3579c17c377a8372cc6f58c1509765fe49fb95d020fc3f6cf7eb66a3da",
+        "manifest.json": "a58adc962712f5ef80a1ec1bf649212676698d6f2f4393b9eade7c73e99299d7",
+        "completion.json": "622d0e4e395e1d3815600c51afda46ab7acb8553c1634ef38e8954993680ebfb"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p05-red1-h1-receiver4",
+      "configuration": "n1024-p05",
+      "nominal_pilot_percent": 5.0,
+      "pilot_fraction": 0.05,
+      "payload_bits": 2024,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver4",
+      "receivers": [
+        "receiver4"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-18TO2OC",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p05-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "34fbd80a2ec3c39e01aae30d5ab9e88dd86017de38f69604591800eebafd3fff",
+        "aggregate.csv": "e7d2297785be7511552d3eb5a747e5e82511eb45f15819e968dd70242e551873",
+        "config.toml": "d1478b68d08fb2468b8b748a9dedf092bb9b5ac629d9a83840eb03c604666bba",
+        "manifest.json": "cd3ad8bb5769f785edc63563b425e4c745afded467faea0c71b8a71474c61fe3",
+        "completion.json": "d21f8a9688bce817a1fddc4813f6346f8d02ef7138712c2019208ec30fdd0b3b"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p075-red1-h1-receiver4",
+      "configuration": "n1024-p075",
+      "nominal_pilot_percent": 7.5,
+      "pilot_fraction": 0.07450980392156863,
+      "payload_bits": 1774,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver4",
+      "receivers": [
+        "receiver4"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-18TO2OC",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p075-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "fae374ed2ffc6ed18d90233538c7adb43065eca6dddb13da0588ea5449c2a352",
+        "aggregate.csv": "c1e7f8e979af2ab32f814f1dcc05f6c3a2a9975d9554d9901934e2557ebf8151",
+        "config.toml": "84d6bcc588e11153213a0a0b27b178117d332e5a2375a22c3b52d65b0d073952",
+        "manifest.json": "0db379189b5d3a06ebaaa6e1dfb188c9112e38a3d4376fe6563965f32e05846a",
+        "completion.json": "7f716be4e34e7b6ed10d9af944d3c4d530c5c2ad5127fd696197cc5fd5644e1b"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p12-red1-h1-receiver4",
+      "configuration": "n1024-p12",
+      "nominal_pilot_percent": 12.0,
+      "pilot_fraction": 0.11960784313725491,
+      "payload_bits": 1314,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver4",
+      "receivers": [
+        "receiver4"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-18TO2OC",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p12-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "d62736152d446f6927f21ead8ebb088ef898896db268c00a21226a5cb36c3029",
+        "aggregate.csv": "152a4cf72afe055c5e07907a5b5a5f022066ee7c650704bd1ee7d1164f8010a7",
+        "config.toml": "911e9880d5f99083e39dc055327e4e62417e8fcf9b8184ed5c8486dacb5ae90e",
+        "manifest.json": "f495a5141094b7fd17adbbe15ffaf5255f52c7d5e70e8d482290c4609709893e",
+        "completion.json": "af0417161d61c656cad4aa9823b46ab82806d3679181d69c7277d967757e6d87"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p15-red1-h1-receiver4",
+      "configuration": "n1024-p15",
+      "nominal_pilot_percent": 15.0,
+      "pilot_fraction": 0.15,
+      "payload_bits": 1004,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver4",
+      "receivers": [
+        "receiver4"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-18TO2OC",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p15-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "788f5087a8b738954c8ff0ea6439ce2375d247f9f7a07da70515815a50e7a53d",
+        "aggregate.csv": "25471482b07ecb4e03840a0e366b6191dab07638f6c2d7e18578ba467b484c3c",
+        "config.toml": "c4620bce5a9a5913d5e7ca32e1f88c9eebfed9343a87af7a7eb118f44973e976",
+        "manifest.json": "5be604b50eadcd38d80283d0f045df0054ab3b3baa871f3b0a11d949f4a5c226",
+        "completion.json": "50eff586769fa53d1ddc0258804c5b03dfc616260f4810664c973baaadb4c1b9"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p025-red1-h1-receiver5",
+      "configuration": "n1024-p025",
+      "nominal_pilot_percent": 2.5,
+      "pilot_fraction": 0.024509803921568627,
+      "payload_bits": 2284,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver5",
+      "receivers": [
+        "receiver5"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-BIIAJA2",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p025-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "58721e723a1aea2024dccd74a4b32e8d9cb15d0bf1bf8a92b5c1022d6bd00aac",
+        "aggregate.csv": "a0eb28ffb6800feead22d9a952a0b46143681df2001e9555a96d823329fc083c",
+        "config.toml": "6f1d9c3579c17c377a8372cc6f58c1509765fe49fb95d020fc3f6cf7eb66a3da",
+        "manifest.json": "a58adc962712f5ef80a1ec1bf649212676698d6f2f4393b9eade7c73e99299d7",
+        "completion.json": "622d0e4e395e1d3815600c51afda46ab7acb8553c1634ef38e8954993680ebfb"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p05-red1-h1-receiver5",
+      "configuration": "n1024-p05",
+      "nominal_pilot_percent": 5.0,
+      "pilot_fraction": 0.05,
+      "payload_bits": 2024,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver5",
+      "receivers": [
+        "receiver5"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-BIIAJA2",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p05-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "34fbd80a2ec3c39e01aae30d5ab9e88dd86017de38f69604591800eebafd3fff",
+        "aggregate.csv": "e7d2297785be7511552d3eb5a747e5e82511eb45f15819e968dd70242e551873",
+        "config.toml": "d1478b68d08fb2468b8b748a9dedf092bb9b5ac629d9a83840eb03c604666bba",
+        "manifest.json": "cd3ad8bb5769f785edc63563b425e4c745afded467faea0c71b8a71474c61fe3",
+        "completion.json": "d21f8a9688bce817a1fddc4813f6346f8d02ef7138712c2019208ec30fdd0b3b"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p075-red1-h1-receiver5",
+      "configuration": "n1024-p075",
+      "nominal_pilot_percent": 7.5,
+      "pilot_fraction": 0.07450980392156863,
+      "payload_bits": 1774,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver5",
+      "receivers": [
+        "receiver5"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-BIIAJA2",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p075-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "fae374ed2ffc6ed18d90233538c7adb43065eca6dddb13da0588ea5449c2a352",
+        "aggregate.csv": "c1e7f8e979af2ab32f814f1dcc05f6c3a2a9975d9554d9901934e2557ebf8151",
+        "config.toml": "84d6bcc588e11153213a0a0b27b178117d332e5a2375a22c3b52d65b0d073952",
+        "manifest.json": "0db379189b5d3a06ebaaa6e1dfb188c9112e38a3d4376fe6563965f32e05846a",
+        "completion.json": "7f716be4e34e7b6ed10d9af944d3c4d530c5c2ad5127fd696197cc5fd5644e1b"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p12-red1-h1-receiver5",
+      "configuration": "n1024-p12",
+      "nominal_pilot_percent": 12.0,
+      "pilot_fraction": 0.11960784313725491,
+      "payload_bits": 1314,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver5",
+      "receivers": [
+        "receiver5"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-BIIAJA2",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p12-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "d62736152d446f6927f21ead8ebb088ef898896db268c00a21226a5cb36c3029",
+        "aggregate.csv": "152a4cf72afe055c5e07907a5b5a5f022066ee7c650704bd1ee7d1164f8010a7",
+        "config.toml": "911e9880d5f99083e39dc055327e4e62417e8fcf9b8184ed5c8486dacb5ae90e",
+        "manifest.json": "f495a5141094b7fd17adbbe15ffaf5255f52c7d5e70e8d482290c4609709893e",
+        "completion.json": "af0417161d61c656cad4aa9823b46ab82806d3679181d69c7277d967757e6d87"
+      },
+      "status": "queued"
+    },
+    {
+      "id": "n1024-p15-red1-h1-receiver5",
+      "configuration": "n1024-p15",
+      "nominal_pilot_percent": 15.0,
+      "pilot_fraction": 0.15,
+      "payload_bits": 1004,
+      "capture": 1,
+      "hydrophone": 1,
+      "receiver": "receiver5",
+      "receivers": [
+        "receiver5"
+      ],
+      "reuse_receivers": [
+        "standard",
+        "partial_fft"
+      ],
+      "machine": "DESKTOP-BIIAJA2",
+      "ici_half_width": 1,
+      "partial_fft_parts": 4,
+      "frames": 47,
+      "snr_db": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "receiver_evaluations": 752,
+      "reference_job": "experiments/two_lfm/results/20260911-thinkpad-n1024-red1-reference/jobs/n1024-p15-red1-h1",
+      "reference_hashes": {
+        "frames.csv": "788f5087a8b738954c8ff0ea6439ce2375d247f9f7a07da70515815a50e7a53d",
+        "aggregate.csv": "25471482b07ecb4e03840a0e366b6191dab07638f6c2d7e18578ba467b484c3c",
+        "config.toml": "c4620bce5a9a5913d5e7ca32e1f88c9eebfed9343a87af7a7eb118f44973e976",
+        "manifest.json": "5be604b50eadcd38d80283d0f045df0054ab3b3baa871f3b0a11d949f4a5c226",
+        "completion.json": "50eff586769fa53d1ddc0258804c5b03dfc616260f4810664c973baaadb4c1b9"
+      },
+      "status": "queued"
+    }
+  ]
+}

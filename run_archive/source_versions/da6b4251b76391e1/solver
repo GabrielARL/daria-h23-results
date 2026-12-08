@@ -1,0 +1,572 @@
+module CheckLocalPredictorCorrectorAWGN
+
+using LinearAlgebra
+using OpenSSL_jll
+using SHA
+using TOML
+
+module ParityCoreSource
+include(joinpath(@__DIR__, "..", "..", "implementation",
+                 "check_local_parity_awgn", "src",
+                 "CheckLocalParityAWGN.jl"))
+end
+
+const ParityCore = ParityCoreSource.CheckLocalParityAWGN
+const TannerPlan = ParityCore.TannerPlan
+const ProjectionWorkspace = ParityCore.ProjectionWorkspace
+const CHECK_DEGREE = ParityCore.CHECK_DEGREE
+const LOCAL_FEASIBILITY_TOLERANCE = 1.0e-10
+const FROZEN_ALPHA = 0.8
+const LIBCRYPTO = OpenSSL_jll.libcrypto
+const SHA256_BYTES = 32
+
+export PredictorCorrectorSchedule,
+       PredictorCorrectorState,
+       DecodeResult,
+       TannerPlan,
+       prepare_plan,
+       parity_polytope_contains,
+       load_schedule,
+       initialize_state,
+       augmented_smooth_value,
+       augmented_partials,
+       predictor_corrector_stages,
+       decode,
+       require_replay_equal
+
+prepare_plan(args...) = ParityCore.prepare_plan(args...)
+parity_polytope_contains(args...; kwargs...) =
+    ParityCore.parity_polytope_contains(args...; kwargs...)
+
+"""Frozen scalar schedule used by the projected predictor--corrector."""
+struct PredictorCorrectorSchedule
+    rho::Vector{Float64}
+    gamma::Vector{Float64}
+    tau::Float64
+    alpha::Float64
+    function PredictorCorrectorSchedule(rho::Vector{Float64},
+                                        gamma::Vector{Float64},
+                                        tau::Float64,
+                                        alpha::Float64)
+        length(rho) == length(gamma) || throw(DimensionMismatch(
+            "rho and gamma schedules must have the same length"))
+        isempty(rho) && throw(ArgumentError("schedule must not be empty"))
+        all(value -> isfinite(value) && value > 0.0, rho) ||
+            throw(ArgumentError(
+                "every rho value must be finite and positive"))
+        all(value -> isfinite(value) && value > 0.0, gamma) ||
+            throw(ArgumentError(
+                "every gamma value must be finite and positive"))
+        isfinite(tau) && tau > 0.0 || throw(ArgumentError(
+            "tau must be finite and positive"))
+        alpha == FROZEN_ALPHA || throw(ArgumentError(
+            "the registered execution requires alpha = $FROZEN_ALPHA"))
+        all(value -> 3.0 * value - 2.0 * alpha > 0.0, rho) ||
+            throw(ArgumentError(
+                "the registered degree-three bit step has a nonpositive denominator"))
+        new(rho, gamma, tau, alpha)
+    end
+end
+
+function PredictorCorrectorSchedule(rho::AbstractVector{<:Real},
+                                    gamma::AbstractVector{<:Real};
+                                    tau::Real,
+                                    alpha::Real=FROZEN_ALPHA)
+    rho_values = Float64.(rho)
+    gamma_values = Float64.(gamma)
+    tau_value = Float64(tau)
+    alpha_value = Float64(alpha)
+    PredictorCorrectorSchedule(rho_values, gamma_values,
+                               tau_value, alpha_value)
+end
+
+Base.length(schedule::PredictorCorrectorSchedule) = length(schedule.rho)
+
+"""Load and validate the inherited frozen schedule without opening any case."""
+function load_schedule(path::AbstractString)
+    isfile(path) || throw(ArgumentError("schedule file does not exist: $path"))
+    record = TOML.parsefile(path)
+    for key in ("rho", "gamma", "tau", "alpha", "depth")
+        haskey(record, key) || throw(ArgumentError(
+            "schedule is missing required key $key"))
+    end
+    schedule = PredictorCorrectorSchedule(record["rho"], record["gamma"];
+                                           tau=record["tau"],
+                                           alpha=record["alpha"])
+    Int(record["depth"]) == length(schedule) || throw(ArgumentError(
+        "declared schedule depth differs from rho and gamma"))
+    schedule
+end
+
+"""Persistent shared, replica, and unscaled-multiplier state."""
+mutable struct PredictorCorrectorState
+    b::Vector{Float64}
+    z::Vector{Float64}
+    lambda::Vector{Float64}
+end
+
+function PredictorCorrectorState(b::AbstractVector{<:Real},
+                                 z::AbstractVector{<:Real},
+                                 lambda::AbstractVector{<:Real})
+    PredictorCorrectorState(Float64.(b), Float64.(z), Float64.(lambda))
+end
+
+"""Terminal scientific state and post-soft-output diagnostics."""
+struct DecodeResult
+    hard::BitVector
+    b::Vector{Float64}
+    z::Vector{Float64}
+    lambda::Vector{Float64}
+    syndrome_weight::Int
+    parity_valid::Bool
+    tie_count::Int
+    local_feasible::Bool
+    max_local_violation::Float64
+    consensus_inf::Float64
+    consensus_rms::Float64
+    fractional_bits::Int
+    soft_sha256::String
+    replicas_sha256::String
+    multipliers_sha256::String
+    hard_sha256::String
+    trace_sha256::String
+end
+
+mutable struct DirectionWorkspace
+    residual::Vector{Float64}
+    q::Vector{Float64}
+    bit::Vector{Float64}
+end
+
+mutable struct SolverWorkspace
+    predictor::PredictorCorrectorState
+    corrected::PredictorCorrectorState
+    old_direction::DirectionWorkspace
+    predicted_direction::DirectionWorkspace
+    projection_input::Vector{Float64}
+    projection_output::Vector{Float64}
+    projection_workspace::ProjectionWorkspace
+end
+
+function _state_storage(plan::TannerPlan)
+    PredictorCorrectorState(zeros(plan.nbits), zeros(plan.edge_count),
+                            zeros(plan.edge_count))
+end
+
+function _direction_storage(plan::TannerPlan)
+    DirectionWorkspace(zeros(plan.edge_count), zeros(plan.edge_count),
+                       zeros(plan.nbits))
+end
+
+function SolverWorkspace(plan::TannerPlan)
+    SolverWorkspace(_state_storage(plan), _state_storage(plan),
+                    _direction_storage(plan), _direction_storage(plan),
+                    zeros(CHECK_DEGREE), zeros(CHECK_DEGREE),
+                    ProjectionWorkspace())
+end
+
+function _validate_plan(plan::TannerPlan)
+    all(==(3), plan.variable_degrees) || throw(ArgumentError(
+        "the registered execution requires variable degree three"))
+    plan.edge_count == CHECK_DEGREE * plan.nchecks || throw(ArgumentError(
+        "the registered execution requires degree-six checks"))
+    nothing
+end
+
+function _validate_state(plan::TannerPlan, state::PredictorCorrectorState)
+    length(state.b) == plan.nbits || throw(DimensionMismatch(
+        "shared state length differs from the parity plan"))
+    length(state.z) == plan.edge_count || throw(DimensionMismatch(
+        "replica state length differs from the parity plan"))
+    length(state.lambda) == plan.edge_count || throw(DimensionMismatch(
+        "multiplier state length differs from the parity plan"))
+    all(isfinite, state.b) && all(isfinite, state.z) &&
+        all(isfinite, state.lambda) || throw(ArgumentError(
+        "scientific state must remain finite"))
+    nothing
+end
+
+@inline function _sigmoid(value::Float64)
+    if value >= 0.0
+        inverse = exp(-value)
+        1.0 / (1.0 + inverse)
+    else
+        numerator = exp(value)
+        numerator / (1.0 + numerator)
+    end
+end
+
+function _project_checks!(output::Vector{Float64},
+                          input::Vector{Float64},
+                          plan::TannerPlan,
+                          projection_input::Vector{Float64},
+                          projection_output::Vector{Float64},
+                          projection_workspace::ProjectionWorkspace)
+    @inbounds for check in 1:plan.nchecks
+        first_edge = plan.check_offsets[check]
+        for local_index in 1:CHECK_DEGREE
+            projection_input[local_index] =
+                input[first_edge + local_index - 1]
+        end
+        ParityCore.project_even!(projection_output, projection_input,
+                                 projection_workspace)
+        for local_index in 1:CHECK_DEGREE
+            output[first_edge + local_index - 1] =
+                projection_output[local_index]
+        end
+    end
+    output
+end
+
+"""Construct the registered initial state from clipped channel LLRs."""
+function initialize_state(plan::TannerPlan,
+                          llr::AbstractVector{<:Real},
+                          schedule::PredictorCorrectorSchedule)
+    _validate_plan(plan)
+    length(llr) == plan.nbits || throw(DimensionMismatch(
+        "LLR length differs from the parity plan"))
+    all(isfinite, llr) || throw(ArgumentError("LLRs must be finite"))
+    state = _state_storage(plan)
+    @inbounds for bit in 1:plan.nbits
+        state.b[bit] = _sigmoid(-Float64(llr[bit]) / schedule.tau)
+    end
+    local_input = Vector{Float64}(undef, plan.edge_count)
+    @inbounds for edge in 1:plan.edge_count
+        local_input[edge] = state.b[plan.edge_bits[edge]]
+    end
+    workspace = SolverWorkspace(plan)
+    _project_checks!(state.z, local_input, plan,
+                     workspace.projection_input,
+                     workspace.projection_output,
+                     workspace.projection_workspace)
+    fill!(state.lambda, 0.0)
+    state
+end
+
+function _directions!(output::DirectionWorkspace,
+                      plan::TannerPlan,
+                      llr::AbstractVector{<:Real},
+                      state::PredictorCorrectorState,
+                      rho::Float64,
+                      alpha::Float64)
+    @inbounds for bit in 1:plan.nbits
+        output.bit[bit] = Float64(llr[bit]) -
+                          2.0 * alpha * (state.b[bit] - 0.5)
+    end
+    @inbounds for edge in 1:plan.edge_count
+        bit = plan.edge_bits[edge]
+        residual = state.b[bit] - state.z[edge]
+        q = state.lambda[edge] + rho * residual
+        output.residual[edge] = residual
+        output.q[edge] = q
+        output.bit[bit] += q
+    end
+    output
+end
+
+"""
+Return the true partial derivatives of the smooth augmented-Lagrangian part.
+The forward recurrence names `q` as `D_z`, but `D_z` is the negative replica
+partial used as a descent direction. The bit partial is `D_b`, and the
+multiplier partial/ascent direction is the residual.
+"""
+function augmented_partials(plan::TannerPlan,
+                            llr::AbstractVector{<:Real},
+                            state::PredictorCorrectorState,
+                            rho::Real,
+                            alpha::Real=FROZEN_ALPHA)
+    _validate_state(plan, state)
+    length(llr) == plan.nbits || throw(DimensionMismatch(
+        "LLR length differs from the parity plan"))
+    rho_value = Float64(rho)
+    alpha_value = Float64(alpha)
+    isfinite(rho_value) && rho_value > 0.0 || throw(ArgumentError(
+        "rho must be finite and positive"))
+    isfinite(alpha_value) || throw(ArgumentError("alpha must be finite"))
+    work = _direction_storage(plan)
+    _directions!(work, plan, llr, state, rho_value, alpha_value)
+    (b=copy(work.bit), z=-copy(work.q), lambda=copy(work.residual),
+     replica_descent=copy(work.q))
+end
+
+"""Smooth augmented-Lagrangian value, excluding parity indicators."""
+function augmented_smooth_value(plan::TannerPlan,
+                                llr::AbstractVector{<:Real},
+                                state::PredictorCorrectorState,
+                                rho::Real,
+                                alpha::Real=FROZEN_ALPHA)
+    _validate_state(plan, state)
+    length(llr) == plan.nbits || throw(DimensionMismatch(
+        "LLR length differs from the parity plan"))
+    all(isfinite, llr) || throw(ArgumentError("LLRs must be finite"))
+    rho_value = Float64(rho)
+    alpha_value = Float64(alpha)
+    isfinite(rho_value) && rho_value > 0.0 || throw(ArgumentError(
+        "rho must be finite and positive"))
+    isfinite(alpha_value) || throw(ArgumentError("alpha must be finite"))
+    value = dot(llr, state.b) -
+            alpha_value * sum((entry - 0.5)^2 for entry in state.b)
+    @inbounds for edge in 1:plan.edge_count
+        residual = state.b[plan.edge_bits[edge]] - state.z[edge]
+        value += state.lambda[edge] * residual +
+                 0.5 * rho_value * residual * residual
+    end
+    value
+end
+
+function _take_step!(output::PredictorCorrectorState,
+                     base::PredictorCorrectorState,
+                     direction::DirectionWorkspace,
+                     plan::TannerPlan,
+                     rho::Float64,
+                     gamma::Float64,
+                     alpha::Float64,
+                     workspace::SolverWorkspace)
+    @inbounds for bit in 1:plan.nbits
+        denominator = rho * plan.variable_degrees[bit] - 2.0 * alpha
+        denominator > 0.0 || throw(ArgumentError(
+            "bit-step denominator must be positive"))
+        output.b[bit] = clamp(base.b[bit] -
+                              direction.bit[bit] / denominator,
+                              0.0, 1.0)
+    end
+    inverse_rho = 1.0 / rho
+    @inbounds for edge in 1:plan.edge_count
+        output.z[edge] = base.z[edge] + inverse_rho * direction.q[edge]
+    end
+    _project_checks!(output.z, output.z, plan,
+                     workspace.projection_input,
+                     workspace.projection_output,
+                     workspace.projection_workspace)
+    multiplier_step = gamma * rho
+    @inbounds for edge in 1:plan.edge_count
+        output.lambda[edge] = base.lambda[edge] +
+                              multiplier_step * direction.residual[edge]
+    end
+    output
+end
+
+function _step_stages!(workspace::SolverWorkspace,
+                       plan::TannerPlan,
+                       llr::AbstractVector{<:Real},
+                       base::PredictorCorrectorState,
+                       schedule::PredictorCorrectorSchedule,
+                       update::Int)
+    1 <= update <= length(schedule) || throw(BoundsError(schedule.rho, update))
+    rho = schedule.rho[update]
+    gamma = schedule.gamma[update]
+    _directions!(workspace.old_direction, plan, llr, base,
+                 rho, schedule.alpha)
+    _take_step!(workspace.predictor, base, workspace.old_direction,
+                plan, rho, gamma, schedule.alpha, workspace)
+    _directions!(workspace.predicted_direction, plan, llr,
+                 workspace.predictor, rho, schedule.alpha)
+    _take_step!(workspace.corrected, base, workspace.predicted_direction,
+                plan, rho, gamma, schedule.alpha, workspace)
+    _validate_state(plan, workspace.predictor)
+    _validate_state(plan, workspace.corrected)
+    workspace
+end
+
+function _copy_state(state::PredictorCorrectorState)
+    PredictorCorrectorState(copy(state.b), copy(state.z), copy(state.lambda))
+end
+
+"""Return one predictor and correction without modifying the supplied base."""
+function predictor_corrector_stages(plan::TannerPlan,
+                                    llr::AbstractVector{<:Real},
+                                    base::PredictorCorrectorState,
+                                    schedule::PredictorCorrectorSchedule,
+                                    update::Integer)
+    _validate_plan(plan)
+    _validate_state(plan, base)
+    length(llr) == plan.nbits || throw(DimensionMismatch(
+        "LLR length differs from the parity plan"))
+    workspace = SolverWorkspace(plan)
+    _step_stages!(workspace, plan, llr, base, schedule, Int(update))
+    (predictor=_copy_state(workspace.predictor),
+     corrected=_copy_state(workspace.corrected))
+end
+
+function _accept_correction!(state::PredictorCorrectorState,
+                             corrected::PredictorCorrectorState)
+    state.b, corrected.b = corrected.b, state.b
+    state.z, corrected.z = corrected.z, state.z
+    state.lambda, corrected.lambda = corrected.lambda, state.lambda
+    state
+end
+
+mutable struct OpenSSLTraceContext
+    pointer::Ptr{Cvoid}
+end
+
+function _free_trace_context!(context::OpenSSLTraceContext)
+    pointer = context.pointer
+    if pointer != C_NULL
+        ccall((:EVP_MD_CTX_free, LIBCRYPTO), Cvoid, (Ptr{Cvoid},), pointer)
+        context.pointer = C_NULL
+    end
+    nothing
+end
+
+function _trace_context()
+    pointer = ccall((:EVP_MD_CTX_new, LIBCRYPTO), Ptr{Cvoid}, ())
+    pointer == C_NULL && error("OpenSSL could not allocate an EVP digest context")
+    context = OpenSSLTraceContext(pointer)
+    finalizer(_free_trace_context!, context)
+    method = ccall((:EVP_sha256, LIBCRYPTO), Ptr{Cvoid}, ())
+    method == C_NULL && begin
+        _free_trace_context!(context)
+        error("OpenSSL did not provide EVP SHA-256")
+    end
+    status = ccall((:EVP_DigestInit_ex, LIBCRYPTO), Cint,
+                   (Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}),
+                   context.pointer, method, C_NULL)
+    status == 1 || begin
+        _free_trace_context!(context)
+        error("OpenSSL could not initialize EVP SHA-256")
+    end
+    context
+end
+
+function _update_trace_bytes!(context::OpenSSLTraceContext,
+                              values::Vector{Float64})
+    context.pointer == C_NULL && error("trace digest context is already finalized")
+    GC.@preserve values begin
+        status = ccall((:EVP_DigestUpdate, LIBCRYPTO), Cint,
+                       (Ptr{Cvoid}, Ptr{Cvoid}, Csize_t),
+                       context.pointer, pointer(values), sizeof(values))
+        status == 1 || error("OpenSSL EVP SHA-256 update failed")
+    end
+    context
+end
+
+function _update_trace!(context::OpenSSLTraceContext,
+                        state::PredictorCorrectorState)
+    _update_trace_bytes!(context, state.b)
+    _update_trace_bytes!(context, state.z)
+    _update_trace_bytes!(context, state.lambda)
+    context
+end
+
+function _finalize_trace!(context::OpenSSLTraceContext)
+    context.pointer == C_NULL && error("trace digest context is already finalized")
+    digest = Vector{UInt8}(undef, SHA256_BYTES)
+    digest_length = Ref{Cuint}(0)
+    try
+        GC.@preserve digest begin
+            status = ccall((:EVP_DigestFinal_ex, LIBCRYPTO), Cint,
+                           (Ptr{Cvoid}, Ptr{UInt8}, Ref{Cuint}),
+                           context.pointer, pointer(digest), digest_length)
+            status == 1 || error("OpenSSL EVP SHA-256 finalization failed")
+        end
+        Int(digest_length[]) == SHA256_BYTES || error(
+            "OpenSSL EVP SHA-256 returned $(digest_length[]) bytes")
+        digest
+    finally
+        _free_trace_context!(context)
+    end
+end
+
+function _float_sha256(values::Vector{Float64})
+    context = SHA.SHA256_CTX()
+    SHA.update!(context, reinterpret(UInt8, values))
+    bytes2hex(SHA.digest!(context))
+end
+
+function _hard_sha256(values::BitVector)
+    bytes2hex(SHA.sha256(UInt8.(values)))
+end
+
+function _max_local_violation(plan::TannerPlan, replicas::Vector{Float64})
+    maximum_violation = 0.0
+    @inbounds for check in 1:plan.nchecks
+        first_edge = plan.check_offsets[check]
+        for local_index in 1:CHECK_DEGREE
+            value = replicas[first_edge + local_index - 1]
+            maximum_violation = max(maximum_violation, -value, value - 1.0)
+        end
+        for mask in 1:(2^CHECK_DEGREE - 1)
+            isodd(count_ones(mask)) || continue
+            lhs = 0.0
+            cardinality = 0
+            for local_index in 1:CHECK_DEGREE
+                value = replicas[first_edge + local_index - 1]
+                if ((mask >>> (local_index - 1)) & 1) == 1
+                    lhs += value
+                    cardinality += 1
+                else
+                    lhs -= value
+                end
+            end
+            maximum_violation = max(maximum_violation,
+                                    lhs - (cardinality - 1))
+        end
+    end
+    max(0.0, maximum_violation)
+end
+
+function _consensus(plan::TannerPlan,
+                    state::PredictorCorrectorState)
+    maximum_residual = 0.0
+    squared = 0.0
+    @inbounds for edge in 1:plan.edge_count
+        residual = state.b[plan.edge_bits[edge]] - state.z[edge]
+        maximum_residual = max(maximum_residual, abs(residual))
+        squared += residual * residual
+    end
+    maximum_residual, sqrt(squared / plan.edge_count)
+end
+
+"""Run the fixed-depth soft execution; syndrome testing occurs only afterward."""
+function decode(plan::TannerPlan,
+                llr::AbstractVector{<:Real},
+                schedule::PredictorCorrectorSchedule;
+                updates::Integer=100)
+    _validate_plan(plan)
+    length(llr) == plan.nbits || throw(DimensionMismatch(
+        "LLR length differs from the parity plan"))
+    all(isfinite, llr) || throw(ArgumentError("LLRs must be finite"))
+    depth = Int(updates)
+    1 <= depth <= length(schedule) || throw(ArgumentError(
+        "updates must lie within the frozen schedule"))
+
+    state = initialize_state(plan, llr, schedule)
+    workspace = SolverWorkspace(plan)
+    trace_context = _trace_context()
+    _update_trace!(trace_context, state)
+    for update in 1:depth
+        _step_stages!(workspace, plan, llr, state, schedule, update)
+        _update_trace!(trace_context, workspace.predictor)
+        _update_trace!(trace_context, workspace.corrected)
+        _accept_correction!(state, workspace.corrected)
+    end
+    _validate_state(plan, state)
+
+    decision = ParityCore.hard_decision(plan, state.b)
+    hard = BitVector(decision.estimate)
+    max_local_violation = _max_local_violation(plan, state.z)
+    local_feasible = max_local_violation <= LOCAL_FEASIBILITY_TOLERANCE
+    consensus_inf, consensus_rms = _consensus(plan, state)
+    fractional_bits = count(value -> 0.0 < value < 1.0, state.b)
+    DecodeResult(
+        hard, copy(state.b), copy(state.z), copy(state.lambda),
+        decision.syndrome_weight, decision.valid, decision.tie_count,
+        local_feasible, max_local_violation,
+        consensus_inf, consensus_rms, fractional_bits,
+        _float_sha256(state.b), _float_sha256(state.z),
+        _float_sha256(state.lambda), _hard_sha256(hard),
+        bytes2hex(_finalize_trace!(trace_context)),
+    )
+end
+
+"""Require exact deterministic equality of every scientific result field."""
+function require_replay_equal(primary::DecodeResult, replay::DecodeResult)
+    for field in fieldnames(DecodeResult)
+        isequal(getfield(primary, field), getfield(replay, field)) ||
+            error("deterministic replay differs for $field")
+    end
+    true
+end
+
+end # module

@@ -7,6 +7,12 @@ include the complete fast-full H1–H3 campaigns and earlier CCCP experiments.
 Start with the complete N=1024 comparisons
 below; the development archive and N=2048 results have their own coverage records.
 
+The [additional run archive](run_archive/README.md) preserves the remaining
+`JunaV2-runs` and `bp-gd-runs` variants, including rate-1/2 and N=2048 receiver
+evaluations, AWGN decoder studies, diagnostic traces and failed attempts.
+Its run and source indexes distinguish recorded coverage from implementation
+availability.
+
 ![H1–H3 BER overview](plots/h1_h2_h3_overview.png)
 
 **Plots:** [H1 by pilot ratio](plots/h1_by_pilot.png) ·
@@ -32,13 +38,17 @@ below; the development archive and N=2048 results have their own coverage record
 | Other objective variants and simplifications | [Variant guide](variants/README.md#objective-variants) | Existing code, configurations, anchors, screens and partial results; unrun variants are identified. |
 | Speed, schedule and solver experiments | [Implementation variants](variants/README.md#implementation-variants) | Original numerical tests, timing records and passed/failed outcomes. |
 | Historical N=2048 and 20%-pilot curves | [Original experiment records](variants/README.md#historical-additional-curves) | 32 complete configuration/capture/hydrophone curves across separate attempts; [plots](plots/README.md#historical-additional-curves). |
+| Additional JunaV2 receiver variants | [Source and run archive](run_archive/README.md) | [N, rate, hydrophone and completion inventory](run_archive/juna_runs.csv); includes rate-1/2 and N=2048 evaluations. |
+| BP–GD decoder experiments | [Source and run archive](run_archive/README.md#bp–gd-experiment-coverage) | AWGN comparisons, tuning, diagnostic and failed-continuation records; separate from the OFDM populations. |
 | Normalized-error N=2048 | [Code and settings](code/n2048/), [published H1 snapshot](results/n2048/h1/partial/) | H1 partial; H2/H3 unavailable in this snapshot. [Coverage plot](plots/n2048_partial_coverage.png). |
 
 The [development inventory](variants/INVENTORY.md) links 31 source/experiment
 directories and 4,022 additional files. [Source hashes and receipt checks](variants/SOURCE_INDEX.json)
 distinguish recovered sources from eight unrecovered historical diagnostic or
-experiment-card revisions. All code pinned by the complete plotted populations
-is included. Historical failure records retain their original outcomes.
+experiment-card revisions. That export is supplemented by the broader
+[source-recovery index](run_archive/source_index.csv),
+including the exact historical SPEED-S3 revision. Historical failure records
+retain their original outcomes.
 
 ## Complete N=1024 results
 
@@ -99,6 +109,8 @@ python3 -B -m unittest discover -s plots -p 'test_*.py' -v
 python3 -B -m unittest discover -s variants -p 'test_*.py' -v
 python3 -B rebecca/reproduce.py --check
 python3 -B -m unittest discover -s rebecca -p 'test_*.py' -v
+python3 -B run_archive/verify_release.py
+python3 -B run_archive/archive.py
 python3 -B plots/build_plots.py --output /tmp/daria-plots-rebuilt
 python3 -B rebecca/reproduce.py --output /tmp/rebecca-plots-rebuilt
 ```
@@ -110,7 +122,8 @@ for byte-level checks, historical CSV line-ending restoration and source gaps.
 ## Archive and publication scope
 
 The public package includes source, configurations and derived experiment
-results under PUB-01 and the subsequent requests to include the variants and REBECCA.
+results under PUB-01 and the subsequent requests to include the variants,
+REBECCA, and all variants/results from `JunaV2-runs` and `bp-gd-runs`.
 Original notices are retained; no new blanket license is assigned.
 Raw Red recordings, receiver-state binaries, Julia binaries and package depots
 are excluded. Fresh receiver replay requires those external inputs and the

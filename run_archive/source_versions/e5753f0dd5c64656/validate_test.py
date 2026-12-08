@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Independent artifact cases exercise missing data, unfair pairing, and erasures."""
+
+import csv
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from validate import RECEIVERS, digest, rows, validate, validate_joint_trace
+
+
+def write_rows(path, values):
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=values[0].keys())
+        writer.writeheader()
+        writer.writerows(values)
+
+
+def refresh_completion(root):
+    complete = dict(schema_version=1, status="complete", frame_rows=4, aggregate_rows=4,
+        manifest_sha256=digest(root / "manifest.json"), frames_sha256=digest(root / "frames.csv"),
+        aggregate_sha256=digest(root / "aggregate.csv"))
+    (root / "completion.json").write_text(json.dumps(complete))
+
+
+def fixture(root):
+    (root / "traces").mkdir()
+    (root / "config.toml").write_text('[campaign]\nnoise="awgn"\n')
+    manifest = dict(schema_version=1, scope="smoke", source=dict(files=[]), environment=dict(files=[]),
+        configuration=dict(campaign=dict(modem_fs=10, payload_bits=8)),
+        geometry=dict(payload_bits=8, payload_bits_per_block=8, blocks_per_frame=1,
+            transmit_samples=10, partial_fft_parts=4, active_carriers=9, bands=2, ldpc_n=16),
+        resolved_receivers={name: dict(joint_steps=2, joint_ici_half_width=1) for name in RECEIVERS},
+        configuration_sha256=digest(root / "config.toml"),
+        matrix=dict(captures=[1], hydrophones=[1], snr_db=[12.0], frames=1,
+                    receivers=list(RECEIVERS), frame_rows=4, aggregate_rows=4),
+        schedules=[dict(capture=1, hydrophone=1, starts=[1], support=[dict(
+            tap_snapshot_stop=2, tap_snapshot_limit=8, phase_sample_stop=20,
+            phase_sample_limit=80, warp_monotonic=True, replay_support_start_seconds=0,
+            replay_support_end_seconds=1)])], inputs=[])
+    (root / "manifest.json").write_text(json.dumps(manifest))
+    frame_rows, aggregate_rows = [], []
+    for receiver, errors in zip(RECEIVERS, (0, 1, None, 0)):
+        success = errors == 0
+        trace_file = f"traces/{receiver}.json"
+        trace = dict(receiver=receiver)
+        if receiver in ("receiver3", "receiver4"):
+            shapes = dict(W=[4], h=[9], z=[16]) if receiver == "receiver3" else dict(C=[4, 2, 3], z=[16])
+            trace = [dict(mode=receiver, fallback_used=False, selection="objective_only",
+                parameter_shapes=shapes, update_norms={key: 0.1 for key in shapes},
+                initial_gradient_norm=2, final_gradient_norm=1, observation_scale=1,
+                initial_objective=1, final_objective=0.5, objective_history=[1, 0.5],
+                accepted_steps=1, steps_attempted=1, rejected_steps=0, steps_requested=2,
+                iteration_history=[dict(iteration=1, accepted=True, step_size=0.1, objective=0.5)],
+                initial_terms=dict(observation=1), final_terms=dict(observation=0.5),
+                combiner_constraint="fixed_norm_sqrt_parts", combiner_constraint_satisfied=True,
+                combiner_norm_history=[2, 2])]
+        (root / trace_file).write_text(json.dumps(trace))
+        row = dict(capture=1, hydrophone=1, snr_db=12, frame=1, receiver=receiver,
+            snapshot=1, channel_start_s=0, channel_stop_s=1, payload_seed=5, noise_seed=6,
+            payload_sha256="a" * 64, transmitted_sha256="b" * 64, replayed_sha256="c" * 64,
+            noise_sha256="d" * 64, received_sha256="e" * 64, payload_bits=8, transmit_samples=10,
+            transmit_seconds=1, reference_power=1, target_noise_power=10 ** -1.2,
+            measured_noise_power=0.06, status="decoded" if errors is not None else "decode_error",
+            bit_errors=errors if errors is not None else "", decoded_bits=8 if errors is not None else 0,
+            frame_success="true" if success else "false", decode_seconds=0.2,
+            cfo=0 if errors is not None else "", trace_file=trace_file,
+            trace_sha256=digest(root / trace_file), error="" if errors is not None else "fixture erasure")
+        frame_rows.append(row)
+        aggregate_rows.append(dict(capture=1, hydrophone=1, snr_db=12, receiver=receiver,
+            frames=1, decoded_frames=int(errors is not None), decode_errors=int(errors is None),
+            total_bits=8, decoded_bits=8 if errors is not None else 0, bit_errors=errors or 0,
+            decoded_ber=errors / 8 if errors is not None else "", ber_lower=(errors or 0) / 8,
+            ber_upper=errors / 8 if errors is not None else 1, exact_frames=int(success),
+            psr=int(success), delivered_bits=8 if success else 0, transmit_seconds=1,
+            configured_rate_bps=8, payload_goodput_bps=8 if success else 0,
+            decode_seconds_mean=0.2, decode_seconds_median=0.2, decode_seconds_max=0.2))
+    write_rows(root / "frames.csv", frame_rows)
+    write_rows(root / "aggregate.csv", aggregate_rows)
+    refresh_completion(root)
+
+
+class CampaignContract(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        fixture(self.root)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_complete_smoke_with_explicit_erasure(self):
+        self.assertEqual(validate(self.root)["decode_errors"], 1)
+
+    def test_missing_condition(self):
+        write_rows(self.root / "frames.csv", rows(self.root / "frames.csv")[:-1])
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            validate(self.root)
+
+    def test_duplicate_condition(self):
+        data = rows(self.root / "frames.csv")
+        data[-1] = dict(data[0])
+        write_rows(self.root / "frames.csv", data)
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            validate(self.root)
+
+    def test_different_receiver_noise(self):
+        data = rows(self.root / "frames.csv")
+        data[-1]["received_sha256"] = "f" * 64
+        write_rows(self.root / "frames.csv", data)
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "identical payload/channel/noise"):
+            validate(self.root)
+
+    def test_wrong_success_rate(self):
+        data = rows(self.root / "aggregate.csv")
+        data[0]["psr"] = "0.5"
+        write_rows(self.root / "aggregate.csv", data)
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "derived psr"):
+            validate(self.root)
+
+    def test_erasure_cannot_claim_zero_ber(self):
+        data = rows(self.root / "aggregate.csv")
+        data[2]["decoded_ber"] = "0"
+        write_rows(self.root / "aggregate.csv", data)
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "BER must be absent"):
+            validate(self.root)
+
+    def test_source_trace_tampering(self):
+        (self.root / "traces/receiver3.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "trace hash"):
+            validate(self.root)
+
+    def test_rehashed_trace_cannot_claim_baseline_fallback(self):
+        path = self.root / "traces/receiver4.json"
+        trace = json.loads(path.read_text())
+        trace[0]["fallback_used"] = True
+        path.write_text(json.dumps(trace))
+        data = rows(self.root / "frames.csv")
+        data[3]["trace_sha256"] = digest(path)
+        write_rows(self.root / "frames.csv", data)
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "receiver/selection"):
+            validate(self.root)
+
+    def test_rehashed_trace_must_optimize_the_declared_variables(self):
+        path = self.root / "traces/receiver4.json"
+        trace = json.loads(path.read_text())
+        trace[0]["update_norms"] = dict(W=0.1, z=0.1)
+        path.write_text(json.dumps(trace))
+        data = rows(self.root / "frames.csv")
+        data[3]["trace_sha256"] = digest(path)
+        write_rows(self.root / "frames.csv", data)
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "optimized variables"):
+            validate(self.root)
+
+    def test_receiver3_norm_constraint_is_checked_numerically(self):
+        trace = json.loads((self.root / "traces/receiver3.json").read_text())
+        manifest = json.loads((self.root / "manifest.json").read_text())
+        validate_joint_trace(trace, "receiver3", manifest)
+        trace[0]["combiner_norm_history"][1] = 1
+        with self.assertRaisesRegex(ValueError, "combiner norm"):
+            validate_joint_trace(trace, "receiver3", manifest)
+
+    def test_joint_objective_cannot_increase(self):
+        trace = json.loads((self.root / "traces/receiver4.json").read_text())
+        manifest = json.loads((self.root / "manifest.json").read_text())
+        trace[0].update(initial_objective=0.5, final_objective=1, objective_history=[0.5, 1])
+        with self.assertRaisesRegex(ValueError, "objective increased"):
+            validate_joint_trace(trace, "receiver4", manifest)
+
+    def test_smoke_cannot_be_called_full(self):
+        path = self.root / "manifest.json"
+        manifest = json.loads(path.read_text())
+        manifest["scope"] = "full"
+        path.write_text(json.dumps(manifest))
+        refresh_completion(self.root)
+        with self.assertRaisesRegex(ValueError, "twelve Red"):
+            validate(self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()

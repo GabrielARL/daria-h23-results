@@ -43,6 +43,7 @@ including missing experiment records and saved figures.
 | Speed, schedule and solver experiments | [Implementation variants](variants/README.md#implementation-variants) | Original numerical tests, timing records and passed/failed outcomes. |
 | Historical N=2048 and 20%-pilot curves | [Original experiment records](variants/README.md#historical-additional-curves) | 32 complete configuration/capture/hydrophone curves across separate attempts; [plots](plots/README.md#historical-additional-curves). |
 | Additional JunaV2 receiver variants | [Source and run archive](run_archive/README.md) | [N, rate, hydrophone and completion inventory](run_archive/juna_runs.csv); includes rate-1/2 and N=2048 evaluations. |
+| Historical N1024R5: Standard, Partial FFT, Receivers 3–5 | [Checkout implementation and saved records](checkout_archive/README.md) | N=1024, rate 1/4; 41/60 planned jobs across H1–H3. [Coverage and curves](#historical-n1024r5-results). |
 | BP–GD decoder experiments | [Source and run archive](run_archive/README.md) | AWGN comparisons, tuning, diagnostic and failed-continuation records; separate from the OFDM populations. |
 | Normalized-error N=2048 | [Code and settings](code/n2048/), [published H1 snapshot](results/n2048/h1/partial/) | H1 partial; H2/H3 unavailable in this snapshot. [Coverage plot](plots/n2048_partial_coverage.png). |
 
@@ -100,6 +101,49 @@ Comparison conditions:
   complete but a development gate failed. H1 normalized-error selection has
   its own recorded aggregate gate and [selection receipts](results/h1/full-score.json).
 
+## Historical N1024R5 results
+
+The archived `JunaV2-publish-n1024r5-h1` checkout preserves the implementation
+and saved N1024R5 results for five receivers at commit `e3b2406a`.
+This study uses N=1024, rate 1/4, a 384-sample cyclic prefix and 14 OFDM symbols
+per frame. Each available capture/pilot job contains 47 frames at each SNR
+from 0 to 20 dB in 2 dB steps. Pilot fractions are nominally 2.5%, 5%, 7.5%,
+12% and 15%; the [configuration details](checkout_archive/README.md#plot-definitions)
+give the exact fractions and payload lengths.
+
+| Hydrophone | Completed jobs | Frames per receiver | Payload bits per receiver |
+| --- | ---: | ---: | ---: |
+| H1 | 13/20 | 6,721 | 37,312,924 |
+| H2 | 18/20 | 9,306 | 46,000,592 |
+| H3 | 10/20 | 5,170 | 30,230,024 |
+
+![Historical N1024R5 job coverage](checkout_archive/plots/coverage.png)
+
+The following totals and curves use all available jobs in each hydrophone.
+The five receivers within each hydrophone use the same cases and payload-bit
+denominator; six recorded sample hashes agree for every corresponding case.
+The hydrophones cover different capture/pilot combinations, as shown above.
+These historical populations are reported separately from the complete DARIA
+and REBECCA comparison.
+
+| Receiver | H1 payload-bit errors | H2 payload-bit errors | H3 payload-bit errors |
+| --- | ---: | ---: | ---: |
+| Standard | 7,762,540 | 7,853,874 | 4,820,736 |
+| Partial FFT | 7,640,387 | 7,708,500 | 4,671,066 |
+| Receiver 3 | 7,335,329 | 7,227,773 | 4,649,403 |
+| Receiver 4 | 7,288,025 | 7,157,686 | 4,609,678 |
+| Receiver 5 | 7,372,853 | 7,280,304 | 4,682,909 |
+
+![Historical N1024R5 H1–H3 BER overview](checkout_archive/plots/h1_h2_h3_overview.png)
+
+**By nominal pilot fraction:** [H1](checkout_archive/plots/h1_by_pilot.png) ·
+[H2](checkout_archive/plots/h2_by_pilot.png) ·
+[H3](checkout_archive/plots/h3_by_pilot.png).
+[Summary CSV](checkout_archive/plots/summary.csv) ·
+[BER by SNR](checkout_archive/plots/ber_vs_snr.csv) ·
+[All figures, PDF copies and data](checkout_archive/plots/) ·
+[Source and output checksums](checkout_archive/plots/PROVENANCE.json).
+
 ## Verify and regenerate
 
 Python 3.10+; install Matplotlib for plots and `tomli` when using Python 3.10.
@@ -115,8 +159,11 @@ python3 -B rebecca/reproduce.py --check
 python3 -B -m unittest discover -s rebecca -p 'test_*.py' -v
 python3 -B run_archive/verify_release.py
 python3 -B run_archive/archive.py
+python3 -B checkout_archive/build_plots.py --check
+python3 -B -m unittest discover -s checkout_archive -p 'test_*.py' -v
 python3 -B plots/build_plots.py --output /tmp/daria-plots-rebuilt
 python3 -B rebecca/reproduce.py --output /tmp/rebecca-plots-rebuilt
+python3 -B checkout_archive/build_plots.py --output /tmp/n1024r5-plots-rebuilt
 ```
 
 Choose a new output directory. These commands verify saved records and rebuild

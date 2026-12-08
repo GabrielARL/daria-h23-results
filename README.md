@@ -18,6 +18,10 @@ implementation and historical results from `JunaV2-publish-n1024r5-h1`,
 `CAJODE_simulations` and `JadeJcade-results`, including missing experiment
 records, saved figures, the pinned CAJODE implementation and decoder diagnostics.
 
+[EXP-04: the paper-DARIA extension](paper_grid/README.md) prepares N=1024/rate
+1/2 and N=2048/rates 1/4 and 1/2 on H1–H3. It records the pinned implementation,
+108-curve plan and resource benchmarks separately from completed BER grids.
+
 ![H1–H3 BER overview](plots/h1_h2_h3_overview.png)
 
 **Plots:** [H1 by pilot ratio](plots/h1_by_pilot.png) ·
@@ -34,6 +38,7 @@ records, saved figures, the pinned CAJODE implementation and decoder diagnostics
 | Version or comparison receiver | Code and configuration | Results and coverage |
 | --- | --- | --- |
 | DARIA used in the v4 paper | [Archived implementation and settings](paper_v4/README.md) | Complete H1, H2 and H3; 9,024 frames per hydrophone. |
+| Paper DARIA, EXP-04 extension | [Implementation, plan and benchmarks](paper_grid/README.md) | N=1024/rate 1/2 and N=2048/rates 1/4 and 1/2; 81,216 planned evaluations. [Published coverage, tables and H1–H3 plots](paper_grid/results/README.md). |
 | REBECCA (fast-full) | [Implementation, frozen campaigns and plots](rebecca/README.md) | Complete H1, H2 and H3; 9,024 cases per hydrophone. |
 | Earlier REBECCA CCCP and development variants | [Source and evidence inventory](rebecca/INVENTORY.md) | Anchor tests, paired timing results, alternative implementations and partial campaigns. |
 | Later full-objective DARIA | [Frozen source and configuration](variants/README.md#complete-later-full-objective-h1-run) | Complete H1; 9,024 frames. H2/H3 have no completed population in this archive. |

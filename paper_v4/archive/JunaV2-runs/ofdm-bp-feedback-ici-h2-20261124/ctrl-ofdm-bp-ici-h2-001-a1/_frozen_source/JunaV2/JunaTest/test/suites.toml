@@ -1,0 +1,191 @@
+# Portable synthetic suites for the public receivers.
+# `ci = true` means no measured capture, paper build, or network access is needed.
+
+[[suite]]
+key = "smoke"
+file = "phase1_smoke.jl"
+title = "Clean public receiver roundtrip"
+origin = "juna"
+ci = true
+
+[[suite]]
+key = "ldpc-code"
+file = "ldpc_code_construction.jl"
+title = "LDPC construction, cache, and parity"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "framing"
+file = "message_framing_and_encoding.jl"
+title = "Message framing and systematic encoding"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "carrier-map"
+file = "carrier_mapping_and_modulation.jl"
+title = "BPSK/QPSK carrier mapping and modulation"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "front-end"
+file = "receive_block_front_end.jl"
+title = "CP removal and partial-FFT reconstruction"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "belief-propagation"
+file = "ldpc_belief_propagation.jl"
+title = "Belief propagation, clamps, and syndrome"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "minsum-auxiliary"
+file = "minsum_auxiliary.jl"
+title = "Exact finite-sweep min-sum auxiliary constraints"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "fixed-path"
+file = "fixed_path_channel.jl"
+title = "Fixed-path channel mechanics"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "synthetic-channel"
+file = "synthetic_uwa_channel.jl"
+title = "Deterministic synthetic underwater channel"
+origin = "sonique"
+ci = true
+
+[[suite]]
+key = "partial-fft"
+file = "partial_fft_receiver.jl"
+title = "Partial-FFT receiver behavior"
+origin = "juna"
+ci = true
+
+[[suite]]
+key = "partial-fft-rls"
+file = "partial_fft_rls.jl"
+title = "Partial-FFT RLS and decision-directed combining"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "before-encoding-pilots"
+file = "before_encoding_pilots.jl"
+title = "Pilots before encoding, codeword mapping, and shared receivers"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "frame-wide-ldpc"
+file = "frame_wide_ldpc.jl"
+title = "Frame-wide LDPC mapping and time budget"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "frame-reference-options"
+file = "frame_reference_options.jl"
+title = "Explicit pre-encoding and outer-pilot frames, CRC diagnostics, and sparse code"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "diagnostic-pfft"
+file = "diagnostic_pfft.jl"
+title = "PFFT unity, independent ridge solve, and held-out pilots"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "diagnostic-tracking"
+file = "diagnostic_tracking.jl"
+title = "Preamble-free CP timing, carrier offset, and time scaling"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "two-lfm"
+file = "two_lfm.jl"
+title = "Two LFM timing, time scale, carrier offset and retained frame geometry"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "baseline-likelihood"
+file = "baseline_likelihood.jl"
+title = "Experimental Standard and PFFT likelihood calibration"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "baseline-likelihood-option"
+file = "baseline_likelihood_option.jl"
+title = "Public pilot-derived baseline likelihoods"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "ofdm-bp-feedback"
+file = "ofdm_bp_feedback.jl"
+title = "Controlled decoder feedback into Standard OFDM channel estimation"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "ofdm-bp-feedback-conformance"
+file = "ofdm_bp_feedback_conformance.jl"
+title = "Persistent decoder feedback into Standard OFDM channel estimation"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "ofdm-bp-feedback-ici"
+file = "ofdm_bp_feedback_ici.jl"
+title = "Three-diagonal ICI control for persistent OFDM decoder feedback"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "receiver67"
+file = "receiver67.jl"
+title = "Historical calibrated receiver6 and current Receiver 7"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "receiver6-gradient"
+file = "receiver6_gradient.jl"
+title = "joint_CZ_Receiver gradients, code constraints, likelihoods and BP feedback"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "joint-cwz"
+file = "joint_cwz.jl"
+title = "joint CWZ gradients, unity-weight CZ reduction, and public decoding"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "lagrangian-consensus"
+file = "lagrangian_consensus.jl"
+title = "Codeword agreement, joint analytical gradients, and validity gates"
+origin = "juna-v2"
+ci = true
+
+[[suite]]
+key = "lagrangian-soft"
+file = "lagrangian_soft.jl"
+title = "Finite min-sum and physical likelihood sensitivities"
+origin = "juna-v2"
+ci = true

@@ -1,0 +1,103 @@
+attempt_id = "R3-CAJODE-RED4-H3-BER-001"
+approval_id = "APP-RED4H3-BER-01"
+purpose = "Measure CAJODE BER on Red 4 hydrophone 3 for the five registered pilot ratios"
+historical_red4_h3_platform = "x86_64-w64-mingw32"
+reconstruction_platform = "x86_64-linux-gnu"
+waveform_identity_policy = "historical Windows Standard rows bind payload, seeds, snapshots, configuration, and audit hashes; five registered Linux canaries bind exact physical-input and acquisition hashes"
+sequence_gate = "source-registered Red-4/H2 successor-controller COMPLETE receipt plus completed Red-4/H2 CAJODE and JADE attempt-001 receipts and the common Route-3 lock"
+linux_red4_h3_canary_status = "five frame-1 0-dB canaries registered from authenticated 2026-10-09 Linux runs; production gates recompute all five without a receiver"
+receiver = "cajode"
+fft_length = 1024
+ofdm_symbols = 5
+modulation = "QPSK"
+code_k = 2550
+code_n = 10200
+code_rate = 0.25
+crc_bits = 16
+frames_per_path = 47
+captures = [4]
+hydrophones = [3]
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+pilot_labels_percent = [2.5, 5.0, 7.5, 12.0, 15.0]
+campaign_pilot_ids = ["p025", "p05", "p075", "p12", "p15"]
+anchor_pilot_id = "p075"
+case_count = 3760
+shard_count = 5
+shard_rule = "one pilot configuration, capture, and hydrophone per shard"
+payload_seed_rule = "4 + 100000*capture + frame"
+noise_seed_rule = "4 + 10000000 + 100000*capture + 1000*hydrophone + frame"
+snr_definition = "mean sample power of the replayed signal divided by the target expected noise power; not Eb/N0"
+
+[solver]
+scientific_maximum_updates = 50
+anchor_maximum_updates = 200
+robust_scale = 0.926
+expected_variance = 1.0
+anchor_weight = 4.0
+smooth_weight = 0.2
+beta = 0.8
+rho = 3.0
+channel_kkt_tolerance = 1.0e-10
+nonincrease_tolerance = 1.0e-10
+early_stop = "strict CRC, parity, and known-coordinate acceptance"
+
+[upstream]
+cajode_commit = "37bec8a345896e5660b0d715f7465430402d7877"
+cajode_facade_sha256 = "bdc30c1198806f0bcb2854816b86d29f50de7851d2efdbdfe091a0e41b2d395d"
+cajode_core_sha256 = "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+jadejcade_commit = "57599f73ead8fa6d968ca1525d2866eb3fca5eea"
+sonique_runtime_commit = "590347bb8fb09af2e8b4f8bd5d7322a411853a1e"
+sonique_baseline_commit = "860e09bef381aef6cd7a76b804c363f818874ad4"
+environment_project_sha256 = "885c89d099f03b8ac8316b66fb2da690b61ac6a84e614c9d5142947ecdaa99b3"
+environment_manifest_sha256 = "adcc9fbc4181bd957bf9159adb2065e3cbdd180ea0bde2a4e9880b4b61e0838c"
+
+[[pilot_configuration]]
+id = "p025"
+label_percent = 2.5
+known_coordinates = 250
+pilot_tones = 125
+payload_bits = 2284
+file = "config/n1024-p025.toml"
+sha256 = "ba46b7633d32e10bbc2f9100f7c220fc06a65e42b77bbda4970809d8fac00c4f"
+
+[[pilot_configuration]]
+id = "p05"
+label_percent = 5.0
+known_coordinates = 510
+pilot_tones = 255
+payload_bits = 2024
+file = "config/n1024-p05.toml"
+sha256 = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+
+[[pilot_configuration]]
+id = "p075"
+label_percent = 7.5
+known_coordinates = 760
+pilot_tones = 380
+payload_bits = 1774
+file = "config/n1024-p075.toml"
+sha256 = "911f9c742a1503bbb4e1d4a4e89e12c35d4ab46c58a924d690358951c3e6c600"
+
+[[pilot_configuration]]
+id = "p12"
+label_percent = 12.0
+known_coordinates = 1220
+pilot_tones = 610
+payload_bits = 1314
+file = "config/n1024-p12.toml"
+sha256 = "5c88a09cd93580693fe19278c7e86119ffc2246ac7e1cd9b5d59c10a03246211"
+
+[[pilot_configuration]]
+id = "p15"
+label_percent = 15.0
+known_coordinates = 1530
+pilot_tones = 765
+payload_bits = 1004
+file = "config/n1024-p15.toml"
+sha256 = "b9723183717cf0de4fb0ea54b9b3c2318fcdc87c9fd00072534e031e2dc995ef"
+
+[[capture]]
+index = 4
+name = "red_4"
+bytes = 191566442
+sha256 = "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"

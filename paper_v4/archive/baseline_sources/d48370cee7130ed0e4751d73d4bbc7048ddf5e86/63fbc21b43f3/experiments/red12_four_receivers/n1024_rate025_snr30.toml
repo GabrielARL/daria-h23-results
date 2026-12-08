@@ -1,0 +1,40 @@
+# One frame-wide LDPC codeword, rate 1/4, in an exactly one-second frame.
+# Six OFDM symbols each use 204 known tones among 1020 active tones (20%).
+# 2448 pilots are inserted before encoding; one frame carries 612 payload bits.
+# 47 one-second frames give 47 seconds of transmit airtime per path and SNR.
+[campaign]
+configuration_status = "experiment"
+noise = "awgn"
+frames = 47
+snr_db = [0, 5, 10, 15, 20, 25, 30]
+smoke_snr_db = 30
+modem_fs = 9600.0
+modem_fc = 25000.0
+payload_bits = 612
+seed = 4
+pilot_fraction_reference = "coded_bits"
+pilot_fraction = 0.2
+timing = "known_frame_start"
+
+[modem]
+nc = 1024
+np = 512
+bw = 0.4
+dc0 = 1
+bpc = 2
+pilot_placement = "before_encoding"
+pilot_ratio = 0.0
+inner_pilot_ratio = 0.8
+ldpc_scope = "frame"
+frame_duration_s = 1.0
+ldpc_k = 3060
+ldpc_n = 12240
+ldpc_npc = 10
+ldpc_method = "evencol"
+ldpc_seed = 51001
+ldpc_no4cycle = true
+partial_fft_parts = 4
+partial_fft_nbands = 16
+sync = false
+sync_profile = "rpchan"
+compatibility_profile = "juna"

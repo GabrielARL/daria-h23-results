@@ -1,0 +1,36 @@
+# Wiring-test example, not the user's selected experiment configuration.
+# Permitted with --preflight or --smoke only. For the real sweep, set the chosen
+# geometry and payload size, then configuration_status = "experiment".
+[campaign]
+configuration_status = "wiring_example"
+noise = "awgn"
+frames = 32
+snr_db = [0, 2, 4, 6, 8, 10, 12]
+modem_fs = 9600.0
+modem_fc = 25000.0
+payload_bits = 50
+seed = 4
+
+[modem]
+nc = 512
+np = 384
+bw = 0.4
+dc0 = 1
+bpc = 2
+pilot_ratio = 0.3333333333333333
+inner_pilot_ratio = 0.5
+ldpc_k = 100
+ldpc_n = 200
+ldpc_npc = 2
+partial_fft_parts = 4
+partial_fft_nbands = 8
+sync = true
+sync_profile = "rpchan"
+compatibility_profile = "juna"
+
+# Optional algorithm parameters; omitted fields retain recorded core defaults.
+# Shared modem fields cannot be overridden separately for a receiver.
+# [receivers.receiver3]
+# joint_steps = 20
+# [receivers.receiver4]
+# joint_steps = 20

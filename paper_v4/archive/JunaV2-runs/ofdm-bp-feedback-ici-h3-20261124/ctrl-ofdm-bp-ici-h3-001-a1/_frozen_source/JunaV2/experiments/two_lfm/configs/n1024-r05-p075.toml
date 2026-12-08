@@ -1,0 +1,52 @@
+[campaign]
+configuration_status = "experiment"
+noise = "awgn"
+frames = 47
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+smoke_snr_db = 30
+modem_fs = 9600.0
+modem_fc = 25000.0
+payload_bits = 4324
+seed = 4
+pilot_fraction_reference = "coded_bits"
+pilot_fraction = 0.07450980392156863
+timing = "known_frame_start"
+
+[modem]
+nc = 1024
+np = 512
+bw = 0.4
+dc0 = 1
+bpc = 2
+pilot_placement = "before_encoding"
+pilot_ratio = 0.0
+inner_pilot_ratio = 0.14901960784313725
+ldpc_scope = "frame"
+frame_duration_s = 1.0
+frame_ofdm_symbols = 5
+frame_crc_bits = 16
+ldpc_k = 5100
+ldpc_n = 10200
+ldpc_npc = 14
+ldpc_method = "frame_sparse"
+ldpc_seed = 169616412
+# Recorded request only: this sparse builder does not remove four-cycles.
+ldpc_no4cycle = true
+bp_iterations = 8
+partial_fft_combiner = "anchored"
+partial_fft_parts = 4
+partial_fft_nbands = 6
+joint_steps = 20
+joint_step_size = 0.05
+joint_max_backtracks = 12
+joint_logit_clip = 8.0
+joint_ici_half_width = 1
+joint_parity_weight = 0.08
+sync = false
+sync_profile = "rpchan"
+compatibility_profile = "juna"
+
+[lfm]
+chirp_samples = 480
+guard_samples = 480
+bandwidth_fraction = 0.8

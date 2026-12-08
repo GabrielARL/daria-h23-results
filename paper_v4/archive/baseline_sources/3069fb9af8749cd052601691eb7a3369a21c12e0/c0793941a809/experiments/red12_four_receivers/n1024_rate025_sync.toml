@@ -1,0 +1,40 @@
+# DESKTOP-BIIAJA2: synchronization-enabled frame-wide rate-1/4 Red campaign.
+# Preserve six OFDM symbols, LDPC(12240,3060), 612 payload bits and 20% pilots.
+# Add the 0.20 s Rpchan preamble and 0.02 s guard to the previous 1.00 s frame.
+# 47 frames x 12 paths x 7 SNRs x 4 receivers = 15792 frame/receiver records.
+[campaign]
+configuration_status = "experiment"
+noise = "awgn"
+frames = 47
+snr_db = [0, 5, 10, 15, 20, 25, 30]
+modem_fs = 9600.0
+modem_fc = 25000.0
+payload_bits = 612
+seed = 4
+pilot_fraction_reference = "coded_bits"
+pilot_fraction = 0.2
+timing = "preamble_acquisition"
+
+[modem]
+nc = 1024
+np = 512
+bw = 0.4
+dc0 = 1
+bpc = 2
+pilot_placement = "before_encoding"
+pilot_ratio = 0.0
+inner_pilot_ratio = 0.8
+ldpc_scope = "frame"
+frame_duration_s = 1.22
+ldpc_k = 3060
+ldpc_n = 12240
+ldpc_npc = 10
+ldpc_method = "evencol"
+ldpc_seed = 51001
+ldpc_no4cycle = true
+partial_fft_parts = 4
+partial_fft_nbands = 16
+sync = true
+sync_profile = "rpchan"
+rpchan_guard_s = 0.02
+compatibility_profile = "juna"

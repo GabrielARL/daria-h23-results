@@ -1,0 +1,41 @@
+# Timing/CFO sweep configuration n1024-p20.
+# Five OFDM symbols, one LDPC(8180,2045) frame codeword and CRC16.
+# Native outer spacing 5 gives 205 outer pilots per symbol, 818 coded
+# QPSK tones per symbol and no filler. Inner known bits are 20% of k.
+[campaign]
+configuration_status = "experiment"
+noise = "awgn"
+frames = 47
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+smoke_snr_db = 30
+modem_fs = 9600.0
+modem_fc = 25000.0
+payload_bits = 1620
+seed = 4
+timing = "known_frame_start"
+
+[modem]
+nc = 1024
+np = 512
+bw = 0.4
+dc0 = 1
+bpc = 2
+pilot_placement = "outer_comb"
+pilot_ratio = 0.2
+inner_pilot_ratio = 0.2
+ldpc_scope = "frame"
+frame_duration_s = 1.0
+frame_ofdm_symbols = 5
+frame_crc_bits = 16
+ldpc_k = 2045
+ldpc_n = 8180
+ldpc_npc = 14
+ldpc_method = "frame_sparse"
+ldpc_seed = 169616412
+ldpc_no4cycle = true
+bp_iterations = 8
+partial_fft_parts = 4
+partial_fft_nbands = 6
+sync = false
+sync_profile = "rpchan"
+compatibility_profile = "juna"

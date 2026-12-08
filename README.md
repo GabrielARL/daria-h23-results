@@ -13,6 +13,10 @@ evaluations, AWGN decoder studies, diagnostic traces and failed attempts.
 Its run and source indexes distinguish recorded coverage from implementation
 availability.
 
+The [additional checkout files](checkout_archive/README.md) preserve the
+implementation and historical results from `JunaV2-publish-n1024r5-h1`,
+including missing experiment records and saved figures.
+
 ![H1–H3 BER overview](plots/h1_h2_h3_overview.png)
 
 **Plots:** [H1 by pilot ratio](plots/h1_by_pilot.png) ·

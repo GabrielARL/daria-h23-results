@@ -1,0 +1,803 @@
+{
+  "schema_version": 1,
+  "study": "n1024r5",
+  "status": "h2 recovered: 16 jobs published, continuation running remaining jobs",
+  "requested_utc": "2026-09-11T13:40:47.854711+00:00",
+  "user_request": "launch it",
+  "machine_status": {
+    "gabiel-ThinkPad-L440": {
+      "status": "running",
+      "pid": 589276,
+      "source_commit": "762e4f2ae0ffb7a16e00944f59d1d6cb69fac311",
+      "run_root": "/home/gabiel/Documents/GitHub/JunaV2-runs/n1024r5-20260911-h1",
+      "jobs": 20,
+      "running_jobs": [
+        "n1024r5-n1024-p025-red1-h1"
+      ],
+      "validated_jobs": [],
+      "publisher_pid": 589627,
+      "publisher_checkout": "/home/gabiel/Documents/GitHub/JunaV2-publish-n1024r5-h1",
+      "publication": "validate and push each finished h1 package, then pull in the dedicated publisher checkout; PDF rebuilt when requested"
+    },
+    "DESKTOP-18TO2OC": {
+      "status": "recovered_continuation_running",
+      "pid": 36660,
+      "source_commit": "5ee5d80051696aaa83733684a3e938032df07c90",
+      "run_root": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2",
+      "jobs": 20,
+      "running_jobs": [
+        "n1024r5-n1024-p15-red1-h2"
+      ],
+      "validated_jobs": [
+        "n1024r5-n1024-p025-red1-h2",
+        "n1024r5-n1024-p025-red2-h2",
+        "n1024r5-n1024-p025-red3-h2",
+        "n1024r5-n1024-p025-red4-h2",
+        "n1024r5-n1024-p05-red1-h2",
+        "n1024r5-n1024-p05-red2-h2",
+        "n1024r5-n1024-p05-red3-h2",
+        "n1024r5-n1024-p05-red4-h2",
+        "n1024r5-n1024-p075-red1-h2",
+        "n1024r5-n1024-p075-red2-h2",
+        "n1024r5-n1024-p075-red3-h2",
+        "n1024r5-n1024-p075-red4-h2",
+        "n1024r5-n1024-p12-red1-h2",
+        "n1024r5-n1024-p12-red2-h2",
+        "n1024r5-n1024-p12-red3-h2",
+        "n1024r5-n1024-p12-red4-h2"
+      ],
+      "job_status_counts": {
+        "validated": 16,
+        "running": 1,
+        "queued": 3
+      },
+      "publication": "n1024-p025, n1024-p05, n1024-p075, and n1024-p12 h2 red1-red4 are published; continuation is running remaining h2 jobs"
+    },
+    "DESKTOP-BIIAJA2": {
+      "status": "continuation_running_nine_published",
+      "pid": 7792,
+      "source_commit": "762e4f2ae0ffb7a16e00944f59d1d6cb69fac311",
+      "run_root": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3",
+      "jobs": 20,
+      "running_jobs": [
+        "n1024r5-n1024-p075-red2-h3"
+      ],
+      "validated_jobs": [
+        "n1024r5-n1024-p025-red1-h3",
+        "n1024r5-n1024-p025-red2-h3",
+        "n1024r5-n1024-p025-red3-h3",
+        "n1024r5-n1024-p025-red4-h3",
+        "n1024r5-n1024-p05-red1-h3",
+        "n1024r5-n1024-p05-red2-h3",
+        "n1024r5-n1024-p05-red3-h3",
+        "n1024r5-n1024-p05-red4-h3",
+        "n1024r5-n1024-p075-red1-h3"
+      ],
+      "job_status_counts": {
+        "validated": 9,
+        "running": 1,
+        "queued": 10
+      },
+      "publication": "h3 p025 and p05 complete, plus p075 red1 published; continuation is running p075 red2 and hourly polling will publish more validated h3 jobs when safe"
+    }
+  },
+  "remote_access": "not configured; desktops start from the pushed instruction",
+  "retired_queues": "remain stopped",
+  "configuration_commit": "5ee5d80051696aaa83733684a3e938032df07c90",
+  "updated_utc": "2026-09-12T00:40:41+00:00",
+  "machine_launches": {
+    "DESKTOP-BIIAJA2": {
+      "status": "continuation_running_nine_published",
+      "confirmed_utc": "2026-09-11T13:49:00+00:00",
+      "machine": "DESKTOP-BIIAJA2",
+      "hydrophone": 3,
+      "launcher_pid": 1032,
+      "source_commit": "762e4f2ae0ffb7a16e00944f59d1d6cb69fac311",
+      "source_dirty_state": "",
+      "campaign_status": "running",
+      "current_job": {
+        "id": "n1024r5-n1024-p075-red2-h3",
+        "configuration": "n1024-p075",
+        "capture": 2,
+        "hydrophone": 3,
+        "status": "running",
+        "started_utc": "2026-09-11T23:15:35+00:00",
+        "command": [
+          "julia",
+          "--startup-file=no",
+          "--project=C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\environment",
+          "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\source\\JunaV2\\experiments\\n1024r5\\run.jl",
+          "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\source\\JunaV2\\experiments\\n1024r5\\configs\\n1024-p075.toml",
+          "C:\\Users\\ARL\\Documents\\juna\\runs\\junav2-red12-10292a0-n2048-20260908\\inputs",
+          "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\results\\n1024r5-n1024-p075-red2-h3",
+          "2",
+          "3"
+        ]
+      },
+      "job_status_counts": {
+        "validated": 9,
+        "running": 1,
+        "queued": 10
+      },
+      "jobs_assigned": 20,
+      "output_dir": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3",
+      "data_dir": "C:\\Users\\ARL\\Documents\\juna\\runs\\junav2-red12-10292a0-n2048-20260908\\inputs",
+      "stdout_log": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3.launch.stdout.log",
+      "stderr_log": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3.launch.stderr.log",
+      "launch_command": [
+        "python",
+        "-B",
+        "experiments/n1024r5/launch.py",
+        "--run",
+        "--hydrophone",
+        "3",
+        "--data-dir",
+        "C:/Users/ARL/Documents/juna/runs/junav2-red12-10292a0-n2048-20260908/inputs",
+        "--output",
+        "C:/Users/ARL/Documents/juna/runs/n1024r5-20260911-h3"
+      ],
+      "validated_jobs": [
+        "n1024r5-n1024-p025-red1-h3",
+        "n1024r5-n1024-p025-red2-h3",
+        "n1024r5-n1024-p025-red3-h3",
+        "n1024r5-n1024-p025-red4-h3",
+        "n1024r5-n1024-p05-red1-h3",
+        "n1024r5-n1024-p05-red2-h3",
+        "n1024r5-n1024-p05-red3-h3",
+        "n1024r5-n1024-p05-red4-h3",
+        "n1024r5-n1024-p075-red1-h3"
+      ],
+      "failed_jobs": [
+        "n1024r5-n1024-p025-red1-h3"
+      ],
+      "updated_utc": "2026-09-12T00:05:59+00:00",
+      "failure": {
+        "stage": "post-run validation",
+        "job": "n1024r5-n1024-p025-red1-h3",
+        "reason": "The job completed all receiver evaluations but the frozen validator looked for experiments/red12_four_receivers runtime evidence at source/experiment/<file>; the Windows archive stored it under source/experiments/red12_four_receivers via manifest archive entries.",
+        "log": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\n1024r5-n1024-p025-red1-h3.log",
+        "stderr_log": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3.launch.stderr.log"
+      },
+      "recovery": {
+        "validation_fix": "experiments/n1024r5/validate.py now resolves runtime evidence through manifest archive entries with backward-compatible fallbacks.",
+        "first_job_validation": "passed with 2585 receiver evaluations, 517 paired cases, and zero acquisition failures using the fixed validator",
+        "next_step": "continue the remaining 19 h3 jobs with the patched frozen validator after publishing the first recovered job."
+      },
+      "publication_events": [
+        {
+          "utc": "2026-09-11T14:56:36+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated with 3/60 expected jobs present"
+        },
+        {
+          "utc": "2026-09-11T16:54:35+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red2-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the second h3 p025 job"
+        },
+        {
+          "utc": "2026-09-11T17:55:36+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red3-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the third h3 p025 job"
+        },
+        {
+          "utc": "2026-09-11T18:59:15+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red4-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the fourth h3 p025 job"
+        },
+        {
+          "utc": "2026-09-11T19:57:59+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p05-red1-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the first h3 p05 job"
+        },
+        {
+          "utc": "2026-09-11T21:00:19+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p05-red2-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the second h3 p05 job"
+        },
+        {
+          "utc": "2026-09-11T22:03:00+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p05-red3-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the third h3 p05 job"
+        },
+        {
+          "utc": "2026-09-11T23:04:49+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p05-red4-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the fourth h3 p05 job"
+        },
+        {
+          "utc": "2026-09-12T00:05:59+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h3",
+          "published_jobs": [
+            "n1024r5-n1024-p075-red1-h3"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after adding the first h3 p075 job"
+        }
+      ],
+      "continuation_pid": 7792,
+      "current_jobs": [
+        "n1024r5-n1024-p075-red2-h3"
+      ],
+      "continuation": {
+        "started_utc": "2026-09-11T14:59:23+00:00",
+        "script": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\continue_h3_after_validator_fix.py",
+        "reason": "Continue after Windows validator archive-path recovery; first job validated with fixed validator.",
+        "recovery_commit": "e4bd5a6",
+        "patched_validator": {
+          "path": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\source\\JunaV2\\experiments\\n1024r5\\validate.py",
+          "source": "C:\\Users\\ARL\\Documents\\juna\\JunaV2\\experiments\\n1024r5\\validate.py",
+          "patched_utc": "2026-09-11T14:59:18+00:00"
+        },
+        "recovered_job": "n1024r5-n1024-p025-red1-h3"
+      },
+      "continuation_stdout_log": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\continue_h3_after_validator_fix.stdout.log",
+      "continuation_stderr_log": "C:\\Users\\ARL\\Documents\\juna\\runs\\n1024r5-20260911-h3\\continue_h3_after_validator_fix.stderr.log"
+    },
+    "DESKTOP-18TO2OC": {
+      "status": "recovered_continuation_running",
+      "confirmed_utc": "2026-09-11T13:57:51+00:00",
+      "machine": "DESKTOP-18TO2OC",
+      "hydrophone": 2,
+      "launcher_pid": 8264,
+      "source_commit": "5ee5d80051696aaa83733684a3e938032df07c90",
+      "source_dirty_state": "",
+      "campaign_status": "running",
+      "current_job": {
+        "id": "n1024r5-n1024-p025-red1-h2",
+        "configuration": "n1024-p025",
+        "capture": 1,
+        "hydrophone": 2,
+        "status": "running",
+        "started_utc": "2026-09-11T13:43:57.299760+00:00",
+        "command": [
+          "julia",
+          "--startup-file=no",
+          "--project=C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2\\environment",
+          "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2\\source\\JunaV2\\experiments\\n1024r5\\run.jl",
+          "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2\\source\\JunaV2\\experiments\\n1024r5\\configs\\n1024-p025.toml",
+          "C:\\Users\\Admin\\Documents\\JunaV2-runs\\rate025-f47-630d749-20260909\\inputs",
+          "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2\\results\\n1024r5-n1024-p025-red1-h2",
+          "1",
+          "2"
+        ]
+      },
+      "job_status_counts": {
+        "validated": 16,
+        "running": 1,
+        "queued": 3
+      },
+      "validated_jobs": [
+        "n1024r5-n1024-p025-red1-h2",
+        "n1024r5-n1024-p025-red2-h2",
+        "n1024r5-n1024-p025-red3-h2",
+        "n1024r5-n1024-p025-red4-h2",
+        "n1024r5-n1024-p05-red1-h2",
+        "n1024r5-n1024-p05-red2-h2",
+        "n1024r5-n1024-p05-red3-h2",
+        "n1024r5-n1024-p05-red4-h2",
+        "n1024r5-n1024-p075-red1-h2",
+        "n1024r5-n1024-p075-red2-h2",
+        "n1024r5-n1024-p075-red3-h2",
+        "n1024r5-n1024-p075-red4-h2",
+        "n1024r5-n1024-p12-red1-h2",
+        "n1024r5-n1024-p12-red2-h2",
+        "n1024r5-n1024-p12-red3-h2",
+        "n1024r5-n1024-p12-red4-h2"
+      ],
+      "failed_jobs": [
+        "n1024r5-n1024-p025-red1-h2"
+      ],
+      "jobs_assigned": 20,
+      "output_dir": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2",
+      "data_dir": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\rate025-f47-630d749-20260909\\inputs",
+      "stdout_log": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\logs\\n1024r5-h2-launch-20260911-214319.stdout.log",
+      "stderr_log": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\logs\\n1024r5-h2-launch-20260911-214319.stderr.log",
+      "launch_command": [
+        "python",
+        "-B",
+        "experiments/n1024r5/launch.py",
+        "--run",
+        "--hydrophone",
+        "2",
+        "--data-dir",
+        "C:/Users/Admin/Documents/JunaV2-runs/rate025-f47-630d749-20260909/inputs",
+        "--output",
+        "C:/Users/Admin/Documents/JunaV2-runs/n1024r5-20260911-h2"
+      ],
+      "publication": "Windows cannot run experiments/n1024r5/watch_publish.py because it currently requires POSIX locking; this polling automation will publish validated h2 jobs from the live checkout when safe.",
+      "updated_utc": "2026-09-12T00:40:41+00:00",
+      "failure": {
+        "stage": "post-run validation",
+        "job": "n1024r5-n1024-p025-red1-h2",
+        "reason": "validate.py looked for experiments/red12_four_receivers runtime evidence at source/experiment/<file>, but the Windows archive preserved it under source/experiments/red12_four_receivers via the manifest archive entries.",
+        "log": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2\\n1024r5-n1024-p025-red1-h2.log",
+        "stderr_log": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\logs\\n1024r5-h2-launch-20260911-214319.stderr.log"
+      },
+      "recovery": {
+        "validation_fix": "experiments/n1024r5/validate.py now resolves runtime evidence through manifest archive entries with backward-compatible fallbacks.",
+        "first_job_validation": "passed with 2585 receiver evaluations, 517 paired cases, and zero acquisition failures using the fixed validator",
+        "next_step": "continue the remaining 19 h2 jobs with the patched frozen validator after publishing the first recovered job."
+      },
+      "publication_events": [
+        {
+          "utc": "2026-09-11T14:28:12+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2"
+          ],
+          "validation": {
+            "receiver_evaluations": 2585,
+            "paired_cases": 517,
+            "acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated with 1/60 expected jobs present"
+        },
+        {
+          "utc": "2026-09-11T15:15:35+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p025-red2-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling other machines and publishing 2 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T15:50:43+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p025-red3-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 3 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T16:26:55+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p025-red4-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 4 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T17:14:02+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p05-red1-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 5 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T17:49:56+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p05-red2-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 6 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T18:26:50+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p05-red3-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 7 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T19:04:55+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p05-red4-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 8 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T19:44:04+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p075-red1-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 9 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T20:22:21+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p075-red2-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 10 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T21:11:43+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2",
+            "n1024r5-n1024-p075-red3-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p075-red3-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 11 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T21:51:13+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2",
+            "n1024r5-n1024-p075-red3-h2",
+            "n1024r5-n1024-p075-red4-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p075-red4-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 12 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T22:30:43+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2",
+            "n1024r5-n1024-p075-red3-h2",
+            "n1024r5-n1024-p075-red4-h2",
+            "n1024r5-n1024-p12-red1-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p12-red1-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 13 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T23:17:55+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2",
+            "n1024r5-n1024-p075-red3-h2",
+            "n1024r5-n1024-p075-red4-h2",
+            "n1024r5-n1024-p12-red1-h2",
+            "n1024r5-n1024-p12-red2-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p12-red2-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after rebasing onto origin/main and publishing 14 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-11T23:47:40+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2",
+            "n1024r5-n1024-p075-red3-h2",
+            "n1024r5-n1024-p075-red4-h2",
+            "n1024r5-n1024-p12-red1-h2",
+            "n1024r5-n1024-p12-red2-h2",
+            "n1024r5-n1024-p12-red3-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p12-red3-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 15 h2 jobs total"
+        },
+        {
+          "utc": "2026-09-12T00:40:41+00:00",
+          "commit_pending": true,
+          "package": "experiments/n1024r5/results/h2",
+          "published_jobs": [
+            "n1024r5-n1024-p025-red1-h2",
+            "n1024r5-n1024-p025-red2-h2",
+            "n1024r5-n1024-p025-red3-h2",
+            "n1024r5-n1024-p025-red4-h2",
+            "n1024r5-n1024-p05-red1-h2",
+            "n1024r5-n1024-p05-red2-h2",
+            "n1024r5-n1024-p05-red3-h2",
+            "n1024r5-n1024-p05-red4-h2",
+            "n1024r5-n1024-p075-red1-h2",
+            "n1024r5-n1024-p075-red2-h2",
+            "n1024r5-n1024-p075-red3-h2",
+            "n1024r5-n1024-p075-red4-h2",
+            "n1024r5-n1024-p12-red1-h2",
+            "n1024r5-n1024-p12-red2-h2",
+            "n1024r5-n1024-p12-red3-h2",
+            "n1024r5-n1024-p12-red4-h2"
+          ],
+          "newly_published_jobs": [
+            "n1024r5-n1024-p12-red4-h2"
+          ],
+          "validation": {
+            "new_receiver_evaluations": 2585,
+            "new_paired_cases": 517,
+            "new_acquisition_failures": 0
+          },
+          "report": "paper/n1024r5/N1024R5.pdf regenerated after pulling origin/main and publishing 16 h2 jobs total"
+        }
+      ],
+      "continuation_pid": 36660,
+      "current_jobs": [
+        "n1024r5-n1024-p15-red1-h2"
+      ],
+      "continuation": {
+        "started_utc": "2026-09-11T14:29:00+00:00",
+        "script": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\n1024r5-20260911-h2\\continue_h2_after_validator_fix.py",
+        "reason": "Continue after validator archive-path recovery; first job validated with fixed validator.",
+        "recovery_commit": "e4bd5a6"
+      },
+      "continuation_stdout_log": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\logs\\n1024r5-h2-continuation-20260911-222900.stdout.log",
+      "continuation_stderr_log": "C:\\Users\\Admin\\Documents\\JunaV2-runs\\logs\\n1024r5-h2-continuation-20260911-222900.stderr.log"
+    }
+  }
+}

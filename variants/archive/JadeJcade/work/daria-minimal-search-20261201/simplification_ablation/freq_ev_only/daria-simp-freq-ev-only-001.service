@@ -1,0 +1,15 @@
+[Unit]
+Description=Run the dedicated DARIA symbol-variance and frequency-smoothing deletion test
+StartLimitIntervalSec=1h
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-freq-ev-only-001/source-snapshot
+ExecStart=/usr/bin/bash /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-freq-ev-only-001/source-snapshot/run_freq_ev_only_after_baseline.sh
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+Nice=10
+Restart=on-failure
+RestartSec=60s
+

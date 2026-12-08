@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "attempt_id": "DARIA-SPEED-02",
+  "status": "passed",
+  "stage": "allocation_workspace_exactness_and_resource_gate",
+  "receipt_kind": "durable_post_run_summary",
+  "classification": "implementation_only_heap_workspace_reuse",
+  "source": {
+    "base_commit": "dd474aa88f500ece98c0092eb171a8e06134fbec",
+    "worktree": "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129",
+    "reference_source": "src/current_routemap/joint_cbz_temporal_speed_s5.jl",
+    "reference_source_sha256": "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773",
+    "candidate_source": "src/current_routemap/joint_cbz_temporal_speed_s6.jl",
+    "candidate_source_sha256": "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7",
+    "test_source": "test/runtests_s6.jl",
+    "test_source_sha256": "72a7e7a113aa08decda2964a58ee5af485236dfba141bb8b77921c8fb539755a",
+    "experiment_card": "experiments/DARIA-SPEED-02.md",
+    "experiment_card_sha256": "353cdfaa27d3e62c9e195ebdcbd4fec9ed6515d52db3cc84e28377cbe35462eb",
+    "benchmark_runner": "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-paper-fill-speed-s3-005-20261121/bench/profile_daria_speed_s6.jl",
+    "benchmark_runner_sha256": "5af5bdf6608689553b9078f6909337731dd8eec263e758efdbe25931ce6a42fb"
+  },
+  "mechanical_change": {
+    "large_objects_remain_heap_resident": true,
+    "reused_buffers": [
+      "observation_energies",
+      "robust_weights",
+      "active_row_mask",
+      "mapped_symbols",
+      "temporal_pair_topology",
+      "channel_solution",
+      "channel_residual"
+    ],
+    "in_place_operations": ["ldiv!", "mul!", "scalar_residual_subtraction"],
+    "unsafe_cholmod_api_used": false,
+    "staticarrays_added": false,
+    "schedule_changed": false,
+    "objective_changed": false,
+    "solver_changed": false
+  },
+  "allocation_profile": {
+    "julia_version": "1.12.6",
+    "registered_50_update_reference_bytes": 892599152,
+    "cached_step_bytes": 15237568,
+    "cached_channel_block_bytes": 14332480,
+    "channel_fraction_of_step": 0.9406,
+    "channel_subphases_bytes": {
+      "numeric_cholesky": 7629728,
+      "out_of_place_linear_solve": 1174712,
+      "out_of_place_residual": 587280,
+      "numeric_refill": 99064,
+      "block_residuals": 368
+    }
+  },
+  "unit_tests": {
+    "bounds_checking": true,
+    "cached_evaluation_passed": 13,
+    "cached_evaluation_total": 13,
+    "full_solve_bitwise_passed": 11,
+    "full_solve_bitwise_total": 11,
+    "combined_passed": 24,
+    "combined_total": 24
+  },
+  "measured_replay_equivalence": {
+    "configuration": "n2048-p05",
+    "capture": 1,
+    "hydrophone": 1,
+    "frame": 1,
+    "snr_db": 18.0,
+    "early_stop_on_accepted": false,
+    "update_counts": [1, 10, 50],
+    "zero_tolerance": true,
+    "passed": true,
+    "maximum_absolute_difference": 0.0,
+    "bitwise_equal_fields": [
+      "word",
+      "syndrome",
+      "known_bits_valid",
+      "accepted",
+      "numerical_status",
+      "numerical_reason",
+      "termination_reason",
+      "hard_word_history",
+      "C",
+      "b",
+      "x",
+      "parity_q",
+      "parity_z",
+      "parity_dual",
+      "common_trace",
+      "common_counters"
+    ],
+    "cache_poison_events": 0,
+    "cache_fallbacks": 0,
+    "external_decoder_calls": 0
+  },
+  "benchmark": {
+    "repetitions": 11,
+    "statistic": "median_elapsed_seconds_and_mean_allocated_bytes",
+    "julia_threads": 1,
+    "blas_threads": 1,
+    "fftw_threads": 1,
+    "rows": [
+      {
+        "updates": 1,
+        "speed_01_median_seconds": 0.12949709,
+        "speed_02_median_seconds": 0.12728103,
+        "elapsed_percent_reduction": 1.711282,
+        "speed_01_mean_allocated_bytes": 145455695.27272728,
+        "speed_02_mean_allocated_bytes": 139575686.54545453,
+        "allocation_percent_reduction": 4.042474
+      },
+      {
+        "updates": 10,
+        "speed_01_median_seconds": 0.455745578,
+        "speed_02_median_seconds": 0.423536413,
+        "elapsed_percent_reduction": 7.067357,
+        "speed_01_mean_allocated_bytes": 282686839.27272725,
+        "speed_02_mean_allocated_bytes": 210999557.8181818,
+        "allocation_percent_reduction": 25.359257
+      },
+      {
+        "updates": 50,
+        "speed_01_median_seconds": 1.965752216,
+        "speed_02_median_seconds": 1.785785026,
+        "elapsed_percent_reduction": 9.155131,
+        "speed_01_mean_allocated_bytes": 892606314.1818181,
+        "speed_02_mean_allocated_bytes": 528437927.27272725,
+        "allocation_percent_reduction": 40.798321
+      }
+    ],
+    "fifty_update_allocation_gate_ratio_maximum": 0.9,
+    "fifty_update_observed_allocation_ratio": 0.5920167927078857,
+    "fifty_update_elapsed_gate_ratio_maximum": 1.05,
+    "fifty_update_observed_elapsed_ratio": 0.908448690259546,
+    "promotion_gates_passed": true
+  },
+  "ber_retention": {
+    "basis": "zero-tolerance full-state and trace equivalence on the measured path plus immutable retained artifacts",
+    "existing_ber_artifacts_overwritten": false,
+    "retained_frames_csv": "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-cajode-paper-fill-001/attempt-005/jobs/n2048-p05-red1-h1/frames.csv",
+    "retained_frames_csv_sha256": "70836fa533321fa8a052b1350241f9b5daffc51789f94187b6d01c5ca45c8e22",
+    "retained_completion": "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-cajode-paper-fill-001/attempt-005/jobs/n2048-p05-red1-h1/completion.toml",
+    "retained_completion_sha256": "7083ff69568b431d17b4529a0241147a492c56fd741e9383cd453d6098120370",
+    "new_ber_campaign_run": false
+  },
+  "decision": "retain_DARIA_SPEED_02_as_exact_allocation_optimization"
+}

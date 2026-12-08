@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "attempt_id": "DARIA-SCHEDULE-01",
+  "status": "failed_gate",
+  "stage": "paired_752_case_ber_gate",
+  "reason": "The complete 2 dB group regressed from 21832 retained-baseline payload-bit errors to 21842 candidate errors, violating the preregistered per-SNR non-regression rule.",
+  "decision": "reject_schedule_and_retain_existing_ber",
+  "expected_scientific_rows": 752,
+  "scientific_rows_recorded": 155,
+  "coverage_complete": false,
+  "worker_stopped": true,
+  "candidate_result_promoted": false,
+  "existing_ber_artifacts_overwritten": false,
+  "identity_checks": {
+    "rows_marked_retained_identity_match": 155,
+    "rows_recorded": 155,
+    "trace_files": 155,
+    "trace_sha256_mismatches": 0
+  },
+  "paired_aggregates": {
+    "0_dB_complete": {
+      "frames": 47,
+      "baseline_bit_errors": 29741,
+      "candidate_bit_errors": 29710,
+      "baseline_strict_accepted": 0,
+      "candidate_strict_accepted": 0,
+      "gate_passed": true
+    },
+    "2_dB_complete": {
+      "frames": 47,
+      "baseline_bit_errors": 21832,
+      "candidate_bit_errors": 21842,
+      "baseline_strict_accepted": 0,
+      "candidate_strict_accepted": 0,
+      "gate_passed": false
+    },
+    "4_dB_complete": {
+      "frames": 47,
+      "baseline_bit_errors": 6362,
+      "candidate_bit_errors": 7479,
+      "baseline_strict_accepted": 0,
+      "candidate_strict_accepted": 0,
+      "gate_passed": false
+    },
+    "6_dB_incomplete_diagnostic_only": {
+      "frames": 14,
+      "baseline_bit_errors": 740,
+      "candidate_bit_errors": 900,
+      "baseline_strict_accepted": 0,
+      "candidate_strict_accepted": 0,
+      "gate_passed": null
+    }
+  },
+  "artifacts": {
+    "frames.csv_sha256": "31b3c0fae5da7bc0ee6d2bd7f7f1872f9eaf7248eb6ffdbfac7a81f1fbac4272",
+    "config.toml_sha256": "137b4f523242f85a97010ac27f3bc2821bbc7111c38df5111f28fa8ca26201a4",
+    "manifest.toml_sha256": "a2828c6643843ae598d0bea30eae039fe1555ac44a5aeb44efadf526825e0aaa",
+    "ordered_trace_hash_list_sha256": "d6b2ae2eb20550ab1bc423ded8776ebfa8e58aab9775f7cd8b49ae0ffc444ecc"
+  },
+  "retained_baseline": {
+    "frames.csv_sha256_before": "70836fa533321fa8a052b1350241f9b5daffc51789f94187b6d01c5ca45c8e22",
+    "frames.csv_sha256_after": "70836fa533321fa8a052b1350241f9b5daffc51789f94187b6d01c5ca45c8e22",
+    "completion.toml_sha256_after": "7083ff69568b431d17b4529a0241147a492c56fd741e9383cd453d6098120370"
+  },
+  "finished_utc": "2026-11-29T04:54:36Z"
+}

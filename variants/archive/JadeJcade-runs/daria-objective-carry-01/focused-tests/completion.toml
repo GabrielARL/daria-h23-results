@@ -1,0 +1,56 @@
+schema_version = 1
+attempt_id = "DARIA-OBJECTIVE-CARRY-01"
+stage = "focused_bounds_checked_tests"
+status = "complete"
+gate_passed = true
+finished_utc = "2026-11-29T12:37:56Z"
+julia_version = "1.12.6"
+julia_threads = 1
+blas_threads = 1
+fftw_threads = 1
+omp_threads = 1
+openblas_threads = 1
+check_bounds = true
+passed = 245
+failed = 0
+total = 245
+raw_stdout_archived = false
+worktree = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129"
+base_commit = "dd474aa88f500ece98c0092eb171a8e06134fbec"
+dirty_candidate = true
+command = "env JULIA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia --startup-file=no --history-file=no --depwarn=no --check-bounds=yes --threads=1 --project=/home/gabiel/Documents/GitHub/JadeJcade test/runtests_objective_carry_01.jl"
+
+[artifacts]
+reference_source = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s6.jl"
+reference_source_sha256 = "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+candidate_source = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_objective_carry_01.jl"
+candidate_source_sha256 = "da2223ebc7776c6e7b3764f2b20885986daadbc964a7f636538294b03997adcc"
+focused_test = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/test/runtests_objective_carry_01.jl"
+focused_test_sha256 = "7daeb7794d1393504b643874f35acecee2bef6f6dc42e935419d09f5921e32df"
+experiment_card = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/experiments/DARIA-OBJECTIVE-CARRY-01.md"
+experiment_card_sha256 = "495760d99f502cb6395fbf37b7a407802f0a949d20703e6af40257df083c7dd0"
+
+[[testsets]]
+name = "DARIA-OBJECTIVE-CARRY-01 1/10/50 exact controls"
+passed = 185
+total = 185
+
+[[testsets]]
+name = "DARIA-OBJECTIVE-CARRY-01 callback invalidation"
+passed = 24
+total = 24
+
+[[testsets]]
+name = "DARIA-OBJECTIVE-CARRY-01 callback exception"
+passed = 10
+total = 10
+
+[[testsets]]
+name = "DARIA-OBJECTIVE-CARRY-01 failed carried attempt"
+passed = 16
+total = 16
+
+[[testsets]]
+name = "DARIA-OBJECTIVE-CARRY-01 standalone step is SPEED-02"
+passed = 10
+total = 10

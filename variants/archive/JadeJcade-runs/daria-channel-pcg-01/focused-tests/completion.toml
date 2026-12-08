@@ -1,0 +1,43 @@
+schema_version = 1
+attempt_id = "DARIA-CHANNEL-PCG-01"
+stage = "focused_bounds_checked_tests"
+status = "complete"
+gate_passed = true
+finished_utc = "2026-11-29T10:46:17Z"
+julia_version = "1.12.6"
+julia_threads = 1
+blas_threads = 1
+omp_threads = 1
+openblas_threads = 1
+check_bounds = true
+passed = 85
+failed = 0
+total = 85
+raw_stdout_archived = false
+worktree = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129"
+base_commit = "dd474aa88f500ece98c0092eb171a8e06134fbec"
+dirty_candidate = true
+command = "env JULIA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia --startup-file=no --check-bounds=yes --threads=1 --project=/home/gabiel/Documents/GitHub/JadeJcade test/runtests_channel_pcg_01.jl"
+
+[artifacts]
+candidate_source = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_channel_pcg_01.jl"
+candidate_source_sha256 = "67967be2a890eb4b3a2544d6df1b93fad9743c77098c9000be390aaeb6578674"
+focused_test = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/test/runtests_channel_pcg_01.jl"
+focused_test_sha256 = "287fb3a54a2cb0036f2564106b98254547c5e65f36bce279a5f0388c642e0cde"
+experiment_card = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/experiments/DARIA-CHANNEL-PCG-01.md"
+experiment_card_sha256 = "2e148e0bb53af2fe2718ea108250bc67a3b72d47d383c0b4fa39ac370fefc518"
+
+[[testsets]]
+name = "DARIA-CHANNEL-PCG-01 one-step work is exact"
+passed = 8
+total = 8
+
+[[testsets]]
+name = "DARIA-CHANNEL-PCG-01 converges and matches the direct block"
+passed = 53
+total = 53
+
+[[testsets]]
+name = "DARIA-CHANNEL-PCG-01 rejects a stale preconditioner and falls back"
+passed = 24
+total = 24

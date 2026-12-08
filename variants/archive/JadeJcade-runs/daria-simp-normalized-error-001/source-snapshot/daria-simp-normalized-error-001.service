@@ -1,0 +1,15 @@
+[Unit]
+Description=Run the dedicated DARIA plain normalized-error test
+StartLimitIntervalSec=1h
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-normalized-error-001/source-snapshot
+ExecStart=/usr/bin/bash /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-normalized-error-001/source-snapshot/run_plain_normalized_error_after_baseline.sh
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+Nice=10
+Restart=on-failure
+RestartSec=60s
+

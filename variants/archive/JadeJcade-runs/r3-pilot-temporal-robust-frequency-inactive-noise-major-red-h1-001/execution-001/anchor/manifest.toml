@@ -1,0 +1,51 @@
+attempt_id = "R3-PILOT-TEMPORAL-ROBUST-FREQUENCY-INACTIVE-NOISE-MAJOR-RED-H1-001"
+bit_kkt_tolerance = 1.0e-8
+bit_max_sweeps = 50
+campaign_scaffold = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runs/rebecca-fast-full-red-h1-curve-001-a3"
+campaign_scaffold_attempt_id = "REBECCA-FAST-FULL-RED-CURVE-001"
+candidate_source = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/inactive_noise_pilot_temporal/inactive_noise_pilot_temporal_parity_admm.jl"
+candidate_source_sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+channel_kkt_tolerance = 1.0e-10
+description = "Authenticated two-repeat primary gate against retained DARIA"
+frozen_source_lock_sha256 = "74d71d8996ad1cd9188d0f545b847c57ca24b97ce145148ef9827ae3043e1c1e"
+julia_executable = "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia"
+julia_version = "1.12.6"
+outer_updates = 50
+profile = "anchor"
+reference_index_sha256 = "535fa93690363e14f06072ab43733ef5332a15cf580631c8184fc109b13bcb19"
+registered_case_ids = ["p05-snr30-red1-h1-f23"]
+schema_version = 1
+started_utc = "2026-12-01T11:13:53.786"
+status = "running"
+stop_after_first_failed_case = false
+
+[candidate_config]
+beta = 0.8
+delta = 0.926
+expected_variance_weight = 1.0
+frequency_weight = 0.2
+lambda = 4.0
+noise_subtraction = 1.0
+rho = 3.0
+temporal_weight = 1.0
+
+[sources.adapter]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/inactive_noise_pilot_temporal/harness-snapshot/receiver_adapter.jl"
+sha256 = "ef68aab2e83366269c2cdf51211b1f09def65c066ba3354d421ef3fa1bc7525e"
+
+[sources.candidate]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/inactive_noise_pilot_temporal/inactive_noise_pilot_temporal_parity_admm.jl"
+sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+
+[sources.cases]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/inactive_noise_pilot_temporal/harness-snapshot/cases.toml"
+sha256 = "8fa17194c5423e827858d726ebd7ad79f93003fb1c74dd4c612ca24955221469"
+
+[sources.runner]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/inactive_noise_pilot_temporal/harness-snapshot/run_profile.jl"
+sha256 = "35b225f457459c7abe7446e0f66ef06796499b6e76af8d9c496bd7a798c9acec"
+
+[threads]
+blas = 1
+fftw = 1
+julia = 1

@@ -1,0 +1,22 @@
+[Unit]
+Description=Sequential plain normalized-error DARIA Red H2 and H3 queue after H1
+Requires=daria-simp-normalized-error-001.service
+After=daria-simp-normalized-error-001.service
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-normalized-error-red-h23-queue-001/source-001/queue
+ExecStart=/usr/bin/python3.11 -B /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simp-normalized-error-red-h23-queue-001/source-001/queue/run_h123_queue.py run
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=60s
+KillMode=control-group
+TimeoutStopSec=180s
+Nice=10
+UMask=0022
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=default.target

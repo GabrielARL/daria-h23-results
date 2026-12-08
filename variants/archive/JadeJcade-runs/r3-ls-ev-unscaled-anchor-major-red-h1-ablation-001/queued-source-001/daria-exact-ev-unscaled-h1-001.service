@@ -1,0 +1,14 @@
+[Unit]
+Description=Run exact expected-energy and unscaled-anchor DARIA H1 ablation
+StartLimitIntervalSec=1h
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-ls-ev-unscaled-anchor-major-red-h1-ablation-001/queued-source-001
+ExecStart=/usr/bin/bash /home/gabiel/Documents/GitHub/JadeJcade-runs/r3-ls-ev-unscaled-anchor-major-red-h1-ablation-001/queued-source-001/run_after_prerequisites.sh
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+Nice=10
+Restart=on-failure
+RestartSec=60s

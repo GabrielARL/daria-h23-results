@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "attempt_id": "DARIA-SPEED-01",
+  "status": "passed",
+  "stage": "s4_s5_exact_composition_gate",
+  "receipt_kind": "durable_post_run_summary",
+  "classification": "implementation_only_exact_composition",
+  "source": {
+    "base_commit": "dd474aa88f500ece98c0092eb171a8e06134fbec",
+    "composite_source": "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s5.jl",
+    "composite_source_sha256": "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773",
+    "parity_source": "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/src/jade_red12/joint_parity_admm.jl",
+    "benchmark_runner": "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-paper-fill-speed-s3-005-20261121/bench/profile_daria_speed_s5.jl",
+    "benchmark_runner_sha256": "e34c809e454fb900c052758f0091c75726a2dbc8e2592bee920516b5aa034efe"
+  },
+  "unit_tests": {
+    "s4_passed": 31999,
+    "s4_total": 31999,
+    "s5_passed": 187,
+    "s5_total": 187,
+    "combined_passed": 32186,
+    "combined_total": 32186
+  },
+  "measured_replay_equivalence": {
+    "configuration": "n2048-p05",
+    "capture": 1,
+    "hydrophone": 1,
+    "frame": 1,
+    "snr_db": 18.0,
+    "early_stop_on_accepted": false,
+    "update_counts": [1, 10, 50],
+    "zero_tolerance": true,
+    "passed": true,
+    "maximum_absolute_difference": 0.0,
+    "bitwise_equal_fields": [
+      "word",
+      "syndrome",
+      "known_bits_valid",
+      "accepted",
+      "numerical_status",
+      "numerical_reason",
+      "termination_reason",
+      "hard_word_history",
+      "C",
+      "b",
+      "x",
+      "parity_q",
+      "parity_z",
+      "parity_dual",
+      "common_trace",
+      "common_counters"
+    ],
+    "cache_poison_events": 0,
+    "cache_fallbacks": 0,
+    "external_decoder_calls": 0
+  },
+  "benchmark": {
+    "repetitions": 11,
+    "statistic": "median_elapsed_seconds_and_mean_allocated_bytes",
+    "configuration": "n2048-p05",
+    "capture": 1,
+    "hydrophone": 1,
+    "frame": 1,
+    "snr_db": 18.0,
+    "early_stop_on_accepted": false,
+    "rows": [
+      {
+        "updates": 1,
+        "speed_s2_median_seconds": 0.130251516,
+        "composite_median_seconds": 0.133112281,
+        "elapsed_percent_change": 2.196340943,
+        "allocation_percent_change": 9.04
+      },
+      {
+        "updates": 10,
+        "speed_s2_median_seconds": 0.551299386,
+        "composite_median_seconds": 0.501617272,
+        "elapsed_percent_change": -9.011817542,
+        "allocation_percent_change": -11.67
+      },
+      {
+        "updates": 50,
+        "speed_s2_median_seconds": 2.580425242,
+        "composite_median_seconds": 2.105733993,
+        "elapsed_percent_change": -18.39585431,
+        "allocation_percent_change": -22.36
+      }
+    ]
+  },
+  "ber_retention_basis": "Bitwise trajectory and terminal-word equality retains the paired case BER exactly; no historical BER artifact was used as an output directory.",
+  "existing_ber_artifacts_overwritten": false,
+  "decision": "retain_exact_composition; do_not_conflate_with_DARIA-SCHEDULE-01"
+}

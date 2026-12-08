@@ -1,55 +1,105 @@
-# DARIA H1/H2/H3 results
+# DARIA: receiver variants, code and H1–H3 results
 
-## DARIA v4 paper implementation and results
+This repository brings together the DARIA paper implementation, subsequent
+objective and implementation variants, their recorded results, and reproducible
+plots for hydrophones H1, H2 and H3. Start with the complete N=1024 comparisons
+below; the development archive and N=2048 results have their own coverage records.
 
-[`paper_v4/`](paper_v4/README.md) preserves the archived implementations,
-configurations, result records and figure/table generation used by DARIA v4.
-It includes the original DARIA receiver, IRIS-BP and Standard OFDM controls,
-and the historical Partial FFT records and source versions. Verify the paper
-results with `python3 -B paper_v4/reproduce.py --check`.
+![H1–H3 BER overview](plots/h1_h2_h3_overview.png)
 
-The paper's main results use the archived transformed-error objective at
-N=1024. The later normalized-error campaigns below and the N=2048 campaign
-are separate experiments. Their outputs do not replace the paper's records.
+**Plots:** [H1 by pilot ratio](plots/h1_by_pilot.png) ·
+[H2 by pilot ratio](plots/h2_by_pilot.png) ·
+[H3 by pilot ratio](plots/h3_by_pilot.png) ·
+[all plots, PDFs and data](plots/README.md).
 
-## Later normalized-error campaigns
+## Which code produced which results?
 
-Curated, authenticated outputs from the Linux H1 campaign
-`DARIA-SIMP-NORMALIZED-ERROR-001` and subsequent H2/H3 campaigns.
-The original candidate in `code/app/harness/candidate.jl` has SHA-256
-`9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2`.
-The optimized candidate used by the published H2/H3 results is retained in
-`code/optimized/candidate.jl`, with SHA-256
-`d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a`.
-Each run's publication metadata records its provenance.
+| Version or comparison receiver | Code and configuration | Results and coverage |
+| --- | --- | --- |
+| DARIA used in the v4 paper | [Archived implementation and settings](paper_v4/README.md) | Complete H1, H2 and H3; 9,024 frames per hydrophone. |
+| Later full-objective DARIA | [Frozen source and configuration](variants/README.md#complete-later-full-objective-h1-run) | Complete H1; 9,024 frames. H2/H3 have no completed population in this archive. |
+| Normalized-error DARIA, original implementation | [Candidate](code/app/harness/candidate.jl), [H1 configuration](results/h1/campaign.toml) | [Complete H1](results/h1/). |
+| Normalized-error DARIA, optimized implementation | [Candidate](code/optimized/candidate.jl), [implementation record](code/optimized/OPTIMIZATION.json) | [Complete H2](results/h2/) and [H3](results/h3/); each has 9,024 frames. |
+| Standard OFDM+FEC, Partial FFT+FEC, IRIS-BP | [Paper source archives and provenance](paper_v4/README.md#what-is-included) | H1–H3; original frame records, environments, comparison tables and figures. |
+| Other objective variants and simplifications | [Variant guide](variants/README.md#objective-variants) | Existing code, configurations, anchors, screens and partial results; unrun variants are identified. |
+| Speed, schedule and solver experiments | [Implementation variants](variants/README.md#implementation-variants) | Original numerical tests, timing records and passed/failed outcomes. |
+| Historical N=2048 and 20%-pilot curves | [Original experiment records](variants/README.md#historical-additional-curves) | 32 complete configuration/capture/hydrophone curves across separate attempts; [plots](plots/README.md#historical-additional-curves). |
+| Normalized-error N=2048 | [Code and settings](code/n2048/), [published H1 snapshot](results/n2048/h1/partial/) | H1 partial; H2/H3 unavailable in this snapshot. [Coverage plot](plots/n2048_partial_coverage.png). |
 
-This repository intentionally excludes the portable runtimes, Julia depot,
-received-data inputs and per-case binary traces. Archived source captures
-needed for the paper are included separately under `paper_v4/`.
+The [development inventory](variants/INVENTORY.md) links 31 source/experiment
+directories and 4,022 additional files. [Source hashes and receipt checks](variants/SOURCE_INDEX.json)
+distinguish recovered sources from eight unrecovered historical diagnostic or
+experiment-card revisions. All code pinned by the complete plotted populations
+is included. Historical failure records retain their original outcomes.
 
-## Result layout
+## Complete N=1024 results
 
-- `results/h1/` — authenticated H1 aggregate.
-- `results/h2/` — authenticated H2 aggregate after H2 completes.
-- `results/h3/` — authenticated H3 aggregate after H3 completes.
-- `ber_vs_snr.csv` — BER aggregated over pilots and captures at each SNR.
-- `ber_vs_snr_by_cell.csv` — BER by pilot, capture, and SNR.
-- `frames.csv` and `cells.csv` — frozen experiment's native aggregate tables.
-- `SHA256SUMS.txt` — hashes of every exported artifact for that hydrophone.
+Every populated entry below covers the same configuration grid: Red 1–4,
+2.5%, 5% and 15% pilots, SNR 0:2:30 dB, and 47 frames per condition.
+Each hydrophone contributes 15,978,496 scored payload bits per receiver.
 
-H1 also includes `full-score.json`, `full-outcome.txt`, and
-`suite-completion.txt`. These record the preregistered simplification gate.
-The native `completion.json` retains the older aggregate diagnostic gate, so
-the two outcomes are reported separately rather than conflated.
+| Receiver/version | H1 payload-bit errors | H2 payload-bit errors | H3 payload-bit errors |
+| --- | ---: | ---: | ---: |
+| DARIA — paper | 857,567 | 546,477 | 417,467 |
+| DARIA — later full objective | 838,840 | Not run to completion | Not run to completion |
+| DARIA — normalized error | 847,118 | 529,869 | 402,605 |
+| IRIS-BP | 2,469,407 | 1,813,301 | 1,472,830 |
+| OFDM+FEC, BP8 | 2,592,537 | 1,952,841 | 1,562,580 |
+| OFDM+FEC, BP32 | 2,529,381 | 1,870,689 | 1,511,651 |
 
-The BER denominator follows the authenticated payload size for each pilot
-ratio: 2,284 bits at 2.5% pilots, 2,024 bits at 5% pilots, and 1,004 bits at
-15% pilots. Ineligible and missing outputs are not silently converted to
-zero-error frames; their counts remain explicit.
+[Machine-readable summary](plots/data/summary.csv) ·
+[BER by SNR](plots/data/ber_vs_snr.csv) ·
+[BER by pilot ratio](plots/data/ber_vs_snr_by_pilot.csv) ·
+[individual conditions](plots/data/by_condition.csv).
 
-## Campaign publication policy
+BER is the sum of payload-bit errors divided by the sum of scored payload
+bits. The N=1024 payload lengths are 2,284, 2,024 and 1,004 bits for the three
+pilot ratios. `exact_frames` counts zero payload errors. CRC/parity acceptance
+is recorded separately in the native results.
 
-Each hydrophone is committed directly to `main` only after its campaign
-validator accepts a terminal aggregate. H1 additionally publishes the
-registered selection receipts described above. The publisher records the
-aggregate completion hash and Git commit in the local run receipt.
+Comparison conditions:
+
+- The later DARIA campaigns record identity checks against the archived DARIA
+  cases. The plotting verifier checks every condition's archived error count,
+  case coverage and eligibility.
+- Paper DARIA, IRIS-BP and the Standard OFDM controls use the same received
+  samples. Their complete receiver processing can produce different corrected
+  samples; the paper archive records these identities.
+- Historical Partial FFT uses the same received samples on H1 and different
+  received samples on H2/H3. Its H2/H3 curves carry an asterisk and are excluded
+  from the paper's paired summary.
+- `complete_failed` in a native completion record means the population is
+  complete but a development gate failed. H1 normalized-error selection has
+  its own recorded aggregate gate and [selection receipts](results/h1/full-score.json).
+
+## Verify and regenerate
+
+Python 3.10+; install Matplotlib for plots and `tomli` when using Python 3.10.
+
+```sh
+python3 -B paper_v4/reproduce.py --check
+python3 -B variants/archive.py
+python3 -B variants/verify_release.py
+python3 -B plots/build_plots.py --check
+python3 -B -m unittest discover -s plots -p 'test_*.py' -v
+python3 -B -m unittest discover -s variants -p 'test_*.py' -v
+python3 -B plots/build_plots.py --output /tmp/daria-plots-rebuilt
+```
+
+Choose a new output directory. These commands verify saved records and rebuild
+figures; they do not launch receiver campaigns. See [validation](variants/VALIDATION.md)
+for byte-level checks, historical CSV line-ending restoration and source gaps.
+
+## Archive and publication scope
+
+The public package includes source, configurations and derived experiment
+results under PUB-01 and the subsequent request to include the variants.
+Original notices are retained; no new blanket license is assigned.
+Raw Red recordings, receiver-state binaries, Julia binaries and package depots
+are excluded. Fresh receiver replay requires those external inputs and the
+recorded environment setup. [Publication details](paper_v4/PUBLICATION.md).
+
+The automated campaign publisher owns `results/h1`, `results/h2`, `results/h3`
+and `results/n2048`. Static figures record the data used when generated; rebuild
+them after publishing new results. N=2048 progress remains separate from the
+complete N=1024 comparison.

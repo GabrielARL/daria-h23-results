@@ -1,0 +1,15 @@
+[Unit]
+Description=Run preregistered DARIA simplification ablations
+StartLimitIntervalSec=1h
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simplification-ablation-001/queued-source-003
+ExecStart=/usr/bin/bash /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-simplification-ablation-001/queued-source-003/run_after_baseline.sh
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+Nice=10
+Restart=on-failure
+RestartSec=60s
+

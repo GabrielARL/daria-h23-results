@@ -1,0 +1,50 @@
+attempt_id = "R3-PILOT-TEMPORAL-ROBUST-FREQUENCY-MAJOR-RED-H1-001"
+bit_kkt_tolerance = 1.0e-8
+bit_max_sweeps = 50
+campaign_scaffold = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runs/rebecca-fast-full-red-h1-curve-001-a3"
+campaign_scaffold_attempt_id = "REBECCA-FAST-FULL-RED-CURVE-001"
+candidate_source = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/frequency_pilot_temporal_parity_admm.jl"
+candidate_source_sha256 = "8eb359a53269795425406a1ab745ad8e94a0dc938843581af353b516d1336314"
+channel_kkt_tolerance = 1.0e-10
+description = "Five-case all-capture and all-pilot-ratio screen after anchor pass"
+frozen_source_lock_sha256 = "74d71d8996ad1cd9188d0f545b847c57ca24b97ce145148ef9827ae3043e1c1e"
+julia_executable = "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia"
+julia_version = "1.12.6"
+outer_updates = 50
+profile = "screen5"
+reference_index_sha256 = "535fa93690363e14f06072ab43733ef5332a15cf580631c8184fc109b13bcb19"
+registered_case_ids = ["p025-snr12-red1-h1-f42", "p025-snr16-red2-h1-f10", "p05-snr08-red3-h1-f04", "p05-snr06-red4-h1-f23", "p15-snr02-red4-h1-f25"]
+schema_version = 1
+started_utc = "2026-12-01T09:29:32.847"
+status = "running"
+stop_after_first_failed_case = true
+
+[candidate_config]
+beta = 0.8
+delta = 0.926
+expected_variance_weight = 1.0
+frequency_weight = 0.2
+lambda = 4.0
+rho = 3.0
+temporal_weight = 1.0
+
+[sources.adapter]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/harness-snapshot/receiver_adapter.jl"
+sha256 = "afb982566c93f000362b6d0bdde2ae9c62031ce0bf7807f3099e251e857cd687"
+
+[sources.candidate]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/frequency_pilot_temporal_parity_admm.jl"
+sha256 = "8eb359a53269795425406a1ab745ad8e94a0dc938843581af353b516d1336314"
+
+[sources.cases]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/harness-snapshot/cases.toml"
+sha256 = "8fa17194c5423e827858d726ebd7ad79f93003fb1c74dd4c612ca24955221469"
+
+[sources.runner]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/harness-snapshot/run_profile.jl"
+sha256 = "d05235eff61d8d3d4c5d563053a0ebe6fc3bb4279c25001bd720002d85f0137a"
+
+[threads]
+blas = 1
+fftw = 1
+julia = 1

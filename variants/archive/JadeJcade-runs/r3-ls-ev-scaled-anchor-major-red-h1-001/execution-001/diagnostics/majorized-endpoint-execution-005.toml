@@ -1,0 +1,2364 @@
+anchor_attempt_id = "R3-LS-EV-SCALED-ANCHOR-MAJOR-RED-H1-001"
+attempt_id = "DARIA-MAJORIZED-ENDPOINT-DIAGNOSTIC-001"
+case_id = "p05-snr30-red1-h1-f23"
+conditional_channel_certificates_valid = true
+deterministic_repeat_posterior_equal = true
+deterministic_repeat_terminal_channel_equal = true
+finished_utc = "2026-12-01T07:42:37.147"
+hard_binary_and_expected_variance_terms_zero = true
+hard_binary_terms_exactly_zero = true
+hard_closed_form_checks_valid = true
+hard_expected_variance_terms_within_derived_floating_bound = true
+new_ber_result_generated = false
+noise_power = 0.0010140969219700141
+objective_definition = "weighted received-signal least squares + expected QPSK variance + lambda/v_s full-array channel anchor + beta*b*(1-b); ADMM augmentation excluded"
+receiver_output_modified = false
+reconstructed_truth_word_sha256 = "e68daa0c7d31f87443089232b163b0c24fa7dbefc5962d613720efa5e2ef6023"
+repeat_analysed = 1
+returned_word_logical_sha256 = "69de30f8ace278d33bc10fbba2b086d5d491945391e89f4f5a0c386abdc13f2a"
+schema_version = 1
+scientific_scope = "offline post-output endpoint diagnostic only"
+status = "complete_valid"
+terminal_channel_numeric_sha256 = "64a6722fdde353ee4a00365557d3d41d6397f8d17202bb7d0a0c87c675c8c423"
+terminal_posterior_numeric_sha256 = "94c8e8720c4c443c471632be816c6e9d3e8ad0199becff611c9828a7859cc407"
+truth_derived_after_raw_artifact_verification = true
+truth_used_by_candidate = false
+
+[c0_structure]
+c0_array_sha256 = "951f6540c944f9ee1713123867e0aef1ac455d99a5218d777f60633d0c3c89c1"
+
+    [c0_structure.active_diagonal]
+    count = 5100
+    exactly_zero = false
+    l2_norm = 71.4142842854285
+    maximum = 14.349532190791082
+    maximum_magnitude = 3.788077637904361
+    mean = 1.0
+    median = 0.511271185358155
+    p90 = 2.5480437123558572
+    p95 = 4.074049797904572
+    p99 = 6.157877653829257
+    rms_value = 1.7223025896853068
+    sqrt_mean = 1.0
+    sum = 5100.0
+
+    [c0_structure.active_invalid_padding]
+    count = 20
+    exactly_zero = true
+    l2_norm = 0.0
+    maximum = 0.0
+    maximum_magnitude = 0.0
+    mean = 0.0
+    median = 0.0
+    p90 = 0.0
+    p95 = 0.0
+    p99 = 0.0
+    rms_value = 0.0
+    sqrt_mean = 0.0
+    sum = 0.0
+
+    [c0_structure.active_offdiagonal]
+    count = 10180
+    exactly_zero = true
+    l2_norm = 0.0
+    maximum = 0.0
+    maximum_magnitude = 0.0
+    mean = 0.0
+    median = 0.0
+    p90 = 0.0
+    p95 = 0.0
+    p99 = 0.0
+    rms_value = 0.0
+    sqrt_mean = 0.0
+    sum = 0.0
+
+    [c0_structure.inactive_stored]
+    count = 60
+    exactly_zero = true
+    l2_norm = 0.0
+    maximum = 0.0
+    maximum_magnitude = 0.0
+    mean = 0.0
+    median = 0.0
+    p90 = 0.0
+    p95 = 0.0
+    p99 = 0.0
+    rms_value = 0.0
+    sqrt_mean = 0.0
+    sum = 0.0
+
+[candidate_config]
+beta = 0.8
+expected_variance_weight = 1.0
+lambda = 4.0
+rho = 3.0
+
+[channel_movement_and_roughness.terminal_C]
+channel_sha256 = "64a6722fdde353ee4a00365557d3d41d6397f8d17202bb7d0a0c87c675c8c423"
+correction_definition = "DeltaC=C-C0"
+roughness_definition = "abs2(DeltaC[slot,k+1,s]-DeltaC[slot,k,s])"
+
+    [[channel_movement_and_roughness.terminal_C.per_symbol]]
+    symbol = 1
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.11227935199436812
+        mean = 0.007146149835573712
+        median = 0.003026476500125813
+        p90 = 0.019438637276126106
+        p95 = 0.02697602253767469
+        p99 = 0.05519879852839895
+        rms_value = 0.013045455434875055
+        sqrt_mean = 0.08453490306124277
+        sum = 21.952972294882443
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.2985101286887231
+        mean = 0.01042875296390162
+        median = 0.003721395450223388
+        p90 = 0.02591636469261529
+        p95 = 0.041322656917844945
+        p99 = 0.09690227671302556
+        rms_value = 0.02286038033602683
+        sqrt_mean = 0.10212126597286982
+        sum = 31.849411551755544
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.2985101286887231
+        mean = 0.010379821551691334
+        median = 0.0036898375820566213
+        p90 = 0.025906667577400476
+        p95 = 0.041212559238718346
+        p99 = 0.09688826210177227
+        rms_value = 0.022804532650677473
+        sqrt_mean = 0.1018814092545413
+        sum = 31.855672342140704
+    [[channel_movement_and_roughness.terminal_C.per_symbol]]
+    symbol = 2
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.08218945778507561
+        mean = 0.00669677441898986
+        median = 0.0029679810000208316
+        p90 = 0.017255293810214106
+        p95 = 0.025653041101316963
+        p99 = 0.05188552165141854
+        rms_value = 0.011991192634553277
+        sqrt_mean = 0.08183382197471813
+        sum = 20.57249101513685
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.19482152471450484
+        mean = 0.010316746545819913
+        median = 0.0033977802372766293
+        p90 = 0.026827620139294486
+        p95 = 0.045015254635423704
+        p99 = 0.09918792691055806
+        rms_value = 0.022762629960908026
+        sqrt_mean = 0.10157138645218895
+        sum = 31.50734395093402
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.19482152471450484
+        mean = 0.010267931342251903
+        median = 0.0033573863418443007
+        p90 = 0.026606568856852236
+        p95 = 0.04490042676740985
+        p99 = 0.09917580056280638
+        rms_value = 0.0227069797269695
+        sqrt_mean = 0.10133080154746583
+        sum = 31.51228128937109
+    [[channel_movement_and_roughness.terminal_C.per_symbol]]
+    symbol = 3
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.08923061754650329
+        mean = 0.007560570631060862
+        median = 0.003623501632110322
+        p90 = 0.018329837660463803
+        p95 = 0.02924319399980771
+        p99 = 0.0544040940179171
+        rms_value = 0.013361613289813725
+        sqrt_mean = 0.08695154185556954
+        sum = 23.22607297861897
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.24332823230769435
+        mean = 0.0119205327924877
+        median = 0.0036443153692741364
+        p90 = 0.030240829609016855
+        p95 = 0.05330486848593651
+        p99 = 0.11712113130210093
+        rms_value = 0.0261848841919257
+        sqrt_mean = 0.10918119248518812
+        sum = 36.405307148257435
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.24332823230769435
+        mean = 0.011863800178344415
+        median = 0.003610423077272046
+        p90 = 0.030139220194329745
+        p95 = 0.05326224191249487
+        p99 = 0.11712113130210093
+        rms_value = 0.026120857253251407
+        sqrt_mean = 0.1089210731600842
+        sum = 36.41000274733901
+    [[channel_movement_and_roughness.terminal_C.per_symbol]]
+    symbol = 4
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.1420586861836975
+        mean = 0.008024518975353457
+        median = 0.003741617564345455
+        p90 = 0.021157483527976972
+        p95 = 0.031539743960503505
+        p99 = 0.0550910250464645
+        rms_value = 0.014559970629943445
+        sqrt_mean = 0.08957967947784506
+        sum = 24.65132229228582
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.33657743699440285
+        mean = 0.012694157662784745
+        median = 0.004330591521486637
+        p90 = 0.031791300198956214
+        p95 = 0.05201813071765575
+        p99 = 0.12255531977532165
+        rms_value = 0.027215204180792645
+        sqrt_mean = 0.11266835253426201
+        sum = 38.76795750214461
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.33657743699440285
+        mean = 0.012632352015629872
+        median = 0.004234993093178895
+        p90 = 0.031692993009453115
+        p95 = 0.05198812435216359
+        p99 = 0.12228098464152742
+        rms_value = 0.027148615324087112
+        sqrt_mean = 0.1123937365498179
+        sum = 38.76868833596808
+    [[channel_movement_and_roughness.terminal_C.per_symbol]]
+    symbol = 5
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.08459189039216623
+        mean = 0.006750992835702498
+        median = 0.003342210761357667
+        p90 = 0.01784792037892779
+        p95 = 0.023800570329411803
+        p99 = 0.0454365003683029
+        rms_value = 0.011273804929034055
+        sqrt_mean = 0.0821644256092775
+        sum = 20.739049991278073
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.18529800353401954
+        mean = 0.010483422898891046
+        median = 0.003526811932770714
+        p90 = 0.028965372043299
+        p95 = 0.04589640068301735
+        p99 = 0.08776922577423038
+        rms_value = 0.020624082409055302
+        sqrt_mean = 0.10238858773755523
+        sum = 32.016373533213255
+
+        [channel_movement_and_roughness.terminal_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.18529800353401954
+        mean = 0.010432771376668563
+        median = 0.003486957316688759
+        p90 = 0.028927413584019613
+        p95 = 0.0457969330269337
+        p99 = 0.08760612055417076
+        rms_value = 0.020573626160601672
+        sqrt_mean = 0.1021409387888547
+        sum = 32.01817535499582
+
+[channel_movement_and_roughness.truth_profiled_C]
+channel_sha256 = "122d18094e75f36bb03eb020f4791fabadfecbe674a9bf4acff3a093835d1374"
+correction_definition = "DeltaC=C-C0"
+roughness_definition = "abs2(DeltaC[slot,k+1,s]-DeltaC[slot,k,s])"
+
+    [[channel_movement_and_roughness.truth_profiled_C.per_symbol]]
+    symbol = 1
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.11227935199436812
+        mean = 0.00754831687544582
+        median = 0.0031564706781634314
+        p90 = 0.020310894260822412
+        p95 = 0.02859461240028727
+        p99 = 0.05739645455991221
+        rms_value = 0.013650022435140397
+        sqrt_mean = 0.08688105015160567
+        sum = 23.18842944136956
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.2985101286887231
+        mean = 0.011303919152613234
+        median = 0.003758522848927874
+        p90 = 0.028541619342528822
+        p95 = 0.048812403496593444
+        p99 = 0.10696799281727218
+        rms_value = 0.024449756686922768
+        sqrt_mean = 0.10631989067250415
+        sum = 34.522169092080816
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.2985101286887231
+        mean = 0.01125092898437537
+        median = 0.003731042392992566
+        p90 = 0.028403361291786316
+        p95 = 0.04872669948599087
+        p99 = 0.10684849314584077
+        rms_value = 0.024390015005509216
+        sqrt_mean = 0.10607039636192263
+        sum = 34.52910105304801
+    [[channel_movement_and_roughness.truth_profiled_C.per_symbol]]
+    symbol = 2
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.10186976579132251
+        mean = 0.007089952077915067
+        median = 0.003038237621308369
+        p90 = 0.01775323522933557
+        p95 = 0.02692152353845055
+        p99 = 0.05411493378030607
+        rms_value = 0.013097060032028374
+        sqrt_mean = 0.08420185317387656
+        sum = 21.780332783355085
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.2319717925512373
+        mean = 0.010394462021516315
+        median = 0.0031879624350620974
+        p90 = 0.025726330737141243
+        p95 = 0.04572700855096225
+        p99 = 0.1182237511128929
+        rms_value = 0.023809960959774345
+        sqrt_mean = 0.10195323448285648
+        sum = 31.744687013710823
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.2319717925512373
+        mean = 0.010345267431277585
+        median = 0.003165677628871325
+        p90 = 0.02568836227811825
+        p95 = 0.045680862492362265
+        p99 = 0.11777878938564085
+        rms_value = 0.023751746168547572
+        sqrt_mean = 0.10171168778108829
+        sum = 31.749625746590908
+    [[channel_movement_and_roughness.truth_profiled_C.per_symbol]]
+    symbol = 3
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.08923061754650329
+        mean = 0.007874714321367405
+        median = 0.00377153104136084
+        p90 = 0.01884251494415066
+        p95 = 0.031605615449354654
+        p99 = 0.058211621191915815
+        rms_value = 0.014065800951906132
+        sqrt_mean = 0.0887395871151506
+        sum = 24.19112239524067
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.24332823230769435
+        mean = 0.011917574812072
+        median = 0.0035495687338031887
+        p90 = 0.02899405356846759
+        p95 = 0.04897115516489282
+        p99 = 0.13609851782606902
+        rms_value = 0.027351154756356903
+        sqrt_mean = 0.10916764544530581
+        sum = 36.39627347606789
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.24332823230769435
+        mean = 0.011860856655311003
+        median = 0.003502070242160819
+        p90 = 0.028893755891260597
+        p95 = 0.048880709882974924
+        p99 = 0.13584797078245364
+        rms_value = 0.027284272417522282
+        sqrt_mean = 0.10890756013845412
+        sum = 36.40096907514947
+    [[channel_movement_and_roughness.truth_profiled_C.per_symbol]]
+    symbol = 4
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.1420586861836975
+        mean = 0.008516776500958995
+        median = 0.003857595089488783
+        p90 = 0.021664840082706832
+        p95 = 0.03375350324488824
+        p99 = 0.06489940327521698
+        rms_value = 0.01571145422758305
+        sqrt_mean = 0.09228638307442218
+        sum = 26.16353741094603
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.33657743699440285
+        mean = 0.012678986277664112
+        median = 0.004170421353295593
+        p90 = 0.030082202053183155
+        p95 = 0.0523234038877686
+        p99 = 0.1283859797273834
+        rms_value = 0.028262320266121372
+        sqrt_mean = 0.11260100478088156
+        sum = 38.7216240919862
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.33657743699440285
+        mean = 0.012617272441303243
+        median = 0.004115487289917251
+        p90 = 0.029856644594627682
+        p95 = 0.05210903352216624
+        p99 = 0.12792518568042296
+        rms_value = 0.028193169376868592
+        sqrt_mean = 0.11232663282277824
+        sum = 38.72240912235965
+    [[channel_movement_and_roughness.truth_profiled_C.per_symbol]]
+    symbol = 5
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.movement_abs2]
+        count = 3072
+        maximum = 0.06346411250395403
+        mean = 0.007197184286849693
+        median = 0.0034669497643102522
+        p90 = 0.018914105831460512
+        p95 = 0.026057662743246734
+        p99 = 0.04538963712013725
+        rms_value = 0.011892038358401172
+        sqrt_mean = 0.08483622037107555
+        sum = 22.109750129202258
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_active_carrier_pairs]
+        count = 3054
+        maximum = 0.18529800353401954
+        mean = 0.010334198492390121
+        median = 0.0032409538459121025
+        p90 = 0.02870102091369796
+        p95 = 0.04835965370681586
+        p99 = 0.09069673469181844
+        rms_value = 0.021224752113593242
+        sqrt_mean = 0.1016572599099057
+        sum = 31.560642195759428
+
+        [channel_movement_and_roughness.truth_profiled_C.per_symbol.neighbor_difference_abs2_all_stored_pairs]
+        count = 3069
+        maximum = 0.18529800353401954
+        mean = 0.010284307186106022
+        median = 0.0032238269178256375
+        p90 = 0.02870051707549777
+        p95 = 0.04813576533058013
+        p99 = 0.09043138080768767
+        rms_value = 0.021172826615094648
+        sqrt_mean = 0.10141157323553374
+        sum = 31.56253875415938
+
+[hard_expected_variance_floating_bound.returned_infeasible_hard_vector]
+comparison_tolerance = 1.4210854715202004e-14
+maximum_symbol_variance_roundoff = 2.220446049250313e-16
+measured_expected_variance_term = 1.950996433271413e-12
+measured_within_bound = true
+positive_terms = 15280
+roundoff_upper_bound = 1.9509964332780326e-12
+summation_gamma = 3.39284156326599e-12
+weighted_active_coefficient_sum = 8786.506809882303
+
+[hard_expected_variance_floating_bound.truth]
+comparison_tolerance = 1.4210854715202004e-14
+maximum_symbol_variance_roundoff = 2.220446049250313e-16
+measured_expected_variance_term = 1.9487044558696798e-12
+measured_within_bound = true
+positive_terms = 15280
+roundoff_upper_bound = 1.9487044558762916e-12
+summation_gamma = 3.39284156326599e-12
+weighted_active_coefficient_sum = 8776.184661309915
+
+[hard_word_closed_form.ranking_identity]
+absolute_error = 1.5916157281026244e-12
+profiled_delta_minus_row_weighted_fixed_delta = 1.5916157281026244e-12
+row_energy_word_independent = true
+row_weight_word_independent = true
+row_weighted_difference_equal = true
+row_weighted_ranking_equal = true
+single_global_profile_factor_applicable = false
+tolerance = 7.2063545986016155e-9
+truth_minus_returned_fixed_C0_row_weighted_wls = 72.06354598601456
+truth_minus_returned_fixed_C0_wls = 125.82396444448705
+truth_minus_returned_profiled_objective = 72.06354598601615
+unweighted_fixed_C0_ranking_happens_to_match = true
+
+[hard_word_closed_form.returned_infeasible_hard_vector]
+closed_form_absolute_error = 4.320099833421409e-12
+closed_form_equal = true
+closed_form_profiled_objective = 1839.7662321552643
+closed_form_tolerance = 1.8397662321552601e-7
+constant_energy_profile_factor = 0.6666666666666666
+exact_profiled_objective = 1839.76623215526
+fixed_C0_weighted_least_squares = 3217.923414848763
+hard_expected_variance_numerically_zero = true
+maximum_expected_qpsk_variance = 2.220446049250313e-16
+neighbor_count_maximum = 3
+neighbor_count_minimum = 2
+profiled_binary_term = 0.0
+profiled_expected_variance_term = 1.950996433271413e-12
+row_energy_sha256 = "aa7fd825e3607582eb19909b4976cb927cb8fc6313c850a9a0ad6997a543da07"
+row_weight_maximum = 0.6666666666666666
+row_weight_minimum = 0.5714285714285715
+row_weight_sha256 = "e7052afac14b6a6ca84188e8fcc9b4e7712a196dc1c1cece01b9647ac491a366"
+rows = 5100
+symbol_energy_constant = false
+symbol_energy_maximum = 2.999999999999999
+symbol_energy_minimum = 1.9999999999999996
+used_symbol_magnitude_maximum = 0.9999999999999999
+used_symbol_magnitude_minimum = 0.9999999999999999
+used_symbol_unit_energy = true
+
+[hard_word_closed_form.truth]
+closed_form_absolute_error = 2.7284841053187847e-12
+closed_form_equal = true
+closed_form_profiled_objective = 1911.829778141279
+closed_form_tolerance = 1.9118297781412762e-7
+constant_energy_profile_factor = 0.6666666666666666
+exact_profiled_objective = 1911.8297781412762
+fixed_C0_weighted_least_squares = 3343.74737929325
+hard_expected_variance_numerically_zero = true
+maximum_expected_qpsk_variance = 2.220446049250313e-16
+neighbor_count_maximum = 3
+neighbor_count_minimum = 2
+profiled_binary_term = 0.0
+profiled_expected_variance_term = 1.9487044558696798e-12
+row_energy_sha256 = "aa7fd825e3607582eb19909b4976cb927cb8fc6313c850a9a0ad6997a543da07"
+row_weight_maximum = 0.6666666666666666
+row_weight_minimum = 0.5714285714285715
+row_weight_sha256 = "e7052afac14b6a6ca84188e8fcc9b4e7712a196dc1c1cece01b9647ac491a366"
+rows = 5100
+symbol_energy_constant = false
+symbol_energy_maximum = 2.999999999999999
+symbol_energy_minimum = 1.9999999999999996
+used_symbol_magnitude_maximum = 0.9999999999999999
+used_symbol_magnitude_minimum = 0.9999999999999999
+used_symbol_unit_energy = true
+
+[historical_term_rescore]
+channel_anchor_weight = 4.0
+frequency_smoothness_weight = 0.2
+pseudo_huber_delta = 0.926
+scope = "offline evaluation of fixed historical formulas; not a combined objective, candidate, or re-solve"
+
+    [historical_term_rescore.canonical_terminal_residual_influence]
+    K50 = 45
+    K90 = 182
+    definition = "at stored terminal C: d=E_returned_hard-E_truth, I=abs(d); stable order (-I,symbol,carrier)"
+    localization_defined = true
+    positive_sum_favors = "truth"
+    rows = 5100
+    sum_absolute_influence = 400.61719607120017
+    sum_returned_minus_truth = -374.8303170538557
+
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 8.46505170805869
+        carrier = 155
+        rank = 1
+        returned_minus_truth = -8.46505170805869
+        returned_physical = 1.6705784898278966
+        symbol = 2
+        truth_physical = 10.135630197886586
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 7.453049265963769
+        carrier = 287
+        rank = 2
+        returned_minus_truth = -7.453049265963769
+        returned_physical = 0.5653070408316007
+        symbol = 2
+        truth_physical = 8.01835630679537
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 6.716738989892637
+        carrier = 292
+        rank = 3
+        returned_minus_truth = -6.716738989892637
+        returned_physical = 1.029497659569041
+        symbol = 4
+        truth_physical = 7.746236649461678
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 6.033875744810645
+        carrier = 58
+        rank = 4
+        returned_minus_truth = -6.033875744810645
+        returned_physical = 0.5044180454529985
+        symbol = 5
+        truth_physical = 6.538293790263644
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.991002259618963
+        carrier = 285
+        rank = 5
+        returned_minus_truth = -5.991002259618963
+        returned_physical = 1.0811054285765602
+        symbol = 2
+        truth_physical = 7.072107688195523
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.875046082227172
+        carrier = 35
+        rank = 6
+        returned_minus_truth = -5.875046082227172
+        returned_physical = 0.5582157980722005
+        symbol = 4
+        truth_physical = 6.433261880299373
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.6168500492984474
+        carrier = 196
+        rank = 7
+        returned_minus_truth = -5.6168500492984474
+        returned_physical = 0.1463216891753201
+        symbol = 3
+        truth_physical = 5.763171738473767
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.554001497381659
+        carrier = 209
+        rank = 8
+        returned_minus_truth = -5.554001497381659
+        returned_physical = 1.4560885872730824
+        symbol = 4
+        truth_physical = 7.010090084654741
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.497062426373336
+        carrier = 34
+        rank = 9
+        returned_minus_truth = -5.497062426373336
+        returned_physical = 0.9435447687289271
+        symbol = 5
+        truth_physical = 6.440607195102263
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.442371374390884
+        carrier = 290
+        rank = 10
+        returned_minus_truth = -5.442371374390884
+        returned_physical = 1.1972606492679387
+        symbol = 4
+        truth_physical = 6.639632023658823
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.2171601206378035
+        carrier = 192
+        rank = 11
+        returned_minus_truth = -5.2171601206378035
+        returned_physical = 0.005606599789678114
+        symbol = 2
+        truth_physical = 5.222766720427481
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.203211853644662
+        carrier = 308
+        rank = 12
+        returned_minus_truth = -5.203211853644662
+        returned_physical = 0.983988680093441
+        symbol = 5
+        truth_physical = 6.187200533738103
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 5.106148842653824
+        carrier = 126
+        rank = 13
+        returned_minus_truth = -5.106148842653824
+        returned_physical = 0.2944551445796831
+        symbol = 4
+        truth_physical = 5.400603987233508
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.984189838383562
+        carrier = 290
+        rank = 14
+        returned_minus_truth = -4.984189838383562
+        returned_physical = 1.2984560712763291
+        symbol = 3
+        truth_physical = 6.282645909659892
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.939853633262072
+        carrier = 52
+        rank = 15
+        returned_minus_truth = -4.939853633262072
+        returned_physical = 0.3201511316950028
+        symbol = 3
+        truth_physical = 5.260004764957075
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.919625300188667
+        carrier = 284
+        rank = 16
+        returned_minus_truth = -4.919625300188667
+        returned_physical = 1.208868270848837
+        symbol = 2
+        truth_physical = 6.128493571037503
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.889315109296602
+        carrier = 50
+        rank = 17
+        returned_minus_truth = -4.889315109296602
+        returned_physical = 1.6297798698291943
+        symbol = 4
+        truth_physical = 6.519094979125796
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.748609324826691
+        carrier = 309
+        rank = 18
+        returned_minus_truth = -4.748609324826691
+        returned_physical = 0.04322576738434641
+        symbol = 5
+        truth_physical = 4.791835092211038
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.724235787758509
+        carrier = 292
+        rank = 19
+        returned_minus_truth = -4.724235787758509
+        returned_physical = 0.8306474743335667
+        symbol = 3
+        truth_physical = 5.554883262092076
+        [[historical_term_rescore.canonical_terminal_residual_influence.top_rows]]
+        absolute_influence = 4.703480313156085
+        carrier = 195
+        rank = 20
+        returned_minus_truth = -4.703480313156085
+        returned_physical = 0.3511845278878486
+        symbol = 2
+        truth_physical = 5.054664841043934
+
+    [historical_term_rescore.sources.frequency]
+    path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-p0-slide-009-003-20261018/vendor/CAJODE/src/current_routemap/joint_cbz_coordinate_admm.jl"
+    sha256 = "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84"
+
+    [historical_term_rescore.sources.pseudo_huber]
+    path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-p0-slide-009-003-20261018/vendor/CAJODE/src/current_routemap/joint_cbz_robust_admm.jl"
+    sha256 = "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0"
+
+    [historical_term_rescore.sources.temporal]
+    path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-p0-slide-009-003-20261018/vendor/CAJODE/src/current_routemap/joint_cbz_temporal_admm.jl"
+    sha256 = "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8"
+
+    [historical_term_rescore.states.C0_returned_infeasible_hard_vector]
+    active_array_anchor = 0.0
+    anchor_per_symbol = [0.0, 0.0, 0.0, 0.0, 0.0]
+    binary_attraction = 0.0
+    frequency_correction_smoothness = 0.0
+    pseudo_huber_delta = 0.926
+    pseudo_huber_fit = 2411.3378335942443
+    pseudo_huber_reduction = 806.5855812545269
+    quadratic_physical_plus_expected_variance = 3217.9234148487712
+    smoothness_per_symbol = [0.0, 0.0, 0.0, 0.0, 0.0]
+    weights_below_half = 228
+
+        [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization]
+        convention = "g=2*dJ/dconj(C), exact historical active coefficient mask; descriptive magnitude metrics"
+
+            [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.frequency]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 0.0
+            anchor_active_coefficient_rms = 0.0
+            anchor_rms_ratio_defined = false
+            correlation_defined = false
+            uncentered_influence_magnitude_correlation = 0.0
+
+                [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.frequency.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.0
+                jaccard = 0.0
+                overlap_count = 0
+                overlap_fraction = 0.0
+
+                [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.frequency.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.0
+                jaccard = 0.0027548209366391185
+                overlap_count = 1
+                overlap_fraction = 0.005494505494505495
+
+            [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.frequency_plus_temporal]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.2757819130998147
+            anchor_active_coefficient_rms = 0.0
+            anchor_rms_ratio_defined = false
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.18131453342300954
+
+                [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.02160157402874254
+                jaccard = 0.058823529411764705
+                overlap_count = 5
+                overlap_fraction = 0.1111111111111111
+
+                [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.059861389770194375
+                jaccard = 0.037037037037037035
+                overlap_count = 13
+                overlap_fraction = 0.07142857142857142
+
+            [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.temporal_registered_exact_noise]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.2757819130998147
+            anchor_active_coefficient_rms = 0.0
+            anchor_rms_ratio_defined = false
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.18131453342300954
+
+                [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.02160157402874254
+                jaccard = 0.058823529411764705
+                overlap_count = 5
+                overlap_fraction = 0.1111111111111111
+
+                [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.059861389770194375
+                jaccard = 0.037037037037037035
+                overlap_count = 13
+                overlap_fraction = 0.07142857142857142
+
+        [historical_term_rescore.states.C0_returned_infeasible_hard_vector.gradient_relative_to_anchor]
+        anchor_norm = 0.0
+        anchor_relative_ratios_defined = false
+        combined_anchor_cosine = 0.0
+        combined_to_anchor_norm_ratio = 0.0
+        frequency_anchor_cosine = 0.0
+        frequency_norm = 0.0
+        frequency_plus_temporal_norm = 281.3146300290151
+        frequency_to_anchor_norm_ratio = 0.0
+        gradient_convention = "exact real-objective convention g=2*dJ/dconj(C)"
+        temporal_anchor_cosine = 0.0
+        temporal_norm = 281.3146300290151
+        temporal_to_anchor_norm_ratio = 0.0
+
+        [historical_term_rescore.states.C0_returned_infeasible_hard_vector.pseudo_huber_weight]
+        count = 5100
+        maximum = 1.0
+        mean = 0.8228585092877292
+        median = 0.8667026141127221
+        p90 = 0.9914975542284594
+        p95 = 0.9999709960264759
+        p99 = 1.0
+        rms_value = 0.8378402690806983
+        sqrt_mean = 0.9071154883958984
+        sum = 4196.578397367419
+
+        [historical_term_rescore.states.C0_returned_infeasible_hard_vector.registered_exact_noise_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [679.5118071416829, 697.709176513326, 713.399433879938, 679.8457551767399]
+        value = 2770.4661727116863
+
+        [historical_term_rescore.states.C0_returned_infeasible_hard_vector.row_energy]
+        count = 5100
+        maximum = 13.590433430145438
+        mean = 0.6309653754605434
+        median = 0.2840393623299664
+        p90 = 1.6206313756253947
+        p95 = 2.4262821679499287
+        p99 = 4.495696827436478
+        rms_value = 1.126749794149276
+        sqrt_mean = 0.7943332899108179
+        sum = 3217.9234148487712
+
+        [historical_term_rescore.states.C0_returned_infeasible_hard_vector.zero_noise_subtraction_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [675.0946126348362, 692.6002690301401, 708.1145658510179, 674.3470374250891]
+        value = 2750.1564849410834
+
+    [historical_term_rescore.states.C0_truth]
+    active_array_anchor = 0.0
+    anchor_per_symbol = [0.0, 0.0, 0.0, 0.0, 0.0]
+    binary_attraction = 0.0
+    frequency_correction_smoothness = 0.0
+    pseudo_huber_delta = 0.926
+    pseudo_huber_fit = 2477.0938835597963
+    pseudo_huber_reduction = 866.6534957334661
+    quadratic_physical_plus_expected_variance = 3343.7473792932624
+    smoothness_per_symbol = [0.0, 0.0, 0.0, 0.0, 0.0]
+    weights_below_half = 260
+
+        [historical_term_rescore.states.C0_truth.gradient_localization]
+        convention = "g=2*dJ/dconj(C), exact historical active coefficient mask; descriptive magnitude metrics"
+
+            [historical_term_rescore.states.C0_truth.gradient_localization.frequency]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 0.0
+            anchor_active_coefficient_rms = 0.0
+            anchor_rms_ratio_defined = false
+            correlation_defined = false
+            uncentered_influence_magnitude_correlation = 0.0
+
+                [historical_term_rescore.states.C0_truth.gradient_localization.frequency.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.0
+                jaccard = 0.0
+                overlap_count = 0
+                overlap_fraction = 0.0
+
+                [historical_term_rescore.states.C0_truth.gradient_localization.frequency.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.0
+                jaccard = 0.0027548209366391185
+                overlap_count = 1
+                overlap_fraction = 0.005494505494505495
+
+            [historical_term_rescore.states.C0_truth.gradient_localization.frequency_plus_temporal]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.2757819130998147
+            anchor_active_coefficient_rms = 0.0
+            anchor_rms_ratio_defined = false
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.18131453342300954
+
+                [historical_term_rescore.states.C0_truth.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.02160157402874254
+                jaccard = 0.058823529411764705
+                overlap_count = 5
+                overlap_fraction = 0.1111111111111111
+
+                [historical_term_rescore.states.C0_truth.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.059861389770194375
+                jaccard = 0.037037037037037035
+                overlap_count = 13
+                overlap_fraction = 0.07142857142857142
+
+            [historical_term_rescore.states.C0_truth.gradient_localization.temporal_registered_exact_noise]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.2757819130998147
+            anchor_active_coefficient_rms = 0.0
+            anchor_rms_ratio_defined = false
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.18131453342300954
+
+                [historical_term_rescore.states.C0_truth.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.02160157402874254
+                jaccard = 0.058823529411764705
+                overlap_count = 5
+                overlap_fraction = 0.1111111111111111
+
+                [historical_term_rescore.states.C0_truth.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.059861389770194375
+                jaccard = 0.037037037037037035
+                overlap_count = 13
+                overlap_fraction = 0.07142857142857142
+
+        [historical_term_rescore.states.C0_truth.gradient_relative_to_anchor]
+        anchor_norm = 0.0
+        anchor_relative_ratios_defined = false
+        combined_anchor_cosine = 0.0
+        combined_to_anchor_norm_ratio = 0.0
+        frequency_anchor_cosine = 0.0
+        frequency_norm = 0.0
+        frequency_plus_temporal_norm = 281.3146300290151
+        frequency_to_anchor_norm_ratio = 0.0
+        gradient_convention = "exact real-objective convention g=2*dJ/dconj(C)"
+        temporal_anchor_cosine = 0.0
+        temporal_norm = 281.3146300290151
+        temporal_to_anchor_norm_ratio = 0.0
+
+        [historical_term_rescore.states.C0_truth.pseudo_huber_weight]
+        count = 5100
+        maximum = 1.0
+        mean = 0.8204619109657081
+        median = 0.8663484819894438
+        p90 = 0.9915286913877409
+        p95 = 0.9999709960264759
+        p99 = 1.0
+        rms_value = 0.8360886415472826
+        sqrt_mean = 0.9057935255706502
+        sum = 4184.3557459251115
+
+        [historical_term_rescore.states.C0_truth.registered_exact_noise_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [679.5118071416829, 697.709176513326, 713.399433879938, 679.8457551767399]
+        value = 2770.4661727116863
+
+        [historical_term_rescore.states.C0_truth.row_energy]
+        count = 5100
+        maximum = 13.590433430145438
+        mean = 0.6556367410378946
+        median = 0.28497277459932974
+        p90 = 1.6807646532084768
+        p95 = 2.597990442814064
+        p99 = 4.843780862346015
+        rms_value = 1.1851165249626125
+        sqrt_mean = 0.8097139871818286
+        sum = 3343.7473792932624
+
+        [historical_term_rescore.states.C0_truth.zero_noise_subtraction_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [675.0946126348362, 692.6002690301401, 708.1145658510179, 674.3470374250891]
+        value = 2750.1564849410834
+
+    [historical_term_rescore.states.returned_infeasible_hard_profiled_C]
+    active_array_anchor = 787.8360075244702
+    anchor_per_symbol = [125.63070386940835, 128.5285495837148, 152.49517346757872, 193.80877860769664, 187.37280199607176]
+    binary_attraction = 0.0
+    frequency_correction_smoothness = 61.20092175748257
+    pseudo_huber_delta = 0.926
+    pseudo_huber_fit = 920.2431552444925
+    pseudo_huber_reduction = 131.6870693863009
+    quadratic_physical_plus_expected_variance = 1051.9302246307934
+    smoothness_per_symbol = [9.495236810831459, 9.867336273399687, 11.990210711619952, 15.250645134584026, 14.597492827047446]
+    weights_below_half = 4
+
+        [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization]
+        convention = "g=2*dJ/dconj(C), exact historical active coefficient mask; descriptive magnitude metrics"
+
+            [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.frequency]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 0.13021526661820235
+            active_coefficient_rms_to_anchor_ratio = 0.10706681415342514
+            anchor_active_coefficient_rms = 1.2162056716435572
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.3238227921852671
+
+                [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.frequency.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.053713897761346885
+                jaccard = 0.125
+                overlap_count = 10
+                overlap_fraction = 0.2222222222222222
+
+                [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.frequency.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.1576228943572754
+                jaccard = 0.20930232558139536
+                overlap_count = 63
+                overlap_fraction = 0.34615384615384615
+
+            [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.frequency_plus_temporal]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.4152454255195543
+            active_coefficient_rms_to_anchor_ratio = 1.9858856785757606
+            anchor_active_coefficient_rms = 1.2162056716435572
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.24822896577527737
+
+                [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.03348823417666073
+                jaccard = 0.08433734939759036
+                overlap_count = 7
+                overlap_fraction = 0.15555555555555556
+
+                [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.08865831357719231
+                jaccard = 0.08656716417910448
+                overlap_count = 29
+                overlap_fraction = 0.15934065934065933
+
+            [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.temporal_registered_exact_noise]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.3722287042088888
+            active_coefficient_rms_to_anchor_ratio = 1.950516067733103
+            anchor_active_coefficient_rms = 1.2162056716435572
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.24227604834551011
+
+                [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.0323803791768795
+                jaccard = 0.08433734939759036
+                overlap_count = 7
+                overlap_fraction = 0.15555555555555556
+
+                [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.08540015695356026
+                jaccard = 0.08011869436201781
+                overlap_count = 27
+                overlap_fraction = 0.14835164835164835
+
+        [historical_term_rescore.states.returned_infeasible_hard_profiled_C.gradient_relative_to_anchor]
+        anchor_norm = 150.33797684575865
+        anchor_relative_ratios_defined = true
+        combined_anchor_cosine = 0.2549020864640807
+        combined_to_anchor_norm_ratio = 1.9858856785757608
+        frequency_anchor_cosine = 0.7266927365925786
+        frequency_norm = 16.09620822714676
+        frequency_plus_temporal_norm = 298.5540351640464
+        frequency_to_anchor_norm_ratio = 0.10706681415342506
+        gradient_convention = "exact real-objective convention g=2*dJ/dconj(C)"
+        temporal_anchor_cosine = 0.21963506677009073
+        temporal_norm = 293.2366394281408
+        temporal_to_anchor_norm_ratio = 1.950516067733112
+
+        [historical_term_rescore.states.returned_infeasible_hard_profiled_C.pseudo_huber_weight]
+        count = 5100
+        maximum = 1.0
+        mean = 0.916066952337019
+        median = 0.9499441937464168
+        p90 = 0.9971996840552796
+        p95 = 0.9999905290226653
+        p99 = 1.0
+        rms_value = 0.9206596486654577
+        sqrt_mean = 0.9571138659203611
+        sum = 4671.941456918797
+
+        [historical_term_rescore.states.returned_infeasible_hard_profiled_C.registered_exact_noise_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [697.8068585869693, 746.6347493384967, 739.5940925741476, 721.1745626742387]
+        value = 2905.210263173852
+
+        [historical_term_rescore.states.returned_infeasible_hard_profiled_C.row_energy]
+        count = 5100
+        maximum = 4.43769254861892
+        mean = 0.2062608283589791
+        median = 0.09274754688325443
+        p90 = 0.5291857553062521
+        p95 = 0.7949713284602232
+        p99 = 1.4679826375302805
+        rms_value = 0.36842506570944483
+        sqrt_mean = 0.45415947458902484
+        sum = 1051.9302246307934
+
+        [historical_term_rescore.states.returned_infeasible_hard_profiled_C.zero_noise_subtraction_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [693.2707363442175, 741.1675891139962, 734.1151743291966, 715.3415699113616]
+        value = 2883.8950696987717
+
+    [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector]
+    active_array_anchor = 774.1651010199389
+    anchor_per_symbol = [118.50494934921197, 126.48078722786867, 151.1625489432068, 192.5172479573344, 185.49956754231698]
+    binary_attraction = 0.0
+    frequency_correction_smoothness = 59.559081632822725
+    pseudo_huber_delta = 0.926
+    pseudo_huber_fit = 947.1912472428443
+    pseudo_huber_reduction = 138.40565918817458
+    quadratic_physical_plus_expected_variance = 1085.5969064310189
+    smoothness_per_symbol = [8.593184188162152, 9.6829471991121, 11.839081411102217, 15.128116748166205, 14.315752086280053]
+    weights_below_half = 4
+
+        [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization]
+        convention = "g=2*dJ/dconj(C), exact historical active coefficient mask; descriptive magnitude metrics"
+
+            [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.frequency]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 0.12860086437573662
+            active_coefficient_rms_to_anchor_ratio = 0.10655885605725633
+            anchor_active_coefficient_rms = 1.2068528992713345
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.32261507265559924
+
+                [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.frequency.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.05380791652199009
+                jaccard = 0.1111111111111111
+                overlap_count = 9
+                overlap_fraction = 0.2
+
+                [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.frequency.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.15504463348501704
+                jaccard = 0.19736842105263158
+                overlap_count = 60
+                overlap_fraction = 0.32967032967032966
+
+            [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.frequency_plus_temporal]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.410508671758026
+            active_coefficient_rms_to_anchor_ratio = 1.997350856275381
+            anchor_active_coefficient_rms = 1.2068528992713345
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.2471544227871577
+
+                [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.033527773510968535
+                jaccard = 0.07142857142857142
+                overlap_count = 6
+                overlap_fraction = 0.13333333333333333
+
+                [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.08754962320492607
+                jaccard = 0.08656716417910448
+                overlap_count = 29
+                overlap_fraction = 0.15934065934065933
+
+            [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.temporal_registered_exact_noise]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.3682599837937537
+            active_coefficient_rms_to_anchor_ratio = 1.962343534347596
+            anchor_active_coefficient_rms = 1.2068528992713345
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.2413077252533182
+
+                [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.03241649966616004
+                jaccard = 0.08433734939759036
+                overlap_count = 7
+                overlap_fraction = 0.15555555555555556
+
+                [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.0844220862993135
+                jaccard = 0.08333333333333333
+                overlap_count = 28
+                overlap_fraction = 0.15384615384615385
+
+        [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.gradient_relative_to_anchor]
+        anchor_norm = 149.181859168361
+        anchor_relative_ratios_defined = true
+        combined_anchor_cosine = 0.25144504162966475
+        combined_to_anchor_norm_ratio = 1.9973508562753801
+        frequency_anchor_cosine = 0.723868818919954
+        frequency_norm = 15.896648257475238
+        frequency_plus_temporal_norm = 297.968514150679
+        frequency_to_anchor_norm_ratio = 0.10655885605725615
+        gradient_convention = "exact real-objective convention g=2*dJ/dconj(C)"
+        temporal_anchor_cosine = 0.2166233019270541
+        temporal_norm = 292.7460567809871
+        temporal_to_anchor_norm_ratio = 1.9623435343475977
+
+        [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.pseudo_huber_weight]
+        count = 5100
+        maximum = 1.0
+        mean = 0.9139441107899245
+        median = 0.948000303505314
+        p90 = 0.9971264990239035
+        p95 = 0.999989851357517
+        p99 = 1.0
+        rms_value = 0.9186901972011003
+        sqrt_mean = 0.956004242035528
+        sum = 4661.114965028615
+
+        [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.registered_exact_noise_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [698.1520870764809, 745.095534783197, 738.72600925038, 718.6214249761591]
+        value = 2900.595056086217
+
+        [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.row_energy]
+        count = 5100
+        maximum = 4.43769254861892
+        mean = 0.21286213851588606
+        median = 0.09664844393588559
+        p90 = 0.5409947513705002
+        p95 = 0.818029379302728
+        p99 = 1.550315886487626
+        rms_value = 0.37953435456027
+        sqrt_mean = 0.46136985002911285
+        sum = 1085.5969064310189
+
+        [historical_term_rescore.states.terminal_C_returned_infeasible_hard_vector.zero_noise_subtraction_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [693.6137206617025, 739.6396453073473, 733.2535217728068, 712.8090824614843]
+        value = 2879.315970203341
+
+    [historical_term_rescore.states.terminal_C_truth]
+    active_array_anchor = 774.1651010199389
+    anchor_per_symbol = [118.50494934921197, 126.48078722786867, 151.1625489432068, 192.5172479573344, 185.49956754231698]
+    binary_attraction = 0.0
+    frequency_correction_smoothness = 59.559081632822725
+    pseudo_huber_delta = 0.926
+    pseudo_huber_fit = 1164.0133847891852
+    pseudo_huber_reduction = 296.41383869568926
+    quadratic_physical_plus_expected_variance = 1460.4272234848745
+    smoothness_per_symbol = [8.593184188162152, 9.6829471991121, 11.839081411102217, 15.128116748166205, 14.315752086280053]
+    weights_below_half = 69
+
+        [historical_term_rescore.states.terminal_C_truth.gradient_localization]
+        convention = "g=2*dJ/dconj(C), exact historical active coefficient mask; descriptive magnitude metrics"
+
+            [historical_term_rescore.states.terminal_C_truth.gradient_localization.frequency]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 0.12860086437573662
+            active_coefficient_rms_to_anchor_ratio = 0.10655885605725633
+            anchor_active_coefficient_rms = 1.2068528992713345
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.32261507265559924
+
+                [historical_term_rescore.states.terminal_C_truth.gradient_localization.frequency.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.05380791652199009
+                jaccard = 0.1111111111111111
+                overlap_count = 9
+                overlap_fraction = 0.2
+
+                [historical_term_rescore.states.terminal_C_truth.gradient_localization.frequency.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.15504463348501704
+                jaccard = 0.19736842105263158
+                overlap_count = 60
+                overlap_fraction = 0.32967032967032966
+
+            [historical_term_rescore.states.terminal_C_truth.gradient_localization.frequency_plus_temporal]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.410508671758026
+            active_coefficient_rms_to_anchor_ratio = 1.997350856275381
+            anchor_active_coefficient_rms = 1.2068528992713345
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.2471544227871577
+
+                [historical_term_rescore.states.terminal_C_truth.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.033527773510968535
+                jaccard = 0.07142857142857142
+                overlap_count = 6
+                overlap_fraction = 0.13333333333333333
+
+                [historical_term_rescore.states.terminal_C_truth.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.08754962320492607
+                jaccard = 0.08656716417910448
+                overlap_count = 29
+                overlap_fraction = 0.15934065934065933
+
+            [historical_term_rescore.states.terminal_C_truth.gradient_localization.temporal_registered_exact_noise]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.3682599837937537
+            active_coefficient_rms_to_anchor_ratio = 1.962343534347596
+            anchor_active_coefficient_rms = 1.2068528992713345
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.2413077252533182
+
+                [historical_term_rescore.states.terminal_C_truth.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.03241649966616004
+                jaccard = 0.08433734939759036
+                overlap_count = 7
+                overlap_fraction = 0.15555555555555556
+
+                [historical_term_rescore.states.terminal_C_truth.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.0844220862993135
+                jaccard = 0.08333333333333333
+                overlap_count = 28
+                overlap_fraction = 0.15384615384615385
+
+        [historical_term_rescore.states.terminal_C_truth.gradient_relative_to_anchor]
+        anchor_norm = 149.181859168361
+        anchor_relative_ratios_defined = true
+        combined_anchor_cosine = 0.25144504162966475
+        combined_to_anchor_norm_ratio = 1.9973508562753801
+        frequency_anchor_cosine = 0.723868818919954
+        frequency_norm = 15.896648257475238
+        frequency_plus_temporal_norm = 297.968514150679
+        frequency_to_anchor_norm_ratio = 0.10655885605725615
+        gradient_convention = "exact real-objective convention g=2*dJ/dconj(C)"
+        temporal_anchor_cosine = 0.2166233019270541
+        temporal_norm = 292.7460567809871
+        temporal_to_anchor_norm_ratio = 1.9623435343475977
+
+        [historical_term_rescore.states.terminal_C_truth.pseudo_huber_weight]
+        count = 5100
+        maximum = 1.0
+        mean = 0.9039198328555529
+        median = 0.9456917019499003
+        p90 = 0.9970646135384822
+        p95 = 0.999989851357517
+        p99 = 1.0
+        rms_value = 0.9111198325121889
+        sqrt_mean = 0.9507469867717451
+        sum = 4609.99114756332
+
+        [historical_term_rescore.states.terminal_C_truth.registered_exact_noise_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [698.1520870764809, 745.095534783197, 738.72600925038, 718.6214249761591]
+        value = 2900.595056086217
+
+        [historical_term_rescore.states.terminal_C_truth.row_energy]
+        count = 5100
+        maximum = 10.135630197886588
+        mean = 0.28635827911468126
+        median = 0.10131250263381134
+        p90 = 0.6394469392035931
+        p95 = 1.0615691718904852
+        p99 = 3.098765133332639
+        rms_value = 0.6920921413702662
+        sqrt_mean = 0.5351245454234754
+        sum = 1460.4272234848745
+
+        [historical_term_rescore.states.terminal_C_truth.zero_noise_subtraction_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [693.6137206617025, 739.6396453073473, 733.2535217728068, 712.8090824614843]
+        value = 2879.315970203341
+
+    [historical_term_rescore.states.truth_profiled_C]
+    active_array_anchor = 818.6109592209398
+    anchor_per_symbol = [125.1741048786308, 133.9066637334674, 157.44339245071595, 204.32706040926288, 197.75973774886262]
+    binary_attraction = 0.0
+    frequency_correction_smoothness = 60.10930497031232
+    pseudo_huber_delta = 0.926
+    pseudo_huber_fit = 949.8815339147213
+    pseudo_huber_reduction = 143.3372850056171
+    quadratic_physical_plus_expected_variance = 1093.2188189203384
+    smoothness_per_symbol = [9.312116219243704, 9.74418814300553, 11.836147444522396, 15.11000479064985, 14.10684837289084]
+    weights_below_half = 4
+
+        [historical_term_rescore.states.truth_profiled_C.gradient_localization]
+        convention = "g=2*dJ/dconj(C), exact historical active coefficient mask; descriptive magnitude metrics"
+
+            [historical_term_rescore.states.truth_profiled_C.gradient_localization.frequency]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 0.12843945590984213
+            active_coefficient_rms_to_anchor_ratio = 0.10345172303813753
+            anchor_active_coefficient_rms = 1.2415400356598494
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.3252080704911963
+
+                [historical_term_rescore.states.truth_profiled_C.gradient_localization.frequency.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.059329581104815975
+                jaccard = 0.13924050632911392
+                overlap_count = 11
+                overlap_fraction = 0.24444444444444444
+
+                [historical_term_rescore.states.truth_profiled_C.gradient_localization.frequency.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.1491299112735947
+                jaccard = 0.18566775244299674
+                overlap_count = 57
+                overlap_fraction = 0.3131868131868132
+
+            [historical_term_rescore.states.truth_profiled_C.gradient_localization.frequency_plus_temporal]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.3841462014402195
+            active_coefficient_rms_to_anchor_ratio = 1.9203135887382816
+            anchor_active_coefficient_rms = 1.2415400356598494
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.2254720463670021
+
+                [historical_term_rescore.states.truth_profiled_C.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.027159805841234782
+                jaccard = 0.034482758620689655
+                overlap_count = 3
+                overlap_fraction = 0.06666666666666667
+
+                [historical_term_rescore.states.truth_profiled_C.gradient_localization.frequency_plus_temporal.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.07492861545951543
+                jaccard = 0.06744868035190615
+                overlap_count = 23
+                overlap_fraction = 0.12637362637362637
+
+            [historical_term_rescore.states.truth_profiled_C.gradient_localization.temporal_registered_exact_noise]
+            active_coefficient_count = 15280
+            active_coefficient_rms = 2.341544690055739
+            active_coefficient_rms_to_anchor_ratio = 1.8860001472375099
+            anchor_active_coefficient_rms = 1.2415400356598494
+            anchor_rms_ratio_defined = true
+            correlation_defined = true
+            uncentered_influence_magnitude_correlation = 0.2196748269757019
+
+                [historical_term_rescore.states.truth_profiled_C.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K50]
+                K = 45
+                captured_prior_gradient_energy_fraction = 0.025962554377911486
+                jaccard = 0.034482758620689655
+                overlap_count = 3
+                overlap_fraction = 0.06666666666666667
+
+                [historical_term_rescore.states.truth_profiled_C.gradient_localization.temporal_registered_exact_noise.top_prefix_overlap.K90]
+                K = 182
+                captured_prior_gradient_energy_fraction = 0.0721387310817071
+                jaccard = 0.05813953488372093
+                overlap_count = 20
+                overlap_fraction = 0.10989010989010989
+
+        [historical_term_rescore.states.truth_profiled_C.gradient_relative_to_anchor]
+        anchor_norm = 153.4696157779601
+        anchor_relative_ratios_defined = true
+        combined_anchor_cosine = 0.23393725967979961
+        combined_to_anchor_norm_ratio = 1.920313588738285
+        frequency_anchor_cosine = 0.7081871628473707
+        frequency_norm = 15.876696186230914
+        frequency_plus_temporal_norm = 294.70978863686025
+        frequency_to_anchor_norm_ratio = 0.10345172303813757
+        gradient_convention = "exact real-objective convention g=2*dJ/dconj(C)"
+        temporal_anchor_cosine = 0.1993476601769941
+        temporal_norm = 289.44371795371836
+        temporal_to_anchor_norm_ratio = 1.88600014723752
+
+        [historical_term_rescore.states.truth_profiled_C.pseudo_huber_weight]
+        count = 5100
+        maximum = 1.0
+        mean = 0.9142190012622623
+        median = 0.9497918813885159
+        p90 = 0.9972100271259745
+        p95 = 0.9999905290226653
+        p99 = 1.0
+        rms_value = 0.9191341426332322
+        sqrt_mean = 0.9561480017561415
+        sum = 4662.516906437538
+
+        [historical_term_rescore.states.truth_profiled_C.registered_exact_noise_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [683.6921809977604, 730.0019425140596, 730.1496901995132, 706.7544830925001]
+        value = 2850.5982968038334
+
+        [historical_term_rescore.states.truth_profiled_C.row_energy]
+        count = 5100
+        maximum = 4.43769254861892
+        mean = 0.21435663116085069
+        median = 0.09305233456304686
+        p90 = 0.5488211112517477
+        p95 = 0.8489504464332168
+        p99 = 1.5924811967736392
+        rms_value = 0.38770816426828497
+        sqrt_mean = 0.4629866425296206
+        sum = 1093.2188189203384
+
+        [historical_term_rescore.states.truth_profiled_C.zero_noise_subtraction_temporal]
+        coupled_counts = [3056, 3056, 3056, 3056]
+        pairs = [679.2478117983816, 724.656574397376, 724.740736153849, 701.0381225906502]
+        value = 2829.683244940257
+
+    [historical_term_rescore.temporal_prior]
+    anchor_weight = 4.0
+    effective_equality_tolerance = 6.430015849388178e-14
+    maximum_precision_absolute_difference = 0.0365967805403109
+    pilot_noise_registered = [0.0009384149543952673, 0.0009267272154836864, 0.0010641665086195211, 0.001062498996375526, 0.0009509741720055157]
+    pilot_noise_zero_subtraction = [0.0, 0.0, 0.0, 0.0, 0.0]
+    precisions_effectively_equal = false
+    precisions_exactly_equal = false
+    registered_information_boundary = "uses authenticated exact injected replay-noise variance; oracle metadata, not deployable pilot-only information"
+
+        [historical_term_rescore.temporal_prior.registered]
+        precision_maximum = 4.524721403639216
+        precision_minimum = 3.9642666424926025
+
+            [[historical_term_rescore.temporal_prior.registered.records]]
+            anchor_precision_next = 6.14805407545475
+            anchor_precision_this = 5.398127768641014
+            corrected = 0.25179345725716223
+            floor = 0.18524941291853703
+            floor_active = false
+            gain_imag = -0.6243600875998299
+            gain_magnitude = 0.8764007836130376
+            gain_phase = -0.7929319928680814
+            gain_real = 0.6150226130231955
+            innovation = 0.25179345725716223
+            noise_subtraction = 0.0016475034098035477
+            pair = 1
+            pilot_noise_next = 0.0009267272154836864
+            pilot_noise_this = 0.0009384149543952673
+            precision = 3.971509072925107
+            raw = 0.2534409606669658
+            shared_pilots = 51
+            [[historical_term_rescore.temporal_prior.registered.records]]
+            anchor_precision_next = 6.508312838005844
+            anchor_precision_this = 6.14805407545475
+            corrected = 0.24394546117406993
+            floor = 0.16265309116137425
+            floor_active = false
+            gain_imag = -0.2913507454240957
+            gain_magnitude = 0.8907368477753735
+            gain_phase = -0.33322210044818745
+            gain_real = 0.841740384635092
+            innovation = 0.24394546117406993
+            noise_subtraction = 0.0017994431244247782
+            pair = 2
+            pilot_noise_next = 0.0010641665086195211
+            pilot_noise_this = 0.0009267272154836864
+            precision = 4.0992769252076355
+            raw = 0.24574490429849472
+            shared_pilots = 51
+            [[historical_term_rescore.temporal_prior.registered.records]]
+            anchor_precision_next = 7.8096114145397895
+            anchor_precision_this = 6.508312838005844
+            corrected = 0.2522534658191489
+            floor = 0.1536496515902578
+            floor_active = false
+            gain_imag = -0.6151340849237078
+            gain_magnitude = 0.8778898324127874
+            gain_phase = -0.7763728624666392
+            gain_real = 0.6263390578742671
+            innovation = 0.2522534658191489
+            noise_subtraction = 0.0018826420765527842
+            pair = 3
+            pilot_noise_next = 0.001062498996375526
+            pilot_noise_this = 0.0010641665086195211
+            precision = 3.9642666424926025
+            raw = 0.25413610789570173
+            shared_pilots = 51
+            [[historical_term_rescore.temporal_prior.registered.records]]
+            anchor_precision_next = 8.944458286195871
+            anchor_precision_this = 7.8096114145397895
+            corrected = 0.22100808222042223
+            floor = 0.12804734408913337
+            floor_active = false
+            gain_imag = -0.5097579107301506
+            gain_magnitude = 0.895035557068908
+            gain_phase = -0.6059452406232312
+            gain_real = 0.7356871079920337
+            innovation = 0.22100808222042223
+            noise_subtraction = 0.001802130056957096
+            pair = 4
+            pilot_noise_next = 0.0009509741720055157
+            pilot_noise_this = 0.001062498996375526
+            precision = 4.524721403639216
+            raw = 0.22281021227737932
+            shared_pilots = 51
+
+        [historical_term_rescore.temporal_prior.zero_subtraction]
+        precision_maximum = 4.488124623098905
+        precision_minimum = 3.9348993272943456
+
+            [[historical_term_rescore.temporal_prior.zero_subtraction.records]]
+            anchor_precision_next = 6.14805407545475
+            anchor_precision_this = 5.398127768641014
+            corrected = 0.2534409606669658
+            floor = 0.18524941291853703
+            floor_active = false
+            gain_imag = -0.6243600875998299
+            gain_magnitude = 0.8764007836130376
+            gain_phase = -0.7929319928680814
+            gain_real = 0.6150226130231955
+            innovation = 0.2534409606669658
+            noise_subtraction = 0.0
+            pair = 1
+            pilot_noise_next = 0.0
+            pilot_noise_this = 0.0
+            precision = 3.945692114519919
+            raw = 0.2534409606669658
+            shared_pilots = 51
+            [[historical_term_rescore.temporal_prior.zero_subtraction.records]]
+            anchor_precision_next = 6.508312838005844
+            anchor_precision_this = 6.14805407545475
+            corrected = 0.24574490429849472
+            floor = 0.16265309116137425
+            floor_active = false
+            gain_imag = -0.2913507454240957
+            gain_magnitude = 0.8907368477753735
+            gain_phase = -0.33322210044818745
+            gain_real = 0.841740384635092
+            innovation = 0.24574490429849472
+            noise_subtraction = 0.0
+            pair = 2
+            pilot_noise_next = 0.0
+            pilot_noise_this = 0.0
+            precision = 4.069260369221521
+            raw = 0.24574490429849472
+            shared_pilots = 51
+            [[historical_term_rescore.temporal_prior.zero_subtraction.records]]
+            anchor_precision_next = 7.8096114145397895
+            anchor_precision_this = 6.508312838005844
+            corrected = 0.25413610789570173
+            floor = 0.1536496515902578
+            floor_active = false
+            gain_imag = -0.6151340849237078
+            gain_magnitude = 0.8778898324127874
+            gain_phase = -0.7763728624666392
+            gain_real = 0.6263390578742671
+            innovation = 0.25413610789570173
+            noise_subtraction = 0.0
+            pair = 3
+            pilot_noise_next = 0.0
+            pilot_noise_this = 0.0
+            precision = 3.9348993272943456
+            raw = 0.25413610789570173
+            shared_pilots = 51
+            [[historical_term_rescore.temporal_prior.zero_subtraction.records]]
+            anchor_precision_next = 8.944458286195871
+            anchor_precision_this = 7.8096114145397895
+            corrected = 0.22281021227737932
+            floor = 0.12804734408913337
+            floor_active = false
+            gain_imag = -0.5097579107301506
+            gain_magnitude = 0.895035557068908
+            gain_phase = -0.6059452406232312
+            gain_real = 0.7356871079920337
+            innovation = 0.22281021227737932
+            noise_subtraction = 0.0
+            pair = 4
+            pilot_noise_next = 0.0
+            pilot_noise_this = 0.0
+            precision = 4.488124623098905
+            raw = 0.22281021227737932
+            shared_pilots = 51
+
+[input_identity]
+capture_sha256 = "09556b49e453a351f72b5c71435aab0048f68a80ab3b926ca4353dab47e89c45"
+corrected_sha256 = "867b5bf6630687f701a65272a46c1ea296308d036edbe58bcdd2c2e0afbf2e80"
+graph_sha256 = "fd8a50fb12c3206cbed2df604168bc2aa7d338b5a4317efdc4974a7c913bf9e7"
+noise_sha256 = "f17d78bfd8f5a841116da1b940682621970316ce6ef9185382caf8f5c72d521c"
+payload_sha256 = "49067158e98f209b27ff6329bb28d609ccb6e91fd1ad966d95e1ba709c12a4c4"
+received_sha256 = "6bca189915dcaf477b3bc990205fcc5a1e51d189d2ca444bccb62aeeae803ce7"
+replayed_sha256 = "dac11d901cdd1cef65834b2cd94499105bb27c481b8426a7f3272dbf805e346f"
+transmitted_sha256 = "452d61d8679810bc7f815554e8fa3f5f821070a493bf24d528b0816f828b6475"
+
+[objective_grid.returned_infeasible_hard_vector]
+bits_sha256 = "879f543f5d481696ec13fcef520419b83d534f03660877df78f1707ee7af80c0"
+
+    [objective_grid.returned_infeasible_hard_vector.channels.C0]
+    loss = 3217.923414848765
+
+        [objective_grid.returned_infeasible_hard_vector.channels.C0.terms]
+        anchor = 0.0
+        binary = 0.0
+        consensus = 0.0
+        expected_variance = 1.9709087512306313e-12
+        full_array_anchor = true
+        physical = 3217.923414848763
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.returned_infeasible_hard_vector.channels.profiled_C]
+    loss = 1839.76623215526
+
+        [objective_grid.returned_infeasible_hard_vector.channels.profiled_C.terms]
+        anchor = 787.8360075244648
+        binary = 0.0
+        consensus = 0.0
+        expected_variance = 1.950996433271413e-12
+        full_array_anchor = true
+        physical = 1051.9302246307932
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.returned_infeasible_hard_vector.channels.terminal_C]
+    loss = 1859.7620074509537
+
+        [objective_grid.returned_infeasible_hard_vector.channels.terminal_C.terms]
+        anchor = 774.1651010199363
+        binary = 0.0
+        consensus = 0.0
+        expected_variance = 1.9404954130004736e-12
+        full_array_anchor = true
+        physical = 1085.5969064310154
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.returned_infeasible_hard_vector.profiled_channel_solve]
+    channel_sha256 = "2cee1055f7eabef15178bcb561c9b01661bc64fea6b896a9cde2e5a6ff6e6c17"
+    objective_change = -1378.1571826935049
+    objective_nonincrease = true
+    objective_nonincrease_tolerance = 3.217923414848765e-7
+
+        [objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.after]
+        loss = 1839.76623215526
+
+            [objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.after.terms]
+            anchor = 787.8360075244648
+            binary = 0.0
+            consensus = 0.0
+            expected_variance = 1.950996433271413e-12
+            full_array_anchor = true
+            physical = 1051.9302246307932
+            scaled_dual_constant_omitted = false
+            smoothness = 0.0
+
+        [objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.before]
+        loss = 3217.923414848765
+
+            [objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.before.terms]
+            anchor = 0.0
+            binary = 0.0
+            consensus = 0.0
+            expected_variance = 1.9709087512306313e-12
+            full_array_anchor = true
+            physical = 3217.923414848763
+            scaled_dual_constant_omitted = false
+            smoothness = 0.0
+
+        [objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.certificate]
+        conditional_exact = true
+        full_array_anchor = true
+        kkt_tolerance = 1.0e-10
+        maximum_absolute_kkt = 2.2288048305630987e-14
+        maximum_relative_kkt = 6.317997951674995e-17
+        solved_variables = 15280
+        solver = "rowwise_closed_form_ridge"
+        stationarity_passed = true
+
+            [[objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.390800207625088e-14
+            relative_residual = 6.317997951674995e-17
+            rhs_norm = 220.13305769691902
+            symbol = 1
+            variables = 3056
+            [[objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.550484860210503e-14
+            relative_residual = 6.183834569015463e-17
+            rhs_norm = 250.7319435709545
+            symbol = 2
+            variables = 3056
+            [[objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.6419098844908863e-14
+            relative_residual = 6.036574345025488e-17
+            rhs_norm = 271.9936491536664
+            symbol = 3
+            variables = 3056
+            [[objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.9747265048960413e-14
+            relative_residual = 6.104581599888857e-17
+            rhs_norm = 323.48269452766334
+            symbol = 4
+            variables = 3056
+            [[objective_grid.returned_infeasible_hard_vector.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 2.2288048305630987e-14
+            relative_residual = 6.115422664789399e-17
+            rhs_norm = 364.45638392188766
+            symbol = 5
+            variables = 3056
+
+[objective_grid.soft_endpoint]
+bits_sha256 = "688fc4c6e73dd0f4aca8aaf6cfd0d943f2a99476f16769634d1aa8421dc5aa45"
+
+    [objective_grid.soft_endpoint.channels.C0]
+    loss = 3444.9305779576107
+
+        [objective_grid.soft_endpoint.channels.C0.terms]
+        anchor = 0.0
+        binary = 102.66768987220401
+        consensus = 0.0
+        expected_variance = 183.5341983483507
+        full_array_anchor = true
+        physical = 3158.728689737056
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.soft_endpoint.channels.profiled_C]
+    loss = 2108.6958260991337
+
+        [objective_grid.soft_endpoint.channels.profiled_C.terms]
+        anchor = 774.1651010199363
+        binary = 102.66768987220401
+        consensus = 0.0
+        expected_variance = 163.2452381230873
+        full_array_anchor = true
+        physical = 1068.617797083906
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.soft_endpoint.channels.terminal_C]
+    loss = 2108.6958260991337
+
+        [objective_grid.soft_endpoint.channels.terminal_C.terms]
+        anchor = 774.1651010199363
+        binary = 102.66768987220401
+        consensus = 0.0
+        expected_variance = 163.2452381230873
+        full_array_anchor = true
+        physical = 1068.617797083906
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.soft_endpoint.profiled_channel_solve]
+    channel_sha256 = "64a6722fdde353ee4a00365557d3d41d6397f8d17202bb7d0a0c87c675c8c423"
+    objective_change = -1336.234751858477
+    objective_nonincrease = true
+    objective_nonincrease_tolerance = 3.444930577957611e-7
+
+        [objective_grid.soft_endpoint.profiled_channel_solve.after]
+        loss = 2108.6958260991337
+
+            [objective_grid.soft_endpoint.profiled_channel_solve.after.terms]
+            anchor = 774.1651010199363
+            binary = 102.66768987220401
+            consensus = 0.0
+            expected_variance = 163.2452381230873
+            full_array_anchor = true
+            physical = 1068.617797083906
+            scaled_dual_constant_omitted = false
+            smoothness = 0.0
+
+        [objective_grid.soft_endpoint.profiled_channel_solve.before]
+        loss = 3444.9305779576107
+
+            [objective_grid.soft_endpoint.profiled_channel_solve.before.terms]
+            anchor = 0.0
+            binary = 102.66768987220401
+            consensus = 0.0
+            expected_variance = 183.5341983483507
+            full_array_anchor = true
+            physical = 3158.728689737056
+            scaled_dual_constant_omitted = false
+            smoothness = 0.0
+
+        [objective_grid.soft_endpoint.profiled_channel_solve.certificate]
+        conditional_exact = true
+        full_array_anchor = true
+        kkt_tolerance = 1.0e-10
+        maximum_absolute_kkt = 2.226070970029723e-14
+        maximum_relative_kkt = 7.270946750016422e-17
+        solved_variables = 15280
+        solver = "rowwise_closed_form_ridge"
+        stationarity_passed = true
+
+            [[objective_grid.soft_endpoint.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.5800145440071627e-14
+            relative_residual = 7.270946750016422e-17
+            rhs_norm = 217.30520086721776
+            symbol = 1
+            variables = 3056
+            [[objective_grid.soft_endpoint.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.5714307021636733e-14
+            relative_residual = 6.275585741260092e-17
+            rhs_norm = 250.4038295313198
+            symbol = 2
+            variables = 3056
+            [[objective_grid.soft_endpoint.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.641491384973519e-14
+            relative_residual = 6.036879049473842e-17
+            rhs_norm = 271.91059677045985
+            symbol = 3
+            variables = 3056
+            [[objective_grid.soft_endpoint.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.9831812665041882e-14
+            relative_residual = 6.133383787229913e-17
+            rhs_norm = 323.34211184261693
+            symbol = 4
+            variables = 3056
+            [[objective_grid.soft_endpoint.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 2.226070970029723e-14
+            relative_residual = 6.1103173330166e-17
+            rhs_norm = 364.31347976009863
+            symbol = 5
+            variables = 3056
+
+[objective_grid.truth]
+bits_sha256 = "49caec2c03bd23ca1de40e9963b25205aad17f01641688c426484581bd3b445f"
+
+    [objective_grid.truth.channels.C0]
+    loss = 3343.747379293252
+
+        [objective_grid.truth.channels.C0.terms]
+        anchor = 0.0
+        binary = 0.0
+        consensus = 0.0
+        expected_variance = 1.9709087512306313e-12
+        full_array_anchor = true
+        physical = 3343.74737929325
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.truth.channels.profiled_C]
+    loss = 1911.8297781412762
+
+        [objective_grid.truth.channels.profiled_C.terms]
+        anchor = 818.6109592209366
+        binary = 0.0
+        consensus = 0.0
+        expected_variance = 1.9487044558696798e-12
+        full_array_anchor = true
+        physical = 1093.2188189203375
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.truth.channels.terminal_C]
+    loss = 2234.5923245048098
+
+        [objective_grid.truth.channels.terminal_C.terms]
+        anchor = 774.1651010199363
+        binary = 0.0
+        consensus = 0.0
+        expected_variance = 1.9404954130004736e-12
+        full_array_anchor = true
+        physical = 1460.4272234848715
+        scaled_dual_constant_omitted = false
+        smoothness = 0.0
+
+    [objective_grid.truth.profiled_channel_solve]
+    channel_sha256 = "122d18094e75f36bb03eb020f4791fabadfecbe674a9bf4acff3a093835d1374"
+    objective_change = -1431.9176011519758
+    objective_nonincrease = true
+    objective_nonincrease_tolerance = 3.343747379293252e-7
+
+        [objective_grid.truth.profiled_channel_solve.after]
+        loss = 1911.8297781412762
+
+            [objective_grid.truth.profiled_channel_solve.after.terms]
+            anchor = 818.6109592209366
+            binary = 0.0
+            consensus = 0.0
+            expected_variance = 1.9487044558696798e-12
+            full_array_anchor = true
+            physical = 1093.2188189203375
+            scaled_dual_constant_omitted = false
+            smoothness = 0.0
+
+        [objective_grid.truth.profiled_channel_solve.before]
+        loss = 3343.747379293252
+
+            [objective_grid.truth.profiled_channel_solve.before.terms]
+            anchor = 0.0
+            binary = 0.0
+            consensus = 0.0
+            expected_variance = 1.9709087512306313e-12
+            full_array_anchor = true
+            physical = 3343.74737929325
+            scaled_dual_constant_omitted = false
+            smoothness = 0.0
+
+        [objective_grid.truth.profiled_channel_solve.certificate]
+        conditional_exact = true
+        full_array_anchor = true
+        kkt_tolerance = 1.0e-10
+        maximum_absolute_kkt = 2.2385637978295404e-14
+        maximum_relative_kkt = 6.321779523222022e-17
+        solved_variables = 15280
+        solver = "rowwise_closed_form_ridge"
+        stationarity_passed = true
+
+            [[objective_grid.truth.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.391777165393081e-14
+            relative_residual = 6.321779523222022e-17
+            rhs_norm = 220.15591658655848
+            symbol = 1
+            variables = 3056
+            [[objective_grid.truth.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.561407086676347e-14
+            relative_residual = 6.234093856176393e-17
+            rhs_norm = 250.46255682040976
+            symbol = 2
+            variables = 3056
+            [[objective_grid.truth.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.6321982053728275e-14
+            relative_residual = 6.006209263243863e-17
+            rhs_norm = 271.75180448030244
+            symbol = 3
+            variables = 3056
+            [[objective_grid.truth.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 1.982586173579272e-14
+            relative_residual = 6.138761841642431e-17
+            rhs_norm = 322.96189764690877
+            symbol = 4
+            variables = 3056
+            [[objective_grid.truth.profiled_channel_solve.certificate.symbol_kkt]]
+            absolute_residual = 2.2385637978295404e-14
+            relative_residual = 6.15098947677894e-17
+            rhs_norm = 363.9355596819845
+            symbol = 5
+            variables = 3056
+
+[offline_reconstruction_cache]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-ls-ev-scaled-anchor-major-red-h1-001/execution-001/diagnostics/majorized-endpoint-execution-005.toml.reconstruction.bin"
+receiver_input_authorized = false
+sha256 = "8643ecb81ea6053e80dc160138acdd31d9ca7a65e4210dca7289ab02f3b7914c"
+truth_containing = true
+
+[physical_row_residuals.current_soft_terminal_C]
+definition = "per active observation row: abs2(predicted-received)/v_s"
+
+    [physical_row_residuals.current_soft_terminal_C.all_symbols]
+    count = 5100
+    maximum = 4.437692548618918
+    mean = 0.20953290138900105
+    median = 0.09567651118085896
+    p90 = 0.5406577470391839
+    p95 = 0.8069377746460537
+    p99 = 1.5155871014597964
+    rms_value = 0.3710876536319802
+    sqrt_mean = 0.4577476394139035
+    sum = 1068.6177970839053
+
+    [[physical_row_residuals.current_soft_terminal_C.per_symbol]]
+    count = 1020
+    maximum = 2.4243931513832706
+    mean = 0.17810466473487288
+    median = 0.08204652470200083
+    p90 = 0.4881788089258661
+    p95 = 0.6454299704477094
+    p99 = 1.2611076858190866
+    rms_value = 0.31758410773279205
+    sqrt_mean = 0.42202448357278144
+    sum = 181.66675802957033
+    symbol = 1
+    variance = 0.7409976516741481
+    [[physical_row_residuals.current_soft_terminal_C.per_symbol]]
+    count = 1020
+    maximum = 2.0212209235798
+    mean = 0.17050044763279976
+    median = 0.07691000558817625
+    p90 = 0.43512375109099
+    p95 = 0.6532789496993825
+    p99 = 1.3026907548525066
+    rms_value = 0.3040200588748962
+    sqrt_mean = 0.41291699847887076
+    sum = 173.91045658545576
+    symbol = 2
+    variance = 0.650612364645497
+    [[physical_row_residuals.current_soft_terminal_C.per_symbol]]
+    count = 1020
+    maximum = 2.322963094884389
+    mean = 0.19986558997230142
+    median = 0.09779952630097916
+    p90 = 0.47993523186625464
+    p95 = 0.7634097336078891
+    p99 = 1.3958487360882863
+    rms_value = 0.3504834000399161
+    sqrt_mean = 0.44706329526399435
+    sum = 203.86290177174743
+    symbol = 3
+    variance = 0.6145986063610313
+    [[physical_row_residuals.current_soft_terminal_C.per_symbol]]
+    count = 1020
+    maximum = 4.437692548618918
+    mean = 0.25440576052266306
+    median = 0.12495205823816373
+    p90 = 0.6622201831458697
+    p95 = 0.9856422992000313
+    p99 = 1.7206097764913308
+    rms_value = 0.4571400175455825
+    sqrt_mean = 0.5043865189739541
+    sum = 259.49387573311634
+    symbol = 4
+    variance = 0.5121893763565335
+    [[physical_row_residuals.current_soft_terminal_C.per_symbol]]
+    count = 1020
+    maximum = 2.270608427848234
+    mean = 0.24478804408236815
+    median = 0.12445651770274002
+    p90 = 0.6434828897770296
+    p95 = 0.8557690688262432
+    p99 = 1.6253009624200705
+    rms_value = 0.4042607603547473
+    sqrt_mean = 0.49476059269344413
+    sum = 249.6838049640155
+    symbol = 5
+    variance = 0.4472042768842989
+
+[physical_row_residuals.truth_profiled_C]
+definition = "per active observation row: abs2(predicted-received)/v_s"
+
+    [physical_row_residuals.truth_profiled_C.all_symbols]
+    count = 5100
+    maximum = 4.437692548618918
+    mean = 0.21435663116085021
+    median = 0.0930523345630461
+    p90 = 0.5488211112517473
+    p95 = 0.8489504464332167
+    p99 = 1.5924811967736388
+    rms_value = 0.3877081642682845
+    sqrt_mean = 0.4629866425296201
+    sum = 1093.2188189203362
+
+    [[physical_row_residuals.truth_profiled_C.per_symbol]]
+    count = 1020
+    maximum = 2.4243931513832706
+    mean = 0.16378901785579236
+    median = 0.06856930744226944
+    p90 = 0.4389320457049406
+    p95 = 0.6179400187853703
+    p99 = 1.2387156702578783
+    rms_value = 0.2954162380541961
+    sqrt_mean = 0.40470855915805926
+    sum = 167.06479821290822
+    symbol = 1
+    variance = 0.7409976516741481
+    [[physical_row_residuals.truth_profiled_C.per_symbol]]
+    count = 1020
+    maximum = 2.5052033149558457
+    mean = 0.17549613996214827
+    median = 0.07524376076836828
+    p90 = 0.4370580362478312
+    p95 = 0.662373046597869
+    p99 = 1.33024073925411
+    rms_value = 0.32361309260916427
+    sqrt_mean = 0.41892259423686884
+    sum = 179.00606276139123
+    symbol = 2
+    variance = 0.650612364645497
+    [[physical_row_residuals.truth_profiled_C.per_symbol]]
+    count = 1020
+    maximum = 2.322963094884389
+    mean = 0.2061417025032187
+    median = 0.09915551386994417
+    p90 = 0.49106258054342633
+    p95 = 0.8233253917934529
+    p99 = 1.5039235844182197
+    rms_value = 0.367306124832116
+    sqrt_mean = 0.454028305839205
+    sum = 210.26453655328308
+    symbol = 3
+    variance = 0.6145986063610313
+    [[physical_row_residuals.truth_profiled_C.per_symbol]]
+    count = 1020
+    maximum = 4.437692548618918
+    mean = 0.2676805565683452
+    median = 0.12130227673554005
+    p90 = 0.6774296580226902
+    p95 = 1.0550140103665235
+    p99 = 2.02348220489424
+    rms_value = 0.49281685612365156
+    sqrt_mean = 0.5173785428178725
+    sum = 273.0341676997121
+    symbol = 4
+    variance = 0.5121893763565335
+    [[physical_row_residuals.truth_profiled_C.per_symbol]]
+    count = 1020
+    maximum = 2.270608427848234
+    mean = 0.25867573891474677
+    median = 0.12536729224865711
+    p90 = 0.6768703011320728
+    p95 = 0.9327233347370947
+    p99 = 1.6130563496924102
+    rms_value = 0.4263914548492602
+    sqrt_mean = 0.5086017488317817
+    sum = 263.8492536930417
+    symbol = 5
+    variance = 0.4472042768842989
+
+[raw_artifact_sha256]
+"decoder-bits.bin" = "2334d1252bed4c6f72546ac96d4bfd29e06fcd733ffb3450428a9cf71c61d9c8"
+"posterior.bin" = "0f1923863744fa50d08d3632a66dc973c1e1709a12aa5d4102d4127396bbd916"
+"terminal-channel.bin" = "0a13e098ba7da8a62b72e6d89efda434d7f93023cb5826d448ff7edbfee79ea4"
+"trace.bin" = "f1f3d478606b030a8cbb94f3c3f36348a1190f846aec5969db9dfbaf7c23f334"
+
+[repeat2_raw_artifact_sha256]
+"decoder-bits.bin" = "f6725fe3031b6eea5bb4415234905ec25d7c9cc8a3ea484c0ea6b28dc28b77cc"
+"posterior.bin" = "0f1923863744fa50d08d3632a66dc973c1e1709a12aa5d4102d4127396bbd916"
+"terminal-channel.bin" = "0a13e098ba7da8a62b72e6d89efda434d7f93023cb5826d448ff7edbfee79ea4"
+"trace.bin" = "2446865000dfb52cb30dc6c2ac0472c0cf6047e6bcd7884ec88038aa9ded028c"
+
+[runtime]
+blas_threads = 1
+fftw_threads = 1
+julia_executable = "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia"
+julia_threads = 1
+julia_version = "1.12.6"
+
+[sources.adapter]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/majorized/harness-snapshot/receiver_adapter.jl"
+sha256 = "afb982566c93f000362b6d0bdde2ae9c62031ce0bf7807f3099e251e857cd687"
+
+[sources.anchor_completion]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-ls-ev-scaled-anchor-major-red-h1-001/execution-001/anchor/completion.toml"
+sha256 = "f15cac507b117accafccfba6cfa7f41c24957d00e0f91f197e735844d5bdcc82"
+
+[sources.anchor_input]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-ls-ev-scaled-anchor-major-red-h1-001/execution-001/anchor/cases/p05-snr30-red1-h1-f23/input.toml"
+sha256 = "396f45ab524583c8a42ee3d1179d9dc317c267ea516284fa48f05df15ccc3b3f"
+
+[sources.anchor_manifest]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-ls-ev-scaled-anchor-major-red-h1-001/execution-001/anchor/manifest.toml"
+sha256 = "c3b1267f30087aa7e7e1ae48eea11a39db126bd1b45a2c6095a36b5837b263a0"
+
+[sources.candidate]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/majorized/least_squares_majorized_parity_admm.jl"
+sha256 = "826ef45615941323aecf199fcb7c70711bdb494a66c0c4bcdb02b77bc0c26c3c"
+
+[sources.diagnostic]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/diagnostics/majorized_endpoint_execution005.jl"
+sha256 = "4dc1bc97791192543bd78eaa9a3f4479e223517761b75e1fbec12583b1776a25"
+
+[sources.experiment_card]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/diagnostics/EXPERIMENT_CARD.md"
+sha256 = "55807ac7bfda705167be471410181ef77277e1321f1de536a324e330d6e3f81f"
+
+[sources.frozen_worker]
+path = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runs/rebecca-fast-full-red-h1-curve-001-a3/frozen/rebecca/runtime/experiments/rebecca_fast_full_red_curve_001/run_worker.jl"
+sha256 = "5e631e5a58001c40673da3453eb5055764775e9ab43f6a1a3c384fde83c6e80c"
+
+[terminal_operator_lag]
+definition = "free-coordinate denominator = h + rho*parity_degree - 2beta; lag fraction = h/denominator"
+free_coordinates = 9690
+parity_degree_maximum = 14
+parity_degree_minimum = 1
+zeroed_majorizer_curvatures = 0
+
+    [terminal_operator_lag.complete_denominator]
+    count = 9690
+    maximum = 53.84407617330253
+    mean = 11.280434501093358
+    median = 2.8668861575523072
+    p90 = 41.21842677795274
+    p95 = 41.84636367449289
+    p99 = 44.25309550616849
+    rms_value = 19.406003164738337
+    sqrt_mean = 3.358635809535377
+    sum = 109307.41031559464
+
+    [terminal_operator_lag.h]
+    count = 9690
+    maximum = 24.546323564094592
+    mean = 1.6699081853038853
+    median = 0.8997134201066466
+    p90 = 4.062380471795745
+    p95 = 6.389634222962393
+    p99 = 12.174383154393183
+    rms_value = 2.8864401215974396
+    sqrt_mean = 1.2922492736712548
+    sum = 16181.410315594649
+
+    [terminal_operator_lag.h_fraction_of_denominator]
+    count = 9690
+    maximum = 0.9460424519665913
+    mean = 0.32661318745806933
+    median = 0.29259859831246066
+    p90 = 0.7274533204209123
+    p95 = 0.8156843007897127
+    p99 = 0.895846592404714
+    rms_value = 0.42618713865575547
+    sqrt_mean = 0.5715008201727004
+    sum = 3164.8817864686916
+
+    [terminal_operator_lag.h_to_rho_degree_minus_2beta]
+    count = 9690
+    maximum = 17.53308826006757
+    mean = 1.0299054281925202
+    median = 0.41362456677984094
+    p90 = 2.6690962500235473
+    p95 = 4.425473816308462
+    p99 = 8.601222111577465
+    rms_value = 1.9766970171762914
+    sqrt_mean = 1.0148425632542815
+    sum = 9979.78359918552
+
+    [terminal_operator_lag.rho_degree_minus_2beta]
+    count = 9690
+    maximum = 40.4
+    mean = 9.61052631578948
+    median = 1.4
+    p90 = 40.4
+    p95 = 40.4
+    p99 = 40.4
+    rms_value = 18.57848217697023
+    sqrt_mean = 3.100084888481198
+    sum = 93126.00000000006
+
+    [terminal_operator_lag.variance_concavity]
+    count = 9690
+    maximum = 35.90810100648318
+    mean = 3.3880708858557913
+    median = 1.7487231720192864
+    p90 = 8.965884703101326
+    p95 = 14.17031601819862
+    p99 = 22.716530378792164
+    rms_value = 5.829829315168829
+    sqrt_mean = 1.8406713139112565
+    sum = 32830.40688394262

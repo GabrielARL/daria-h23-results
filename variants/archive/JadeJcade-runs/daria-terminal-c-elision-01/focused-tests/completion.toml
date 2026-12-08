@@ -1,0 +1,58 @@
+schema_version = 1
+attempt_id = "DARIA-TERMINAL-C-ELISION-01"
+stage = "focused_bounds_checked_tests"
+status = "complete"
+gate_passed = true
+finished_utc = "2026-11-29T11:00:17Z"
+julia_version = "1.12.6"
+julia_threads = 1
+blas_threads = 1
+omp_threads = 1
+openblas_threads = 1
+check_bounds = true
+passed = 119
+failed = 0
+total = 119
+raw_stdout_archived = false
+worktree = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129"
+base_commit = "dd474aa88f500ece98c0092eb171a8e06134fbec"
+dirty_candidate = true
+command = "env JULIA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 /home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia --startup-file=no --check-bounds=yes --threads=1 --project=/home/gabiel/Documents/GitHub/JadeJcade test/runtests_terminal_c_elision_01.jl"
+
+[artifacts]
+candidate_source = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_terminal_c_elision_01.jl"
+candidate_source_sha256 = "468eb76996d3e81cb8e9e754765d50b886bff096668e40ac550e53223c1ba3c6"
+focused_test = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/test/runtests_terminal_c_elision_01.jl"
+focused_test_sha256 = "30b595cef97ab1c67a8beb235fed29ea251fb96a3e66b29cbf3f0cf73093c5c0"
+experiment_card = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129/experiments/DARIA-TERMINAL-C-ELISION-01.md"
+experiment_card_sha256 = "a2d89e45fe284e0d730d18cad6e0dab20e1a9d8a3ddb027cb4c06efda1535a04"
+
+[[testsets]]
+name = "DARIA-TERMINAL-C-ELISION-01 accepted tail is code-side exact"
+passed = 41
+total = 41
+
+[[testsets]]
+name = "DARIA-TERMINAL-C-ELISION-01 skips a poisoned channel and runs consensus"
+passed = 12
+total = 12
+
+[[testsets]]
+name = "DARIA-TERMINAL-C-ELISION-01 false certificate is exact SPEED-02"
+passed = 20
+total = 20
+
+[[testsets]]
+name = "DARIA-TERMINAL-C-ELISION-01 invalid word cannot elide"
+passed = 14
+total = 14
+
+[[testsets]]
+name = "DARIA-TERMINAL-C-ELISION-01 disabled early stop is exact SPEED-02"
+passed = 16
+total = 16
+
+[[testsets]]
+name = "DARIA-TERMINAL-C-ELISION-01 acceptance exception keeps full tail"
+passed = 16
+total = 16

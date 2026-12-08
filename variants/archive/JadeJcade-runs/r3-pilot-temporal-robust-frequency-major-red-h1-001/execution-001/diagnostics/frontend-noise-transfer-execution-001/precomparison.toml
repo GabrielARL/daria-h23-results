@@ -1,0 +1,512 @@
+attempt_id = "DARIA-FRONTEND-NOISE-TRANSFER-DIAGNOSTIC-001"
+bit_updates_executed = 0
+cache_sha256 = "b439d191376b06a3ec3c0ee726991e49ca126e5dcfdcdb685082ee09f1c8891c"
+card_sha256 = "071f5c973062a6fdf6ae363c764cc6e52d0070551d7b014e08e38ffba1042105"
+case_id = "p025-snr12-red1-h1-f42"
+channel_solve_calls = 0
+confirmation_not_blind_prediction = true
+consensus_updates_executed = 0
+diagnostic_not_receiver_candidate = true
+dual_updates_executed = 0
+exact_noise_accessed = false
+exploratory_output_sha256 = "7e0a18ce519b808d4e03e2f2f5dfa3168306fbf2a2dbbf4ee2c6da47b5f35c82"
+exploratory_source_sha256 = "f3d6e3e286bf005197c5541912300d476c555dc1e83f4656a27c10189cde220b"
+finished_utc = "2026-12-01T10:26:09.038"
+lfm_trace_sha256 = "fde39d6e6628acbba8a7f1a5dd90bf383399fc05fb21796b60af3f1464040200"
+outer_updates_executed = 0
+preceding_completion_sha256 = "e05b9c8930c6221b3fa42a3998eeff7a7f6ca992a89a56fa3d79c1f8b5f44dbc"
+preceding_driver_sha256 = "207479301f8216d978115cbcb1d693311e04a6b33a1d9304c38b6852ff2c33d4"
+preceding_precomparison_sha256 = "e623e1e6784e7113cf8eb8baa08ba0c2490fe8c0137980e613747ac80f437aa5"
+receiver_input_authorized = false
+receiver_solve_calls = 0
+receiver_trace_sha256 = "06bfa3f10336322691b583591788dba6a7dde8aa2adbe0052d195f3267630491"
+schema_version = 1
+source_sha256 = "ef4b3ca4e1863d207ba63c50c448de601b552cde313cd7e1a00d851eeb5e7dc1"
+status = "precomparison_complete"
+transfer_helper_sha256 = "d00a9b3d53a8ad063c72b852d4e2eaa51e6c570d728a8f5eabfd9cc01fa62993"
+truth_accessed = false
+
+[frontend_parameters]
+N = 1024
+cp = 512
+frequency_offset_hz = 2.336118641382834
+frozen_correct_parameters = [11.058642131150556, -0.8521364527023501, 2.336118641382834]
+frozen_joint_cz_source_sha256 = "8349fec77101292ef19d88f085358672bab8002bf9a3ca2f022a7f79875578ab"
+fs = 9600.0
+inactive_bins = [1, 512, 513, 514]
+input_samples = 10024
+output_samples = 9600
+payload_samples = 7680
+payload_start = 960
+residual_cfo_subcarriers = 0.0
+selected_candidate_index = 1
+symbols = 5
+time_scale = 0.9999065639854493
+time_scale_ppm = -93.43601455069629
+timing_samples = 11.058642131150556
+
+    [frontend_parameters.frozen_ofdm_path]
+    frame_observations = "ReceiverCore._frame_observations"
+    full_fft = "ReceiverCore._joint_cz_full_fft"
+    nc = 1024
+    np = 512
+    partial_fft_parts = 4
+
+[helper_report]
+bit_update_count = 0
+channel_update_count = 0
+dual_update_count = 0
+exact_noise_accessed = false
+passed = true
+receiver_solve_count = 0
+replica_update_count = 0
+truth_accessed = false
+
+    [helper_report.checks]
+    passed = true
+    row_count = 20
+    row_gains = [1024.09335012375, 864.367596696871, 864.2598987727495, 864.5813787831233, 1024.0830267086046, 450.73348668336723, 450.3453180193508, 451.50400536322206, 1024.074361398902, 85.26447663173066, 84.62836642904817, 86.52716069175355, 1024.0734315426848, 45.522687612210476, 44.85961040799122, 46.83890130489019, 1024.0808925441374, 361.6892326464385, 361.24066356592056, 362.5796465347486]
+    test_group_count = 4
+    total_gain = 10545.347492461495
+
+        [helper_report.checks.correlated_row_monte_carlo]
+        absolute_error = 100.78029956624596
+        analytic_standard_error = 91.36153562201184
+        batch_size = 32
+        complex_input_variance = 1.0
+        correlated_row_variance = 8.54725651580123e6
+        covariance_definition = "Q_equals_H_times_H_adjoint"
+        expected_pooled_energy = 10545.347492461495
+        observed_pooled_energy_mean = 10646.12779202774
+        passed = true
+        replications = 1024
+        seed = "0x5a17c0de"
+        skipped = false
+        standard_error_multiples = 1.103093319087829
+        tolerance_standard_errors = 5.0
+
+        [helper_report.checks.frozen_forward_fixed_vectors]
+        complex_input_variance = 1.0
+        passed = true
+        seed = "0x46f17ed2"
+        vector_count = 4
+
+            [[helper_report.checks.frozen_forward_fixed_vectors.cases]]
+            maximum_absolute_error = 6.008287202877082e-12
+            normalization_scale = 32.663426858285774
+            normalized_error = 1.8394540257348875e-13
+            passed = true
+            tolerance = 1.0e-12
+            vector_index = 1
+            [[helper_report.checks.frozen_forward_fixed_vectors.cases]]
+            maximum_absolute_error = 6.9817688508719766e-12
+            normalization_scale = 54.32537135670211
+            normalized_error = 1.2851764611104932e-13
+            passed = true
+            tolerance = 1.0e-12
+            vector_index = 2
+            [[helper_report.checks.frozen_forward_fixed_vectors.cases]]
+            maximum_absolute_error = 6.71126797176666e-12
+            normalization_scale = 55.61770310641712
+            normalized_error = 1.206678377013437e-13
+            passed = true
+            tolerance = 1.0e-12
+            vector_index = 3
+            [[helper_report.checks.frozen_forward_fixed_vectors.cases]]
+            maximum_absolute_error = 5.154322518943134e-12
+            normalization_scale = 50.47956432038663
+            normalized_error = 1.0210711182508195e-13
+            passed = true
+            tolerance = 1.0e-12
+            vector_index = 4
+
+        [helper_report.checks.integer_timing_unit_gain]
+        estimator_reduction = "pooled_fft_energy_divided_by_N"
+        expected_gain = 1024.0
+        maximum_relative_error = 0.0
+        passed = true
+        row_gains = [1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0]
+        tolerance = 1.0e-12
+
+        [helper_report.checks.interpolation_coefficients]
+        case_count = 4
+        coefficient_definition = "normalized_32_tap_lanczos_with_zero_boundary"
+        passed = true
+
+            [[helper_report.checks.interpolation_coefficients.cases]]
+            action_absolute_error = 0.0
+            action_normalized_error = 0.0
+            coefficient_max_absolute_error = 0.0
+            coefficient_normalized_error = 0.0
+            coordinate = 5012.0
+            integer_case = true
+            label = "integer_interior"
+            normalization = 1.0
+            passed = true
+            probed_coefficient_count = 34
+            retained_coefficient_count = 1
+            support_start = 5012
+            support_stop = 5012
+            tolerance = 1.0e-12
+            [[helper_report.checks.interpolation_coefficients.cases]]
+            action_absolute_error = 2.220446049250313e-16
+            action_normalized_error = 1.7277507362983185e-16
+            coefficient_max_absolute_error = 0.0
+            coefficient_normalized_error = 0.0
+            coordinate = 5012.375
+            integer_case = false
+            label = "fractional_interior"
+            normalization = 1.0000335981518222
+            passed = true
+            probed_coefficient_count = 34
+            retained_coefficient_count = 32
+            support_start = 4997
+            support_stop = 5028
+            tolerance = 1.0e-12
+            [[helper_report.checks.interpolation_coefficients.cases]]
+            action_absolute_error = 2.2247786310271853e-16
+            action_normalized_error = 2.2247786310271853e-16
+            coefficient_max_absolute_error = 0.0
+            coefficient_normalized_error = 0.0
+            coordinate = -0.25
+            integer_case = false
+            label = "fractional_left_boundary"
+            normalization = 1.0000205732436487
+            passed = true
+            probed_coefficient_count = 17
+            retained_coefficient_count = 16
+            support_start = -16
+            support_stop = 15
+            tolerance = 1.0e-12
+            [[helper_report.checks.interpolation_coefficients.cases]]
+            action_absolute_error = 1.1102230246251565e-16
+            action_normalized_error = 1.1102230246251565e-16
+            coefficient_max_absolute_error = 0.0
+            coefficient_normalized_error = 0.0
+            coordinate = 10023.25
+            integer_case = false
+            label = "fractional_right_boundary"
+            normalization = 1.0000205732436487
+            passed = true
+            probed_coefficient_count = 17
+            retained_coefficient_count = 16
+            support_start = 10008
+            support_stop = 10039
+            tolerance = 1.0e-12
+
+    [helper_report.estimate]
+    clipping = false
+    definition = "unchanged_inactive_energy_over_conditional_frontend_gain"
+    edge_removal = false
+    fitted_multiplier = false
+    gain_dependent_bin_selection = false
+    gain_floor = false
+    inactive_bins = [1, 512, 513, 514]
+    input_noise_estimate = 0.08937347717084106
+    numerator = 942.4743733760934
+    per_symbol_bin_energies = [[4.240764433088737, 48.87511673517377, 2.972690263561283, 10.435068513967781], [174.77577479187437, 16.91569086777597, 140.30652672280365, 52.030756428067036], [89.73777578645866, 0.9071292963415646, 2.109518183450012, 7.438929134306924], [127.23634475319348, 10.946786274297896, 7.093905001589921, 5.694662147741823], [214.48476813864903, 15.102273080283611, 3.1063601323553907, 8.06353269111247]]
+    per_symbol_energy_sums = [66.52363994579157, 384.028748810521, 100.19335240055715, 150.9716981768231, 240.7569340424005]
+    pilot_noise = [0.05391960657979731, 0.05030380096053543, 0.046773235279370766, 0.041171448967231614, 0.04981138273052432]
+    pilot_noise_definition = "N_times_input_noise_estimate_divided_by_scale_squared"
+    row_bins = [1, 512, 513, 514, 1, 512, 513, 514, 1, 512, 513, 514, 1, 512, 513, 514, 1, 512, 513, 514]
+    row_gains = [1024.09335012375, 864.367596696871, 864.2598987727495, 864.5813787831233, 1024.0830267086046, 450.73348668336723, 450.3453180193508, 451.50400536322206, 1024.074361398902, 85.26447663173066, 84.62836642904817, 86.52716069175355, 1024.0734315426848, 45.522687612210476, 44.85961040799122, 46.83890130489019, 1024.0808925441374, 361.6892326464385, 361.24066356592056, 362.5796465347486]
+    row_order = "symbol_major_bin_minor"
+    row_symbols = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5]
+    scales = [41.19845677786103, 42.653424503385935, 44.23393754027719, 47.1472351995085, 42.86373457444489]
+    total_gain = 10545.347492461495
+    total_gain_normalized_by_N_and_row_count = 0.5149095455303464
+    trimming = false
+
+    [helper_report.parameters]
+    N = 1024
+    cp = 512
+    frequency_offset_hz = 2.336118641382834
+    fs = 9600.0
+    inactive_bins = [1, 512, 513, 514]
+    input_indexing = "one_based_for_returned_coefficients"
+    input_length = 10024
+    interpolation_coordinates = "zero_based"
+    output_samples = 9600
+    payload_samples = 7680
+    payload_start = 960
+    residual_cfo = 0.0
+    row_order = "symbol_major_bin_minor"
+    symbols = 5
+    time_scale = 0.9999065639854493
+    timing_samples = 11.058642131150556
+
+[implementation_checks]
+passed = true
+row_count = 20
+row_gains = [1024.09335012375, 864.367596696871, 864.2598987727495, 864.5813787831233, 1024.0830267086046, 450.73348668336723, 450.3453180193508, 451.50400536322206, 1024.074361398902, 85.26447663173066, 84.62836642904817, 86.52716069175355, 1024.0734315426848, 45.522687612210476, 44.85961040799122, 46.83890130489019, 1024.0808925441374, 361.6892326464385, 361.24066356592056, 362.5796465347486]
+test_group_count = 4
+total_gain = 10545.347492461495
+
+    [implementation_checks.correlated_row_monte_carlo]
+    absolute_error = 100.78029956624596
+    analytic_standard_error = 91.36153562201184
+    batch_size = 32
+    complex_input_variance = 1.0
+    correlated_row_variance = 8.54725651580123e6
+    covariance_definition = "Q_equals_H_times_H_adjoint"
+    expected_pooled_energy = 10545.347492461495
+    observed_pooled_energy_mean = 10646.12779202774
+    passed = true
+    replications = 1024
+    seed = "0x5a17c0de"
+    skipped = false
+    standard_error_multiples = 1.103093319087829
+    tolerance_standard_errors = 5.0
+
+    [implementation_checks.frozen_forward_fixed_vectors]
+    complex_input_variance = 1.0
+    passed = true
+    seed = "0x46f17ed2"
+    vector_count = 4
+
+        [[implementation_checks.frozen_forward_fixed_vectors.cases]]
+        maximum_absolute_error = 6.008287202877082e-12
+        normalization_scale = 32.663426858285774
+        normalized_error = 1.8394540257348875e-13
+        passed = true
+        tolerance = 1.0e-12
+        vector_index = 1
+        [[implementation_checks.frozen_forward_fixed_vectors.cases]]
+        maximum_absolute_error = 6.9817688508719766e-12
+        normalization_scale = 54.32537135670211
+        normalized_error = 1.2851764611104932e-13
+        passed = true
+        tolerance = 1.0e-12
+        vector_index = 2
+        [[implementation_checks.frozen_forward_fixed_vectors.cases]]
+        maximum_absolute_error = 6.71126797176666e-12
+        normalization_scale = 55.61770310641712
+        normalized_error = 1.206678377013437e-13
+        passed = true
+        tolerance = 1.0e-12
+        vector_index = 3
+        [[implementation_checks.frozen_forward_fixed_vectors.cases]]
+        maximum_absolute_error = 5.154322518943134e-12
+        normalization_scale = 50.47956432038663
+        normalized_error = 1.0210711182508195e-13
+        passed = true
+        tolerance = 1.0e-12
+        vector_index = 4
+
+    [implementation_checks.integer_timing_unit_gain]
+    estimator_reduction = "pooled_fft_energy_divided_by_N"
+    expected_gain = 1024.0
+    maximum_relative_error = 0.0
+    passed = true
+    row_gains = [1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0, 1024.0]
+    tolerance = 1.0e-12
+
+    [implementation_checks.interpolation_coefficients]
+    case_count = 4
+    coefficient_definition = "normalized_32_tap_lanczos_with_zero_boundary"
+    passed = true
+
+        [[implementation_checks.interpolation_coefficients.cases]]
+        action_absolute_error = 0.0
+        action_normalized_error = 0.0
+        coefficient_max_absolute_error = 0.0
+        coefficient_normalized_error = 0.0
+        coordinate = 5012.0
+        integer_case = true
+        label = "integer_interior"
+        normalization = 1.0
+        passed = true
+        probed_coefficient_count = 34
+        retained_coefficient_count = 1
+        support_start = 5012
+        support_stop = 5012
+        tolerance = 1.0e-12
+        [[implementation_checks.interpolation_coefficients.cases]]
+        action_absolute_error = 2.220446049250313e-16
+        action_normalized_error = 1.7277507362983185e-16
+        coefficient_max_absolute_error = 0.0
+        coefficient_normalized_error = 0.0
+        coordinate = 5012.375
+        integer_case = false
+        label = "fractional_interior"
+        normalization = 1.0000335981518222
+        passed = true
+        probed_coefficient_count = 34
+        retained_coefficient_count = 32
+        support_start = 4997
+        support_stop = 5028
+        tolerance = 1.0e-12
+        [[implementation_checks.interpolation_coefficients.cases]]
+        action_absolute_error = 2.2247786310271853e-16
+        action_normalized_error = 2.2247786310271853e-16
+        coefficient_max_absolute_error = 0.0
+        coefficient_normalized_error = 0.0
+        coordinate = -0.25
+        integer_case = false
+        label = "fractional_left_boundary"
+        normalization = 1.0000205732436487
+        passed = true
+        probed_coefficient_count = 17
+        retained_coefficient_count = 16
+        support_start = -16
+        support_stop = 15
+        tolerance = 1.0e-12
+        [[implementation_checks.interpolation_coefficients.cases]]
+        action_absolute_error = 1.1102230246251565e-16
+        action_normalized_error = 1.1102230246251565e-16
+        coefficient_max_absolute_error = 0.0
+        coefficient_normalized_error = 0.0
+        coordinate = 10023.25
+        integer_case = false
+        label = "fractional_right_boundary"
+        normalization = 1.0000205732436487
+        passed = true
+        probed_coefficient_count = 17
+        retained_coefficient_count = 16
+        support_start = 10008
+        support_stop = 10039
+        tolerance = 1.0e-12
+
+[interpretation_limits]
+conditional_on_receiver_selected_frontend_parameters = true
+confirmation_not_blind_prediction = true
+no_numeric_target_from_exploratory_values = true
+pass_establishes_parity_recovery = false
+same_frame_exact_noise_value_was_already_known = true
+signal_leakage_or_ici_bias_excluded = false
+successor_receiver_authorized = false
+unconditional_unbiasedness_established = false
+
+[posthoc_exploratory_disclosure]
+approximate_inactive_bin_mean_gains_already_seen = [1.000079, 0.353042, 0.352604, 0.353912]
+approximate_pooled_gain_already_seen = 0.5149095
+classification = "post_hoc_exploratory_not_preregistered_not_blind"
+output_path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/diagnostics/exploratory_lanczos_transfer/output.txt"
+output_sha256 = "7e0a18ce519b808d4e03e2f2f5dfa3168306fbf2a2dbbf4ee2c6da47b5f35c82"
+performed_before_this_card = true
+readme_path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/diagnostics/exploratory_lanczos_transfer/README.md"
+readme_sha256 = "561b19f52d6458e3ed13bfef20f531aa1e79520fdac8ed832d52cc164ba23a2a"
+same_frame_exact_noise_value_already_known = true
+source_path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/diagnostics/exploratory_lanczos_transfer/calculate_noise_transfer.py"
+source_sha256 = "f3d6e3e286bf005197c5541912300d476c555dc1e83f4656a27c10189cde220b"
+used_as_a_numeric_assertion_or_target = false
+used_to_change_bins_or_numerator = false
+used_to_fit_a_multiplier = false
+
+[receiver_observable_field_allowlist]
+cache_input_record_accessed = false
+cache_problem_fields_accessed = ["locals.full_fft", "scales", "variances", "C0", "y", "fixed", "fixed_bits", "nbits", "code.check_vars"]
+cache_truth_accessed = false
+candidate_input_toml_parsed = false
+candidate_result_truth_fields_accessed = false
+lfm_trace_fields_accessed = ["acquired", "timing_samples", "time_scale", "frequency_offset_hz", "input_samples", "payload_samples", "output_samples", "lfm_samples", "guard_samples", "nominal_lfm_spacing_samples", "carrier_frequency_hz", "cp_used", "data_pilots_used"]
+preceding_precomparison_fields_accessed = ["part_b_inactive_bin_estimator.inactive_indices", "part_b_inactive_bin_estimator.total_energy", "part_b_inactive_bin_estimator.per_bin_energies"]
+receiver_trace_exact_replay_noise_power_accessed = false
+receiver_trace_fields_accessed = ["selected_candidate", "acquisition_candidates"]
+
+[registered_transfer]
+G = 10545.347492461495
+definition = "same_20_bin_energy_over_exact_frontend_fft_row_energy"
+floor_active = [false, false, false, false]
+helper_numerator = 942.4743733760934
+inactive_bins = [1, 512, 513, 514]
+no_clipping = true
+no_fitted_multiplier = true
+no_gain_dependent_bin_selection = true
+no_gain_floor = true
+noise_input_estimate = 0.08937347717084106
+numerator = 942.4743733760934
+numerator_difference = 0.0
+pilot_noise = [0.05391960657979731, 0.05030380096053543, 0.046773235279370766, 0.041171448967231614, 0.04981138273052432]
+row_gains = [1024.09335012375, 864.367596696871, 864.2598987727495, 864.5813787831233, 1024.0830267086046, 450.73348668336723, 450.3453180193508, 451.50400536322206, 1024.074361398902, 85.26447663173066, 84.62836642904817, 86.52716069175355, 1024.0734315426848, 45.522687612210476, 44.85961040799122, 46.83890130489019, 1024.0808925441374, 361.6892326464385, 361.24066356592056, 362.5796465347486]
+row_order = "symbol_major_inactive_bin_minor"
+scales = [41.19845677786103, 42.653424503385935, 44.23393754027719, 47.1472351995085, 42.86373457444489]
+
+    [registered_transfer.prior]
+    floor_active = [false, false, false, false]
+    gain_imag = [-0.024903224711493463, -0.16464788695859908, 0.009687316164071995, 0.09402885013050845]
+    gain_real = [0.9005201604241715, 0.8013565001453663, 0.9043702789156923, 0.8924254210658294]
+    label = "frontend_transfer_normalized"
+    pilot_noise = [0.05391960657979731, 0.05030380096053543, 0.046773235279370766, 0.041171448967231614, 0.04981138273052432]
+    precision = [9.876995715482332, 3.6910466059786473, 6.538693375520583, 5.7482596587116]
+
+        [[registered_transfer.prior.records]]
+        anchor_precision_next = 15.118387107637846
+        anchor_precision_this = 12.861674271177224
+        corrected = 0.10124536132302717
+        floor = 0.07775037517790212
+        floor_active = false
+        gain_magnitude = 0.9008644348243562
+        gain_phase = -0.02764722035074117
+        innovation = 0.10124536132302717
+        noise = 0.0940626205556237
+        pair = 1
+        pilot_noise_next = 0.05030380096053543
+        pilot_noise_this = 0.05391960657979731
+        precision = 9.876995715482332
+        raw = 0.19530798187865087
+        shared_pilots = 25
+
+            [registered_transfer.prior.records.gain]
+            imag = -0.024903224711493463
+            real = 0.9005201604241715
+        [[registered_transfer.prior.records]]
+        anchor_precision_next = 14.337067840065595
+        anchor_precision_this = 15.118387107637846
+        corrected = 0.27092586649548933
+        floor = 0.06974926889900417
+        floor_active = false
+        gain_magnitude = 0.8180960622110108
+        gain_phase = -0.20264141843581476
+        innovation = 0.27092586649548933
+        noise = 0.08044062189103332
+        pair = 2
+        pilot_noise_next = 0.046773235279370766
+        pilot_noise_this = 0.05030380096053543
+        precision = 3.6910466059786473
+        raw = 0.3513664883865226
+        shared_pilots = 25
+
+            [registered_transfer.prior.records.gain]
+            imag = -0.16464788695859908
+            real = 0.8013565001453663
+        [[registered_transfer.prior.records]]
+        anchor_precision_next = 10.996167517280892
+        anchor_precision_this = 14.337067840065595
+        corrected = 0.15293575376141327
+        floor = 0.09094077535909327
+        floor_active = false
+        gain_magnitude = 0.90442216109542
+        gain_phase = 0.010711260540352737
+        innovation = 0.15293575376141327
+        noise = 0.07943099402438072
+        pair = 3
+        pilot_noise_next = 0.041171448967231614
+        pilot_noise_this = 0.046773235279370766
+        precision = 6.538693375520583
+        raw = 0.232366747785794
+        shared_pilots = 25
+
+            [registered_transfer.prior.records.gain]
+            imag = 0.009687316164071995
+            real = 0.9043702789156923
+        [[registered_transfer.prior.records]]
+        anchor_precision_next = 8.36907136857365
+        anchor_precision_this = 10.996167517280892
+        corrected = 0.1739656973366679
+        floor = 0.11948756988201321
+        floor_active = false
+        gain_magnitude = 0.897365341887789
+        gain_phase = 0.10497594108748856
+        innovation = 0.1739656973366679
+        noise = 0.08296529133681652
+        pair = 4
+        pilot_noise_next = 0.04981138273052432
+        pilot_noise_this = 0.041171448967231614
+        precision = 5.7482596587116
+        raw = 0.2569309886734844
+        shared_pilots = 25
+
+            [registered_transfer.prior.records.gain]
+            imag = 0.09402885013050845
+            real = 0.8924254210658294

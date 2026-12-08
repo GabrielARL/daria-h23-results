@@ -1,0 +1,134 @@
+schema_version = 1
+hydrophone = 3
+scaffold_attempt_id = "REBECCA-FAST-FULL-RED-H3-CURVE-001"
+scaffold_campaign_sha256 = "5de850e4da65a0f84fb82064bb6e54c88d532c7b3b4b795b0e1f6b1043d6f035"
+reference_index_sha256 = "56a0352965ed6a6f4c2f1792b4058ff3c671357de542651143f3522d82ce623d"
+reference_receipt_sha256 = "3123decf2a3f883e678c34cbe6536ecaf76e3d8bc8ee5c6da581f9796aa2e39e"
+
+[profiles.anchor]
+description = "Fresh two-repeat gate on this hydrophone"
+case_ids = ["p05-snr30-red1-h3-f23"]
+repeats = 2
+require_deterministic_repeats = true
+max_warmed_seconds = 60.0
+max_warmed_allocated_bytes = 6442450944
+
+[old_reference_totals]
+cases = 9024
+cells = 192
+total_errors = 417467
+strict_successes = 5637
+zero_error_cells = 89
+reference_role = "retained DARIA comparison"
+
+[profiles.screen5]
+description = "Fresh five-case all-capture and all-pilot-ratio screen on this hydrophone"
+case_ids = [
+  "p025-snr12-red1-h3-f42",
+  "p025-snr16-red2-h3-f10",
+  "p05-snr08-red3-h3-f04",
+  "p05-snr06-red4-h3-f23",
+  "p15-snr02-red4-h3-f25",
+]
+repeats = 1
+require_deterministic_repeats = false
+max_warmed_seconds = 60.0
+max_warmed_allocated_bytes = 6442450944
+
+[old_daria.capture1]
+path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-red1h3-ber-001-20261019/results/cajode-red1-h3-ber-001/frames.csv"
+sha256 = "ddfab2940c0fa42001065bb2129cde193216b615dc35732cd7719ff79ba6d579"
+attempt_id = "R3-CAJODE-RED1-H3-BER-001"
+
+[old_daria.capture2]
+path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-red2h3-ber-001-20261020/results/cajode-red2-h3-ber-001/frames.csv"
+sha256 = "26b0c6b45ee58710cce2a9e53c0f257d2be8dafbc927d2548538d0715f721dee"
+attempt_id = "R3-CAJODE-RED2-H3-BER-001"
+
+[old_daria.capture3]
+path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-red3h3-ber-001-20261022/results/cajode-red3-h3-ber-001/frames.csv"
+sha256 = "1fa058b16b1ca898c21ee40b0c8a343892fd1f3955d048bf8bd7a4be02d4933a"
+attempt_id = "R3-CAJODE-RED3-H3-BER-001"
+
+[old_daria.capture4]
+path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-red4h3-ber-002-20261024/results/cajode-red4-h3-ber-002/frames.csv"
+sha256 = "2720e3abfe11a03864b652b0ac19b1eb9d74df4a93cc2256e24d98fa0bb573c7"
+attempt_id = "R3-CAJODE-RED4-H3-BER-002"
+
+[[cases]]
+case_id = "p05-snr30-red1-h3-f23"
+configuration = "n1024-p05"
+pilot_id = "p05"
+capture = 1
+hydrophone = 3
+snr_db = 30.0
+frame = 23
+old_daria_payload_errors = 0
+old_daria_syndrome = 0
+old_daria_crc_valid = true
+old_daria_strict_packet_success = true
+
+[[cases]]
+case_id = "p025-snr12-red1-h3-f42"
+configuration = "n1024-p025"
+pilot_id = "p025"
+capture = 1
+hydrophone = 3
+snr_db = 12.0
+frame = 42
+old_daria_payload_errors = 0
+old_daria_syndrome = 9
+old_daria_crc_valid = true
+old_daria_strict_packet_success = false
+
+[[cases]]
+case_id = "p025-snr16-red2-h3-f10"
+configuration = "n1024-p025"
+pilot_id = "p025"
+capture = 2
+hydrophone = 3
+snr_db = 16.0
+frame = 10
+old_daria_payload_errors = 0
+old_daria_syndrome = 17
+old_daria_crc_valid = true
+old_daria_strict_packet_success = false
+
+[[cases]]
+case_id = "p05-snr08-red3-h3-f04"
+configuration = "n1024-p05"
+pilot_id = "p05"
+capture = 3
+hydrophone = 3
+snr_db = 8.0
+frame = 4
+old_daria_payload_errors = 0
+old_daria_syndrome = 1
+old_daria_crc_valid = true
+old_daria_strict_packet_success = false
+
+[[cases]]
+case_id = "p05-snr06-red4-h3-f23"
+configuration = "n1024-p05"
+pilot_id = "p05"
+capture = 4
+hydrophone = 3
+snr_db = 6.0
+frame = 23
+old_daria_payload_errors = 17
+old_daria_syndrome = 500
+old_daria_crc_valid = false
+old_daria_strict_packet_success = false
+
+[[cases]]
+case_id = "p15-snr02-red4-h3-f25"
+configuration = "n1024-p15"
+pilot_id = "p15"
+capture = 4
+hydrophone = 3
+snr_db = 2.0
+frame = 25
+old_daria_payload_errors = 5
+old_daria_syndrome = 16
+old_daria_crc_valid = false
+old_daria_strict_packet_success = false

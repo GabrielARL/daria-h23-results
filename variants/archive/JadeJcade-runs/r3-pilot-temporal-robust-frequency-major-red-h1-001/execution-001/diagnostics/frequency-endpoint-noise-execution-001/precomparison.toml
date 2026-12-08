@@ -1,0 +1,798 @@
+attempt_id = "DARIA-FREQUENCY-ENDPOINT-NOISE-DIAGNOSTIC-001"
+bit_helper_sha256 = "00290addde4e1a6700b2a2ca07f1d34bbb40e665efe97904b9f2f29c47868334"
+cache_sha256 = "b439d191376b06a3ec3c0ee726991e49ca126e5dcfdcdb685082ee09f1c8891c"
+candidate_case_receipt_sha256 = "a4c0cb0019d87f090df07f2d0b2239dbcce4cdce89b1e139f5a87ff7a298ee55"
+candidate_screen_completion_sha256 = "bf1587d82b98977432b7e98fcd29c09501f7794bee0311a034aabc3ce098c1c2"
+candidate_source_sha256 = "8eb359a53269795425406a1ab745ad8e94a0dc938843581af353b516d1336314"
+card_sha256 = "1043ab439105897330df8d813b3350de926bebc9ae20158e1eda0c0c5b7f2666"
+case_id = "p025-snr12-red1-h1-f42"
+channel_solve_calls = 0
+consensus_updates_executed = 0
+diagnostic_not_receiver_candidate = true
+dual_updates_executed = 0
+exact_noise_accessed = false
+finished_utc = "2026-12-01T10:06:43.714"
+outer_updates_executed = 0
+receiver_input_authorized = false
+receiver_solve_calls = 0
+schema_version = 1
+source_sha256 = "207479301f8216d978115cbcb1d693311e04a6b33a1d9304c38b6852ff2c33d4"
+status = "precomparison_complete"
+truth_accessed = false
+variance_helper_sha256 = "4637082cb6b425b1ac0aac60ffc89b8af74cbbf2a69aae6e257bac604c68ac21"
+
+[candidate_trace_authentication]
+all_bit_nested_certificates = true
+all_channel_nested_certificates = true
+exact_replay_noise_power_field_not_accessed = true
+iterations_requested = 50
+iterations_run = 50
+registered_schedule_complete = true
+update_attempts = 50
+weight_refreshes = 100
+
+[hard_channel_llr_initialization]
+bits_sha256 = "d672ce052118936ebc517a088286e2b026a2785039e1d1f1433c0e27b91fb829"
+llr_maximum = 51.064870530680146
+llr_minimum = -51.95291750038507
+llr_rms = 9.072217864685436
+rule = "b_i=1 iff conditional channel LLR_i<0, then overwrite fixed coordinates"
+
+[interpretation_limits]
+pass_establishes_parity_recovery = false
+same_objective_operator_check_is_receiver_run = false
+successor_receiver_authorized = false
+variance_estimate_is_assumed_unbiased_in_replay = false
+
+[module_identity]
+candidate = "Main.FrequencyEndpointNoiseBackend.LeastSquaresParityADMM"
+coordinate = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM.JointCBZRobustADMM.JointCBZCoordinateADMM"
+coordinate_identity = true
+core = "JadeJcade.ReceiverCore"
+core_identity = true
+historical_receiver = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver"
+receiver_identity = true
+robust = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM.JointCBZRobustADMM"
+robust_identity = true
+temporal = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM"
+temporal_identity = true
+
+[part_a_bit_operator_equivalence]
+channel_updates_executed = 0
+consensus_updates_executed = 0
+outer_updates_executed = 0
+passed = false
+terminal_saved_replica_dual_available = false
+tolerance = 1.0e-12
+
+    [part_a_bit_operator_equivalence.initial]
+    exact_passed = true
+    kind = "daria_common_state_bit_operator_equivalence"
+    label = "hard_channel_llr_initial"
+    max_normalized_error = 1.7763568394002505e-15
+    numeric_passed = false
+    passed = false
+    schema_version = 1
+    side_effects_passed = true
+    tolerance = 1.0e-12
+
+        [part_a_bit_operator_equivalence.initial.candidate_update]
+        changed_coordinates = 1162
+        clipped_coordinates = 8796
+
+        [part_a_bit_operator_equivalence.initial.candidate_weight_refresh]
+        active_observations = 5100
+        phase = "operator_equivalence"
+        refresh_index = 1
+        weight_mean = 0.7732097756142569
+        weight_min = 0.21864640962928644
+        weights_below_half = 387
+
+        [part_a_bit_operator_equivalence.initial.comparisons.D]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 2.1844063967789746e-16
+        numerator = 3.552713678800501e-15
+        passed = true
+        same_axes = true
+        scale = 16.263977637307644
+
+        [part_a_bit_operator_equivalence.initial.comparisons.K]
+        columns_left = 10200
+        columns_right = 10200
+        logical_numerator = 1.7763568394002505e-15
+        nnz_left = 6178
+        nnz_right = 6184
+        normalized_error = 1.7763568394002505e-15
+        passed = false
+        rows_left = 10200
+        rows_right = 10200
+        same_colptr = false
+        same_pattern = false
+        same_rowval = false
+        same_size = true
+        scale = 1.0
+        values_exact = false
+
+        [part_a_bit_operator_equivalence.initial.comparisons.Kx]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.7763568394002505e-15
+        numerator = 1.7763568394002505e-15
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.candidate_clipped_vs_mutated_b]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.consensus_sum]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 13.909090909090908
+
+        [part_a_bit_operator_equivalence.initial.comparisons.energies]
+        exact = true
+        length_left = 5120
+        length_right = 5120
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 17.079006283534564
+
+        [part_a_bit_operator_equivalence.initial.comparisons.h]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.historical_clipped_vs_mutated_b]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.mutated_b]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 3.3306690738754696e-16
+        numerator = 3.3306690738754696e-16
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.mutated_x]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 6.661338147750939e-16
+        numerator = 6.661338147750939e-16
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.proposal_clipped]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 3.3306690738754696e-16
+        numerator = 3.3306690738754696e-16
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.proposal_denominator]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 40.4
+
+        [part_a_bit_operator_equivalence.initial.comparisons.proposal_numerator]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.9281209199991163e-16
+        numerator = 1.4210854715202004e-14
+        passed = true
+        same_axes = true
+        scale = 73.70313017094652
+
+        [part_a_bit_operator_equivalence.initial.comparisons.proposal_unclipped]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 4.2919376062095994e-16
+        numerator = 1.0658141036401503e-14
+        passed = true
+        same_axes = true
+        scale = 24.832935644221028
+
+        [part_a_bit_operator_equivalence.initial.comparisons.q]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 4.043503514902255e-16
+        numerator = 7.105427357601002e-15
+        passed = true
+        same_axes = true
+        scale = 17.5724525313607
+
+        [part_a_bit_operator_equivalence.initial.comparisons.robust_weights]
+        exact = true
+        length_left = 5120
+        length_right = 5120
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.initial.comparisons.signal_gradient]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 4.0435035149022544e-16
+        numerator = 1.4210854715202004e-14
+        passed = true
+        same_axes = true
+        scale = 35.144905062721406
+
+        [part_a_bit_operator_equivalence.initial.comparisons.variance_concavity]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 2.1844063967789746e-16
+        numerator = 7.105427357601002e-15
+        passed = true
+        same_axes = true
+        scale = 32.52795527461529
+
+        [part_a_bit_operator_equivalence.initial.exact]
+        active_row_mask = true
+        changed_coordinates = true
+        clipped_coordinates = true
+        common_state_exact = true
+        fixed_bits = true
+        fixed_input_valid = true
+        fixed_mask = true
+        initialized_fixed_valid = true
+        initialized_x_consistent = true
+        plan_offsets = true
+        plan_variables = true
+        variable_edge_indexing = true
+
+        [part_a_bit_operator_equivalence.initial.historical_update]
+        changed_coordinates = 1162
+        clipped_coordinates = 8796
+
+        [part_a_bit_operator_equivalence.initial.module_identities]
+        candidate_core_identity = true
+        plan_type_identity = true
+        receiver_core_identity = true
+        receiver_owns_coordinate = true
+        receiver_owns_robust = true
+        receiver_owns_temporal = true
+        robust_core_identity = true
+        robust_owns_coordinate = true
+        state_type_identity = true
+        temporal_owns_coordinate = true
+        temporal_owns_robust = true
+
+        [part_a_bit_operator_equivalence.initial.modules]
+        candidate = "Main.FrequencyEndpointNoiseBackend.LeastSquaresParityADMM"
+        coordinate = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM.JointCBZRobustADMM.JointCBZCoordinateADMM"
+        core = "JadeJcade.ReceiverCore"
+        receiver = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver"
+        robust = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM.JointCBZRobustADMM"
+        temporal = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM"
+
+        [part_a_bit_operator_equivalence.initial.prohibited_operations]
+        channel_updates = 0
+        consensus_updates = 0
+        decoder_calls = 0
+        dual_updates = 0
+        outer_updates = 0
+
+        [part_a_bit_operator_equivalence.initial.scientific_config]
+        anchor_weight = 4.0
+        beta = 0.8
+        delta = 0.926
+        expected_variance_weight = 1.0
+        frequency_weight = 0.2
+        matched = true
+        rho = 3.0
+        temporal_gain_imag = [-0.024903224711493463, -0.16464788695859908, 0.009687316164071995, 0.09402885013050845]
+        temporal_gain_real = [0.9005201604241715, 0.8013565001453663, 0.9043702789156923, 0.8924254210658294]
+        temporal_pairs = 4
+        temporal_precision = [5.120118442580201, 2.8460312324946155, 4.303541748244652, 3.892095714740077]
+        temporal_weight = 1.0
+
+        [part_a_bit_operator_equivalence.initial.side_effects]
+        caller_C_unchanged = true
+        caller_b_unchanged = true
+        candidate_channel_unchanged = true
+        candidate_parity_unchanged = true
+        candidate_steps_unchanged = true
+        common_state_unchanged = true
+        historical_channel_unchanged = true
+        historical_parity_unchanged = true
+        historical_steps_unchanged = true
+
+    [part_a_bit_operator_equivalence.terminal_fresh_parity]
+    exact_passed = true
+    kind = "daria_common_state_bit_operator_equivalence"
+    label = "candidate7_terminal_fresh_parity"
+    max_normalized_error = 3.552713678800501e-15
+    numeric_passed = false
+    passed = false
+    schema_version = 1
+    side_effects_passed = true
+    tolerance = 1.0e-12
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.candidate_update]
+        changed_coordinates = 437
+        clipped_coordinates = 9885
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.candidate_weight_refresh]
+        active_observations = 5100
+        phase = "operator_equivalence"
+        refresh_index = 1
+        weight_mean = 0.8221193368746252
+        weight_min = 0.25569760507221084
+        weights_below_half = 241
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.D]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.963676965930374e-16
+        numerator = 3.552713678800501e-15
+        passed = true
+        same_axes = true
+        scale = 18.09214927118756
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.K]
+        columns_left = 10200
+        columns_right = 10200
+        logical_numerator = 3.552713678800501e-15
+        nnz_left = 83714
+        nnz_right = 83724
+        normalized_error = 3.552713678800501e-15
+        passed = false
+        rows_left = 10200
+        rows_right = 10200
+        same_colptr = false
+        same_pattern = false
+        same_rowval = false
+        same_size = true
+        scale = 1.0
+        values_exact = false
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.Kx]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.749125907041311e-15
+        numerator = 3.4416913763379853e-15
+        passed = true
+        same_axes = true
+        scale = 1.9676635984196758
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.candidate_clipped_vs_mutated_b]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.consensus_sum]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 13.999943267560498
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.energies]
+        exact = true
+        length_left = 5120
+        length_right = 5120
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 12.257534804039969
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.h]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.7690956215015171e-15
+        numerator = 1.4210854715202004e-14
+        passed = true
+        same_axes = true
+        scale = 8.032835841366541
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.historical_clipped_vs_mutated_b]
+        exact = true
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.mutated_b]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 4.440892098500626e-16
+        numerator = 4.440892098500626e-16
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.mutated_x]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 8.881784197001252e-16
+        numerator = 8.881784197001252e-16
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.proposal_clipped]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 4.440892098500626e-16
+        numerator = 4.440892098500626e-16
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.proposal_denominator]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 2.934136411451773e-16
+        numerator = 1.4210854715202004e-14
+        passed = true
+        same_axes = true
+        scale = 48.43283584136654
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.proposal_numerator]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.7798490671438032e-16
+        numerator = 1.4210854715202004e-14
+        passed = true
+        same_axes = true
+        scale = 79.84303263426008
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.proposal_unclipped]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 3.2666344405331816e-15
+        numerator = 4.796163466380676e-14
+        passed = true
+        same_axes = true
+        scale = 14.682277903118674
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.q]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.8594665198206108e-16
+        numerator = 3.552713678800501e-15
+        passed = true
+        same_axes = true
+        scale = 19.10609113383361
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.robust_weights]
+        exact = true
+        length_left = 5120
+        length_right = 5120
+        normalized_error = 0.0
+        numerator = 0.0
+        passed = true
+        same_axes = true
+        scale = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.signal_gradient]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 1.9390578284540637e-16
+        numerator = 7.105427357601002e-15
+        passed = true
+        same_axes = true
+        scale = 36.643710431606294
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.comparisons.variance_concavity]
+        exact = false
+        length_left = 10200
+        length_right = 10200
+        normalized_error = 2.0841676814694188e-16
+        numerator = 7.105427357601002e-15
+        passed = true
+        same_axes = true
+        scale = 34.09239775079614
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.exact]
+        active_row_mask = true
+        changed_coordinates = true
+        clipped_coordinates = true
+        common_state_exact = true
+        fixed_bits = true
+        fixed_input_valid = true
+        fixed_mask = true
+        initialized_fixed_valid = true
+        initialized_x_consistent = true
+        plan_offsets = true
+        plan_variables = true
+        variable_edge_indexing = true
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.historical_update]
+        changed_coordinates = 437
+        clipped_coordinates = 9885
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.module_identities]
+        candidate_core_identity = true
+        plan_type_identity = true
+        receiver_core_identity = true
+        receiver_owns_coordinate = true
+        receiver_owns_robust = true
+        receiver_owns_temporal = true
+        robust_core_identity = true
+        robust_owns_coordinate = true
+        state_type_identity = true
+        temporal_owns_coordinate = true
+        temporal_owns_robust = true
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.modules]
+        candidate = "Main.FrequencyEndpointNoiseBackend.LeastSquaresParityADMM"
+        coordinate = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM.JointCBZRobustADMM.JointCBZCoordinateADMM"
+        core = "JadeJcade.ReceiverCore"
+        receiver = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver"
+        robust = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM.JointCBZRobustADMM"
+        temporal = "Main.CAJODE.JointCBZTemporalSpeedS1.JointCBZTemporalReceiver.JointCBZTemporalADMM"
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.prohibited_operations]
+        channel_updates = 0
+        consensus_updates = 0
+        decoder_calls = 0
+        dual_updates = 0
+        outer_updates = 0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.scientific_config]
+        anchor_weight = 4.0
+        beta = 0.8
+        delta = 0.926
+        expected_variance_weight = 1.0
+        frequency_weight = 0.2
+        matched = true
+        rho = 3.0
+        temporal_gain_imag = [-0.024903224711493463, -0.16464788695859908, 0.009687316164071995, 0.09402885013050845]
+        temporal_gain_real = [0.9005201604241715, 0.8013565001453663, 0.9043702789156923, 0.8924254210658294]
+        temporal_pairs = 4
+        temporal_precision = [5.120118442580201, 2.8460312324946155, 4.303541748244652, 3.892095714740077]
+        temporal_weight = 1.0
+
+        [part_a_bit_operator_equivalence.terminal_fresh_parity.side_effects]
+        caller_C_unchanged = true
+        caller_b_unchanged = true
+        candidate_channel_unchanged = true
+        candidate_parity_unchanged = true
+        candidate_steps_unchanged = true
+        common_state_unchanged = true
+        historical_channel_unchanged = true
+        historical_parity_unchanged = true
+        historical_steps_unchanged = true
+
+[part_b_inactive_bin_estimator]
+N = 1024
+definition = "pooled_mean_all_inactive_fft_bins"
+edge_removal = false
+fitted_coefficient = false
+inactive_counts = [4, 4, 4, 4, 4]
+inactive_indices = [[1, 512, 513, 514], [1, 512, 513, 514], [1, 512, 513, 514], [1, 512, 513, 514], [1, 512, 513, 514]]
+per_bin_energies = [[4.240764433088737, 48.87511673517377, 2.972690263561283, 10.435068513967781], [174.77577479187437, 16.91569086777597, 140.30652672280365, 52.030756428067036], [89.73777578645866, 0.9071292963415646, 2.109518183450012, 7.438929134306924], [127.23634475319348, 10.946786274297896, 7.093905001589921, 5.694662147741823], [214.48476813864903, 15.102273080283611, 3.1063601323553907, 8.06353269111247]]
+per_symbol_bin_means = [16.630909986447893, 96.00718720263025, 25.048338100139286, 37.74292454420578, 60.189233510600125]
+per_symbol_energy_sums = [66.52363994579157, 384.028748810521, 100.19335240055715, 150.9716981768231, 240.7569340424005]
+pilot_noise = [0.02776372011917851, 0.025901907291038306, 0.024083985320684766, 0.021199572076543084, 0.025648356444012425]
+scales = [41.19845677786103, 42.653424503385935, 44.23393754027719, 47.1472351995085, 42.86373457444489]
+symbol_count = 5
+time_domain_input_variance = 0.04601925651250456
+total_bin_count = 20
+total_energy = 942.4743733760934
+trimming = false
+vhat_fft = 47.12371866880467
+
+    [part_b_inactive_bin_estimator.derived_historical_temporal_prior]
+    floor_active = [false, false, false, false]
+    gain_imag = [-0.024903224711493463, -0.16464788695859908, 0.009687316164071995, 0.09402885013050845]
+    gain_real = [0.9005201604241715, 0.8013565001453663, 0.9043702789156923, 0.8924254210658294]
+    label = "inactive_bin_estimate"
+    pilot_noise = [0.02776372011917851, 0.025901907291038306, 0.024083985320684766, 0.021199572076543084, 0.025648356444012425]
+    precision = [6.80854583751976, 3.226359675231319, 5.22283293078759, 4.6682863207780025]
+
+        [[part_b_inactive_bin_estimator.derived_historical_temporal_prior.records]]
+        anchor_precision_next = 15.118387107637846
+        anchor_precision_this = 12.861674271177224
+        corrected = 0.14687424067696125
+        floor = 0.07775037517790212
+        floor_active = false
+        gain_magnitude = 0.9008644348243562
+        gain_phase = -0.02764722035074117
+        innovation = 0.14687424067696125
+        noise = 0.048433741201689626
+        pair = 1
+        pilot_noise_next = 0.025901907291038306
+        pilot_noise_this = 0.02776372011917851
+        precision = 6.80854583751976
+        raw = 0.19530798187865087
+        shared_pilots = 25
+
+            [part_b_inactive_bin_estimator.derived_historical_temporal_prior.records.gain]
+            imag = -0.024903224711493463
+            real = 0.9005201604241715
+        [[part_b_inactive_bin_estimator.derived_historical_temporal_prior.records]]
+        anchor_precision_next = 14.337067840065595
+        anchor_precision_this = 15.118387107637846
+        corrected = 0.3099468443264322
+        floor = 0.06974926889900417
+        floor_active = false
+        gain_magnitude = 0.8180960622110108
+        gain_phase = -0.20264141843581476
+        innovation = 0.3099468443264322
+        noise = 0.041419644060090396
+        pair = 2
+        pilot_noise_next = 0.024083985320684766
+        pilot_noise_this = 0.025901907291038306
+        precision = 3.226359675231319
+        raw = 0.3513664883865226
+        shared_pilots = 25
+
+            [part_b_inactive_bin_estimator.derived_historical_temporal_prior.records.gain]
+            imag = -0.16464788695859908
+            real = 0.8013565001453663
+        [[part_b_inactive_bin_estimator.derived_historical_temporal_prior.records]]
+        anchor_precision_next = 10.996167517280892
+        anchor_precision_this = 14.337067840065595
+        corrected = 0.19146697075167646
+        floor = 0.09094077535909327
+        floor_active = false
+        gain_magnitude = 0.90442216109542
+        gain_phase = 0.010711260540352737
+        innovation = 0.19146697075167646
+        noise = 0.04089977703411755
+        pair = 3
+        pilot_noise_next = 0.021199572076543084
+        pilot_noise_this = 0.024083985320684766
+        precision = 5.22283293078759
+        raw = 0.232366747785794
+        shared_pilots = 25
+
+            [part_b_inactive_bin_estimator.derived_historical_temporal_prior.records.gain]
+            imag = 0.009687316164071995
+            real = 0.9043702789156923
+        [[part_b_inactive_bin_estimator.derived_historical_temporal_prior.records]]
+        anchor_precision_next = 8.36907136857365
+        anchor_precision_this = 10.996167517280892
+        corrected = 0.21421136821645143
+        floor = 0.11948756988201321
+        floor_active = false
+        gain_magnitude = 0.897365341887789
+        gain_phase = 0.10497594108748856
+        innovation = 0.21421136821645143
+        noise = 0.04271962045703298
+        pair = 4
+        pilot_noise_next = 0.025648356444012425
+        pilot_noise_this = 0.021199572076543084
+        precision = 4.6682863207780025
+        raw = 0.2569309886734844
+        shared_pilots = 25
+
+            [part_b_inactive_bin_estimator.derived_historical_temporal_prior.records.gain]
+            imag = 0.09402885013050845
+            real = 0.8924254210658294
+
+    [part_b_inactive_bin_estimator.toy_tests]
+    passed = true
+    test_count = 4
+
+        [part_b_inactive_bin_estimator.toy_tests.active_bin_poison_invariance]
+        control_vhat = 6.0
+        passed = true
+        poisoned_vhat = 6.0
+        unchanged_exactly = true
+
+        [part_b_inactive_bin_estimator.toy_tests.direct_summation]
+        expected_count = 5
+        expected_energies = [[5.0, 4.25, 16.0], [10.0, 0.625]]
+        expected_indices = [[1, 3, 4], [2, 3]]
+        expected_total = 35.875
+        expected_vhat = 7.175
+        observed_vhat = 7.175
+        passed = true
+
+        [part_b_inactive_bin_estimator.toy_tests.noise_only_monte_carlo]
+        N = 32
+        absolute_error = 0.0982724135773978
+        analytic_fft_expectation = 22.4
+        analytic_standard_error = 0.09354143466934853
+        inactive = [1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32]
+        input_variance = 0.7
+        observed_fft_mean = 22.3017275864226
+        passed = true
+        replications = 1024
+        sample_count = 57344
+        seed = "0x5a17c0de"
+        standard_error_multiples = 1.0505762919370694
+        symbols_per_replication = 2
+        tolerance_standard_errors = 5.0
+
+        [part_b_inactive_bin_estimator.toy_tests.scaling]
+        amplitude = 2.5
+        amplitude_passed = true
+        amplitude_scaled_vhat = 43.294270833333336
+        base_vhat = 6.927083333333333
+        denominator_passed = true
+        denominator_scaled_vhat = 6.927083333333333
+        passed = true
+        scale_factor = 3.0
+
+[receiver_observable_field_allowlist]
+cache_input_record_accessed = false
+cache_local_fields_accessed = ["active", "neighbor_idx", "symbol_slots", "smooth_edges", "pilot_idx", "ici_half_width", "fixed_symbols", "bit_indices", "data_idx", "full_fft"]
+cache_problem_fields_accessed = ["y", "C0", "variances", "scales", "fixed", "fixed_bits", "nbits", "locals"]
+cache_top_level_fields_accessed = ["schema_version", "kind", "case_id", "receiver_input_authorized", "candidate_source_loaded", "pretruth_manifest_sha256", "identity", "problem", "layouts", "code"]
+cache_truth_accessed = false
+candidate_input_toml_parsed = false
+candidate_output_fields_accessed = ["posterior", "terminal_channel", "hard_word", "trace_except_exact_replay_noise_power"]
+trace_exact_replay_noise_power_accessed = false
+
+[terminal_recovery]
+fixed_coordinates_valid = true
+hard_word_sha256 = "080db92f4d7d47d1713d8b56f6b706e4e7d96637f105dbca46c1aa6e8331627b"
+posterior_sha256 = "68fe3bcd759039a0b187de49589c918470228ff07387db9ada4ced75c4324060"
+rule = "b=(posterior+1)/2; threshold at 0.5; overwrite rule already represented by fixed coordinates"
+terminal_channel_sha256 = "44780324fb5a9d2bfacd0260d75f4d9efcf46b710d950bf12b9e3c75ee8bcf24"

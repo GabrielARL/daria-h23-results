@@ -1,0 +1,21 @@
+[Unit]
+Description=Sequential full-objective DARIA Red H1, H2 and H3 completion queue
+After=daria-full-objective-baseline-resume-002.service
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-full-objective-red-h123-queue-001/source-002/queue
+ExecStart=/usr/bin/python3.11 -B /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-full-objective-red-h123-queue-001/source-002/queue/run_h123_queue.py run
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=60s
+KillMode=control-group
+TimeoutStopSec=180s
+Nice=10
+UMask=0022
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=default.target

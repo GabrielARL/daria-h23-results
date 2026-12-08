@@ -1,0 +1,157 @@
+schema_version = 1
+record_id = "DARIA-INACTIVE-BIN-NOISE-LINEAGE-001"
+created_date = "2026-12-01"
+scope = "read_only_anti_circularity_audit"
+mechanism = "pool abs2 over every FFT bin outside each symbol's active-carrier set; divide the pooled FFT-bin mean by N; map to pilot_noise_s by dividing by scale_s^2"
+conclusion = "first registered appearance of this exact inactive-bin temporal-noise proxy in the searched retained lineage; no earlier measured attempt used it"
+classification = "new diagnostic proxy, not a duplicate route or a previously rejected receiver candidate"
+successor_proposed = false
+
+[search]
+performed_date = "2026-12-01"
+exact_patterns = [
+  "inactive FFT bins pooled across symbols",
+  "complement(active, 1:N)",
+  "mean(abs2(full_fft[inactive])) / N",
+  "pilot_noise = vhat_fft / scales^2",
+]
+structural_patterns = [
+  "null_carriers",
+  "inactive carriers",
+  "pilot noise variance",
+  "temporal prior precision",
+  "noise subtraction",
+]
+methods = [
+  "rg over the named retained source and worktree roots",
+  "git log --all -S and -G over the named repositories and all retained refs",
+  "inspection of the closest experiment cards, ledgers, source snapshots, and run receipts",
+]
+
+[[search.git_scopes]]
+repository = "/home/gabiel/Documents/GitHub/JadeJcade"
+refs = 179
+commits = 324
+
+[[search.git_scopes]]
+repository = "/home/gabiel/Documents/GitHub/CAJODE"
+refs = 8
+commits = 5
+
+[[search.git_scopes]]
+repository = "/home/gabiel/Documents/GitHub/CAJODE_simulations"
+refs = 54
+commits = 118
+
+[[search.filesystem_scopes]]
+path = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/daria"
+
+[[search.filesystem_scopes]]
+path = "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/rebecca/runtime"
+
+[[search.filesystem_scopes]]
+path = "/home/gabiel/Documents/GitHub/JadeJcade-worktrees/current-routemap-20261016"
+
+[[search.filesystem_scopes]]
+path = "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129"
+
+[[search.filesystem_scopes]]
+path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201"
+
+[[search.filesystem_scopes]]
+path = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees"
+note = "scoped to retained DARIA and current-route worktrees and their named result manifests"
+
+[exact_current_occurrence]
+helper_path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/diagnostics/inactive_bin_variance.jl"
+helper_lines = "30-95"
+card_path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/DIAGNOSTIC_CARD.md"
+card_lines = "79-108"
+driver_path = "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/diagnostics/frequency_endpoint_noise_diagnostic.jl"
+all_inactive_bins_retained = true
+trimming = false
+edge_exclusion = false
+fitted_coefficient = false
+
+[[closest_retained_attempts]]
+id = "R3-PARITY-ADMM-TEMPORAL-001"
+relationship = "same historical temporal-prior derivation, but its subtraction uses the registered exact replay noise power N*noise_power/scale_s^2 rather than an inactive-bin estimate"
+measured_status = "objective-ranking diagnostic passed; descendant receiver evaluation R3-PARITY-ADMM-TEMPORAL-RECEIVER-EVAL-001 passed 48/48 at p075 and 18 dB"
+exact_mechanism_match = false
+source_paths = [
+  "/home/gabiel/Documents/GitHub/JadeJcade-worktrees/r3-temporal-20261017/experiments/current_routemap/joint_cbz_temporal_admm.jl",
+  "/home/gabiel/Documents/GitHub/JadeJcade-worktrees/r3-temporal-20261017/experiments/current_routemap/R3-PARITY-ADMM-TEMPORAL-001.md",
+]
+
+[[closest_retained_attempts]]
+id = "DARIA-SPEED-02"
+relationship = "behavior-preserving executable old-DARIA lineage; no inactive-bin estimator or temporal-noise substitution was introduced"
+measured_status = "passed its registered equivalence and speed gates"
+exact_mechanism_match = false
+source_paths = [
+  "/home/gabiel/Documents/GitHub/CAJODE-worktrees/daria-speed-01-20261129",
+  "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-speed-02/allocation-001",
+]
+
+[[closest_retained_attempts]]
+id = "R3-LS-EV-PILOT-TEMPORAL-MAJOR-RED-H1-001"
+relationship = "current-architecture pilot-temporal prior with zero noise subtraction, not an inactive-bin estimate"
+measured_status = "rejected at anchor with 2 payload errors and syndrome 11"
+exact_mechanism_match = false
+source_paths = [
+  "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/pilot_temporal/EXPERIMENT_CARD.md",
+]
+
+[[closest_retained_attempts]]
+id = "R3-PILOT-TEMPORAL-ROBUST-MAJOR-RED-H1-001"
+relationship = "zero-noise-subtraction pilot-temporal prior plus pseudo-Huber fit; no inactive-bin estimate"
+measured_status = "anchor passed, then screen rejected with syndrome 8"
+exact_mechanism_match = false
+source_paths = [
+  "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/robust_pilot_temporal/EXPERIMENT_CARD.md",
+]
+
+[[closest_retained_attempts]]
+id = "R3-PILOT-TEMPORAL-ROBUST-FREQUENCY-MAJOR-RED-H1-001"
+relationship = "immediate parent with zero noise subtraction, pseudo-Huber fit, and frequency weight 0.2; no inactive-bin estimate"
+measured_status = "anchor passed, then screen rejected with the same syndrome-8 endpoint"
+exact_mechanism_match = false
+source_paths = [
+  "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/EXPERIMENT_CARD.md",
+  "/home/gabiel/Documents/GitHub/JadeJcade/work/daria-minimal-search-20261201/frequency_pilot_temporal/audit/terminal_gate_audit.md",
+]
+
+[[excluded_near_matches]]
+id = "R3-PARITY-ADMM-TEMPORAL-001 pre-freeze pilot-noise proxy"
+reason = "registered pilot-variance/interpolation-error proxy was explicitly removed before freeze and was never measured"
+source_paths = [
+  "/home/gabiel/Documents/GitHub/JadeJcade-worktrees/r3-temporal-20261017/experiments/current_routemap/R3-PARITY-ADMM-TEMPORAL-001.md",
+]
+
+[[excluded_near_matches]]
+id = "CWZ null_carriers / E_null"
+reason = "inactive-carrier energy is a phase/CFO objective penalty, not a fixed variance estimate and is not supplied to the temporal prior"
+
+[[excluded_near_matches]]
+id = "R1-PILOT-PREDICTIVE-001"
+reason = "leave-one-pilot interpolation variance appears in a likelihood denominator; it is not pooled inactive-bin power and the 24-case experiment was rejected"
+
+[current_diagnostic_terminal]
+attempt_id = "DARIA-FREQUENCY-ENDPOINT-NOISE-DIAGNOSTIC-001"
+status = "complete_valid"
+result_root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-major-red-h1-001/execution-001/diagnostics/frequency-endpoint-noise-execution-001"
+completion_sha256 = "e05b9c8930c6221b3fa42a3998eeff7a7f6ca992a89a56fa3d79c1f8b5f44dbc"
+summary_sha256 = "20fd77fb446f96a8a6f3861fe3cd427252d28f9390560fcc690acf26bcfec82e"
+part_a_bit_operator_equivalence_passed = false
+part_b_estimator_gate_passed = false
+estimated_to_exact_ratio = 0.4196549499191603
+required_ratio_interval = [0.5, 2.0]
+all_estimated_prior_floors_active = false
+successor_receiver_authorized = false
+interpretation = "the exact estimator has now been measured once and rejected by its registered calibration gate; this does not retroactively make it a prior receiver candidate"
+
+[constraints]
+no_new_route_claim = true
+no_successor_candidate_proposed = true
+no_receiver_run_performed_by_lineage_audit = true
+diagnostic_gate_not_reopened = true

@@ -1,0 +1,95 @@
+schema_version = 1
+attempt_id = "R3-PILOT-TEMPORAL-ROBUST-FREQUENCY-INACTIVE-NOISE-MAJOR-RED-H1-001"
+status = "implementation_tests_passed"
+test_execution = 1
+passed_assertions = 958
+failed_assertions = 0
+inherited_assertions = 544
+new_assertions = 414
+test_exit_status = 0
+candidate_sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+parent_candidate_sha256 = "8eb359a53269795425406a1ab745ad8e94a0dc938843581af353b516d1336314"
+card_sha256 = "a0a7818f2100e91174843e7b906258f9bb047ab30271d3cf1db05691b52de1b1"
+test_source = "test_inactive_noise_pilot_temporal_execution001.jl"
+test_source_sha256 = "8e384b3dbef31b67eb32e0e6bdc601d32b2796c68d10982279daff42e3d11b0a"
+test_log = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/validation/test-execution001.log"
+test_log_sha256 = "76db1579a9ca676f28f7b0cbdf2819c492bfa6e99e29d08aa4832b6261d3bf62"
+test_time_sha256 = "387da443547f7f42dbc6735706a9a25f3b6953823b8c8822672547221003af8d"
+preflight_script_sha256 = "89eb2d48182d21e7d94222361fb4bf2e3f23777f41dfc031a1ae3f1e7a4d212f"
+tests_wrapper_sha256 = "eb7f2779b8410ad16e1cc02b721d8b0115f2320b6ad6f8fbe0d0359934fc1e02"
+preflight_wrapper_sha256 = "73cecf66adcbfabdc629de89e49bf1cf674fb631f88141e1c5cf09d54cf0f2bb"
+profile_wrapper_sha256 = "741a6fe00cd1309ab03ffe8422de14f1112a58271c835168389e160dc4ca8f19"
+development_notes = [
+  "Four unfrozen development runs preceded execution 001 (scratch logs only): a fixture whose packet did not fit a short input, two wrong exception types for an out-of-range symbol in frontend_rows (source corrected before the freeze), and the addition of the adapter-audit and serialization assertions after the independent review.",
+  "One independent pre-freeze review (read-only, separate NumPy transcription at N=1024 with residual CFO up to four subcarriers, worst normalized error 4.9e-13) returned GO for the receiver source and harness; its three card findings were applied before the freeze.",
+  "The preflight script was rehearsed once on unfrozen files into a scratch folder; the card discloses what it showed.",
+]
+performance_claim = "None: implementation validation is not a receiver-performance result."
+
+[harness_snapshot_sha256]
+"receiver_adapter.jl" = "ef68aab2e83366269c2cdf51211b1f09def65c066ba3354d421ef3fa1bc7525e"
+"run_profile.jl" = "35b225f457459c7abe7446e0f66ef06796499b6e76af8d9c496bd7a798c9acec"
+"cases.toml" = "8fa17194c5423e827858d726ebd7ad79f93003fb1c74dd4c612ca24955221469"
+"run_campaign_worker.jl" = "fa50d24b1380b6bcbcc460ded04ac2b4d9a6df984ed92b7c57fd4532687978ea"
+"prepare_campaign.py" = "4be67445ba45d4ca4c331fee1edb32e7efbe9ce0f95fa454bef450c4ae71f0e7"
+"campaign_controller.py" = "820f73c6ee202eabc8d9aef7ce90b9a062c5cb64df3b2c0708337c55a82423e6"
+"campaign_aggregate.py" = "eaf4e8baec37187da6c091c93f529694ccd845adf70fdfce91170b839a18611f"
+
+[parent_harness_sha256]
+"receiver_adapter.jl" = "afb982566c93f000362b6d0bdde2ae9c62031ce0bf7807f3099e251e857cd687"
+"run_profile.jl" = "d05235eff61d8d3d4c5d563053a0ebe6fc3bb4279c25001bd720002d85f0137a"
+"cases.toml" = "8fa17194c5423e827858d726ebd7ad79f93003fb1c74dd4c612ca24955221469"
+"run_campaign_worker.jl" = "19a3d144b3d8f6651d294dae9c22e492adbc1d78e4190d7663f54c4c7f60ae65"
+
+[gates_execution_001]
+preflight_sha256 = "c7c2ebf41eb5adfffc2f94a98653ee79f0151fca212ed7cc50a8293fa25b4852"
+anchor_completion_sha256 = "772a7c7c71ed934d921653fb05692bd0f4b87cf3b3228366d77a67315a24eea2"
+screen_completion_sha256 = "faf15937c618c7695368a4df144d30bbf7149e4592b70618b9c22f27180f7a89"
+anchor_result_note_sha256 = "b87c6e28ec9f6ab6d50ef72337ef1b28281d146442abd827210df997358a9e3b"
+screen_result_note_sha256 = "f830d7bdfcf54d465a21e2d66278b4316a7f42dbbc490d9d7370410caf952b8a"
+campaign_wrapper_sha256 = "c53827988e04aba792c5e5823bf8f0b6f5f2a063bc017abbe42d0ac0a2caddc7"
+campaign_root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign"
+campaign_launched_local = "2026-12-01T19:20:46+08:00"
+campaign_harness_unit_tests = "8/8 passed on a scratch copy of harness-snapshot before preparation"
+
+[campaign_execution_001]
+status = "invalid_execution_harness"
+cause = "run_campaign_worker.jl passed five arguments to the frozen four-argument Generic.case_identifier; stopped after the unscored warm-up, before the first case"
+cases_measured = 0
+root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign"
+
+[campaign_execution_002]
+status = "complete_failed"
+kind = "harness-only re-execution; receiver source, adapter, runner and cases byte-identical"
+harness = "harness-snapshot-002"
+campaign_worker_sha256 = "2fa4b9c9c77300ff786bc4999ae595fdfa916ff6babb032acf7a6024661a3e20"
+wrapper = "run_campaign_002.sh"
+wrapper_sha256 = "d634d31de79b823259317c54e604d5bda13a69fd223c58e46a6620fd7270d226"
+root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/r3-pilot-temporal-robust-frequency-inactive-noise-major-red-h1-001/execution-001/campaign-exec-002"
+launched_local = "2026-12-01T19:35:20+08:00"
+rehearsal = "three ordinals in a scratch campaign root before launch; disclosed in the ledger"
+first_fifteen_cases = "decoded_usable, about 6.7 s per case"
+
+[campaign_execution_002_result]
+finished_local = "2026-12-02T16:38:12+08:00"
+terminal_state = "complete_failed"
+cases_authenticated = 9024
+chunks = 48
+status_counts = "decoded_usable = 9024"
+candidate_total_errors = 838840
+old_total_errors = 857567
+candidate_strict_successes = 4156
+old_strict_successes = 4070
+old_zero_error_cells_still_zero = "56 of 56"
+cells_within_five_percent = "191 of 192"
+failing_cell = "p15 / Red 2 / 4 dB: 77 payload errors against 72, limit 75"
+full_performance_gate_passed = false
+verdict = "primary failure under the card; candidate closed under this ID; no rerun, variant or relaxed gate"
+interruptions = "suspend 06:31-08:26; systemd-oomd kill 09:15; resumed 09:53; paused at Gabriel's instruction 14:08; resumed 14:15; all with the controller's resume on the same root"
+summary_sha256 = "18815da6b507dc0bd4bc97c6201f313912c95bfa68841447263af042ea352822"
+cells_sha256 = "00b311a94b857f06d4885a6afd806e7a12939173174019cec833aba457a50430"
+frames_sha256 = "b87608d1c5d933a4936b7ef68160c02085b652f8856711943c8d1bd65e7ed800"
+completion_sha256 = "3b47e38de49805f2804f4a265b2a95b8b21430eac50de9109427d3a7e4b7e00d"
+independent_recomputation = "totals, strict successes, zero cells and the failing cell recomputed from the case files; agree with the aggregator"
+result_note = "CAMPAIGN_RESULT.md"
+result_note_sha256 = "6c087e2c31a3f1ea51bf6051472e3e365c312f4511038cb7b282c483f2039931"

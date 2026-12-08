@@ -1,0 +1,808 @@
+#!/usr/bin/env julia
+
+"""
+Authenticated adapter for the missing paper-curve SAPPHIRE/CAJODE jobs.
+
+This is a protocol transfer of the frozen CAJODE SPEED-S1 implementation.  It
+does not change the receiver mechanism or its 50-update scientific budget.
+The generated preflight opens no Red capture.  The plan command snapshots the
+V7 Standard/Partial-FFT packet used as the input-identity oracle for each new
+curve; measured work must reproduce the Standard row before solving.
+"""
+module PaperCurveCompletion
+
+using Dates
+using FFTW
+using LinearAlgebra
+using Random
+using SHA
+using Statistics
+using TOML
+import JadeJcade
+
+include(joinpath(@__DIR__, "run_sapphire_rate_half.jl"))
+const Support = SapphireRateHalf
+const Frozen = Support.Frozen
+
+const ROOT = normpath(joinpath(@__DIR__, ".."))
+const ATTEMPT_R14 = "R3-CAJODE-PAPER-R14-FILL-001"
+const ATTEMPT_R12 = "R3-CAJODE-PAPER-R12-FILL-001"
+const MAXIMUM_UPDATES = 50
+const EXPECTED_JULIA = v"1.12.6"
+const BASE_RUNNER = joinpath(@__DIR__, "run_cajode_red4_h3_ber_002.jl")
+const BASE_RUNNER_SHA256 =
+    "5d3aaf471457dd319c4acdc9bb92b90daa5c88475bd0dab56a2a856e92614708"
+const DEFAULT_CONFIG_ROOT =
+    "/home/gabiel/Documents/GitHub/JunaV2/experiments/two_lfm/configs"
+const DEFAULT_V7_ROOT = "/home/gabiel/Documents/GitHub/JunaV2"
+const V7_SOURCE_COMMIT = "697142caa85be20ce890c818cc87f0096285ba07"
+const BASELINE_CATALOG_SHA256 =
+    "d5cbf5d1f6965266df8a972ed358954c91eebd1f840ae682070ae4138a7ebb47"
+const ROUTE3_LOCK_PATH = "/tmp/jadejcade-r3-exclusive.lock"
+const HASH_FIELDS = ("payload_sha256", "transmitted_sha256", "replayed_sha256",
+    "noise_sha256", "received_sha256", "corrected_sha256")
+
+const CONFIGS = Dict(
+    "n1024-p20" => (file="n1024-p20.toml", rate="1/4", fft=1024,
+        symbols=5, n=10200, k=2550, payload=494, known=2040, tones=1020,
+        config_sha256="d67d77d761f91a9c2bda281d8a0c23d555a3e4a61586f28c73278c219e866dd7",
+        graph_sha256="fd8a50fb12c3206cbed2df604168bc2aa7d338b5a4317efdc4974a7c913bf9e7",
+        bits="87e3b6c27173f2512b64cb3505f39ecdf47cff352abacea7f850a710a1d1388c",
+        message="f8c107868a95dab49a6e7eb6b879de2e41117c58f55672cc7e6f3afc8a182ab3",
+        codeword="e4df93cdad7b78200ddc404e6f7fc17a26d7f70db135b8afbd278f055420965d"),
+    "n2048-p025" => (file="n2048-p025.toml", rate="1/4", fft=2048,
+        symbols=3, n=12240, k=3060, payload=2744, known=300, tones=150,
+        config_sha256="995474f5badf50819151ee7fde13c561ffb31871c350db34b94e5083ef198335",
+        graph_sha256="49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997",
+        bits="3b9efee6589301bd905e872804e4a160e56f91bdfe8e35c23d26b95d6543a7d1",
+        message="d862a67585e61a462a48c88e450408ddcfb3610bb24d766e6ed9f45278cdb545",
+        codeword="080c05b0e49c143cfcb9f39e19e2d26d99f2c86bce8cf72d7f9b78aeac23c959"),
+    "n2048-p05" => (file="n2048-p05.toml", rate="1/4", fft=2048,
+        symbols=3, n=12240, k=3060, payload=2432, known=612, tones=306,
+        config_sha256="137b4f523242f85a97010ac27f3bc2821bbc7111c38df5111f28fa8ca26201a4",
+        graph_sha256="49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997",
+        bits="24aacd0db815c4f539b97706964509551043bda72337e28fa78c9cbd71c15eae",
+        message="5b48c75bf6e872e58dfc2cc2279be648338ec5e92c4553ddbc783a6d6157781b",
+        codeword="d0b14f72928224838f2b0f01cfe708dad9f741117a062fc27819b370f3321f0b"),
+    "n2048-p075" => (file="n2048-p075.toml", rate="1/4", fft=2048,
+        symbols=3, n=12240, k=3060, payload=2132, known=912, tones=456,
+        config_sha256="6c5e80ab20759262b19481e7beb8316ae01e20b9911781a2f64981791e8187ec",
+        graph_sha256="49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997",
+        bits="8136a38907c7967375b4ca4f2eed082d5c14762702f84cfde977caa01920b962",
+        message="6d58de3226fe6a18c3fbf9b7f0be66b49758cf7c1b7395fde2ca6b283e12e780",
+        codeword="eb939a2c9a30e78b197cdd41513265b6a563cc52cf0564dd407a3ab3345e5c7d"),
+    "n2048-p12" => (file="n2048-p12.toml", rate="1/4", fft=2048,
+        symbols=3, n=12240, k=3060, payload=1580, known=1464, tones=732,
+        config_sha256="2d0058c3c18fdde1b101a8fc5bd5b254dc2ee8862b9153c19382f80a2e96806e",
+        graph_sha256="49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997",
+        bits="b966e9c952268e506e1c474b8cea0bf83c3703477ccdbf149f8d9c74db8dfeb6",
+        message="16e0738419fb0e8d361fdd51575ac0b6a2abe8463700c946c850ed475ec17e49",
+        codeword="453c3a0ed76152bbafb529201cfb4107dd4e7e1cc576d702eb58a42a96977599"),
+    "n2048-p15" => (file="n2048-p15.toml", rate="1/4", fft=2048,
+        symbols=3, n=12240, k=3060, payload=1208, known=1836, tones=918,
+        config_sha256="78e2cf4523bace2636c25029000f2f9e92da489914836b2032a1c3c8701f9c38",
+        graph_sha256="49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997",
+        bits="30d0246df037f2f3adc66db13170e63fdd20c33a3db80788e752f92acea1873b",
+        message="c3d486d4ce3e96f8cc4a5fcf403200c38868e22fad1e39c981cb870252f1506e",
+        codeword="20b90014536cfb4ab1d392aff28e768b1727875e1455c8e9194ff0b27a6877ec"),
+    "n2048-p20" => (file="n2048-p20.toml", rate="1/4", fft=2048,
+        symbols=3, n=12240, k=3060, payload=596, known=2448, tones=1224,
+        config_sha256="e9543338393a8b72ea8f7908b561b14db8fed281f49b794014d612d520fb55b6",
+        graph_sha256="49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997",
+        bits="9d81a5c93ac817a61c85ce86930764d055602c7fd13491acf4eeff944066639b",
+        message="7b75b3f136a9a8118c049e5497f113ca2fc7e8d0427bb56994f57488e9a3b868",
+        codeword="cbd32926649a69546ce1a0073dc8e3a39cc6dd44c57e9caa00598a74c17e3bbd"),
+    "n1024-r05-p20" => (file="n1024-r05-p20.toml", rate="1/2", fft=1024,
+        symbols=5, n=10200, k=5100, payload=3044, known=2040, tones=1020,
+        config_sha256="c9ae27b7c1b9f9d7698bc63557251987f08cfb17b9f058ebc089a4cf51f53274",
+        graph_sha256="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34",
+        bits="87e3b6c27173f2512b64cb3505f39ecdf47cff352abacea7f850a710a1d1388c",
+        message="dd895951f2104c63d157f27c6a3d8aa5236c15127819303a4772254e4a7b2a9b",
+        codeword="e4df93cdad7b78200ddc404e6f7fc17a26d7f70db135b8afbd278f055420965d"),
+    "n1024-r05-p025" => (file="n1024-r05-p025.toml", rate="1/2", fft=1024,
+        symbols=5, n=10200, k=5100, payload=4834, known=250, tones=125,
+        config_sha256="9ca314e47d95a706076dfe0bfbd2a45442e62e338d9f7414eeab3edd3eb50b42",
+        graph_sha256="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34",
+        bits="621999bfc4099a4c3421452b6ea6fe24283be178fad82fd8002bd7e1fdb08fab",
+        message="47dcada28893477d45c1fdd429134171dc66469d6fdae6c373536aaa96ee041c",
+        codeword="ff6da454f53e1ff1c9b81e2ae048ad0a383a6da0393ea028b920b1cce62f4026"),
+    "n1024-r05-p05" => (file="n1024-r05-p05.toml", rate="1/2", fft=1024,
+        symbols=5, n=10200, k=5100, payload=4574, known=510, tones=255,
+        config_sha256="1c27ca27f97da080493c9c6667d28b5a1ddb8c6b18f598d1ed03f6dc93802dc3",
+        graph_sha256="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34",
+        bits="157cdb7f82e6713ce40f8848dbc5d6b3c3b646ec685685e710451341cfa6fcbd",
+        message="b8981f3dc53c6bd6aecf8b5c78c94e0205394677067835e54879f15c8b0a9b4b",
+        codeword="a7b685ec2ea971e08289977b6d67396a2f8c133b4e1d25ea76e2985d0621f7a7"),
+    "n1024-r05-p075" => (file="n1024-r05-p075.toml", rate="1/2", fft=1024,
+        symbols=5, n=10200, k=5100, payload=4324, known=760, tones=380,
+        config_sha256="86fecb7003e894caabee67aac27d12ff2923842de7507a24e0e40b8255efcbfd",
+        graph_sha256="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34",
+        bits="ca5538e67f9a57a25a01d9499e89b70c13d5172b45497cac2b22e470fa95729e",
+        message="d30b613cffda19eed81d8ea5691db96e56a6ab8a68ac264406ffe0e847f5e1d8",
+        codeword="47a61216c9225e03a57a40923b9f6dd2e883a6ed944b5d7f12cee808dcc3c193"),
+    "n1024-r05-p12" => (file="n1024-r05-p12.toml", rate="1/2", fft=1024,
+        symbols=5, n=10200, k=5100, payload=3864, known=1220, tones=610,
+        config_sha256="0b865aa8a79d6133246e4664e797cbadfc83661221714f8e9a9ef827eb18eca8",
+        graph_sha256="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34",
+        bits="d2687fc591b71d263acc2d6b5c16f2dd488793e259b69f54c59c01d07ce5b6c0",
+        message="45188e8170483f8de7056c67f2e848458942ff5762a754cc2e88e6c003312331",
+        codeword="f487bec57da83a6138b2421883ecb0776f9add8238f88c6ba1647a1cebe44e00"),
+    "n1024-r05-p15" => (file="n1024-r05-p15.toml", rate="1/2", fft=1024,
+        symbols=5, n=10200, k=5100, payload=3554, known=1530, tones=765,
+        config_sha256="47a8d49aefa7978815014058500a8d39d1692c65d6e5ea85522dd11b9db98960",
+        graph_sha256="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34",
+        bits="4d4166cb106bec303b8be02c69f8b6f3c8bafab50a5f2ddfcc76e565b7c7ac16",
+        message="301b47440cbf322171920c640f4b15f97f46ddf4a3cf3e17d13b7ac1e10b4c3c",
+        codeword="920b3a61a5d545c6baa72dc3c6def303506df2a23590e59a3ba1768fb21f7208"),
+)
+
+const N2048_R12 = Dict(
+    "n2048-r05-p025" => (5804, 300, 150, "b78f55e6c52405f5753ad8ec81f9504dc4a9356d73d6e486582fb443b6105569", "3b9efee6589301bd905e872804e4a160e56f91bdfe8e35c23d26b95d6543a7d1", "a3da0d4a77011134303f9d635f5802720a64c3bcc1e55a7b54e6be6c3b08ad6e", "080c05b0e49c143cfcb9f39e19e2d26d99f2c86bce8cf72d7f9b78aeac23c959"),
+    "n2048-r05-p05" => (5492, 612, 306, "0cf2a3f051025fb150ce0120478f5727aff0f377466e13e614c7e7ede160ed35", "24aacd0db815c4f539b97706964509551043bda72337e28fa78c9cbd71c15eae", "c59508346c7ad09edfeed8a863e1202fa35aaef4bbe4c751c91a9760dd5557d8", "d0b14f72928224838f2b0f01cfe708dad9f741117a062fc27819b370f3321f0b"),
+    "n2048-r05-p075" => (5192, 912, 456, "b900864316e7c351679cff8ea45f481dc07b4364421d0fe582351ca685b46abe", "8136a38907c7967375b4ca4f2eed082d5c14762702f84cfde977caa01920b962", "6faa008edbf2fb14d13405fb817cd7145889a41b551aaa533b2839a8933d0c24", "eb939a2c9a30e78b197cdd41513265b6a563cc52cf0564dd407a3ab3345e5c7d"),
+    "n2048-r05-p12" => (4640, 1464, 732, "9da2e5f2ffc705d37d17c39d119a3991460524312c664916277c1edc43751b94", "b966e9c952268e506e1c474b8cea0bf83c3703477ccdbf149f8d9c74db8dfeb6", "aedd48a94e7d59871870459bc6ee9b2848a04c69b238902db111fd1aa77c7216", "453c3a0ed76152bbafb529201cfb4107dd4e7e1cc576d702eb58a42a96977599"),
+    "n2048-r05-p15" => (4268, 1836, 918, "2acedd8615fd184f5925cc157b57081d34771a6f95f281af167a90c9514e3e39", "30d0246df037f2f3adc66db13170e63fdd20c33a3db80788e752f92acea1873b", "265c1309598fe42066dc35a93805a5d4f88748477373c1e96386652f054591da", "20b90014536cfb4ab1d392aff28e768b1727875e1455c8e9194ff0b27a6877ec"),
+)
+for (id, (payload, known, tones, config, bits, message, codeword)) in N2048_R12
+    CONFIGS[id] = (file=id * ".toml", rate="1/2", fft=2048, symbols=3,
+        n=12240, k=6120, payload, known, tones, config_sha256=config,
+        graph_sha256="8207aabba0f06c1ad458f5e89b9bb7054866807bd329279774bb910d04b53d39",
+        bits, message, codeword)
+end
+
+sha_file(path) = bytes2hex(open(SHA.sha256, path))
+utc() = string(now(UTC))
+git_output(args...) = strip(read(Cmd(["git", "-C", ROOT, String.(args)...]), String))
+config_root() = get(ENV, "PAPER_FILL_CONFIG_ROOT", DEFAULT_CONFIG_ROOT)
+v7_root() = get(ENV, "PAPER_FILL_V7_ROOT", DEFAULT_V7_ROOT)
+source_dict(source) = Dict(string(key) => value for (key, value) in pairs(source))
+
+function fsync_file(io::IOStream, label)
+    flush(io)
+    ccall(:fsync, Cint, (Cint,), fd(io)) == 0 || error("fsync failed for $label")
+end
+
+function fsync_directory(path)
+    directory_fd = ccall(:open, Cint, (Cstring, Cint), path, 0)
+    directory_fd >= 0 || error("cannot open directory for fsync: $path")
+    try
+        ccall(:fsync, Cint, (Cint,), directory_fd) == 0 ||
+            error("directory fsync failed: $path")
+    finally
+        ccall(:close, Cint, (Cint,), directory_fd)
+    end
+end
+
+"""Publish a terminal TOML receipt only after its complete bytes are durable."""
+function atomic_terminal_toml(path, value)
+    target = abspath(path)
+    parent = dirname(target)
+    isdir(parent) || error("terminal receipt parent is absent: $parent")
+    (ispath(target) || islink(target)) && error("refusing to overwrite $target")
+    temporary = ""
+    io = nothing
+    try
+        # mktemp performs the exclusive creation that Julia's string open modes
+        # do not expose, while keeping the temporary inode in the target folder.
+        temporary, io = mktemp(parent; cleanup=false)
+        TOML.print(io, value; sorted=true)
+        fsync_file(io, temporary)
+        close(io)
+        io = nothing
+        # link(2) supplies a no-overwrite atomic commit.  The temporary name is
+        # removed only after the terminal name exists, and the parent directory
+        # is then fsynced so a power loss cannot expose a torn terminal receipt.
+        ccall(:link, Cint, (Cstring, Cstring), temporary, target) == 0 ||
+            error("cannot publish terminal receipt without overwrite: $target")
+        rm(temporary)
+        fsync_directory(parent)
+    catch
+        io !== nothing && isopen(io) && close(io)
+        !isempty(temporary) && ispath(temporary) && rm(temporary; force=true)
+        rethrow()
+    end
+    target
+end
+
+function source_record()
+    VERSION == EXPECTED_JULIA || error("Julia $EXPECTED_JULIA required")
+    Base.JLOptions().startupfile == 2 || error("--startup-file=no required")
+    Threads.nthreads() == 1 || error("one Julia thread required")
+    BLAS.set_num_threads(1); FFTW.set_num_threads(1)
+    sha_file(BASE_RUNNER) == BASE_RUNNER_SHA256 || error("frozen base runner changed")
+    isempty(git_output("status", "--porcelain", "--untracked-files=normal")) ||
+        error("paper-fill source checkout is dirty")
+    commit = git_output("rev-parse", "HEAD")
+    expected = get(ENV, "PAPER_FILL_SOURCE_BASE", "")
+    isempty(expected) && error("PAPER_FILL_SOURCE_BASE is required")
+    commit == expected || error("paper-fill source differs from $expected")
+    (; commit, runner_sha256=sha_file(@__FILE__),
+       base_runner_sha256=BASE_RUNNER_SHA256,
+       cajode_commit=Frozen.manifest()["upstream"]["cajode_commit"])
+end
+
+function config_path(id)
+    spec = CONFIGS[id]
+    path = realpath(joinpath(config_root(), spec.file))
+    sha_file(path) == spec.config_sha256 || error("$id configuration changed")
+    path
+end
+
+function curves()
+    rows = NamedTuple[]
+    add(rate, id, capture, hydrophone) = push!(rows, (;
+        attempt_id=rate == "1/4" ? ATTEMPT_R14 : ATTEMPT_R12,
+        rate, config=id, capture, hydrophone,
+        curve_id="$id-red$capture-h$hydrophone", cases=47 * 16))
+    for capture in 1:4, hydrophone in 1:3
+        add("1/4", "n1024-p20", capture, hydrophone)
+        for suffix in ("p025", "p05", "p075", "p12", "p15")
+            add("1/4", "n2048-$suffix", capture, hydrophone)
+        end
+    end
+    for capture in 1:4, hydrophone in (1, 3)
+        add("1/4", "n2048-p20", capture, hydrophone)
+    end
+    for capture in 3:4, suffix in ("p025", "p05", "p075")
+        add("1/2", "n1024-r05-$suffix", capture, 2)
+    end
+    for capture in 2:4
+        add("1/2", "n1024-r05-p12", capture, 2)
+    end
+    for capture in 1:4, suffix in ("p15", "p20")
+        add("1/2", "n1024-r05-$suffix", capture, 2)
+    end
+    for capture in 1:4, suffix in ("p025", "p05", "p075", "p12")
+        add("1/2", "n2048-r05-$suffix", capture, 2)
+    end
+    for capture in 1:4, suffix in ("p025", "p05", "p075")
+        add("1/2", "n2048-r05-$suffix", capture, 1)
+    end
+    for capture in 1:4, suffix in ("p025", "p05", "p075", "p12", "p15")
+        add("1/2", "n2048-r05-$suffix", capture, 3)
+    end
+    count(row -> row.rate == "1/4", rows) == 80 || error("rate-1/4 plan changed")
+    count(row -> row.rate == "1/2", rows) == 65 || error("rate-1/2 plan changed")
+    length(unique(row.curve_id for row in rows)) == 145 || error("duplicate curve")
+    rows
+end
+
+function verify_registered_plan(manifest)
+    jobs = get(manifest, "jobs", Any[])
+    registered = curves()
+    length(jobs) == length(registered) || error("plan curve count changed")
+    catalog_lines = String[]
+    for (job, expected) in zip(jobs, registered)
+        String(job["attempt_id"]) == expected.attempt_id &&
+            String(job["rate"]) == expected.rate &&
+            String(job["configuration"]) == expected.config &&
+            Int(job["capture"]) == expected.capture &&
+            Int(job["hydrophone"]) == expected.hydrophone &&
+            String(job["curve_id"]) == expected.curve_id &&
+            Int(job["cases"]) == expected.cases || error(
+                "plan differs from registered curve $(expected.curve_id)")
+        hashes = Dict{String,Any}(job["baseline_hashes"])
+        for name in sort!(collect(keys(hashes)))
+            push!(catalog_lines, "$(expected.curve_id)\t$name\t$(hashes[name])")
+        end
+    end
+    catalog = bytes2hex(SHA.sha256(join(catalog_lines, "\n")))
+    catalog == get(manifest, "baseline_catalog_sha256", "") ==
+        BASELINE_CATALOG_SHA256 || error("plan baseline catalog does not authenticate")
+    true
+end
+
+function receiver_state(id, paper, backend)
+    spec = CONFIGS[id]
+    settings = paper.support.read_configuration(config_path(id))
+    backend.R.check_geometry(settings)
+    settings.nbits == spec.payload || error("$id payload changed")
+    settings.frames == 47 && settings.seed == 4 || error("$id campaign changed")
+    receivers = Base.invokelatest(backend.R.build_receivers_for_case, settings)
+    code = receivers.code
+    code.n == spec.n && code.k == spec.k && code.seed == 169_616_412 &&
+        code.method == "frame_sparse" && code.npc == 14 || error("$id code changed")
+    graph = backend.R.paper_graph_evidence(code)
+    graph.parity_sha256 == spec.graph_sha256 || error("$id graph changed")
+    layouts = Base.invokelatest(
+        backend.R.CORE._frame_layouts, receivers.candidate, settings.fs)
+    length(layouts) == spec.symbols || error("$id OFDM-symbol count changed")
+    sum(length(layout.pilot_idx) for layout in layouts) == spec.tones ||
+        error("$id pilot-tone count changed")
+    layout = Frozen.direct_pilot_layout_hashes(
+        backend.R.CORE, receivers.candidate, code, layouts)
+    layout.bit_indices_sha256 == spec.bits || error("$id bit layout changed")
+    layout.message_mask_sha256 == spec.message || error("$id message mask changed")
+    layout.codeword_mask_sha256 == spec.codeword || error("$id codeword mask changed")
+    (; settings, receivers, code, graph, layouts, layout)
+end
+
+function create_output(path)
+    target = abspath(path)
+    ispath(target) && error("refusing to overwrite output: $target")
+    mkpath(dirname(target)); mkdir(target)
+    target
+end
+
+function generated_preflight(manifest_path, output_path)
+    source = source_record()
+    plan_path = realpath(manifest_path)
+    manifest = TOML.parsefile(plan_path)
+    same_source(manifest["source"], source)
+    verify_registered_plan(manifest)
+    get(manifest, "baseline_catalog_sha256", "") == BASELINE_CATALOG_SHA256 ||
+        error("baseline catalog changed before generated preflight")
+    plan_sha256 = sha_file(plan_path)
+    with_paper_fill_route3_lock() do
+        backend = Base.invokelatest(Frozen.load_backend)
+        paper = Base.invokelatest(Frozen.load_paper_support_latest)
+        Base.invokelatest(generated_preflight_loaded, output_path, source,
+            plan_sha256, backend, paper)
+    end
+end
+
+function generated_preflight_loaded(output_path, source, plan_sha256, backend, paper)
+    output = create_output(output_path)
+    records = Dict{String,Any}[]
+    for id in sort!(collect(keys(CONFIGS)))
+        spec = CONFIGS[id]
+        state = receiver_state(id, paper, backend)
+        payload = rand(MersenneTwister(93_000 + spec.payload), Bool, spec.payload)
+        corrected = JadeJcade.modulate(state.receivers.jade, payload,
+            state.settings.fc, state.settings.fs)
+        noise_power = mean(abs2, corrected) * 1e-4
+        corrected = corrected .+ sqrt(noise_power) .* randn(
+            MersenneTwister(193_000 + spec.payload), ComplexF64, length(corrected))
+        problem = Support.make_problem(backend, state, corrected, spec.known)
+        solved = Support.solve_problem(backend, state, problem, noise_power,
+            spec.payload; updates=1)
+        solved.result.numerical_status === :passed || error("$id one-update solve failed")
+        solved.result.trace.update_attempts == 1 || error("$id did not attempt one update")
+        push!(records, Dict(
+            "configuration" => id, "rate" => spec.rate, "fft_length" => spec.fft,
+            "payload_bits" => spec.payload, "known_coordinates" => count(problem.fixed),
+            "pilot_tones" => spec.tones, "coded_bits" => spec.n,
+            "graph_sha256" => state.graph.parity_sha256,
+            "bit_indices_sha256" => state.layout.bit_indices_sha256,
+            "message_mask_sha256" => state.layout.message_mask_sha256,
+            "codeword_mask_sha256" => state.layout.codeword_mask_sha256,
+            "symbol_bit_indices_sha256" => state.layout.symbol_bit_indices_sha256,
+            "update_attempts" => solved.result.trace.update_attempts,
+            "numerical_status" => string(solved.result.numerical_status),
+            "prior_active" => backend.C.JT.active_prior(solved.registered.prior),
+            "cache_valid" => solved.cache_valid,
+            "forbidden_call_audit_zero" => solved.audit.zero))
+    end
+    completion = Dict{String,Any}(
+        "schema_version" => 1, "stage" => "generated_preflight",
+        "status" => "complete", "gate_passed" => true,
+        "red_capture_data_opened" => false,
+        "attempt_ids" => [ATTEMPT_R14, ATTEMPT_R12],
+        "scientific_maximum_updates" => MAXIMUM_UPDATES,
+        "plan_manifest_sha256" => plan_sha256,
+        "configuration_count" => length(CONFIGS), "source" => source_dict(source),
+        "records" => records, "finished_utc" => utc())
+    source_record() == source || error("source changed during generated preflight")
+    runner_copy = joinpath(output, "run_paper_curve_completion.jl")
+    cp(@__FILE__, runner_copy)
+    sha_file(runner_copy) == source.runner_sha256 || error(
+        "generated preflight runner copy failed authentication")
+    atomic_terminal_toml(joinpath(output, "completion.toml"), completion)
+    println("PAPER-FILL-GENERATED-PREFLIGHT-PASSED $output")
+    output
+end
+
+function baseline_job(row)
+    joinpath(v7_root(), "experiments", "v7_baselines",
+        startswith(row.config, "n1024") ? "n1024" : "n2048", "jobs", row.curve_id)
+end
+
+function verify_baseline_packet(row, root)
+    files = Dict(name => joinpath(root, name) for name in
+        ("frames.csv", "manifest.json", "completion.json"))
+    all(isfile, values(files)) || error("incomplete V7 packet: $root")
+    occursin(r"\"status\"\s*:\s*\"complete\"",
+        read(files["completion.json"], String)) || error(
+        "V7 packet completion is not complete: $(row.curve_id)")
+    config = joinpath(root, "config.toml")
+    if isfile(config)
+        sha_file(config) == CONFIGS[row.config].config_sha256 ||
+            error("V7 packet has another configuration: $(row.curve_id)")
+        files["config.toml"] = config
+    else
+        # Twenty N=2048/H2 V7 packets are compact authenticated wrappers.  They
+        # intentionally retain frames/manifest/completion only, so bind their
+        # selector to this planned curve and use the separately pinned config.
+        manifest = read(files["manifest.json"], String)
+        occursin("\"configuration\": \"$(row.config)\"", manifest) &&
+            occursin("\"capture\": $(row.capture)", manifest) &&
+            occursin("\"hydrophone\": $(row.hydrophone)", manifest) ||
+            error("compact V7 wrapper selector changed: $(row.curve_id)")
+    end
+    rows = Frozen.read_csv(files["frames.csv"])
+    length(rows) == 1504 || error("V7 packet row count changed: $(row.curve_id)")
+    standard = [item for item in rows if item["receiver"] == "standard"]
+    partial = [item for item in rows if item["receiver"] == "partial_fft"]
+    length(standard) == length(partial) == 752 || error(
+        "V7 packet receiver counts changed: $(row.curve_id)")
+    keys = Set((parse(Int, item["frame"]), parse(Float64, item["snr_db"]))
+        for item in standard)
+    keys == Set((frame, Float64(snr)) for frame in 1:47 for snr in 0:2:30) ||
+        error("V7 Standard identity grid changed: $(row.curve_id)")
+    all(item -> all(field -> length(item[field]) == 64,
+        HASH_FIELDS[1:3]), standard) || error(
+        "V7 Standard payload/transmitted/replayed identity hashes missing: " *
+        row.curve_id)
+    all(item -> all(field -> length(item[field]) in (0, 64),
+        HASH_FIELDS[4:6]), standard) || error(
+        "V7 Standard optional signal identity is malformed: $(row.curve_id)")
+    Dict(name * "_sha256" => sha_file(path) for (name, path) in files)
+end
+
+function approved_baseline_catalog()
+    lines = String[]
+    approved = Dict{String,Dict{String,String}}()
+    for row in curves()
+        hashes = verify_baseline_packet(row, baseline_job(row))
+        approved[row.curve_id] = hashes
+        for name in sort!(collect(keys(hashes)))
+            push!(lines, "$(row.curve_id)\t$name\t$(hashes[name])")
+        end
+    end
+    (; sha256=bytes2hex(SHA.sha256(join(lines, "\n"))), approved)
+end
+
+function write_plan(output_path; snapshot=true)
+    source_identity = source_record()
+    v7_commit = strip(read(Cmd(["git", "-C", v7_root(), "rev-parse", "HEAD"]), String))
+    v7_commit == V7_SOURCE_COMMIT || error("V7 source commit changed")
+    catalog = approved_baseline_catalog()
+    catalog_sha256 = catalog.sha256
+    catalog_sha256 == BASELINE_CATALOG_SHA256 || error(
+        "selected V7 baseline packet catalog changed")
+    output = create_output(output_path)
+    snapshot_root = joinpath(output, "baseline_packets")
+    snapshot && mkdir(snapshot_root)
+    jobs = Dict{String,Any}[]
+    for row in curves()
+        live = baseline_job(row)
+        hashes = verify_baseline_packet(row, live)
+        hashes == catalog.approved[row.curve_id] || error(
+            "selected V7 packet changed while planning: $(row.curve_id)")
+        packet = live
+        if snapshot
+            packet = joinpath(snapshot_root, row.curve_id)
+            mkdir(packet)
+            for name in ("frames.csv", "manifest.json", "completion.json", "config.toml")
+                source_path = joinpath(live, name)
+                isfile(source_path) && cp(source_path, joinpath(packet, name))
+            end
+            verify_baseline_packet(row, packet) == hashes || error(
+                "snapshot digest mismatch: $(row.curve_id)")
+        end
+        push!(jobs, Dict("attempt_id" => row.attempt_id, "rate" => row.rate,
+            "configuration" => row.config, "capture" => row.capture,
+            "hydrophone" => row.hydrophone, "curve_id" => row.curve_id,
+            "cases" => row.cases, "baseline_packet" => packet,
+            "baseline_live_source" => live, "baseline_hashes" => hashes))
+    end
+    manifest = Dict{String,Any}(
+        "schema_version" => 1, "status" => "planned",
+        "attempt_ids" => [ATTEMPT_R14, ATTEMPT_R12],
+        "source" => source_dict(source_identity), "standard_identity_oracle" => true,
+        "baseline_source_commit" => v7_commit,
+        "baseline_catalog_sha256" => catalog_sha256,
+        "partial_fft_identity_oracle" => false,
+        "baseline_packets_snapshotted" => snapshot,
+        "rate_1_4_curves" => 80, "rate_1_4_cases" => 60_160,
+        "rate_1_2_curves" => 65, "rate_1_2_cases" => 48_880,
+        "new_curves" => 145, "new_cases" => 109_040,
+        "existing_imports_kept_separate" => 67,
+        "scientific_maximum_updates" => MAXIMUM_UPDATES,
+        "jobs" => jobs, "created_utc" => utc())
+    verify_registered_plan(manifest)
+    open(joinpath(output, "manifest.toml"), "w") do io
+        TOML.print(io, manifest; sorted=true)
+    end
+    println("PAPER-FILL-PLAN-COMPLETE $output")
+    output
+end
+
+function same_source(manifest_source, observed)
+    for key in ("commit", "runner_sha256", "base_runner_sha256", "cajode_commit")
+        string(manifest_source[key]) == string(getproperty(observed, Symbol(key))) ||
+            error("plan source changed at $key")
+    end
+    true
+end
+
+function standard_references(packet)
+    rows = Frozen.read_csv(joinpath(packet, "frames.csv"))
+    standard = [row for row in rows if row["receiver"] == "standard"]
+    length(standard) == 752 || error("baseline Standard row count changed")
+    Dict((parse(Float64, row["snr_db"]), parse(Int, row["frame"])) => row
+        for row in standard)
+end
+
+function assert_exact_identity(reference, observed)
+    for (field, value) in pairs(observed)
+        expected = reference[string(field)]
+        isempty(expected) && continue
+        expected == string(value) || error(
+            "V7 Standard input identity mismatch at $(field)")
+    end
+    true
+end
+
+function with_paper_fill_route3_lock(body::Function)
+    inherited = get(ENV, "PAPER_FILL_ROUTE3_LOCK_FD", "")
+    isempty(inherited) && return Frozen.with_route3_lock(body)
+    lock_fd = tryparse(Int, inherited)
+    lock_fd === nothing && error("invalid inherited Route-3 lock descriptor")
+    realpath("/proc/self/fd/$lock_fd") == ROUTE3_LOCK_PATH || error(
+        "inherited Route-3 lock descriptor points elsewhere")
+    result = ccall(:flock, Cint, (Cint, Cint), lock_fd, 2 | 4)
+    result == 0 || error("inherited Route-3 lock is not held")
+    Frozen.ROUTE3_LOCK_HELD[] && error("nested inherited Route-3 lock state")
+    Frozen.ROUTE3_LOCK_HELD[] = true
+    try
+        body()
+    finally
+        Frozen.ROUTE3_LOCK_HELD[] = false
+    end
+end
+
+function run_job(manifest_path, curve_id, data_root, output_path; anchor=false)
+    source = source_record()
+    with_paper_fill_route3_lock() do
+        backend = Base.invokelatest(Frozen.load_backend)
+        paper = Base.invokelatest(Frozen.load_paper_support_latest)
+        Base.invokelatest(run_job_loaded, manifest_path, curve_id, data_root,
+            output_path, source, backend, paper; anchor)
+    end
+end
+
+function run_job_loaded(manifest_path, curve_id, data_root, output_path,
+                        source, backend, paper; anchor=false)
+    plan_path = realpath(manifest_path)
+    plan_sha256 = sha_file(plan_path)
+    manifest = TOML.parsefile(plan_path)
+    same_source(manifest["source"], source)
+    verify_registered_plan(manifest)
+    get(manifest, "baseline_catalog_sha256", "") == BASELINE_CATALOG_SHA256 ||
+        error("plan baseline catalog changed")
+    get(manifest, "baseline_source_commit", "") == V7_SOURCE_COMMIT ||
+        error("plan V7 source context changed")
+    selected = [job for job in manifest["jobs"] if job["curve_id"] == curve_id]
+    length(selected) == 1 || error("curve is absent or duplicated in plan: $curve_id")
+    job = only(selected)
+    registered = [row for row in curves() if row.curve_id == curve_id]
+    length(registered) == 1 || error("curve is not in the registered scientific set")
+    expected = only(registered)
+    String(job["attempt_id"]) == expected.attempt_id &&
+        String(job["rate"]) == expected.rate &&
+        String(job["configuration"]) == expected.config &&
+        Int(job["capture"]) == expected.capture &&
+        Int(job["hydrophone"]) == expected.hydrophone &&
+        Int(job["cases"]) == expected.cases || error(
+            "selected plan row differs from the registered scientific curve")
+    id = String(job["configuration"])
+    capture = Int(job["capture"]); hydrophone = Int(job["hydrophone"])
+    row = (; config=id, capture, hydrophone, curve_id, cases=47 * 16)
+    packet = realpath(String(job["baseline_packet"]))
+    hashes = verify_baseline_packet(row, packet)
+    Dict{String,Any}(job["baseline_hashes"]) == hashes ||
+        error("snapshotted baseline packet changed: $curve_id")
+    references = standard_references(packet)
+
+    state = receiver_state(id, paper, backend)
+    spec = CONFIGS[id]
+    support, lfm = paper.support, paper.lfm
+    capture_entry = backend.R.selected_capture(data_root, capture, support)
+    lfm_config = state.settings.config["lfm"]
+    geometry = lfm.Geometry(fs=state.settings.fs,
+        chirp_samples=Int(lfm_config["chirp_samples"]),
+        guard_samples=Int(lfm_config["guard_samples"]),
+        bandwidth=Float64(lfm_config["bandwidth_fraction"]))
+    pilot_guard = backend.R.acquisition_guard(
+        state.receivers.jade, state.settings, lfm)
+    data = support.capture_data(capture_entry.path)
+    measured = support.capture_from_dict(data; receiver=hydrophone,
+        name="red_$(capture)")
+    probe = lfm.wrap(JadeJcade.modulate(state.receivers.jade,
+        falses(state.settings.nbits), state.settings.fc, state.settings.fs), geometry)
+    channel_samples = length(support.channel_input(
+        probe, measured.fs, state.settings.fs))
+    schedule = support.snapshots(measured, channel_samples, state.settings.frames)
+
+    output = create_output(output_path)
+    mkdir(joinpath(output, "traces"))
+    cp(config_path(id), joinpath(output, "config.toml"))
+    run_frames = anchor ? [1] : collect(1:47)
+    run_snrs = anchor ? [18.0] : collect(0.0:2.0:30.0)
+    expected_cases = length(run_frames) * length(run_snrs)
+    run_manifest = Dict{String,Any}(
+        "schema_version" => 1, "attempt_id" => job["attempt_id"],
+        "curve_id" => curve_id, "configuration" => id,
+        "configuration_sha256" => spec.config_sha256,
+        "capture" => capture, "hydrophone" => hydrophone,
+        "capture_sha256" => capture_entry.sha256,
+        "stage" => anchor ? "measured_anchor" : "measured_curve",
+        "frames" => run_frames, "snr_db" => run_snrs,
+        "expected_rows" => expected_cases, "standard_identity_oracle" => true,
+        "baseline_packet" => packet, "baseline_hashes" => hashes,
+        "plan_manifest_sha256" => plan_sha256,
+        "maximum_updates" => MAXIMUM_UPDATES,
+        "source" => source_dict(source),
+        "created_utc" => utc())
+    open(joinpath(output, "manifest.toml"), "w") do io
+        TOML.print(io, run_manifest; sorted=true)
+    end
+
+    columns = (:configuration, :capture, :hydrophone, :snr_db, :frame,
+        :receiver, :source_receiver_id, :snapshot, :payload_seed, :noise_seed,
+        :payload_bits,
+        :payload_sha256, :transmitted_sha256, :replayed_sha256, :noise_sha256,
+        :received_sha256, :corrected_sha256, :bit_errors, :decoded_bits,
+        :payload_ber, :frame_success, :crc_valid, :syndrome_valid,
+        :known_bits_valid, :strict_accepted, :maximum_updates, :updates,
+        :update_attempts, :numerical_status, :numerical_reason,
+        :termination_reason, :decode_seconds, :allocated_bytes,
+        :cache_valid, :decoder_calls, :baseline_identity_complete,
+        :trace, :trace_sha256)
+    rows = NamedTuple[]
+    physical = Dict{Int,Any}()
+    frames_path = joinpath(output, "frames.csv")
+    open(frames_path, "w") do io
+        support.write_row(io, columns)
+        for snr in run_snrs, frame in run_frames
+            base = get!(physical, frame) do
+                payload_seed = 4 + 100_000 * capture + frame
+                noise_seed = 4 + 10_000_000 + 100_000 * capture +
+                    1_000 * hydrophone + frame
+                payload = rand(MersenneTwister(payload_seed), Bool,
+                    state.settings.nbits)
+                transmitted = lfm.wrap(JadeJcade.modulate(state.receivers.jade,
+                    payload, state.settings.fc, state.settings.fs), geometry)
+                channel_input = support.channel_input(
+                    transmitted, measured.fs, state.settings.fs)
+                guarded = support.apply_capture(measured, channel_input;
+                    snapshot=schedule.starts[frame])
+                replayed = support.modem_output(
+                    guarded, measured.fs, state.settings.fs)
+                unit_noise = randn(MersenneTwister(noise_seed), ComplexF64,
+                    length(replayed))
+                (; payload_seed, noise_seed, payload, transmitted, replayed,
+                   unit_noise, snapshot=schedule.starts[frame],
+                   reference_power=mean(abs2, replayed),
+                   payload_sha256=support.sha_payload(payload),
+                   transmitted_sha256=support.sha_signal(transmitted),
+                   replayed_sha256=support.sha_signal(replayed))
+            end
+            noise_power = base.reference_power / 10.0^(snr / 10.0)
+            noise = sqrt(noise_power) .* base.unit_noise
+            received = base.replayed + noise
+            acquired = lfm.acquire(received, geometry;
+                fc=state.settings.fc, pilot_guard)
+            acquired.diagnostics.acquired || error(
+                "$curve_id frame=$frame snr=$snr acquisition failed")
+            corrected = acquired.waveform
+            identity = (; payload_sha256=base.payload_sha256,
+                transmitted_sha256=base.transmitted_sha256,
+                replayed_sha256=base.replayed_sha256,
+                noise_sha256=support.sha_signal(noise),
+                received_sha256=support.sha_signal(received),
+                corrected_sha256=support.sha_signal(corrected),
+                snapshot=base.snapshot, payload_seed=base.payload_seed,
+                noise_seed=base.noise_seed, payload_bits=spec.payload)
+            assert_exact_identity(references[(snr, frame)], identity)
+            identity_complete = all(field ->
+                !isempty(references[(snr, frame)][field]), HASH_FIELDS)
+
+            problem = Support.make_problem(
+                backend, state, corrected, spec.known)
+            solved = Support.solve_problem(backend, state, problem, noise_power,
+                spec.payload; updates=MAXIMUM_UPDATES)
+            result = solved.result
+            truth = backend.R.full_codeword(
+                state.receivers.candidate, state.code, base.payload).word
+            decoded = backend.R.payload_and_framed(state.receivers.candidate,
+                state.code, result.word, spec.payload)
+            truth_decoded = backend.R.payload_and_framed(state.receivers.candidate,
+                state.code, truth, spec.payload)
+            errors = count(decoded.payload .!= truth_decoded.payload)
+            crc = backend.R.acceptance_predicate(state.receivers.candidate,
+                state.code, result.word, spec.payload)
+            fixed = all(result.word[problem.fixed] .==
+                problem.fixed_bits[problem.fixed])
+            strict = errors == 0 && crc && result.syndrome == 0 && fixed &&
+                result.numerical_status === :passed
+            trace = joinpath("traces", "f$(frame)_s$(round(Int, snr)).json")
+            support.write_json(joinpath(output, trace), Support.json_safe(result.trace))
+            values = (; configuration=id, capture, hydrophone, snr_db=snr,
+                frame, receiver="cajode", source_receiver_id="cajode_speed_s1",
+                snapshot=base.snapshot,
+                payload_seed=base.payload_seed, noise_seed=base.noise_seed,
+                payload_bits=spec.payload, identity.payload_sha256,
+                identity.transmitted_sha256, identity.replayed_sha256,
+                identity.noise_sha256, identity.received_sha256,
+                identity.corrected_sha256, bit_errors=errors,
+                decoded_bits=spec.payload, payload_ber=errors / spec.payload,
+                frame_success=errors == 0, crc_valid=crc,
+                syndrome_valid=result.syndrome == 0, known_bits_valid=fixed,
+                strict_accepted=strict, maximum_updates=MAXIMUM_UPDATES,
+                updates=result.trace.iterations_run,
+                update_attempts=result.trace.update_attempts,
+                numerical_status=string(result.numerical_status),
+                numerical_reason=string(result.numerical_reason),
+                termination_reason=string(result.termination_reason),
+                decode_seconds=solved.seconds, allocated_bytes=solved.bytes,
+                cache_valid=solved.cache_valid, decoder_calls=0,
+                baseline_identity_complete=identity_complete, trace,
+                trace_sha256=sha_file(joinpath(output, trace)))
+            support.write_row(io,
+                Tuple(getproperty(values, column) for column in columns))
+            push!(rows, values)
+            println("sapphire $curve_id frame=$frame snr=$(round(Int, snr)); " *
+                "$(length(rows))/$expected_cases")
+            flush(stdout)
+        end
+    end
+    length(rows) == expected_cases || error("job row count changed")
+    source_record() == source || error("source changed during curve")
+    verify_baseline_packet(row, packet) == hashes || error(
+        "baseline packet changed during curve")
+    artifacts = Dict{String,String}(
+        "config.toml" => sha_file(joinpath(output, "config.toml")),
+        "frames.csv" => sha_file(frames_path),
+        "manifest.toml" => sha_file(joinpath(output, "manifest.toml")))
+    for item in rows
+        artifacts[item.trace] = item.trace_sha256
+    end
+    completion = Dict{String,Any}(
+        "schema_version" => 1, "status" => "complete",
+        "attempt_id" => job["attempt_id"], "curve_id" => curve_id,
+        "rate" => job["rate"], "configuration" => id,
+        "stage" => anchor ? "measured_anchor" : "measured_curve",
+        "capture" => capture, "hydrophone" => hydrophone,
+        "cases" => expected_cases,
+        "plan_manifest_sha256" => plan_sha256,
+        "manifest_sha256" => artifacts["manifest.toml"],
+        "artifacts" => artifacts, "maximum_updates" => MAXIMUM_UPDATES,
+        "finished_utc" => utc())
+    atomic_terminal_toml(joinpath(output, "completion.toml"), completion)
+    println(anchor ? "PAPER-FILL-ANCHOR-COMPLETE $output" :
+        "PAPER-FILL-CURVE-COMPLETE $output")
+    output
+end
+
+function usage(io=stdout)
+    println(io, "usage:")
+    println(io, "  run_paper_curve_completion.jl preflight MANIFEST OUTPUT")
+    println(io, "  run_paper_curve_completion.jl plan OUTPUT [--no-snapshot]")
+    println(io, "  run_paper_curve_completion.jl run-job MANIFEST CURVE_ID DATA_ROOT OUTPUT")
+    println(io, "  run_paper_curve_completion.jl run-anchor MANIFEST CURVE_ID DATA_ROOT OUTPUT")
+end
+
+function main(args=ARGS)
+    isempty(args) && (usage(stderr); return 2)
+    if args[1] == "preflight" && length(args) == 3
+        generated_preflight(args[2], args[3]); return 0
+    elseif args[1] == "plan" && length(args) in (2, 3)
+        length(args) == 2 || args[3] == "--no-snapshot" || error("unknown option")
+        write_plan(args[2]; snapshot=length(args) == 2); return 0
+    elseif args[1] == "run-job" && length(args) == 5
+        run_job(args[2], args[3], args[4], args[5]); return 0
+    elseif args[1] == "run-anchor" && length(args) == 5
+        run_job(args[2], args[3], args[4], args[5]; anchor=true); return 0
+    elseif args[1] in ("-h", "--help")
+        usage(); return 0
+    end
+    usage(stderr); 2
+end
+
+end # module
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    exit(PaperCurveCompletion.main())
+end

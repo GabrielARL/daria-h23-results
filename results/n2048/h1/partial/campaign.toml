@@ -1,13 +1,16 @@
 schema_version = 1
-attempt_id = "DARIA-SIMP-NORMALIZED-ERROR-RED-H1-N2048-OPTGC-001"
+attempt_id = "DARIA-SIMP-NORMALIZED-ERROR-RED-H1-N2048-OPTGC-DEADLINE-SINGLE-003"
 status = "prepared"
-prepared_utc = "2026-12-08T05:05:56.350755+00:00"
+prepared_utc = "2026-12-08T23:35:44.059771+00:00"
 
 [candidate]
-path = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/candidate.jl"
-sha256 = "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+path = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/candidate.jl"
+sha256 = "9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f"
 outer_updates = 50
 time_limit_seconds = 60.0
+deadline_enforcement = "between_completed_outer_updates"
+early_stop_on_crc = true
+ber_requires_syndrome_zero = false
 bit_kkt_tolerance = 1e-08
 bit_max_sweeps = 50
 channel_kkt_tolerance = 1e-10
@@ -30,27 +33,27 @@ reference_index_sha256 = "adf906429cfc7d2c6f4995e68e0fab595f3bb2236703bd563c969f
 reference_receipt_sha256 = "43b1327e47c98881523eb1166ec03897ab62749805865689b6cd93e1d2762cd8"
 
 [anchor]
-path = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/anchor-completion.toml"
-sha256 = "c8fdfa0c3ea8fbd5a8b726cd54df53e0793a97c412241df9312b385a87ccb608"
+path = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/anchor-completion.toml"
+sha256 = "9a18a5f0f95250605bc62b0244c60ffb92905a304759cb85939e24b7d6d85f34"
 anchor_gate_passed = true
 integrity_gate_passed = true
 authorization_basis = "pinned N=2048 configuration and deterministic coordinate registry"
 
 [screen]
-path = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/screen-completion.toml"
-sha256 = "e28f7a808353988a15721c359245cb1560b035e5280ad4aafee63d84b6121792"
+path = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/screen-completion.toml"
+sha256 = "d5830cf344b6147b13c60fb354cada7e30124b5c7d466c1b3e399b50fb6b3cab"
 campaign_launch_authorized = true
 integrity_gate_passed = true
 authorization_basis = "first 188-case chunk is a fail-closed scientific smoke stage"
 
 [harness]
-campaign_worker = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/run_campaign_worker.jl"
-campaign_worker_sha256 = "070cfaa06f664f955d16191e1135b8fd2cc33deca9f8d7541f8b3fb8a041c061"
-adapter = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/receiver_adapter.jl"
-adapter_sha256 = "78dd952cf86fe46961bab149eb20a85492953b98db05d90510999cfa43239cc2"
-cases = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/cases.toml"
+campaign_worker = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/run_campaign_worker.jl"
+campaign_worker_sha256 = "0e8b9c54173ddc491dc18d99276cd60e5710cc031de8bd2d81fd944f762fb740"
+adapter = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/receiver_adapter.jl"
+adapter_sha256 = "d0f9d6fc86e7ea2decf1016204113a0edcec340dbf2e9b641781cb98290948ea"
+cases = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/cases.toml"
 cases_sha256 = "40979893761d35fbecb01ea2a85be4754f14dc6831cd1947ac30f8d6c6b847b9"
-campaign_aggregate = "/opt/daria-n2048-optgc-results/h1/campaign/source-snapshot/campaign_aggregate.py"
+campaign_aggregate = "/opt/daria-n2048-optgc-deadline-results/h1/campaign/source-snapshot/campaign_aggregate.py"
 campaign_aggregate_sha256 = "a1fb2db69bfae6fc156b5e6106cfdb7c82170d15a886b298cba1e99dbc8b3b8a"
 
 [population]
@@ -63,8 +66,8 @@ snr_db = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.
 frames = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
 
 [execution]
-initial_workers = 2
-maximum_workers = 2
+initial_workers = 1
+maximum_workers = 1
 threads_per_worker = 1
 second_worker_min_available_mib = 0
 cases_per_chunk = 188
@@ -73,7 +76,7 @@ chunks_per_pilot_capture = 4
 atomic_per_case = true
 restart_by_chunk = true
 crc_filters_ber = false
-physical_cpu_affinity = [0, 2]
+physical_cpu_affinity = [0]
 rss_limit_mib = 2800
 
 [comparison]

@@ -14,6 +14,7 @@ import time
 
 from benchmark import digest, write_json
 from grid_common import ROOT, case_name, read_case
+from continuation import case_sources, publish_provenance, resolve_case
 from prepare import CONFIGURATIONS
 
 FIELDS = ("curve_id", "configuration", "capture", "hydrophone", "frame", "snr_db", "origin",
@@ -22,7 +23,34 @@ FIELDS = ("curve_id", "configuration", "capture", "hydrophone", "frame", "snr_db
           "update_attempts", "numerical_status", "numerical_reason", "termination_reason", "cache_valid",
           "decoder_calls", "snapshot", "payload_seed", "noise_seed", "payload_sha256", "transmitted_sha256",
           "replayed_sha256", "noise_sha256", "received_sha256", "corrected_sha256", "trace_sha256",
-          "configuration_sha256", "source_commit", "source_runner_sha256", "decode_seconds", "allocated_bytes")
+          "configuration_sha256", "source_commit", "source_runner_sha256", "decode_seconds", "allocated_bytes",
+          "worker_sha256", "memory_overlay_sha256")
+
+OPTIONAL_PROVENANCE_FIELDS = {"worker_sha256", "memory_overlay_sha256"}
+
+
+def field_value(row, field):
+    return row.get(field, "") if field in OPTIONAL_PROVENANCE_FIELDS else row[field]
+
+
+def complete_snapshot(rows, status):
+    """A resumed partial curve stays local until all of its cases are committed."""
+    if len(rows) != status["completed_cases"]:
+        raise ValueError("Publication snapshot is inconsistent")
+    if len({(r["curve_id"], r["frame"], r["snr_db"]) for r in rows}) != len(rows):
+        raise ValueError("Duplicate publication case")
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["curve_id"]].append(row)
+    if any(len(group) > 752 for group in groups.values()):
+        raise ValueError("Curve exceeds approved population")
+    published = [row for group in groups.values() if len(group) == 752 for row in group]
+    snapshot = dict(status, local_completed_cases=len(rows), completed_cases=len(published), active=None)
+    snapshot["imported_cases"] = sum(row["origin"] == "import" for row in published)
+    snapshot["new_cases"] = len(published) - snapshot["imported_cases"]
+    snapshot["ber_eligible_cases"] = sum(row["numerical_status"] == "passed" for row in published)
+    snapshot["numerically_ineligible_cases"] = len(published) - snapshot["ber_eligible_cases"]
+    return published, snapshot
 
 
 def git(repo, *args):
@@ -33,10 +61,8 @@ def build(root, repo):
     config = json.loads((root / "execution.json").read_text())
     rows = json.loads((root / "records.json").read_text())
     status = json.loads((root / "status.json").read_text())
-    if len(rows) != status["completed_cases"]:
-        raise ValueError("Publication snapshot is inconsistent")
-    if len({(r["curve_id"], r["frame"], r["snr_db"]) for r in rows}) != len(rows):
-        raise ValueError("Duplicate publication case")
+    rows, status = complete_snapshot(rows, status)
+    sources = case_sources(root, config)
     output = repo / "paper_grid/results"
     output.mkdir(parents=True, exist_ok=True)
     archives = output / "curves"
@@ -60,10 +86,8 @@ def build(root, repo):
             raise ValueError("Uncommitted curve archive exists; retain it for inspection")
         with temporary.open("xb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as zipped, tarfile.open(fileobj=zipped, mode="w") as archive:
             for row in sorted(group, key=lambda r: (r["frame"], r["snr_db"])):
-                base = Path(config["imports"]) if row["origin"] == "import" else root
-                directory = base / "cases" / key / case_name(row["frame"], row["snr_db"])
-                verified = read_case(directory, digest(ROOT / "grid_worker.jl") if row["origin"] == "new" else None)
-                if any(verified[field] != row[field] for field in FIELDS):
+                directory, verified = resolve_case(root, config, row, sources)
+                if any(field_value(verified, field) != field_value(row, field) for field in FIELDS):
                     raise ValueError("Publication row differs from its receipt")
                 receipt = directory / ("completion.json" if row["origin"] == "import" else "completion.toml")
                 for path in (receipt, directory / "trace.json"):
@@ -80,13 +104,15 @@ def build(root, repo):
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(buffer, fieldnames=FIELDS, extrasaction="ignore", lineterminator="\n")
     writer.writeheader()
-    writer.writerows(sorted(rows, key=lambda r: (r["curve_id"], r["frame"], r["snr_db"])))
+    writer.writerows({field: field_value(row, field) for field in FIELDS}
+                     for row in sorted(rows, key=lambda r: (r["curve_id"], r["frame"], r["snr_db"])))
     with (output / "frames.csv.gz").open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as f:
         f.write(buffer.getvalue().encode())
     status = dict(status, snapshot_unix=time.time(), publication_cadence="after each completed curve")
     write_json(output / "status.json", status)
     shutil.copyfile(root / "deployment.json", output / "deployment.json")
     shutil.copyfile(root / "gate.json", output / "worker_validation.json")
+    publish_provenance(root, config, output)
     shutil.copyfile(Path(config["imports"]) / "imports.json", output / "imports.json")
     native = output / "original_import_receipts"
     if not native.exists():
@@ -124,7 +150,8 @@ def build(root, repo):
     text += "Payload recovery and CRC/parity acceptance remain separate fields.\n\n"
     text += f'Numerically eligible: {status["ber_eligible_cases"]:,}; ineligible: {status["numerically_ineligible_cases"]:,}.\n\n'
     text += "[Frame records](frames.csv.gz) · [BER data](ber_by_snr.csv) · [Trace and receipt archives](curves/) · "
-    text += "[Import provenance](imports.json) · [Live-run snapshot](status.json) · [Source pins](deployment.json).\n"
+    text += "[Import provenance](imports.json) · [Live-run snapshot](status.json) · [Source pins](deployment.json) · "
+    text += "[Worker versions and memory overlays](worker_provenance.json).\n"
     (output / "README.md").write_text(text)
     subprocess.run([config["plot_python"], "-B", str(ROOT / "plot_grid.py"), str(output)], check=True)
     index = {str(p.relative_to(output)): digest(p) for p in sorted(output.rglob("*")) if p.is_file() and p.name != "SHA256.json"}

@@ -10,6 +10,10 @@ include(RUNNER)
 const P = PaperCurveCompletion
 const JOB_SHA = P.sha_file(JOB_FILE)
 const WORKER_SHA = P.sha_file(@__FILE__)
+const MEMORY_OVERLAY_PATH = joinpath(@__DIR__, "memory_overlay.jl")
+const MEMORY_OVERLAY_SHA = P.sha_file(MEMORY_OVERLAY_PATH)
+include(MEMORY_OVERLAY_PATH)
+const MEMORY_INSTALLATION = Ref{Any}(nothing)
 const ALLOWED_CONFIGS = Set(["n1024-r05-p025", "n1024-r05-p05", "n1024-r05-p15",
     "n2048-p025", "n2048-p05", "n2048-p15", "n2048-r05-p025",
     "n2048-r05-p05", "n2048-r05-p15"])
@@ -75,6 +79,9 @@ function run_case(backend, paper, state, spec, measured, geometry, schedule,
 end
 
 function run_job(backend, paper, source, job)
+    if MEMORY_INSTALLATION[] === nothing
+        MEMORY_INSTALLATION[] = EXP04MemoryOverlay.install!(backend)
+    end
     id = String(job["configuration"])
     id in ALLOWED_CONFIGS || error("configuration outside EXP-04")
     capture, hydrophone = Int(job["capture"]), Int(job["hydrophone"])
@@ -112,7 +119,7 @@ function run_job(backend, paper, source, job)
         ispath(directory) && error("refusing to overwrite case: $directory")
         mkpath(directory)
         println("START $curve_id frame=$frame snr=$snr"); flush(stdout)
-        outcome = run_case(backend, paper, state, spec, measured, geometry, schedule,
+        outcome = Base.invokelatest(run_case, backend, paper, state, spec, measured, geometry, schedule,
             pilot_guard, capture, hydrophone, frame, snr, directory)
         metrics = outcome.metrics
         if references !== nothing
@@ -122,7 +129,8 @@ function run_job(backend, paper, source, job)
             "configuration_sha256"=>spec.config_sha256, "capture"=>capture, "hydrophone"=>hydrophone,
             "capture_sha256"=>capture_entry.sha256, "baseline_signal_policy"=>policy,
             "source_commit"=>source.commit, "source_runner_sha256"=>RUNNER_SHA,
-            "worker_sha256"=>WORKER_SHA, "job_sha256"=>JOB_SHA, "origin"=>"new"))
+            "worker_sha256"=>WORKER_SHA, "memory_overlay_sha256"=>MEMORY_OVERLAY_SHA,
+            "job_sha256"=>JOB_SHA, "origin"=>"new"))
         GC.gc(true)
         metrics["rss_after_gc_kib"] = rss_kib()
         open(joinpath(directory, "trace.json"), "r") do io
@@ -152,7 +160,9 @@ end
 P.source_record() == source || error("source changed")
 P.sha_file(JOB_FILE) == JOB_SHA || error("job changed")
 P.sha_file(@__FILE__) == WORKER_SHA || error("worker changed")
+P.sha_file(MEMORY_OVERLAY_PATH) == MEMORY_OVERLAY_SHA || error("memory overlay changed")
 P.atomic_terminal_toml(JOB_FILE * ".completion.toml", Dict(
     "status"=>"complete", "cases"=>completed, "maximum_updates"=>50,
     "job_sha256"=>JOB_SHA, "worker_sha256"=>WORKER_SHA,
+    "memory_overlay_sha256"=>MEMORY_OVERLAY_SHA,
     "source"=>P.source_dict(source), "finished_utc"=>P.utc()))

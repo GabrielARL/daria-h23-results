@@ -12,7 +12,8 @@ import tomllib
 
 from benchmark import digest
 from grid_common import validate_row, case_name
-from publish_grid import FIELDS
+from publish_grid import FIELDS, OPTIONAL_PROVENANCE_FIELDS, field_value
+from continuation import published_workers, published_prior_pins
 
 
 def verify(root):
@@ -30,7 +31,8 @@ def verify(root):
     if len(index) != len(rows):
         raise ValueError("Duplicate frame rows")
     archives = json.loads((root / "curve_archives.json").read_text())
-    worker_sha = json.loads((root / "deployment.json").read_text())["files"]["grid_worker.jl"]
+    worker_overlays = published_workers(root)
+    prior_pins = published_prior_pins(root)
     seen = set()
     for curve, archive_record in archives.items():
         path = root / "curves" / (curve + ".tar.gz")
@@ -48,12 +50,19 @@ def verify(root):
                     if pending is not None:
                         raise ValueError("Receipt missing trace")
                     row = tomllib.loads(data.decode()) if parts[2].endswith("toml") else json.loads(data)
-                    validate_row(row, worker_sha=worker_sha)
+                    validate_row(row, worker_overlays=worker_overlays)
+                    prior = prior_pins.get(parts[0] + "/" + parts[1])
+                    if prior is not None and (parts[2] != prior["receipt_name"] or
+                            hashlib.sha256(data).hexdigest() != prior["receipt_sha256"] or
+                            row["trace_sha256"] != prior["trace_sha256"]):
+                        raise ValueError("Native receipt differs from prior frozen inventory")
                     key = (row["curve_id"], row["frame"], int(row["snr_db"]))
-                    if key in seen or key not in index or parts[1] != case_name(key[1], key[2]):
+                    if key in seen or key not in index or parts[0] != key[0] or parts[1] != case_name(key[1], key[2]):
                         raise ValueError("Native case coverage differs")
                     for field in FIELDS:
-                        if str(row[field]) != index[key][field]:
+                        if field not in index[key] and field in OPTIONAL_PROVENANCE_FIELDS and not (root / "worker_provenance.json").exists():
+                            continue  # Original public CSV predates worker/overlay columns.
+                        if str(field_value(row, field)) != index[key][field]:
                             raise ValueError("Frame CSV differs from native receipt: " + field)
                     pending = (key, row, parts[1])
                 elif parts[2] == "trace.json" and pending is not None:

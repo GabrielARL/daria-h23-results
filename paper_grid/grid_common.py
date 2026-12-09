@@ -21,7 +21,7 @@ def case_name(frame, snr):
     return f"f{int(frame)}_s{int(snr)}"
 
 
-def validate_row(row, trace=None, worker_sha=None):
+def validate_row(row, trace=None, worker_sha=None, worker_overlays=None):
     key = row["configuration"]
     if key not in CONFIGURATIONS or row["configuration_sha256"] != CONFIGURATIONS[key][3]:
         raise ValueError("Unknown or changed configuration")
@@ -29,8 +29,14 @@ def validate_row(row, trace=None, worker_sha=None):
         raise ValueError("Receiver source changed")
     if row["status"] != "complete" or row["origin"] not in ("new", "import"):
         raise ValueError("Case is not complete")
-    if worker_sha and row["origin"] == "new" and row["worker_sha256"] != worker_sha:
+    if worker_sha and (row["origin"] != "new" or row["worker_sha256"] != worker_sha):
         raise ValueError("Case worker differs")
+    if worker_overlays is not None and row["origin"] == "new":
+        worker = row.get("worker_sha256")
+        if worker not in worker_overlays:
+            raise ValueError("Case worker has no authenticated provenance")
+        if row.get("memory_overlay_sha256", "") != worker_overlays[worker]:
+            raise ValueError("Case memory overlay differs")
     if row["curve_id"] != f'{key}-red{row["capture"]}-h{row["hydrophone"]}':
         raise ValueError("Case curve identity changed")
     if row["capture"] not in range(1, 5) or row["hydrophone"] not in range(1, 4):
@@ -61,7 +67,7 @@ def validate_row(row, trace=None, worker_sha=None):
     return row
 
 
-def read_case(path, worker_sha=None):
+def read_case(path, worker_sha=None, worker_overlays=None):
     toml = path / "completion.toml"
     js = path / "completion.json"
     if toml.exists() and js.exists():
@@ -72,7 +78,7 @@ def read_case(path, worker_sha=None):
         row = json.loads(js.read_text())
     else:
         return None
-    return validate_row(row, path / "trace.json", worker_sha)
+    return validate_row(row, path / "trace.json", worker_sha, worker_overlays)
 
 
 def write_job(path, jobs, worker_sha):

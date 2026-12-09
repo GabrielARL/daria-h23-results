@@ -35,6 +35,12 @@ initialization, coefficients and early stopping rule are preserved.
 The later normalized-error implementation has its own results elsewhere
 in this repository.
 
+The [Julia memory revision](memory/README.md) reduces temporary allocation in
+the same implementation. It uses a separately hashed method overlay and checks
+the complete numerical traces against the original worker. Continuations retain
+the original receipts for completed cases and record the implementation hashes
+for new cases.
+
 The [source archive](source-e3a994d.tar.gz) preserves all tracked files of that
 commit, including its environment files and original license-status notice.
 Its SHA-256 is

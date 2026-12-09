@@ -1,0 +1,56 @@
+{
+  "approval": "EXP-04",
+  "approved_actions": ["prepare", "benchmark", "run_full_grid", "publish_implementation_and_verified_results"],
+  "classification": "explicitly requested replication and protocol extension of the paper receiver",
+  "receiver": "DARIA paper implementation",
+  "closest_attempts": ["R3-PARITY-ADMM-TEMPORAL-SPEED-S1-002", "R3-CAJODE-PAPER-R14-FILL-003", "R3-CAJODE-PAPER-R12-FILL-003"],
+  "mechanism": {
+    "state": "banded complex channel per OFDM symbol, one continuous value per coded bit, local parity replicas and scaled dual variables",
+    "parity": "local even-parity polytopes with fixed known coordinates",
+    "schedule": "original frozen SPEED-S1 bit/channel/consensus schedule and initialization",
+    "objective": "transformed expected error with symbol variance and the paper channel-reference, frequency, temporal and binary terms",
+    "robust_scale": 0.926,
+    "channel_reference_weight": 4.0,
+    "frequency_weight": 0.2,
+    "binary_weight": 0.8,
+    "rho": 3.0,
+    "maximum_updates": 50,
+    "stopping": "original known-bit, parity and CRC acceptance",
+    "only_difference": "FFT length and code rate in the approved experimental grid; no receiver retuning"
+  },
+  "population": {
+    "fft_length_and_rate": [[1024, "1/2"], [2048, "1/4"], [2048, "1/2"]],
+    "hydrophones": [1, 2, 3],
+    "captures": [1, 2, 3, 4],
+    "pilot_percent": [2.5, 5, 15],
+    "snr_db": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30],
+    "frames_per_condition": 47,
+    "total_frames": 81216,
+    "reuse": "only individually authenticated records with identical implementation, protocol, inputs and iteration limits; otherwise rerun"
+  },
+  "benchmark": {
+    "host": "current ThinkPad; benchmark first as requested",
+    "workers": 1,
+    "julia_threads": 1,
+    "library_threads": 1,
+    "memory_high_bytes": 4294967296,
+    "memory_max_bytes": 5368709120,
+    "swap_max_bytes": 0,
+    "stage_a": "reproduce three archived anchors exactly, excluding timing and allocation fields",
+    "stage_b": "warmed representative-SNR and repeated-frame memory benchmark after stage A passes",
+    "stop_rule": "preserve failed artifacts and do not launch the full grid after a correctness, provenance, or resource failure",
+    "publication": "derived records, source pins, settings and checksums; raw recordings remain external"
+  },
+  "execution": {
+    "host_approval": "EXP-04-HOST",
+    "host": "gabiel-ThinkPad-L440",
+    "workers": 1,
+    "frames_per_chunk": 8,
+    "maximum_cases_per_process": 128,
+    "verified_historical_imports": 3760,
+    "new_evaluations_required": 77456,
+    "checkpoint": "one durable receipt per case; preserve incomplete directories separately on explicit resume",
+    "publication": "verified complete curves, compressed native traces and receipts, tables and H1-H3 plots",
+    "runtime_status": "execution/status.json locally; paper_grid/results/status.json at each published curve boundary"
+  }
+}

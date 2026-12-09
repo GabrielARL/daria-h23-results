@@ -16,4 +16,4 @@ BER uses the total payload errors divided by scored payload bits among cases tha
 
 Numerically eligible: 18,048; ineligible: 0.
 
-[Frame records](frames.csv.gz) · [BER data](ber_by_snr.csv) · [Trace and receipt archives](curves/) · [Import provenance](imports.json) · [Live-run snapshot](status.json) · [Source pins](deployment.json).
+[Frame records](frames.csv.gz) · [BER data](ber_by_snr.csv) · [Trace and receipt archives](curves/) · [Import provenance](imports.json) · [Live-run snapshot](status.json) · [Source pins](deployment.json) · [Worker versions and memory overlays](worker_provenance.json).

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from benchmark import SOURCE_COMMIT, RUNNER_SHA, digest, write_json
 from continuation import bundle_worker, freeze_prior, load_prior_cases, merge_cases, published_workers, resolve_case
 from grid_common import ROOT, validate_row
-from grid_controller import batches, deploy, make_status, validate_memory_report
+from grid_controller import batches, compare_gate_row, deploy, make_status, validate_memory_report
 from prepare import CONFIGURATIONS
 from publish_grid import build, complete_snapshot
 from verify_grid import verify
@@ -57,6 +57,25 @@ def prior_fixture(base, native=False):
 
 
 class ContinuationTests(unittest.TestCase):
+    def test_gate_compares_real_benchmark_without_benchmark_only_metadata(self):
+        path = ROOT / "evidence/benchmark-002/cases/n1024-r05-p15-red1-h2/f1_s18/completion.toml"
+        reference = tomllib.loads(path.read_text())
+        self.assertIn("historical_anchor_verified",reference)
+        self.assertIn("warmup",reference)
+        production = {key:value for key,value in reference.items()
+                      if key not in {"historical_anchor_verified","warmup"}}
+        production.update(worker_sha256="candidate",memory_overlay_sha256="overlay",decode_seconds=999)
+        compare_gate_row(reference,production)
+        for field in ("trace_sha256","received_sha256","bit_errors","payload_ber","numerical_status"):
+            for action in ("missing","changed"):
+                changed = copy.deepcopy(production)
+                if action == "missing":
+                    changed.pop(field)
+                else:
+                    changed[field] = "different"
+                with self.subTest(field=field,action=action), self.assertRaisesRegex(ValueError,field):
+                    compare_gate_row(reference,changed)
+
     def test_memory_report_pins_exact_candidate_and_scientific_comparison(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp)

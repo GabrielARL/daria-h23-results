@@ -41,7 +41,7 @@ remain separate from campaign coverage.
 ## Measured result
 
 All 18 complete numerical traces and scientific receipts agree exactly.
-The 4,048 Julia assertions and 27 Python tests passed. The tested six-entry
+The 4,048 Julia assertions and 28 Python tests passed. The tested six-entry
 row kernel allocates 384 bytes in the original implementation and zero in
 the revision. Paired warm, unsampled medians are:
 
@@ -108,6 +108,12 @@ then skips every previously completed case. Uncommitted old directories remain
 in the prior execution. New attempts are written in the new execution. A
 partially completed curve stays local until all 752 cases are available; its
 published archive can then contain authenticated receipts from both workers.
+
+The gate compares every scientific benchmark field. The warm benchmark's
+`warmup` and `historical_anchor_verified` annotations describe its measurement
+schedule and are excluded from the production-receipt comparison. Completed
+gate cases from the identical worker and overlay can be retained across a
+controller restart; their receipts and traces are verified again.
 
 Execution retains the original resource limits, garbage collection between
 cases, and Julia restarts after chunks of at most 128 cases.

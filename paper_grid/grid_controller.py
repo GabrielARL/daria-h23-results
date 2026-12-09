@@ -19,6 +19,14 @@ from continuation import current_worker_overlays, freeze_prior, load_prior_cases
 from prepare import jobs
 
 NO_TIMING = {"decode_seconds", "allocated_bytes", "case_seconds", "rss_after_case_kib", "rss_after_gc_kib"}
+BENCHMARK_METADATA = {"historical_anchor_verified", "warmup"}
+
+
+def compare_gate_row(reference, row):
+    """Require every scientific benchmark field; omit benchmark bookkeeping and resources."""
+    for field, value in reference.items():
+        if field not in NO_TIMING | BENCHMARK_METADATA and (field not in row or row[field] != value):
+            raise ValueError("Worker differs from benchmark: " + field)
 
 
 def verify_deployment(root):
@@ -183,9 +191,7 @@ def gate(root, config, done):
         trace = reference_path.with_name("trace.json")
         if digest(trace) != reference["trace_sha256"]:
             raise ValueError("Benchmark trace changed")
-        for field, value in reference.items():
-            if field not in NO_TIMING and (field not in row or row[field] != value):
-                raise ValueError("Worker differs from benchmark: " + field)
+        compare_gate_row(reference, row)
     if not path.exists():
         write_json(path, dict(status="passed", cases=18, worker_sha256=worker_sha,
                              memory_overlay_sha256=worker_overlays[worker_sha],

@@ -1,12 +1,12 @@
 # EXP-04 published grid coverage
 
-12,784/81,216 cases; 3,760 verified imports and 9,024 new evaluations.
+13,536/81,216 cases; 3,760 verified imports and 9,776 new evaluations.
 
 Each configuration/hydrophone targets 9,024 cases. Snapshots update after each completed curve.
 
 | Configuration | H1 | H2 | H3 |
 | --- | ---: | ---: | ---: |
-| N=1024, rate 1/2 | 3,008/9,024 | 3,008/9,024 | 3,008/9,024 |
+| N=1024, rate 1/2 | 3,760/9,024 | 3,008/9,024 | 3,008/9,024 |
 | N=2048, rate 1/4 | 2,256/9,024 | 1,504/9,024 | 0/9,024 |
 | N=2048, rate 1/2 | 0/9,024 | 0/9,024 | 0/9,024 |
 
@@ -14,6 +14,6 @@ Each configuration/hydrophone targets 9,024 cases. Snapshots update after each c
 
 BER uses the total payload errors divided by scored payload bits among cases that passed the numerical checks. Missing cases are omitted. Different panels can cover different captures and pilot ratios until the grid is complete. Payload recovery and CRC/parity acceptance remain separate fields.
 
-Numerically eligible: 12,784; ineligible: 0.
+Numerically eligible: 13,536; ineligible: 0.
 
 [Frame records](frames.csv.gz) · [BER data](ber_by_snr.csv) · [Trace and receipt archives](curves/) · [Import provenance](imports.json) · [Live-run snapshot](status.json) · [Source pins](deployment.json).

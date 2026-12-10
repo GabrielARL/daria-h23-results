@@ -2,8 +2,8 @@ $ErrorActionPreference = 'Continue'
 
 $WslDistribution = 'Ubuntu'
 $Launcher = '/mnt/c/Users/ARL/Documents/Codex/2026-12-03/run-this/work/N2048_CAMPAIGN.py'
-$Completion = '/opt/daria-n2048-optgc-deadline-results/campaign-completion.json'
-$WindowsLogRoot = 'C:\DARIA_N2048_OPTGC_DEADLINE_RESULTS'
+$Completion = '/opt/daria-n2048-algopt2-results/campaign-completion.json'
+$WindowsLogRoot = 'C:\DARIA_N2048_ALGOPT2_RESULTS'
 $SupervisorLog = Join-Path $WindowsLogRoot 'campaign-supervisor.log'
 $LauncherLog = Join-Path $WindowsLogRoot 'campaign-launcher.log'
 

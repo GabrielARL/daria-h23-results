@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Continue'
 
 $Python = 'C:\DARIA_H23\runtime\python\python.exe'
 $Publisher = 'C:\Users\ARL\Documents\Codex\2026-12-03\run-this\work\PUBLISH_N2048_RESULTS.py'
-$ResultsRoot = 'C:\DARIA_N2048_OPTGC_DEADLINE_RESULTS'
+$ResultsRoot = 'C:\DARIA_N2048_ALGOPT2_RESULTS'
 $SupervisorLog = Join-Path $ResultsRoot 'publisher-supervisor.log'
 $PublisherLog = Join-Path $ResultsRoot 'publisher-supervised.log'
 

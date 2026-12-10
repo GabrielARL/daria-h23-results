@@ -17,7 +17,7 @@ occursin(r"^validation-[a-z0-9._-]+$", label) || error(
     "validation label must start with validation-")
 
 campaign = realpath(
-    "/opt/daria-n2048-optgc-deadline-results/h1/campaign")
+    "/opt/daria-n2048-algopt2-results/h1/campaign")
 scaffold = realpath("/opt/daria-n2048-scaffolds/h1")
 candidate = realpath(joinpath(campaign, "source-snapshot", "candidate.jl"))
 worker_path = realpath(joinpath(
@@ -29,10 +29,10 @@ parsed = (
     campaign=campaign,
     scaffold=scaffold,
     candidate_source=candidate,
-    source_sha256="9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f",
+    source_sha256="7b037d402c10d364520f4075c2da403a0def39fe20e489de4b605b738676e42c",
     attempt_id=(
         "DARIA-SIMP-NORMALIZED-ERROR-RED-H1-" *
-        "N2048-OPTGC-DEADLINE-SINGLE-003"
+        "N2048-ALGOPT-ACTIVESET-SINGLE-005"
     ),
     ordinal_start=start_ordinal,
     ordinal_stop=stop_ordinal,

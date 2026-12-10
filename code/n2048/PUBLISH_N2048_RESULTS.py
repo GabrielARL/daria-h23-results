@@ -18,14 +18,14 @@ import time
 
 PACKAGE_ROOT = Path(r"C:\DARIA_H23")
 WORK_ROOT = Path(__file__).resolve().parent
-RESULTS_ROOT = Path(r"C:\DARIA_N2048_OPTGC_DEADLINE_RESULTS")
+RESULTS_ROOT = Path(r"C:\DARIA_N2048_ALGOPT2_RESULTS")
 CANDIDATE_SHA256 = (
-    "9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f"
+    "7b037d402c10d364520f4075c2da403a0def39fe20e489de4b605b738676e42c"
 )
 ATTEMPT_IDS = {
     hydrophone: (
         f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-"
-        "N2048-OPTGC-DEADLINE-SINGLE-003"
+        "N2048-ALGOPT-ACTIVESET-SINGLE-005"
     )
     for hydrophone in (1, 2, 3)
 }

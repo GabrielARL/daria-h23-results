@@ -325,7 +325,8 @@ function observation_energies!(energies::AbstractVector{Float64}, problem,
     energies
 end
 
-function _weight_statistics(work::Workspace, config::Config, phase::Symbol)
+function _weight_statistics(work::Workspace, config::Config, phase::Symbol;
+                            energy_statistics_evaluated::Bool=true)
     active_count = 0
     weight_sum = 0.0
     weight_squared_sum = 0.0
@@ -336,14 +337,16 @@ function _weight_statistics(work::Workspace, config::Config, phase::Symbol)
     @inbounds for row in eachindex(work.robust_active_rows)
         work.robust_active_rows[row] || continue
         weight = work.temporal_observation_weights[row]
-        energy = work.robust_energies[row]
         active_count += 1
         weight_sum += weight
         weight_squared_sum += weight^2
         minimum_weight = min(minimum_weight, weight)
         below_half += weight < 0.5
-        energy_sum += energy
-        maximum_energy = max(maximum_energy, energy)
+        if energy_statistics_evaluated
+            energy = work.robust_energies[row]
+            energy_sum += energy
+            maximum_energy = max(maximum_energy, energy)
+        end
     end
     (; phase, delta=config.delta, refresh_index=work.robust_weight_refreshes,
        active_observations=active_count,
@@ -351,7 +354,8 @@ function _weight_statistics(work::Workspace, config::Config, phase::Symbol)
        weight_min=minimum_weight, weights_below_half=below_half,
        weight_sum, weight_squared_sum,
        energy_mean=active_count == 0 ? 0.0 : energy_sum / active_count,
-       energy_sum, energy_max=maximum_energy)
+       energy_sum, energy_max=maximum_energy,
+       energy_statistics_evaluated)
 end
 
 """Refresh the eliminated pseudo-Huber weights at exactly one block boundary."""
@@ -361,6 +365,17 @@ function refresh_observation_weights!(work::Workspace, problem, state::State,
     _validate(config)
     _validate_problem(problem)
     _validate_bit_mapping(problem, state)
+    if isinf(config.delta)
+        # In the normalized-error parent model the eliminated pseudo-Huber
+        # weight is identically one for every possible observation energy.
+        # Avoid evaluating all observation rows twice per outer update merely
+        # to rediscover that invariant.  The refresh receipt is retained, and
+        # explicitly records that energy-only diagnostics were unnecessary.
+        fill!(work.temporal_observation_weights, 1.0)
+        work.robust_weight_refreshes += 1
+        return _weight_statistics(work, config, phase;
+            energy_statistics_evaluated=false)
+    end
     observation_energies!(work.robust_energies, problem, state;
         config, workspace=work)
     @inbounds for row in eachindex(work.temporal_observation_weights)
@@ -1620,13 +1635,15 @@ end
 function _majorized_bit_block_validated!(problem, state::State, plan::Plan,
                                         config::Config, tolerance::Real,
                                         work::Workspace,
-                                        observation_weights)
+                                        observation_weights;
+                                        before_evaluation=nothing)
     config.expected_variance_weight <= 1 || throw(ArgumentError(
         "majorized operator requires expected variance weight at most one"))
     bit_work = _bit_workspace_validated!(problem, state, work,
         observation_weights;
         config, borrow_buffers=true)
-    before_evaluation = _objective_validated(problem, state, plan, config, true, work)
+    before_evaluation === nothing && (before_evaluation =
+        _objective_validated(problem, state, plan, config, true, work))
     # At delta=Inf the registered surrogate delegates to this exact objective
     # with unit weights.  Reuse the already computed scalar so the certificate
     # retains the same arithmetic result without evaluating the cost twice.
@@ -2033,10 +2050,187 @@ function consensus_update!(problem, state::State,
     _consensus_update_validated!(problem, state, plan, config)
 end
 
+function _project_even_segment_active!(out, input, signs,
+                                       first_edge::Int, last_edge::Int)
+    degree = last_edge - first_edge + 1
+    degree > 0 || throw(DimensionMismatch(
+        "parity checks must not be empty"))
+    positive = 0
+    closest_edge = first_edge
+    closest_distance = Inf
+    @inbounds for edge in first_edge:last_edge
+        value = input[edge]
+        isfinite(value) || throw(ArgumentError(
+            "finite projection input required"))
+        clipped = clamp(value, 0.0, 1.0)
+        out[edge] = clipped
+        signs[edge] = clipped > 0.5 ? Int8(1) : Int8(-1)
+        positive += signs[edge] == 1
+        distance = abs(clipped - 0.5)
+        if distance < closest_distance
+            closest_distance = distance
+            closest_edge = edge
+        end
+    end
+    if degree == 1
+        out[first_edge] = 0.0
+        return (; violated=false, search_intervals=0)
+    end
+    if iseven(positive)
+        signs[closest_edge] = -signs[closest_edge]
+        positive += signs[closest_edge] == 1 ? 1 : -1
+    end
+    bound = positive - 1
+    violation = -Float64(bound)
+    @inbounds for edge in first_edge:last_edge
+        violation += signs[edge] * out[edge]
+    end
+    violation <= 0.0 && return (; violated=false, search_intervals=0)
+
+    # Each signed clipped coordinate is a monotone piecewise-linear function
+    # of the forbidden-facet multiplier.  Walk its at most 2d breakpoints and
+    # solve the active affine interval directly instead of evaluating all d
+    # coordinates in 52 bisection rounds.
+    multiplier = 0.0
+    residual = violation
+    intervals = 0
+    while residual > 0.0
+        active = 0
+        next_breakpoint = Inf
+        @inbounds for edge in first_edge:last_edge
+            sign = signs[edge]
+            center = Float64(sign) * input[edge]
+            lower = sign == 1 ? 0.0 : -1.0
+            upper = sign == 1 ? 1.0 : 0.0
+            shifted = center - multiplier
+            # At an upper breakpoint the coordinate becomes active immediately
+            # to the right; at a lower breakpoint it becomes inactive.
+            active += lower < shifted <= upper
+            upper_breakpoint = center - upper
+            lower_breakpoint = center - lower
+            upper_breakpoint > multiplier &&
+                (next_breakpoint = min(
+                    next_breakpoint, upper_breakpoint))
+            lower_breakpoint > multiplier &&
+                (next_breakpoint = min(
+                    next_breakpoint, lower_breakpoint))
+        end
+        intervals += 1
+        if active == 0
+            isfinite(next_breakpoint) || error(
+                "parity projection has positive residual without a future breakpoint")
+            multiplier = next_breakpoint
+            intervals <= 2 * degree + 1 || error(
+                "parity projection active-set search did not terminate")
+            continue
+        end
+        root_step = residual / active
+        available = next_breakpoint - multiplier
+        if !isfinite(next_breakpoint) || root_step <= available
+            multiplier += root_step
+            residual = 0.0
+        else
+            residual -= active * available
+            multiplier = next_breakpoint
+        end
+        intervals <= 2 * degree + 1 || error(
+            "parity projection active-set search did not terminate")
+    end
+    @inbounds for edge in first_edge:last_edge
+        out[edge] = clamp(
+            input[edge] - multiplier * signs[edge], 0.0, 1.0)
+    end
+    (; violated=true, search_intervals=intervals)
+end
+
+function _parity_syndrome(plan, hard)
+    syndrome = 0
+    @inbounds for check in 1:length(plan.offsets)-1
+        parity = false
+        for edge in plan.offsets[check]:plan.offsets[check + 1]-1
+            parity = xor(parity, hard[plan.variables[edge]])
+        end
+        syndrome += parity
+    end
+    syndrome
+end
+
+function _consensus_update_active!(plan, state, x, fixed_mask, fixed_bits;
+                                   rho::Real)
+    rho64 = Float64(rho)
+    isfinite(rho64) && rho64 > 0 || throw(ArgumentError(
+        "rho must be positive and finite"))
+    @inbounds for bit in eachindex(state.q)
+        state.q[bit] = fixed_mask[bit] ? Float64(fixed_bits[bit]) :
+            clamp((1.0 - Float64(x[bit])) / 2, 0.0, 1.0)
+        state.hard[bit] = state.q[bit] > 0.5
+        fixed_mask[bit] && (state.hard[bit] = fixed_bits[bit])
+    end
+    fill!(state.variable_accumulator, 0.0)
+    primal_squared = 0.0
+    @inbounds for check in 1:length(plan.offsets)-1
+        first_edge = plan.offsets[check]
+        last_edge = plan.offsets[check + 1] - 1
+        for edge in first_edge:last_edge
+            bit = plan.variables[edge]
+            state.projection_input[edge] = state.q[bit] + state.dual[edge]
+        end
+        projection = _project_even_segment_active!(
+            state.projection_output, state.projection_input, state.signs,
+            first_edge, last_edge)
+        state.projection_calls += 1
+        state.violated_facets += projection.violated
+        state.bisection_steps += projection.search_intervals
+        for edge in first_edge:last_edge
+            bit = plan.variables[edge]
+            projected = state.projection_output[edge]
+            state.variable_accumulator[bit] += projected - state.z[edge]
+            state.z[edge] = projected
+            residual = state.q[bit] - projected
+            state.dual[edge] += residual
+            primal_squared += residual * residual
+        end
+    end
+    state.total_updates += 1
+    primal_rms = sqrt(primal_squared / plan.edge_count)
+    accumulator_squared = 0.0
+    @inbounds for value in state.variable_accumulator
+        accumulator_squared += value * value
+    end
+    dual_rms = rho64 * sqrt(accumulator_squared / plan.nbits)
+    free_count = 0
+    integrality_squared = 0.0
+    integrality_max = 0.0
+    fixed_bits_valid = true
+    @inbounds for bit in eachindex(state.q)
+        if fixed_mask[bit]
+            fixed_bits_valid &= state.hard[bit] == fixed_bits[bit]
+            continue
+        end
+        free_count += 1
+        distance = min(state.q[bit], 1.0 - state.q[bit])
+        integrality_squared += distance * distance
+        integrality_max = max(integrality_max, distance)
+    end
+    integrality_rms = free_count == 0 ? 0.0 :
+        sqrt(integrality_squared / free_count)
+    syndrome = _parity_syndrome(plan, state.hard)
+    (; primal_rms, dual_rms, integrality_rms, integrality_max, syndrome,
+       fixed_bits_valid)
+end
+
 function _consensus_update_validated!(problem, state::State, plan::Plan,
                                       config::Config)
-    Coordinate.consensus_update!(problem, state, plan;
-        config=_coordinate_config(config))
+    diagnostics = _consensus_update_active!(
+        plan.parity, state.parity, state.x,
+        problem.fixed, problem.fixed_bits; rho=config.rho)
+    maximum_abs_b_minus_z = 0.0
+    @inbounds for edge in eachindex(plan.parity.variables)
+        bit = plan.parity.variables[edge]
+        maximum_abs_b_minus_z = max(maximum_abs_b_minus_z,
+            abs(state.b[bit] - state.parity.z[edge]))
+    end
+    merge(diagnostics, (; maximum_abs_b_minus_z))
 end
 
 function _consensus_term(state::State, plan::Plan, config::Config)
@@ -2159,13 +2353,15 @@ function _step_validated!(problem, state::State, plan::Plan,
                           bit_kkt_tolerance::Real,
                           bit_max_sweeps::Integer,
                           channel_kkt_tolerance::Real,
-                          work::Workspace)
+                          work::Workspace;
+                          before_bit_evaluation=nothing)
     attempt = state.steps + 1
 
     bit_weight_refresh = refresh_observation_weights!(
         work, problem, state, config; phase=:before_bit)
     bit = _majorized_bit_block_validated!(problem, state, plan, config,
-        bit_kkt_tolerance, work, work.temporal_observation_weights)
+        bit_kkt_tolerance, work, work.temporal_observation_weights;
+        before_evaluation=before_bit_evaluation)
     before_b = bit.before
     after_b = bit.after
     bit_monotonicity = _block_nonincrease(before_b, after_b)
@@ -2209,8 +2405,10 @@ function _step_validated!(problem, state::State, plan::Plan,
 
     channel_weight_refresh = refresh_observation_weights!(
         work, problem, state, config; phase=:before_channel)
-    before_C_evaluation = _objective_validated(
-        problem, state, plan, config, true, work)
+    # Nothing mutates the state between the certified bit-block endpoint and
+    # the channel block.  Reuse that exact objective value and term receipt
+    # instead of traversing every observation and channel coefficient again.
+    before_C_evaluation = (; loss=bit.after, terms=bit.after_terms)
     before_C = before_C_evaluation.loss
     channel_frozen_weight_surrogate_before = isinf(config.delta) ?
         before_C : surrogate(
@@ -2322,11 +2520,13 @@ function solve(problem, initial_C, initial_b;
     numerical_failure_update = nothing
     termination_reason = :iteration_budget_exhausted
     deadline_reached = false
+    before_bit_evaluation = nothing
 
     for iteration in 1:Int(iterations)
         update = _step_validated!(problem, state, plan, config,
             bit_kkt_tolerance, bit_max_sweeps,
-            channel_kkt_tolerance, work)
+            channel_kkt_tolerance, work;
+            before_bit_evaluation)
         push!(traces, update)
         if !update.completed
             numerical_status = :failed
@@ -2336,6 +2536,11 @@ function solve(problem, initial_C, initial_b;
             accepted = false
             break
         end
+        # The consensus update changes only (z,u).  Its endpoint receipt was
+        # formed by replacing the consensus term in the exact post-channel
+        # objective, so it is the exact starting objective of the next update.
+        before_bit_evaluation = (;
+            loss=update.after_update, terms=update.after_update_terms)
         word = _hard_word_owned(problem, state)
         valid = syndrome_weight(plan, word) == 0 &&
             _fixed_bits_valid(problem, word)

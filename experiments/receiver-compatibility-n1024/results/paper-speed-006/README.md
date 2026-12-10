@@ -1,8 +1,8 @@
-**Partial snapshot: 3/36 validated complete cases; 3 receipts captured. No speed winner is declared.**
+**Partial snapshot: 12/36 validated complete cases; 13 receipts captured. No speed winner is declared.**
 
 # DARIA S1/S2/S5/S6 isolated warm-decode latency
 
-**Coverage: 3/36 valid complete cases.** Four measured repeats per variant/case; warmups excluded.
+**Coverage: 12/36 valid complete cases.** Four measured repeats per variant/case; warmups excluded.
 
 N=1024, rate=1/4; Red1–4 × H1–3 × pilots 2.5%, 5%, 15%. SNR 0, 18, 30 dB are Latin-assigned. Every solve uses 50 updates with early exit disabled. This is a representative screen, not a full BER campaign.
 
@@ -18,32 +18,36 @@ The plan uses a `1600M` Julia heap hint and one Julia, BLAS, and FFTW thread. Ea
 
 | Variant | Geometric mean of case medians (ms) | Median (ms) | P90 (ms) | Speedup vs S1 [95% CI] | Allocated MiB | BER |
 |---|---:|---:|---:|---|---:|---:|
-| S6 / SPEED-02 (workspace ownership fix) | 1857.598 | 1870.633 | 1958.264 | 1.781× [1.612, 1.904] | 441.335 | 0.962815% |
-| speed_s5 | 2176.074 | 2173.282 | 2268.842 | 1.520× [1.392, 1.639] | 739.898 | 0.962815% |
-| speed_s2 | 2636.408 | 2611.071 | 3244.888 | 1.255× [0.938, 1.544] | 908.139 | 0.962815% |
-| speed_s1 | 3308.088 | 3192.592 | 3487.788 | 1.000× [1.000, 1.000] | 1618.951 | 0.962815% |
+| S6 / SPEED-02 (workspace ownership fix) | 1867.484 | 1853.496 | 1971.805 | 1.691× [1.581, 1.809] | 442.633 | 0.813413% |
+| speed_s5 | 2101.894 | 2103.432 | 2281.894 | 1.502× [1.390, 1.618] | 741.196 | 0.813413% |
+| speed_s2 | 2447.087 | 2401.905 | 2931.838 | 1.290× [1.195, 1.376] | 909.437 | 0.813413% |
+| speed_s1 | 3157.428 | 3188.190 | 3560.754 | 1.000× [1.000, 1.000] | 1620.262 | 0.813413% |
 
-Each variant's BER uses **3 unique frames and 3,012 payload bits**. Timing repetitions are never counted as additional BER observations.
+Each variant's BER uses **12 unique frames and 12,048 payload bits**. Timing repetitions are never counted as additional BER observations.
 
 | Variant | Frontend median (ms) | Decoder median (ms) | Solver median (ms) | GC median (ms) |
 |---|---:|---:|---:|---:|
-| S6 / SPEED-02 (workspace ownership fix) | 5.560 | 1860.451 | 1853.354 | 8.963 |
-| speed_s5 | 5.158 | 2168.066 | 2161.119 | 28.285 |
-| speed_s2 | 5.721 | 2606.077 | 2597.482 | 54.098 |
-| speed_s1 | 4.335 | 3187.825 | 3179.212 | 802.732 |
+| S6 / SPEED-02 (workspace ownership fix) | 5.254 | 1845.813 | 1839.505 | 8.116 |
+| speed_s5 | 5.036 | 2098.502 | 2092.061 | 28.791 |
+| speed_s2 | 5.524 | 2396.579 | 2387.675 | 37.685 |
+| speed_s1 | 4.619 | 3183.083 | 3175.380 | 722.869 |
 
 Component medians are computed separately and need not sum to the median total. Solver time is contained within decoder time; GC time is contained within total time.
 
 | Variant | Excluded pretrial GC/trim median (ms) | Live GC heap before (MiB) | JIT before (MiB) | RSS before (MiB) | Timed GC pauses / full sweeps / heap-limit full sweeps |
 |---|---:|---:|---:|---:|---|
-| S6 / SPEED-02 (workspace ownership fix) | 665.616 | 128.571 | 9.725 | 974.770 | 13 / 0 / 0 |
-| speed_s5 | 698.951 | 171.516 | 9.725 | 974.770 | 35 / 0 / 0 |
-| speed_s2 | 658.387 | 126.221 | 9.725 | 974.770 | 87 / 0 / 0 |
-| speed_s1 | 689.468 | 129.296 | 9.725 | 974.770 | 206 / 11 / 0 |
+| S6 / SPEED-02 (workspace ownership fix) | 676.658 | 127.503 | 10.057 | 975.377 | 83 / 0 / 0 |
+| speed_s5 | 678.411 | 173.206 | 10.057 | 975.375 | 136 / 0 / 0 |
+| speed_s2 | 679.187 | 141.318 | 10.057 | 975.375 | 284 / 0 / 0 |
+| speed_s1 | 685.228 | 132.916 | 10.057 | 975.376 | 776 / 35 / 0 |
 
 Pretrial memory values are medians of per-case medians. GC event counts sum all measured repeats and exclude warmups. RSS before a trial is not peak RSS. Allocator trim return values are retained in `summary.json` and the receipts; zero means no memory was released by that call.
 
 Confidence intervals use 10,000 paired channel-block resamples (seed 20261210). The displayed intervals are nominal 95%; winner selection uses conservative family-wise 95% intervals across all six pairs.
+
+## Pending or failed checks
+
+- `cases/p05-snr18-red1-h2-f01.toml`: receipt status is running: 
 
 ## Interpretation
 
@@ -61,7 +65,7 @@ Source hashes, per-case medians, paired ratios, and coverage diagnostics are ret
 
 ## Reproduce this report
 
-`receipts.tar.gz` contains 3 captured original `cases/*.toml` receipts,
+`receipts.tar.gz` contains 13 captured original `cases/*.toml` receipts,
 including completed cases and any captured in-progress case. Only validated
 complete cases contribute to the speed analysis. The archive uses sorted entries, zero
 timestamps, and normalized ownership. Logs and received capture data are omitted.

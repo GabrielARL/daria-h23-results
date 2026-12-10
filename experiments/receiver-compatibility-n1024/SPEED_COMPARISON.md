@@ -26,6 +26,13 @@ Every reconstructed waveform is checked against the original campaign identity h
 
 S1/S2 use the frozen bisection parity kernel. S5/S6 use the exact archived S4 active-set parity kernel in an isolated module stack. Immutable geometry reuse is enabled equally for all variants. Manifests pin the source closure; no global parity-method replacement is used.
 
+The current S6 includes a [native workspace ownership repair](validation/S6_NATIVE_MEMORY.md)
+for the installed Julia sparse-solver path. The same CHOLMOD solve operation,
+equations, and update order are retained. Archival, maintained-helper, and
+effective-source hashes are recorded separately. Reports label this revision
+`S6 / SPEED-02 (workspace ownership fix)`; timings from the earlier leaking
+implementation are diagnostic and are not mixed into its ranking.
+
 ## Ranking
 
 The analysis first takes each variant's median of four repetitions per case. It compares paired geometric time ratios, resampling the 12 channel blocks with all three pilot cases kept together. Fixed-seed bootstrap confidence intervals account for multiple pairwise comparisons. A unique winner is reported only after all 36 cases pass validation and it separates from every rival; otherwise the report says that no unique winner is established. Concurrent host load limits absolute-time interpretation even with balanced order.

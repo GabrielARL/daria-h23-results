@@ -1,7 +1,7 @@
 # Matched, resumable S1/S2/S5/S6 benchmark. No network operations.
 include("benchmark.jl")
 include("daria_adapter.jl")
-using LinearAlgebra, FFTW
+using LinearAlgebra, FFTW, SparseArrays
 
 const SPEED_VARIANTS = ["speed_s1","speed_s2","speed_s5","speed_s6"]
 const BALANCED_ORDERS = [[1,2,4,3],[2,3,1,4],[3,4,2,1],[4,1,3,2]]
@@ -27,6 +27,9 @@ function speed_row(fixture,variant,cache,reference,expected_digest,repetition,po
     live_bytes=Base.gc_live_bytes()
     jit_bytes=Base.jit_total_bytes()
     rss_before=resident_mib()
+    native_common=SparseArrays.CHOLMOD.getcommon(Int64)[]
+    native_bytes_before=Int(native_common.memory_inuse)
+    native_allocations_before=Int(native_common.malloc_count)
     reasons_before=Base.full_sweep_reasons()
     gc_before=Base.gc_num()
     front=@timed speed_context(fixture,cache)
@@ -55,6 +58,8 @@ function speed_row(fixture,variant,cache,reference,expected_digest,repetition,po
         "allocator_trim_result"=>trim_result,
         "gc_live_bytes_before"=>live_bytes,"jit_bytes_before"=>jit_bytes,
         "rss_mib_before"=>rss_before,
+        "cholmod_memory_inuse_before"=>native_bytes_before,
+        "cholmod_malloc_count_before"=>native_allocations_before,
         "timed_gc_pauses"=>Int(front_gc.pause+decode_gc.pause),
         "timed_gc_full_sweeps"=>Int(front_gc.full_sweep+decode_gc.full_sweep),
         "timed_heap_limit_full_sweeps"=>Int(front_limit_sweeps+decode_limit_sweeps),
@@ -75,6 +80,10 @@ function speed_row(fixture,variant,cache,reference,expected_digest,repetition,po
                  :parity_source_sha256,:effective_config,:numerical_status,
                  :iterations_run,:requested_iterations,:early_stop_on_accepted,
                  :stopping_policy,:termination_reason,:optimization)
+        row[string(name)]=toml_value(getproperty(result,name))
+    end
+    for name in (:implementation_revision,:implementation_source_sha256,
+                 :effective_source_sha256,:archive_source_sha256)
         row[string(name)]=toml_value(getproperty(result,name))
     end
     (;row,result,digest=before)

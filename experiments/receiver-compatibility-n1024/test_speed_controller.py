@@ -16,6 +16,20 @@ SPEC.loader.exec_module(CONTROLLER)
 
 
 class ControllerTests(unittest.TestCase):
+    def provenance_fixture(self, root):
+        variants = {variant: str(i) * 64 for i, variant in enumerate(CONTROLLER.VARIANTS)}
+        (root / "sources/daria").mkdir(parents=True)
+        (root / "sources/daria/manifest.toml").write_text("\n".join(
+            f'[[sources]]\nid = "{variant}"\nsha256 = "{sha}"' for variant, sha in variants.items()), encoding="utf-8")
+        helper = b"module SyntheticOwnedS6\nend\n"
+        (root / "speed_s6_owned.jl").write_bytes(helper)
+        manifest = dict(archive_source_sha256=variants["speed_s6"],
+                        implementation_source_sha256=hashlib.sha256(helper).hexdigest(),
+                        effective_source_sha256="e" * 64)
+        (root / "speed_s6_owned_manifest.toml").write_text("\n".join(
+            f'{key} = "{value}"' for key, value in manifest.items()), encoding="utf-8")
+        return variants, manifest
+
     def test_balanced_recorded_case_schedule(self):
         cases = CONTROLLER.comparison_cases()
         self.assertEqual(len({case["case_id"] for case in cases}), 36)
@@ -38,19 +52,40 @@ class ControllerTests(unittest.TestCase):
     def test_resume_checks_source_pins_without_overwriting(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "run"
+            fixture_root = Path(temporary) / "source"
+            variants, owned = self.provenance_fixture(fixture_root)
             with patch.object(CONTROLLER, "source_inventory", return_value={"runner": "a" * 64}):
-                first = CONTROLLER.prepare_plan(output)
+                first = CONTROLLER.prepare_plan(output, fixture_root)
                 initial_bytes = (output / "plan.toml").read_bytes()
-                self.assertEqual(CONTROLLER.prepare_plan(output), first)
+                self.assertEqual(CONTROLLER.prepare_plan(output, fixture_root), first)
                 parsed = tomllib.loads(initial_bytes.decode())
                 self.assertEqual(set(parsed["variant_source_hashes"]), set(CONTROLLER.VARIANTS))
+                self.assertEqual(parsed["variant_source_hashes"], variants)
+                for variant in ("speed_s1", "speed_s2", "speed_s5"):
+                    self.assertEqual(parsed["variant_implementation_source_hashes"][variant], variants[variant])
+                    self.assertEqual(parsed["variant_effective_source_hashes"][variant], variants[variant])
+                    self.assertEqual(parsed["variant_implementation_revisions"][variant], "archived")
+                self.assertEqual(parsed["variant_implementation_source_hashes"]["speed_s6"], owned["implementation_source_sha256"])
+                self.assertEqual(parsed["variant_effective_source_hashes"]["speed_s6"], owned["effective_source_sha256"])
+                self.assertEqual(parsed["variant_implementation_revisions"]["speed_s6"], "s6_owned_cholmod_workspaces")
                 self.assertEqual(parsed["heap_size_hint"], "1600M")
                 self.assertEqual(parsed["soft_rss_limit_mib"], 2400)
                 self.assertEqual(parsed["gc_policy"], "full_gc_and_allocator_trim_before_each_arm")
             with patch.object(CONTROLLER, "source_inventory", return_value={"runner": "b" * 64}):
                 with self.assertRaisesRegex(ValueError, "source_hashes"):
-                    CONTROLLER.prepare_plan(output)
+                    CONTROLLER.prepare_plan(output, fixture_root)
             self.assertEqual((output / "plan.toml").read_bytes(), initial_bytes)
+
+    def test_owned_implementation_requires_matching_helper_and_archive(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            variants, owned = self.provenance_fixture(root)
+            CONTROLLER.implementation_provenance(variants, root)
+            with self.assertRaisesRegex(ValueError, "archival S6 source"):
+                CONTROLLER.implementation_provenance(dict(variants, speed_s6="a" * 64), root)
+            (root / "speed_s6_owned.jl").write_bytes(b"changed helper")
+            with self.assertRaisesRegex(ValueError, "helper hash"):
+                CONTROLLER.implementation_provenance(variants, root)
 
     def test_worker_memory_settings_come_from_frozen_plan(self):
         with patch.dict(CONTROLLER.os.environ, {"JULIA_HEAP_SIZE_HINT": "1000M",

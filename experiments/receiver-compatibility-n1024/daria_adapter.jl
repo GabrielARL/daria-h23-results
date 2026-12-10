@@ -1,6 +1,7 @@
 module CompatibleDARIA
 
 using SHA, TOML
+include("speed_s6_owned.jl")
 
 export decode_variant, variant_ids, recommended_iterations, load_variant!, source_record,
        compare_results
@@ -10,6 +11,7 @@ const MANIFEST = TOML.parsefile(joinpath(SOURCE_DIR, "manifest.toml"))
 const SOURCES = Dict(Symbol(x["id"]) => x for x in MANIFEST["sources"])
 const MODULES = IdDict{Module,Dict{Symbol,Module}}()
 const PROVENANCE = IdDict{Module,Any}()
+const OWNED_S6_TRANSFORMS = IdDict{Module,String}()
 const SPEEDS = [
     :speed_s1 => :JointCBZTemporalSpeedS1,
     :speed_s2 => :JointCBZTemporalSpeedS2,
@@ -133,6 +135,14 @@ function load_variant!(id, context; optimized=false)
             merge!(modules,loaded)
             modules[:archived_s4_facade]=facade
         end
+        if id==:speed_s6 && optimized
+            return get!(modules,:speed_s6_owned) do
+                loaded=Base.invokelatest(DARIAOwnedSpeedS6.load_solver,
+                    checked_source(:speed_s6),modules[:speed_s5])
+                OWNED_S6_TRANSFORMS[loaded.solver]=loaded.transformed_sha256
+                loaded.solver
+            end
+        end
         return modules[id]
     end
     key = id in ABLATIONS || id == :normalized ? :full : id
@@ -161,12 +171,12 @@ end
 
 function backend_provenance(id,context,solver)
     record=get!(PROVENANCE,solver) do
-        _backend_provenance(id,context)
+        _backend_provenance(id,context,solver)
     end
     merge(record,(source_closure=copy(record.source_closure),))
 end
 
-function _backend_provenance(id,context)
+function _backend_provenance(id,context,solver)
     parity=context.cajode.ParityADMM
     parity_source=_method_source(parity._project_even_segment!)
     closure=Dict{String,String}()
@@ -198,9 +208,23 @@ function _backend_provenance(id,context)
     end
     own=source_record(id;optimized=false)
     haskey(SOURCES,id) && (closure[own["source"]]=own["sha256"])
+    owned=haskey(OWNED_S6_TRANSFORMS,solver)
+    archive_sha=get(own,"sha256","runtime-source-reported-separately")
+    implementation_sha=archive_sha
+    effective_sha=archive_sha
+    if owned
+        implementation_path=joinpath(@__DIR__,"speed_s6_owned.jl")
+        implementation_sha=bytes2hex(open(sha256,implementation_path))
+        effective_sha=OWNED_S6_TRANSFORMS[solver]
+        closure["experiments/receiver-compatibility-n1024/speed_s6_owned.jl"]=implementation_sha
+        closure["derived:JointCBZTemporalSpeedS6Owned"]=effective_sha
+    end
     (;parity_backend=id in S4_SPEED_IDS ? :archived_s4_active_set : :frozen_bisection52,
       parity_source_sha256=parity_source.sha256,source_closure=closure,
-      archived_composite_reproduced=id in S4_SPEED_IDS)
+      archived_composite_reproduced=id in S4_SPEED_IDS && !owned,
+      implementation_revision=owned ? :s6_owned_cholmod_workspaces : :archived,
+      archive_source_sha256=archive_sha,implementation_source_sha256=implementation_sha,
+      effective_source_sha256=effective_sha)
 end
 
 function objective_keywords(id)

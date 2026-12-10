@@ -59,6 +59,10 @@ function speed_contract_checks(ctx,solvers,rt)
                 "max_abs_difference"=>comparison.max_abs_difference,
                 "parity_backend"=>String(result.parity_backend),
                 "parity_source_sha256"=>result.parity_source_sha256,
+                "implementation_revision"=>String(result.implementation_revision),
+                "implementation_source_sha256"=>result.implementation_source_sha256,
+                "effective_source_sha256"=>result.effective_source_sha256,
+                "archive_source_sha256"=>result.archive_source_sha256,
                 "iterations"=>result.iterations_run))
         end
     end
@@ -80,6 +84,21 @@ function speed_contract_checks(ctx,solvers,rt)
         @test input_digest(other)==other_digest
         @test a.raw_result.state.parity !== b.raw_result.state.parity
     end
+    @testset "owned S6 preserves archival numerical state" begin
+        archived=decode_variant(:speed_s6,ctx;optimized=false)
+        owned=decode_variant(:speed_s6,ctx;optimized=true)
+        @test compare_results(archived,owned).passed
+        @test compare_results(archived,owned).bitwise_equal
+        @test owned.implementation_revision==:s6_owned_cholmod_workspaces
+        @test archived.implementation_revision==:archived
+        @test owned.source_sha256==archived.source_sha256
+        @test owned.effective_source_sha256!=archived.effective_source_sha256
+        @test owned.implementation_source_sha256==bytes2hex(open(sha256,joinpath(@__DIR__,"speed_s6_owned.jl")))
+        @test load_variant!(:speed_s6,ctx;optimized=true)!==load_variant!(:speed_s6,ctx;optimized=false)
+        owned_solver=load_variant!(:speed_s6,ctx;optimized=true)
+        archived_solver=load_variant!(:speed_s6,ctx;optimized=false)
+        @test Base.invokelatest(getfield,owned_solver,:JC)===Base.invokelatest(getfield,archived_solver,:JC)
+    end
     path=joinpath(@__DIR__,"local-results","daria_speed_contract.toml")
     mkpath(dirname(path))
     open(path,"w") do io
@@ -95,7 +114,7 @@ end
 function prepare_speed_contract(rt)
     iterations=isempty(ARGS) ? 2 : parse(Int,first(ARGS))
     ctx=merge(tiny_context(rt),(iterations=iterations,))
-    solvers=Dict(id=>Base.invokelatest(load_variant!,id,ctx)
+    solvers=Dict(id=>Base.invokelatest(load_variant!,id,ctx;optimized=true)
                  for id in (:speed_s1,:speed_s2,:speed_s5,:speed_s6))
     Base.invokelatest(speed_contract_checks,ctx,solvers,rt)
 end

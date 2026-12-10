@@ -23,12 +23,16 @@ VARIANTS = ["speed_s1", "speed_s2", "speed_s5", "speed_s6"]
 SCRIPTS = [
     "run_speed_comparison.py", "speed_compare.jl", "speed_analysis.py",
     "benchmark.jl", "fixtures.jl", "daria_adapter.jl", "run_julia.sh",
-    "prepare_sources.py",
+    "prepare_sources.py", "speed_s6_owned.jl", "speed_s6_owned_manifest.toml",
 ]
 MANIFESTS = [
     "sources/daria/manifest.toml", "sources/decoder/manifest.json",
     "sources/rebecca/source_manifest.json",
 ]
+PLAN_TABLES = (
+    "source_hashes", "variant_source_hashes", "variant_implementation_source_hashes",
+    "variant_effective_source_hashes", "variant_implementation_revisions",
+)
 
 
 def utc_now():
@@ -83,16 +87,16 @@ def source_inventory(root=ROOT):
 
 
 def write_plan(path, plan):
-    # This schema contains only scalar values, arrays of scalars, one mapping,
+    # This schema contains only scalar values, arrays of scalars, mappings,
     # and the cases table array. JSON string escaping is also valid TOML here.
     def scalar(value):
         return json.dumps(value, ensure_ascii=True)
 
     lines = []
     for key, value in plan.items():
-        if key not in ("source_hashes", "variant_source_hashes", "cases"):
+        if key not in (*PLAN_TABLES, "cases"):
             lines.append(f"{key} = {scalar(value)}")
-    for table in ("source_hashes", "variant_source_hashes"):
+    for table in PLAN_TABLES:
         lines.append(f"\n[{table}]")
         for key, value in sorted(plan[table].items()):
             lines.append(f"{scalar(key)} = {scalar(value)}")
@@ -107,6 +111,24 @@ def write_plan(path, plan):
     temporary.replace(path)
 
 
+def implementation_provenance(variant_sources, root=ROOT):
+    manifest = tomllib.loads((root / "speed_s6_owned_manifest.toml").read_text(encoding="utf-8"))
+    for field in ("archive_source_sha256", "implementation_source_sha256", "effective_source_sha256"):
+        value = manifest.get(field)
+        if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+            raise ValueError(f"Owned S6 manifest has invalid {field}")
+    if manifest["archive_source_sha256"] != variant_sources["speed_s6"]:
+        raise ValueError("Owned S6 manifest differs from the pinned archival S6 source")
+    actual = hashlib.sha256((root / "speed_s6_owned.jl").read_bytes()).hexdigest()
+    if manifest["implementation_source_sha256"] != actual:
+        raise ValueError("Owned S6 helper hash differs from its manifest")
+    implementations = dict(variant_sources, speed_s6=actual)
+    effective = dict(variant_sources, speed_s6=manifest["effective_source_sha256"])
+    revisions = {variant: "archived" for variant in VARIANTS}
+    revisions["speed_s6"] = "s6_owned_cholmod_workspaces"
+    return implementations, effective, revisions
+
+
 def prepare_plan(output, root=ROOT):
     cases = comparison_cases()
     manifest = tomllib.loads((root / "sources/daria/manifest.toml").read_text(encoding="utf-8"))
@@ -114,6 +136,7 @@ def prepare_plan(output, root=ROOT):
                        if item["id"] in VARIANTS}
     if set(variant_sources) != set(VARIANTS):
         raise ValueError("DARIA manifest must pin all four comparison variants")
+    implementation_hashes, effective_hashes, revisions = implementation_provenance(variant_sources, root)
     expected = dict(
         schema_version=1, run_id=output.name, iterations=50, repetitions=4,
         variants=VARIANTS, target_cases=len(cases),
@@ -122,7 +145,10 @@ def prepare_plan(output, root=ROOT):
         early_stop_on_accepted=False, julia_threads=1,
         blas_threads=1, fftw_threads=1, heap_size_hint="1600M", soft_rss_limit_mib=2400,
         gc_policy="full_gc_and_allocator_trim_before_each_arm",
-        source_hashes=source_inventory(root), variant_source_hashes=variant_sources, cases=cases,
+        source_hashes=source_inventory(root), variant_source_hashes=variant_sources,
+        variant_implementation_source_hashes=implementation_hashes,
+        variant_effective_source_hashes=effective_hashes,
+        variant_implementation_revisions=revisions, cases=cases,
     )
     path = output / "plan.toml"
     if path.exists():

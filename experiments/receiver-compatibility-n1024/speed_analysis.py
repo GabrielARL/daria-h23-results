@@ -33,6 +33,17 @@ TARGET_CASES = 36
 BOOTSTRAP_SAMPLES = 10_000
 BOOTSTRAP_SEED = 20261210
 GC_POLICY = "full_gc_and_allocator_trim_before_each_arm"
+IMPLEMENTATION_REVISIONS = {variant: ("s6_owned_cholmod_workspaces" if variant == "speed_s6" else "archived") for variant in VARIANTS}
+IMPLEMENTATION_PINS = {
+    "archive_source_sha256": "variant_source_hashes",
+    "implementation_source_sha256": "variant_implementation_source_hashes",
+    "effective_source_sha256": "variant_effective_source_hashes",
+    "implementation_revision": "variant_implementation_revisions",
+}
+
+
+def variant_label(variant):
+    return "S6 / SPEED-02 (workspace ownership fix)" if variant == "speed_s6" else variant
 
 
 def quantile(values, probability):
@@ -85,8 +96,31 @@ def source_closure(row):
         raise ValueError("primary source is absent from source_closure")
     if not valid_sha256(row.get("parity_source_sha256")) or not row.get("parity_backend"):
         raise ValueError("missing parity backend identity")
+    for field in ("archive_source_sha256", "implementation_source_sha256", "effective_source_sha256"):
+        if not valid_sha256(row.get(field)) or row[field] not in closure.values():
+            raise ValueError(f"missing or invalid {field} in source_closure")
+    if row["archive_source_sha256"] != row["source_sha256"]:
+        raise ValueError("archive provenance differs from primary source")
+    revision = IMPLEMENTATION_REVISIONS.get(row.get("variant_id"))
+    if revision is None or row.get("implementation_revision") != revision:
+        raise ValueError("unexpected implementation revision")
+    if row["variant_id"] == "speed_s6":
+        if closure.get("experiments/receiver-compatibility-n1024/speed_s6_owned.jl") != row["implementation_source_sha256"]:
+            raise ValueError("S6 workspace ownership helper is absent from source_closure")
+        if closure.get("derived:JointCBZTemporalSpeedS6Owned") != row["effective_source_sha256"]:
+            raise ValueError("S6 transformed implementation is absent from source_closure")
+    elif any(row[field] != row["archive_source_sha256"] for field in ("implementation_source_sha256", "effective_source_sha256")):
+        raise ValueError("an archived implementation differs from its archival source")
     return json.dumps({"closure": closure, "parity_backend": row["parity_backend"],
-                       "parity_source_sha256": row["parity_source_sha256"]}, sort_keys=True)
+                       "parity_source_sha256": row["parity_source_sha256"],
+                       **{field:row[field] for field in IMPLEMENTATION_PINS}}, sort_keys=True)
+
+
+def validate_implementation_pins(row, plan):
+    for field, mapping in IMPLEMENTATION_PINS.items():
+        pins = plan.get(mapping)
+        if not isinstance(pins, dict) or row.get(field) != pins.get(row.get("variant_id")):
+            raise ValueError(f"{field} differs from plan")
 
 
 def validate_memory_diagnostics(row):
@@ -139,6 +173,7 @@ def validate_case(record, source_pins, plan):
         if row.get("iterations_run") != 50 or row.get("requested_iterations") != 50 or row.get("early_stop_on_accepted") is not False:
             raise ValueError(f"{key}: native stopping/update budget differs")
         source_closure(row)
+        validate_implementation_pins(row, plan)
         validate_memory_diagnostics(row)
         for field in ("complete_adapter_seconds", "decode_seconds", "frontend_seconds", "solve_seconds", "gc_seconds", "max_abs_difference"):
             finite_number(row, field, positive=field == "complete_adapter_seconds")
@@ -187,6 +222,7 @@ def validate_case(record, source_pins, plan):
         raise ValueError("expected exactly one excluded warmup per variant")
     for row in warmups:
         validate_memory_diagnostics(row)
+        validate_implementation_pins(row, plan)
         if row.get("repetition") != 0 or row.get("input_sha256") not in hashes:
             raise ValueError("warmup input or repetition differs")
         if any(row.get(flag) is not True for flag in ("known_bits_valid", "numerically_valid", "budget_complete", "equivalence_passed")):
@@ -266,6 +302,15 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
         errors.append("plan must use one Julia, BLAS, and FFTW thread")
     if set(source_pins) != set(VARIANTS):
         errors.append("plan does not pin all four variant source hashes")
+    for field, mapping in IMPLEMENTATION_PINS.items():
+        pins = plan.get(mapping, {})
+        if not isinstance(pins, dict) or set(pins) != set(VARIANTS):
+            errors.append(f"plan does not pin all four variants in {mapping}")
+        elif field == "implementation_revision":
+            if pins != IMPLEMENTATION_REVISIONS:
+                errors.append("plan implementation revisions differ from the workspace ownership protocol")
+        elif any(not valid_sha256(value) for value in pins.values()):
+            errors.append(f"plan contains an invalid SHA256 in {mapping}")
     run_ids = {case["record"]["run_id"] for case in valid}
     if len(run_ids) > 1 or (run_ids and plan.get("run_id") and run_ids != {plan["run_id"]}):
         errors.append("receipt run IDs differ or do not match plan")
@@ -316,6 +361,8 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
         bits = sum(row["payload_bits"] for row in once)
         bit_errors = sum(row["payload_errors"] for row in once)
         statistics_by_variant[variant] = {
+            "display_name": variant_label(variant),
+            "implementation_provenance": {field:once[0][field] for field in IMPLEMENTATION_PINS},
             "cases": len(valid), "measured_decodes": len(valid) * REPETITIONS,
             "geometric_mean_case_median_seconds": math.exp(statistics.fmean(math.log(x) for x in times)),
             "mean_case_median_seconds": statistics.fmean(times),
@@ -362,6 +409,7 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
         "channels_used": [list(x) for x in sorted({c["channel"] for c in valid})],
         "invalid_or_incomplete_receipts": invalid, "analysis_errors": errors,
         "sources_pinned_in_plan": source_pins, "variants": statistics_by_variant,
+        "implementation_pins_in_plan": {mapping:plan.get(mapping, {}) for mapping in IMPLEMENTATION_PINS.values()},
         "fastest_observed": observed, "unique_winner": winner, "joint_best": joint_best,
         "winner_eligible": complete,
         "winner_rule": "all 36 cases pass; upper family-wise 95% paired elapsed-ratio CI below 1 against every competitor",
@@ -372,6 +420,7 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
         "limitations": ["Warmups are excluded; four timing repeats contribute one BER frame per case.",
                         "Full GC and Linux allocator trimming run before every warmup and measured arm, outside the timer. This measures isolated warm-decode latency, not continuous campaign throughput.",
                         "Pretrial GC/trim duration is reported separately; natural GC during the timed frontend and decoder remains included.",
+                        "S6 / SPEED-02 includes the workspace ownership fix for CHOLMOD handles while preserving the archived objective and equations. Its timing describes that pinned implementation, not the earlier implementation with lost native handles.",
                         "The three SNRs are Latin-assigned across channel/pilot cases, not a full channel×pilot×SNR grid.",
                         "Channel-block bootstrap is conditional on this screen; hydrophones within a Red capture may be correlated.",
                         "Elapsed time describes the recorded machine/load; the existing campaign can cause contention.",
@@ -386,12 +435,13 @@ def markdown(summary):
              "The primary timing includes the common frontend and complete decoder adapter. Capture reconstruction, source loading, immutable plans, scoring, and validation are excluded.", ""]
     lines += ["**This measures isolated warm-decode latency, not continuous campaign throughput.** Full GC and Linux allocator trimming run before every warmup and measured arm, outside the timer. Their duration is recorded separately; natural GC inside the timed calls remains included.", "",
               f"The plan uses a `{summary['heap_size_hint']}` Julia heap hint and one Julia, BLAS, and FFTW thread. Each receipt must match these settings and the `{GC_POLICY}` policy.", ""]
+    lines += ["**S6 / SPEED-02 (workspace ownership fix)** is registered as `speed_s6` in this run. It preserves the archived cost function and numerical equations while owning and releasing the CHOLMOD solve workspaces. The archive, ownership helper, and effective transformed source have separate pinned hashes. These timings do not describe the earlier implementation that lost native workspace handles.", ""]
     if not summary["winner_eligible"]:
         lines += ["**No winner is declared:** coverage or validation is incomplete. The values below are descriptive results on the same valid cases for every variant.", ""]
     elif summary["unique_winner"]:
-        lines += [f"**Fastest with statistical separation on this screen: `{summary['unique_winner']}`.** Its paired elapsed-ratio upper confidence bound is below 1 against all three competitors.", ""]
+        lines += [f"**Fastest with statistical separation on this screen: {variant_label(summary['unique_winner'])}.** Its paired elapsed-ratio upper confidence bound is below 1 against all three competitors.", ""]
     else:
-        names = ", ".join(f"`{x}`" for x in summary["joint_best"])
+        names = ", ".join(variant_label(x) for x in summary["joint_best"])
         lines += [f"**No unique speed winner.** The statistically unresolved leading set is {names}.", ""]
     if summary["variants"]:
         lines += ["| Variant | Geometric mean of case medians (ms) | Median (ms) | P90 (ms) | Speedup vs S1 [95% CI] | Allocated MiB | BER |",
@@ -401,20 +451,20 @@ def markdown(summary):
             row = summary["variants"][variant]
             ratio, interval, _ = oriented_ratio(summary["pairwise_elapsed_ratios"], "speed_s1", variant)
             speed = "pending" if ratio is None else f"{ratio:.3f}× [{interval[0]:.3f}, {interval[1]:.3f}]"
-            lines.append(f"| `{variant}` | {1000*row['geometric_mean_case_median_seconds']:.3f} | {1000*row['median_case_median_seconds']:.3f} | {1000*row['p90_case_median_seconds']:.3f} | {speed} | {row['median_case_allocated_bytes']/2**20:.3f} | {100*row['ber']:.6f}% |")
+            lines.append(f"| {variant_label(variant)} | {1000*row['geometric_mean_case_median_seconds']:.3f} | {1000*row['median_case_median_seconds']:.3f} | {1000*row['p90_case_median_seconds']:.3f} | {speed} | {row['median_case_allocated_bytes']/2**20:.3f} | {100*row['ber']:.6f}% |")
         one = next(iter(summary["variants"].values()))
         lines += ["", f"Each variant's BER uses **{one['unique_ber_frames']} unique frames and {one['payload_bits']:,} payload bits**. Timing repetitions are never counted as additional BER observations.", ""]
         lines += ["| Variant | Frontend median (ms) | Decoder median (ms) | Solver median (ms) | GC median (ms) |",
                   "|---|---:|---:|---:|---:|"]
         for variant in ranked:
             row = summary["variants"][variant]
-            lines.append(f"| `{variant}` | {1000*row['median_case_frontend_seconds']:.3f} | {1000*row['median_case_decode_seconds']:.3f} | {1000*row['median_case_solve_seconds']:.3f} | {1000*row['median_case_gc_seconds']:.3f} |")
+            lines.append(f"| {variant_label(variant)} | {1000*row['median_case_frontend_seconds']:.3f} | {1000*row['median_case_decode_seconds']:.3f} | {1000*row['median_case_solve_seconds']:.3f} | {1000*row['median_case_gc_seconds']:.3f} |")
         lines += ["", "Component medians are computed separately and need not sum to the median total. Solver time is contained within decoder time; GC time is contained within total time.", ""]
         lines += ["| Variant | Excluded pretrial GC/trim median (ms) | Live GC heap before (MiB) | JIT before (MiB) | RSS before (MiB) | Timed GC pauses / full sweeps / heap-limit full sweeps |",
                   "|---|---:|---:|---:|---:|---|"]
         for variant in ranked:
             row = summary["variants"][variant]
-            lines.append(f"| `{variant}` | {1000*row['median_case_outside_timer_gc_reset_seconds']:.3f} | {row['median_case_gc_live_bytes_before']/2**20:.3f} | {row['median_case_jit_bytes_before']/2**20:.3f} | {row['median_case_rss_mib_before']:.3f} | {row['measured_timed_gc_pauses']} / {row['measured_timed_gc_full_sweeps']} / {row['measured_timed_heap_limit_full_sweeps']} |")
+            lines.append(f"| {variant_label(variant)} | {1000*row['median_case_outside_timer_gc_reset_seconds']:.3f} | {row['median_case_gc_live_bytes_before']/2**20:.3f} | {row['median_case_jit_bytes_before']/2**20:.3f} | {row['median_case_rss_mib_before']:.3f} | {row['measured_timed_gc_pauses']} / {row['measured_timed_gc_full_sweeps']} / {row['measured_timed_heap_limit_full_sweeps']} |")
         lines += ["", "Pretrial memory values are medians of per-case medians. GC event counts sum all measured repeats and exclude warmups. RSS before a trial is not peak RSS. Allocator trim return values are retained in `summary.json` and the receipts; zero means no memory was released by that call.", ""]
     lines += [f"Confidence intervals use {summary['bootstrap']['samples']:,} paired channel-block resamples (seed {summary['bootstrap']['seed']}). The displayed intervals are nominal 95%; winner selection uses conservative family-wise 95% intervals across all six pairs.", ""]
     if summary["invalid_or_incomplete_receipts"] or summary["analysis_errors"]:
@@ -447,6 +497,13 @@ def synthetic_test():
         rows = []
         for repetition, variant in itertools.product(range(1, 5), VARIANTS):
             total = (1 + h / 10 + capture / 100) * factors[variant] * (1 + repetition / 1000)
+            archive_sha = str(VARIANTS.index(variant))*64
+            implementation_sha = "b"*64 if variant == "speed_s6" else archive_sha
+            effective_sha = "c"*64 if variant == "speed_s6" else archive_sha
+            closure = {variant + ".jl": archive_sha}
+            if variant == "speed_s6":
+                closure.update({"experiments/receiver-compatibility-n1024/speed_s6_owned.jl":implementation_sha,
+                                "derived:JointCBZTemporalSpeedS6Owned":effective_sha})
             rows.append(dict(variant_id=variant, repetition=repetition,
                 order_position=(VARIANTS.index(variant) + repetition - 1) % 4 + 1,
                 complete_adapter_seconds=total, decode_seconds=total*.9, frontend_seconds=total*.1,
@@ -458,8 +515,10 @@ def synthetic_test():
                 gc_live_bytes_before=1000000, jit_bytes_before=2000000, rss_mib_before=100.0,
                 timed_gc_pauses=2, timed_gc_full_sweeps=1, timed_heap_limit_full_sweeps=0,
                 equivalence_passed=True, bitwise_equal=True, max_abs_difference=0.0,
-                input_sha256="a"*64, source_sha256=str(VARIANTS.index(variant))*64,
-                source_path=variant + ".jl", source_closure={variant + ".jl":str(VARIANTS.index(variant))*64},
+                input_sha256="a"*64, source_sha256=archive_sha,
+                archive_source_sha256=archive_sha, implementation_source_sha256=implementation_sha,
+                effective_source_sha256=effective_sha, implementation_revision=IMPLEMENTATION_REVISIONS[variant],
+                source_path=variant + ".jl", source_closure=closure,
                 parity_backend="synthetic_exact", parity_source_sha256="f"*64))
         warmups = [dict(row, repetition=0) for row in rows[:4]]
         records.append((identity + ".toml", dict(schema_version=1,run_id="synthetic",case_id=identity,
@@ -472,6 +531,9 @@ def synthetic_test():
             "gc_policy":GC_POLICY, "heap_size_hint":"1600M",
             "julia_threads":1,"blas_threads":1,"fftw_threads":1,
             "variant_source_hashes":{v:str(i)*64 for i,v in enumerate(VARIANTS)},
+            "variant_implementation_source_hashes":{v:"b"*64 if v=="speed_s6" else str(i)*64 for i,v in enumerate(VARIANTS)},
+            "variant_effective_source_hashes":{v:"c"*64 if v=="speed_s6" else str(i)*64 for i,v in enumerate(VARIANTS)},
+            "variant_implementation_revisions":dict(IMPLEMENTATION_REVISIONS),
             "cases":[{key:record[key] for key in ("case_id","hydrophone","capture","pilot","snr_db","frame")} for _,record in records]}
     result = analyze(plan, records, samples=300)
     assert result["unique_winner"] == "speed_s6" and result["winner_eligible"]
@@ -483,6 +545,8 @@ def synthetic_test():
     assert "63,744 payload bits" in markdown(result)
     assert "speed_s6" in markdown(result)
     assert "not continuous campaign throughput" in markdown(result)
+    assert "S6 / SPEED-02 (workspace ownership fix)" in markdown(result)
+    assert result["variants"]["speed_s6"]["implementation_provenance"]["implementation_revision"] == "s6_owned_cholmod_workspaces"
     assert not analyze(plan, records[:-1], samples=100)["winner_eligible"]
     assert not analyze(plan, records + records[:1], samples=100)["winner_eligible"]
     assert not analyze({}, records, samples=100)["winner_eligible"]
@@ -499,6 +563,17 @@ def synthetic_test():
         broken = json.loads(json.dumps(records))
         broken[0][1]["rows"][0][field] = value
         assert not analyze(plan, broken, samples=100)["winner_eligible"], field
+    for field in IMPLEMENTATION_PINS:
+        broken = json.loads(json.dumps(records))
+        broken[0][1]["rows"][3][field] = "archived" if field=="implementation_revision" else "d"*64
+        assert not analyze(plan, broken, samples=100)["winner_eligible"], field
+    for key in ("experiments/receiver-compatibility-n1024/speed_s6_owned.jl", "derived:JointCBZTemporalSpeedS6Owned"):
+        broken = json.loads(json.dumps(records))
+        del broken[0][1]["warmups"][3]["source_closure"][key]
+        assert not analyze(plan, broken, samples=100)["winner_eligible"], key
+    missing_pin_plan = dict(plan)
+    missing_pin_plan.pop("variant_effective_source_hashes")
+    assert not analyze(missing_pin_plan, records, samples=100)["winner_eligible"]
     altered = json.loads(json.dumps(records))
     for row in altered[0][1]["rows"] + altered[0][1]["warmups"]:
         if row["variant_id"] == "speed_s6":
@@ -512,7 +587,7 @@ def synthetic_test():
                 row[metric] /= scale
     tie_result = analyze(plan, tied, samples=100)
     assert tie_result["unique_winner"] is None and len(tie_result["joint_best"]) == 4
-    print("SPEED_ANALYSIS_TEST_PASS: paired statistics, repeat deduplication, coverage/gates/source validation, isolated GC policy and memory diagnostics")
+    print("SPEED_ANALYSIS_TEST_PASS: paired statistics, coverage/gates, isolated GC diagnostics, archival/implementation/effective source pins and S6 ownership label")
 
 
 def main():

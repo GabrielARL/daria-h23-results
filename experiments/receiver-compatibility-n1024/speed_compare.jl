@@ -68,7 +68,7 @@ function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
     fixture=authenticated_fixture(runtime;pilot=case["pilot"],
         hydrophone=case["hydrophone"],capture=case["capture"],
         snr_db=case["snr_db"],frame=case["frame"])
-    fixture.case.case_id==case["case_id"] || error("Reconstructed case identity differs")
+    fixture.case.case_id==case["case_id"] || error("Reconstructed identity $(fixture.case.case_id) differs from $(case["case_id"])")
     # The returned waveform owns its data. Release large MAT capture arrays
     # after reconstruction, rather than retaining every pilot/channel capture.
     empty!(runtime.captures)
@@ -141,6 +141,13 @@ function run_speed_plan(plan_path,runtime)
     Threads.nthreads()==1 && BLAS.get_num_threads()==1 && FFTW.get_num_threads()==1 ||
         error("Benchmark requires one Julia/BLAS/FFTW thread")
     plan_hash=bytes2hex(open(sha256,plan_path))
+    # Check every identifier against the original campaign before doing any
+    # expensive reconstruction or measurements (including zero-padded SNRs).
+    for case in plan["cases"]
+        original=Base.invokelatest(runtime.generic.case_identifier,case["pilot"],
+            case["capture"],case["snr_db"],case["frame"],case["hydrophone"])
+        original==case["case_id"] || error("Plan case $(case["case_id"]) differs from native identity $original")
+    end
     for (ordinal,case) in enumerate(plan["cases"])
         path=joinpath(dirname(plan_path),"cases",case["case_id"]*".toml")
         case_complete(path,plan_hash,plan["run_id"]) && continue

@@ -54,7 +54,7 @@ def comparison_cases():
                 index = (capture - 1 + hydrophone - 1 + pilot_indices[pilot] - 1) % 3
                 snr = (0, 18, 30)[index]
                 cases.append(dict(
-                    case_id=f"{pilot}-snr{snr}-red{capture}-h{hydrophone}-f01",
+                    case_id=f"{pilot}-snr{snr:02d}-red{capture}-h{hydrophone}-f01",
                     pilot=pilot, hydrophone=hydrophone, capture=capture,
                     snr_db=snr, frame=1,
                 ))

@@ -20,6 +20,7 @@ class ControllerTests(unittest.TestCase):
         cases = CONTROLLER.comparison_cases()
         self.assertEqual(len({case["case_id"] for case in cases}), 36)
         self.assertEqual(cases[0]["case_id"], "p05-snr18-red1-h2-f01")
+        self.assertEqual(cases[1]["case_id"], "p025-snr00-red1-h2-f01")
         by_channel = collections.defaultdict(list)
         pilot_snr = collections.Counter()
         for case in cases:

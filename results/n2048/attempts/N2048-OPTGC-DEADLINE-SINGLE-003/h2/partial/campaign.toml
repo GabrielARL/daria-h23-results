@@ -1,0 +1,85 @@
+schema_version = 1
+attempt_id = "DARIA-SIMP-NORMALIZED-ERROR-RED-H2-N2048-OPTGC-DEADLINE-SINGLE-003"
+status = "prepared"
+prepared_utc = "2026-12-08T23:35:44.160588+00:00"
+
+[candidate]
+path = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/candidate.jl"
+sha256 = "9b7091d1fe9a5bf432b00668ec26026da07edf28c6e4886e87c7edac6db0690f"
+outer_updates = 50
+time_limit_seconds = 60.0
+deadline_enforcement = "between_completed_outer_updates"
+early_stop_on_crc = true
+ber_requires_syndrome_zero = false
+bit_kkt_tolerance = 1e-08
+bit_max_sweeps = 50
+channel_kkt_tolerance = 1e-10
+
+[candidate.config]
+beta = 0.8
+expected_variance_weight = 1.0
+frequency_weight = 0.2
+lambda = 4.0
+noise_subtraction = 1.0
+rho = 3.0
+temporal_weight = 1.0
+
+[scaffold]
+path = "/opt/daria-n2048-scaffolds/h2"
+attempt_id = "REBECCA-FAST-FULL-RED-H2-CURVE-001"
+campaign_toml_sha256 = "bb7bcff2be70c852fe32ea5c475bb83c30018e514fcd32fc7679c8e1b8c892ce"
+frozen_lock_sha256 = "65c035c8dbca85b318675700dd3592b96b0ea347d2ace9979c837e47ce628eff"
+reference_index_sha256 = "6d244e87f60206a2840fc44d646c3f3f2a03a634684cca965b7fbba21f3914c2"
+reference_receipt_sha256 = "1e9b026f65aebe9e1509bbd2d091bda9b2e58b1ee4b579439be4104c1504b965"
+
+[anchor]
+path = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/anchor-completion.toml"
+sha256 = "d30ad073c1c3a005a1f25ccbcd3ecbe806f6d393b5c99c6c0830b4e2fee105c7"
+anchor_gate_passed = true
+integrity_gate_passed = true
+authorization_basis = "pinned N=2048 configuration and deterministic coordinate registry"
+
+[screen]
+path = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/screen-completion.toml"
+sha256 = "b7e5e933cd3e7c011c521a7d5413810e043e3c82419ca001360d6d81db53ac11"
+campaign_launch_authorized = true
+integrity_gate_passed = true
+authorization_basis = "first 188-case chunk is a fail-closed scientific smoke stage"
+
+[harness]
+campaign_worker = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/run_campaign_worker.jl"
+campaign_worker_sha256 = "0e8b9c54173ddc491dc18d99276cd60e5710cc031de8bd2d81fd944f762fb740"
+adapter = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/receiver_adapter.jl"
+adapter_sha256 = "d0f9d6fc86e7ea2decf1016204113a0edcec340dbf2e9b641781cb98290948ea"
+cases = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/cases.toml"
+cases_sha256 = "40979893761d35fbecb01ea2a85be4754f14dc6831cd1947ac30f8d6c6b847b9"
+campaign_aggregate = "/opt/daria-n2048-optgc-deadline-results/h2/campaign/source-snapshot/campaign_aggregate.py"
+campaign_aggregate_sha256 = "a1fb2db69bfae6fc156b5e6106cfdb7c82170d15a886b298cba1e99dbc8b3b8a"
+
+[population]
+expected_cases = 9024
+expected_cells = 192
+hydrophone = 2
+configurations = ["n2048-p025", "n2048-p05", "n2048-p15"]
+captures = [1, 2, 3, 4]
+snr_db = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+frames = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+
+[execution]
+initial_workers = 1
+maximum_workers = 1
+threads_per_worker = 1
+second_worker_min_available_mib = 0
+cases_per_chunk = 188
+expected_chunks = 48
+chunks_per_pilot_capture = 4
+atomic_per_case = true
+restart_by_chunk = true
+crc_filters_ber = false
+physical_cpu_affinity = [0]
+rss_limit_mib = 2800
+
+[comparison]
+matched_n2048_baseline_available = false
+performance_gate_evaluated = false
+scope = "standalone N=2048 BER-vs-SNR integrity campaign"

@@ -124,6 +124,12 @@ def sync_code() -> None:
     record = {
         "schema_version": 1,
         "candidate_sha256": CANDIDATE_SHA256,
+        "campaign_attempt_suffix": "N2048-ALGOPT-ACTIVESET-SINGLE-005",
+        "optimization": (
+            "exact active-set parity projection, unit-weight fast path, "
+            "and exact objective receipt reuse"
+        ),
+        "cost_function_changed": False,
         "ofdm_nc": 2048,
         "ldpc_rate": "1/4",
         "ldpc_k": 3060,

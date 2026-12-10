@@ -1,0 +1,108 @@
+blas_threads = 1
+code_n = 10200
+cpu = "haswell"
+julia_threads = 1
+julia_version = "1.12.6"
+machine = "x86_64-linux-gnu"
+payload_bits = 2024
+protocol = "median warmed fresh decode; fixed frame plan; alternating order; setup and compilation excluded"
+received_sha256 = "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de"
+reference = "allocation-optimized source immediately before speed work"
+repetitions = 8
+snr_db = 25
+
+[daria_50_updates]
+accepted = true
+after_seconds = [1.28226006, 1.412996553, 1.342487749, 1.326860463, 1.363877767, 1.255547723, 1.286699194, 1.284902133]
+before_seconds = [1.501629091, 1.801450266, 1.488614924, 1.460044872, 1.549815374, 1.51611064, 1.58179144, 1.585656695]
+bitwise_equivalent = true
+channel_solves = 50
+iterations = 50
+payload_errors = 0
+speedup = 1.1730843815974925
+
+    [daria_50_updates.after]
+    allocations = 67122
+    bytes = 396238648
+    gc_seconds = 0.017372204
+    minimum_seconds = 1.255547723
+    seconds = 1.3067798285
+
+    [daria_50_updates.before]
+    allocations = 68573
+    bytes = 643189936
+    gc_seconds = 0.0280394915
+    minimum_seconds = 1.460044872
+    seconds = 1.532963007
+
+[daria_default]
+accepted = true
+after_seconds = [0.048205525, 0.043966283, 0.045537881, 0.045332383, 0.045069033, 0.046423957, 0.060254595, 0.047982382]
+before_seconds = [0.055265729, 0.057574983, 0.052875528, 0.055596569, 0.057303071, 0.054486277, 0.054634856, 0.058135571]
+bitwise_equivalent = true
+channel_solves = 1
+iterations = 1
+payload_errors = 0
+speedup = 1.2055250352869198
+
+    [daria_default.after]
+    allocations = 62075
+    bytes = 43993232
+    gc_seconds = 0.0
+    minimum_seconds = 0.043966283
+    seconds = 0.045980919
+
+    [daria_default.before]
+    allocations = 62393
+    bytes = 66692184
+    gc_seconds = 0.0
+    minimum_seconds = 0.052875528
+    seconds = 0.055431149
+
+[rebecca_3_plus_3]
+accepted = true
+after_seconds = [0.068352179, 0.084688987, 0.068379804, 0.06806389, 0.067691278, 0.068364973, 0.07177635, 0.073213695]
+before_seconds = [0.082340748, 0.077146408, 0.079956709, 0.077648871, 0.077429648, 0.08338833, 0.086157139, 0.084087455]
+bitwise_equivalent = true
+channel_solves = 2
+iterations = 6
+payload_errors = 0
+speedup = 1.1868640291833599
+
+    [rebecca_3_plus_3.after]
+    allocations = 41531
+    bytes = 39487360
+    gc_seconds = 0.0
+    minimum_seconds = 0.067691278
+    seconds = 0.06837238849999999
+
+    [rebecca_3_plus_3.before]
+    allocations = 41849
+    bytes = 62186248
+    gc_seconds = 0.0
+    minimum_seconds = 0.077146408
+    seconds = 0.0811487285
+
+[rebecca_default]
+accepted = true
+after_seconds = [0.055310047, 0.059984695, 0.054954267, 0.061237362, 0.055032668, 0.057862887, 0.052134088, 0.055995204]
+before_seconds = [0.092043422, 0.066870443, 0.067391095, 0.066474284, 0.065901746, 0.067921392, 0.061643211, 0.060980229]
+bitwise_equivalent = true
+channel_solves = 2
+iterations = 1
+payload_errors = 0
+speedup = 1.198009310450232
+
+    [rebecca_default.after]
+    allocations = 41525
+    bytes = 39487176
+    gc_seconds = 0.0
+    minimum_seconds = 0.052134088
+    seconds = 0.0556526255
+
+    [rebecca_default.before]
+    allocations = 41843
+    bytes = 62186120
+    gc_seconds = 0.0
+    minimum_seconds = 0.060980229
+    seconds = 0.0666723635

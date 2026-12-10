@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-10",
+  "scope": "Synthetic synchronized carrier-domain OFDM ICI candidate and kernels; no acquisition, replay-throughput, or BER claim.",
+  "tests": {
+    "kernel_checks": 2079,
+    "candidate_checks": 293,
+    "total_checks": 2372,
+    "all_passed": true,
+    "kernel_exit_code": 0,
+    "candidate_exit_code": 0,
+    "kernel_log_sha256": "81f3c579fc84ed1a07cac02550e73b99ad20586bdb437235522d6f8078051d15",
+    "candidate_log_sha256": "e5c23c290b4722a7ab7d2c5384380ebeaf8a4497c120546e19ef3b18fa78d3e1"
+  },
+  "benchmark": {
+    "exit_code": 0,
+    "paired_repetitions": 12,
+    "report_sha256": "ee0931016e01909e470780ffa6e1b331940e62ebaf530a173ebf57211e9cc380",
+    "all_cases_outputs_bitwise_equal": true,
+    "native_bp_scratch_fields_exact": true,
+    "complete_candidate_cases": 4,
+    "code_bits": 10200,
+    "likelihoods": [
+      "legacy",
+      "pilot_variance"
+    ],
+    "log_kind": "Summary reconstructed from authoritative successful benchmark.toml after an older interrupted process appended to the raw log."
+  },
+  "feedback_case_note": "Both noise-1 feedback fixtures are rejected by native and optimized candidates after all three updates; payload errors and syndromes are recorded in benchmark.toml. These cases establish workload and output equivalence, not decoded success.",
+  "source_policy": "Shared native sources are hash-verified and unchanged; the opt-in cloned candidate substitutes exactly two channel-kernel calls.",
+  "bp": "Native OFDM BP is unchanged, including cold-start/continuation behavior and half-width-zero conformance delegation."
+}

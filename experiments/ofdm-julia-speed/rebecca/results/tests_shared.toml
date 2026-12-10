@@ -1,0 +1,66 @@
+comparison = "all numerical output/state/trace/audit fields via isequal; only two elapsed-time fields excluded"
+julia_version = "1.12.6"
+observer_comparison = "p05 arbitrary input: event names, exact field types, native NamedTuple and retained object identities, all non-modem/code event values"
+passed = true
+scope = "synthetic OFDM n1024 registered layouts; not a Red replay or BER curve"
+validation_deadline_seconds = 5.0
+warmup_deadline_seconds = 120.0
+
+[[cases]]
+arbitrary_input = false
+bp_sweeps = 1
+config_sha256 = "ba46b7633d32e10bbc2f9100f7c220fc06a65e42b77bbda4970809d8fac00c4f"
+configuration = "p025"
+equivalent = true
+received_sha256 = "f63f6b362c50c364f105405875a820f1e27d1d1f306b777e74e67252f6bd902b"
+status = "completed"
+[[cases]]
+arbitrary_input = true
+bp_sweeps = 6
+config_sha256 = "ba46b7633d32e10bbc2f9100f7c220fc06a65e42b77bbda4970809d8fac00c4f"
+configuration = "p025"
+equivalent = true
+received_sha256 = "9bfd9a0254f2d5003108658d77b892f9932fc2ab95510b873c88f7b2fcf9667b"
+status = "completed"
+[[cases]]
+arbitrary_input = false
+bp_sweeps = 1
+config_sha256 = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+configuration = "p05"
+equivalent = true
+received_sha256 = "eacd990f57d01da1dd7bdc27acab342d942b51e3c04c0d15e6d45bc4423424d0"
+status = "completed"
+[[cases]]
+arbitrary_input = true
+bp_sweeps = 6
+config_sha256 = "fb7ebac0ec3c8dc4824538c03e0fe64ad7af4bdb6c7fc8588658bc9d290323cf"
+configuration = "p05"
+equivalent = true
+received_sha256 = "9bfd9a0254f2d5003108658d77b892f9932fc2ab95510b873c88f7b2fcf9667b"
+status = "completed"
+[[cases]]
+arbitrary_input = false
+bp_sweeps = 1
+config_sha256 = "b9723183717cf0de4fb0ea54b9b3c2318fcdc87c9fd00072534e031e2dc995ef"
+configuration = "p15"
+equivalent = true
+received_sha256 = "b691dcd5f49c3e01da25c1fabc359b0f091830d4e8aea4f13069fbdff9a6874a"
+status = "completed"
+[[cases]]
+arbitrary_input = true
+bp_sweeps = 6
+config_sha256 = "b9723183717cf0de4fb0ea54b9b3c2318fcdc87c9fd00072534e031e2dc995ef"
+configuration = "p15"
+equivalent = true
+received_sha256 = "9bfd9a0254f2d5003108658d77b892f9932fc2ab95510b873c88f7b2fcf9667b"
+status = "completed"
+
+[source]
+compact_graph_sha256 = "a0ac569c480f560960c7d109928dcac7fc0fb7b21418189bb71c3047b244c2f3"
+compact_graph_source = "experiments/single-carrier/src/iris_bp_speed.jl"
+message_kernel_sha256 = "29db3965786bca9df7709fa623dd52156d6dba5288c24336094640b12fca8544"
+message_kernel_source = "experiments/single-carrier/src/rebecca_julia_speed.jl"
+overlay_sha256 = "43bb5bc392038bb16cdd7305abea969298e98d14e12009c222698ff7763e8f02"
+receiver_sha256 = "037f55eb0d5b610a768730beeb2d1241c036a6e3898a432f160f6aa784baa990"
+receiver_source = "experiments/receiver-compatibility-n1024/sources/rebecca/runtime/experiments/fix_fast_fullc_01/fullc_nms_2pass.jl"
+shared_channel_overlay = true

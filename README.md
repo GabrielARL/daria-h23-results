@@ -6,6 +6,8 @@ Receiver implementations, authenticated BER results, and historical research rec
 
 | Looking for | Location |
 | --- | --- |
+| Single-carrier DARIA, REBECCA (fast-full), IRIS-BP | [Implementation, tests and Julia allocation benchmarks](experiments/single-carrier/README.md) |
+| OFDM Julia speed transfers | [Implementation and equivalence checks](experiments/ofdm-julia-speed/README.md) |
 | Active normalized-error N=2048 campaign | [Experiment, implementation and attempt results](experiments/normalized-error-n2048/README.md) |
 | Common N=1024 archived-variant adapters | [Implementation, offline runner and validation](experiments/receiver-compatibility-n1024/README.md) |
 | Matched paper-DARIA speed comparison | [Partial S1/S2/S5/S6 timings and validation](experiments/receiver-compatibility-n1024/results/paper-speed-005/README.md) |

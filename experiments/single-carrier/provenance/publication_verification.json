@@ -1,0 +1,359 @@
+{
+  "verified_at_utc": "2026-12-10T07:03:57.967810+00:00",
+  "julia_version": "1.12.6",
+  "test_command": "julia --startup-file=no --threads=1 --project=. test/runtests.jl",
+  "test_exit_code": 0,
+  "test_groups": 52,
+  "assertions_passed": 9095,
+  "scope": "Synthetic unit/integration checks plus 12-pair warmed complete decodes on one fixed 10200-bit frame; no BER curve",
+  "numerical_source_and_tests_identical_to_verified_original": true,
+  "prepared_public_source_files": 30,
+  "original_single_carrier_upstream_files": 29,
+  "source_inventory_sha256": "2fe5a773c1463d5e363cba591e4dca6384e08d76feba5339b81e82f2f347e19e",
+  "source_inventory_entries": 190,
+  "artifact_sha256": {
+    "results/publication_tests.log": "528d8ebf1fbefb6412ba23a4109c9503fe74cd3250f05bca035693554c17e092",
+    "results/publication_tests.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "results/publication_iris_speed.toml": "23f0c1d352fea7bd78051beccddd811a1d8615183e81aaa00287c07a202f861e",
+    "results/publication_iris_benchmark.log": "468f4570590e0510f1f951b74856f3c0b3dfd2b98a5abd8d413fb913ea33e85f",
+    "results/publication_iris_benchmark.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "results/publication_rebecca_daria_speed.toml": "9b05e4a777c5c7855e1648dcaa8329bf4ecfe96f99efa85e8311eacc26f4a5b7",
+    "results/publication_rebecca_daria_benchmark.log": "ded81ffee8bc33bb4c3eba367a1d40a6a5268b958ed8102d2ecdfa371afad609",
+    "results/publication_rebecca_daria_benchmark.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "measurements": {
+    "publication_iris_speed.toml": {
+      "iris_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.005045593,
+          0.0053546,
+          0.005528473,
+          0.004600389,
+          0.005556987,
+          0.005137528,
+          0.004562739,
+          0.004574021,
+          0.003541907,
+          0.003388189,
+          0.004496392,
+          0.004273282
+        ],
+        "before_seconds": [
+          0.012975136,
+          0.007747612,
+          0.009172491,
+          0.010932597,
+          0.006960968,
+          0.007856827,
+          0.007104684,
+          0.011622782,
+          0.008028198,
+          0.007986075,
+          0.00847617,
+          0.011369944
+        ],
+        "bitwise_equivalent": true,
+        "channel_fits": 0,
+        "channel_gradient_steps": 0,
+        "decoder_calls": 1,
+        "decoder_iterations": 1,
+        "feedback_updates": 0,
+        "message_initializations": 1,
+        "message_replacements": 0,
+        "payload_errors": 0,
+        "selected_round": 0,
+        "speedup": 1.7989568811509402,
+        "after": {
+          "allocations": 370,
+          "bytes": 4860704,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.003388189,
+          "seconds": 0.0045872050000000004
+        },
+        "before": {
+          "allocations": 51085,
+          "bytes": 7600512,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.006960968,
+          "seconds": 0.008252184
+        }
+      },
+      "iris_three_refits": {
+        "accepted": true,
+        "after_seconds": [
+          0.064155435,
+          0.063784766,
+          0.063757779,
+          0.064623742,
+          0.063537003,
+          0.064620618,
+          0.065495673,
+          0.062955085,
+          0.062069425,
+          0.063517867,
+          0.063352899,
+          0.065617829
+        ],
+        "before_seconds": [
+          0.097653219,
+          0.093215807,
+          0.097981907,
+          0.09383969,
+          0.09772501,
+          0.097156361,
+          0.094808838,
+          0.119140972,
+          0.090376834,
+          0.111684279,
+          0.093878942,
+          0.096369634
+        ],
+        "bitwise_equivalent": true,
+        "channel_fits": 45,
+        "channel_gradient_steps": 360,
+        "decoder_calls": 4,
+        "decoder_iterations": 4,
+        "feedback_updates": 3,
+        "message_initializations": 1,
+        "message_replacements": 3,
+        "payload_errors": 0,
+        "selected_round": 0,
+        "speedup": 1.5173446241017066,
+        "after": {
+          "allocations": 1435,
+          "bytes": 17131160,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.062069425,
+          "seconds": 0.0637712725
+        },
+        "before": {
+          "allocations": 51927,
+          "bytes": 18184336,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.090376834,
+          "seconds": 0.0967629975
+        }
+      }
+    },
+    "publication_rebecca_daria_speed.toml": {
+      "daria_50_updates": {
+        "accepted": true,
+        "after_seconds": [
+          1.595911532,
+          1.700428854,
+          2.209533731,
+          4.196386954,
+          2.395261843,
+          1.879406039,
+          1.602656847,
+          1.773563984,
+          1.538955776,
+          2.033272829,
+          1.641407148,
+          2.077053977
+        ],
+        "before_seconds": [
+          1.867051188,
+          1.81920967,
+          2.354941846,
+          1.668858401,
+          3.15487094,
+          2.101405244,
+          1.59876578,
+          1.972800135,
+          1.750602336,
+          1.819990675,
+          1.906341806,
+          2.555515203
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 50,
+        "iterations": 50,
+        "message_initializations": 0,
+        "message_replacements": 0,
+        "parity_projections": 390150,
+        "parity_updates": 50,
+        "payload_errors": 0,
+        "speedup": 1.0329657703845876,
+        "after": {
+          "allocations": 31985,
+          "bytes": 249631648,
+          "gc_seconds": 0.0050652955,
+          "minimum_seconds": 1.538955776,
+          "seconds": 1.8264850115
+        },
+        "before": {
+          "allocations": 66230,
+          "bytes": 271448712,
+          "gc_seconds": 0.008334378,
+          "minimum_seconds": 1.59876578,
+          "seconds": 1.886696497
+        }
+      },
+      "daria_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.105511453,
+          0.087632737,
+          0.128617434,
+          0.074242606,
+          0.076158821,
+          0.073604773,
+          0.078702653,
+          0.079083492,
+          0.078297784,
+          0.082869631,
+          0.075876233,
+          0.075872118
+        ],
+        "before_seconds": [
+          0.085332776,
+          0.087291403,
+          0.08591622,
+          0.094243445,
+          0.079783607,
+          0.077807649,
+          0.095179083,
+          0.079395702,
+          0.080449526,
+          0.075464813,
+          0.100742557,
+          0.085850932
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 1,
+        "iterations": 1,
+        "message_initializations": 0,
+        "message_replacements": 0,
+        "parity_projections": 15300,
+        "parity_updates": 1,
+        "payload_errors": 0,
+        "speedup": 1.0903390542791929,
+        "after": {
+          "allocations": 29337,
+          "bytes": 42201280,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.073604773,
+          "seconds": 0.0785002185
+        },
+        "before": {
+          "allocations": 62063,
+          "bytes": 43894576,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.075464813,
+          "seconds": 0.085591854
+        }
+      },
+      "rebecca_3_plus_3": {
+        "accepted": true,
+        "after_seconds": [
+          0.093723712,
+          0.090702374,
+          0.087279573,
+          0.084144018,
+          0.086649475,
+          0.082368366,
+          0.108757009,
+          0.087876908,
+          0.082112445,
+          0.080485808,
+          0.082561167,
+          0.079947009
+        ],
+        "before_seconds": [
+          0.096537632,
+          0.095760504,
+          0.09610482,
+          0.119936029,
+          0.102700045,
+          0.088579677,
+          0.09452872,
+          0.086415335,
+          0.086173935,
+          0.095153136,
+          0.094560999,
+          0.087208009
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 6,
+        "message_initializations": 1,
+        "message_replacements": 1,
+        "parity_projections": 0,
+        "parity_updates": 0,
+        "payload_errors": 0,
+        "speedup": 1.1107808129435,
+        "after": {
+          "allocations": 8796,
+          "bytes": 34907336,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.079947009,
+          "seconds": 0.08539674650000001
+        },
+        "before": {
+          "allocations": 41520,
+          "bytes": 36845232,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.086173935,
+          "seconds": 0.0948570675
+        }
+      },
+      "rebecca_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.097627544,
+          0.09120988,
+          0.100225446,
+          0.15839462,
+          0.098749163,
+          0.116231385,
+          0.209764789,
+          0.158945012,
+          0.114490654,
+          0.141968941,
+          0.159021166,
+          0.155014256
+        ],
+        "before_seconds": [
+          0.104016471,
+          0.199598517,
+          0.212357615,
+          0.284447581,
+          0.153851488,
+          0.077459512,
+          0.190790443,
+          0.117123115,
+          0.140031123,
+          0.119019948,
+          0.185500896,
+          0.135455935
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 1,
+        "message_initializations": 1,
+        "message_replacements": 1,
+        "parity_projections": 0,
+        "parity_updates": 0,
+        "payload_errors": 0,
+        "speedup": 1.138196126832156,
+        "after": {
+          "allocations": 8790,
+          "bytes": 34907176,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.09120988,
+          "seconds": 0.129100163
+        },
+        "before": {
+          "allocations": 41514,
+          "bytes": 36845120,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.077459512,
+          "seconds": 0.1469413055
+        }
+      }
+    }
+  },
+  "environment_note": "All dependency versions remain pinned. FFTW was declared as a direct dependency for the OFDM reference loaders. The extra IRIS native likelihood file is used by OFDM checks."
+}

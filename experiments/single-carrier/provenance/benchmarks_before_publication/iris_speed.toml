@@ -1,0 +1,82 @@
+blas_threads = 1
+code_n = 10200
+cpu = "haswell"
+host_scope = "shared workstation; unrelated user processes may affect absolute timings"
+julia_threads = 1
+julia_version = "1.12.6"
+machine = "x86_64-linux-gnu"
+payload_bits = 2024
+protocol = "12 alternating paired warmed fresh decodes; preparation and compilation excluded; full traces included"
+received_sha256 = "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de"
+reference = "provenance/baseline_before_iris_speed/src/"
+repetitions = 12
+scope = "one fixed synthetic 10200-bit frame; no BER curve"
+snr_db = 25
+
+[iris_default]
+accepted = true
+after_seconds = [0.007594031, 0.004890078, 0.004828404, 0.005628684, 0.005114988, 0.005489988, 0.004823669, 0.004860338, 0.01339289, 0.004995289, 0.005818569, 0.004977188]
+before_seconds = [0.01057153, 0.012015818, 0.013301362, 0.011546891, 0.01081277, 0.01053009, 0.0103742, 0.011661455, 0.021994109, 0.0107904, 0.011231883, 0.010774944]
+bitwise_equivalent = true
+channel_fits = 0
+channel_gradient_steps = 0
+decoder_calls = 1
+decoder_iterations = 1
+feedback_updates = 0
+message_initializations = 1
+message_replacements = 0
+payload_errors = 0
+selected_round = 0
+speedup = 2.1804202792861163
+
+    [iris_default.after]
+    allocations = 370
+    bytes = 4860624
+    gc_seconds = 0.0
+    minimum_seconds = 0.004823669
+    seconds = 0.0050551385
+
+    [iris_default.before]
+    allocations = 51085
+    bytes = 7600416
+    gc_seconds = 0.0
+    minimum_seconds = 0.0103742
+    seconds = 0.011022326499999999
+
+[iris_three_refits]
+accepted = true
+after_seconds = [0.110758803, 0.107671386, 0.082385534, 0.108698471, 0.109056668, 0.098731289, 0.108431057, 0.128324558, 0.076810073, 0.080010486, 0.091365999, 0.100176997]
+before_seconds = [0.154519741, 0.104090341, 0.105429835, 0.16053512, 0.164873906, 0.146572331, 0.156278061, 0.149445286, 0.156602413, 0.116013566, 0.116763787, 0.107884154]
+bitwise_equivalent = true
+channel_fits = 45
+channel_gradient_steps = 360
+decoder_calls = 4
+decoder_iterations = 4
+feedback_updates = 3
+message_initializations = 1
+message_replacements = 3
+payload_errors = 0
+selected_round = 0
+speedup = 1.4241997591099855
+
+    [iris_three_refits.after]
+    allocations = 1435
+    bytes = 17131064
+    gc_seconds = 0.0
+    minimum_seconds = 0.076810073
+    seconds = 0.1039241915
+
+    [iris_three_refits.before]
+    allocations = 51927
+    bytes = 18184384
+    gc_seconds = 0.0
+    minimum_seconds = 0.104090341
+    seconds = 0.1480088085
+
+[prepared_graph]
+bit_index_type = "Int16"
+bytes = 331700
+edge_index_type = "Int32"
+edges = 43350
+int64_flat_bytes = 836608
+ownership = "additional shared read-only incidence in FramePlan; excluded from decode allocation measurements"

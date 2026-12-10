@@ -93,15 +93,45 @@ retained with this experiment.
 The [published run005 snapshot](results/paper-speed-005/README.md) preserves
 partial timings from before the [S6 native-memory repair](validation/S6_NATIVE_MEMORY.md),
 with its source-pinned plan and compressed raw receipts. It is diagnostic
-evidence, not a speed winner. The [current repaired-S6 comparison](results/paper-speed-006/README.md)
-reports the fresh 36-case run separately, with its completion count, timings
-and validation gates. The archived implementation remains unchanged.
+evidence, not a speed winner. The [completed repaired-S6 comparison](results/paper-speed-006/README.md)
+validated all 36 cases, with 576 measured decodes and 144 warmups. All 720
+full-state comparisons were bitwise equal; the [independent receipt audit](validation/speed_comparison_run006_audit.json)
+records the validation gates. Every variant made 5,382 payload errors across
+63,744 bits, counted once per distinct input rather than once per timing repeat.
 
-This is an **experimental implementation checkpoint**, not a completed
-cross-variant benchmark. Validation receipts and their limitations are recorded
+S6 / SPEED-02 **with the workspace ownership fix** was the unique speed winner
+among these four source-pinned implementations. The geometric means of per-case
+median complete-adapter times were:
+
+| Implementation measured in run006 | Seconds |
+| --- | ---: |
+| S6 / SPEED-02 (workspace ownership fix) | 1.901474 |
+| S5 / SPEED-01 | 2.163317 |
+| S2 | 2.452866 |
+| S1 | 3.402455 |
+
+These results use the same paper-DARIA cost function and 50 updates, with early
+exit disabled. They measure isolated warm decode latency: pretrial full GC and
+allocator trimming are excluded and reported separately. They do not measure
+continuous campaign throughput or a full BER curve. The measured source snapshot
+is commit `cbe9cca6e3b332db7c528a19857be54916d1987d`. The later S1/S2 OFDM workspace
+revisions from `bf3d036`, merged after measurement, are **not ranked by run006**.
+The archived implementations remain unchanged.
+
+The ownership repair also passed [40 native regression assertions](validation/speed_s6_owned_native.toml),
+including 1,024 repeated solves with no native byte/block growth and cleanup on
+an injected error, and a [249-assertion focused decoder contract](validation/daria_speed_owned_contract.toml).
+The earlier 240-assertion speed contract and 65-assertion six-variant test remain
+historical evidence. These synthetic checks overlap and their interpreter
+timings are not performance measurements.
+
+The broader adapter suite remains an **experimental implementation checkpoint**.
+Validation receipts and their limitations are recorded
 in [validation/status.json](validation/status.json). The
-[unfinished-variant checklist](OPEN_WORK.md) retains the original 76-configuration inventory,
-archived methods without adapters, and profiles still to register. The recorded REBECCA
+[unfinished-variant checklist](OPEN_WORK.md) retains the original 76-configuration inventory:
+four pinned implementations completed this representative screen, while the other
+72 configurations remain outside it. New IRIS aliases, archived methods without
+adapters, and profiles still to register are tracked separately. The recorded REBECCA
 fixture matched numerical outputs, but one call crossed its unchanged five-second
 deadline under background load. That status mismatch is retained as a limitation.
 Mixed-degree terminal decoders and the full archived objective/speed matrix
@@ -121,6 +151,6 @@ bash run_julia.sh --depwarn=error iris_speed_test_receiver.jl
 ```
 
 The adapter work does not replace or relaunch the active N=2048 campaign.
-Full H1–H3 BER sweeps and a common-population speed ranking require separate
-campaign runs; archived timing values with different frame sizes, stopping
+Full H1–H3 BER sweeps and rankings of the broader configuration inventory require
+separate campaign runs; archived timing values with different frame sizes, stopping
 rules or measurement boundaries must not be pooled.

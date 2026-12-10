@@ -1,37 +1,102 @@
 {
   "schema_version": 1,
-  "release_status": "experimental_checkpoint",
+  "release_status": "partial_suite_with_completed_four_variant_screen",
   "target": {
     "N": 1024,
     "rate": "1/4",
     "coded_bits": 10200,
     "information_bits": 2550,
-    "pilot_ratios": [0.025, 0.05, 0.15],
+    "pilot_ratios": [
+      0.025,
+      0.05,
+      0.15
+    ],
     "checks": 7650,
     "edges": 43350,
-    "check_degree_range": [1, 15],
-    "variable_degree_range": [1, 14],
+    "check_degree_range": [
+      1,
+      15
+    ],
+    "variable_degree_range": [
+      1,
+      14
+    ],
     "parity_sha256": "fd8a50fb12c3206cbed2df604168bc2aa7d338b5a4317efdc4974a7c913bf9e7",
     "graph_evidence": "rebecca/archive/anchors/rebecca-red-anchor-01-20261124/comparators/coral_manifest.json"
   },
   "source_verification": {
     "status": "pass",
-    "exact_git_blobs": 85,
-    "bytes": 2079958,
+    "exact_git_blobs": 293,
+    "bytes": 9723025,
     "network_required": false,
-    "commands": ["python prepare_sources.py --verify-git", "python prepare_sources.py --check"]
+    "scope": "Current merged checkout prepared source inventory; historical run006 source verification is recorded separately",
+    "commands": [
+      "python prepare_sources.py",
+      "python prepare_sources.py --check"
+    ]
   },
   "validation": {
     "daria": {
-      "status": "partial_synthetic_validation",
-      "earlier_foundational_assertions_passed": 50,
-      "earlier_foundational_variants": ["coordinate", "robust", "temporal_coordinate", "paper_daria", "projected_gradient"],
-      "latest_equivalence_and_isolation_assertions_passed": 65,
-      "latest_receipt": "daria_unit_results.toml",
-      "latest_tested_variants": ["normalized", "ls_parity", "full", "speed_s6", "speed_s3", "projected_gradient"],
-      "latest_scope": "N16/n84/k21, three symbols, original/optimized/repeated equality, cross-frame isolation; compile=min/O0 correctness only",
-      "unexercised_variants_in_latest_run": 28,
-      "limitation": "Final full objective/speed matrix and authenticated N1024 receiver calls remain pending. Interpreter timings are not performance evidence."
+      "status": "four_variant_representative_screen_complete_broader_matrix_partial",
+      "registered_configurations": 34,
+      "configurations_outside_completed_screen": 30,
+      "historical_validation": [
+        {
+          "assertions_passed": 50,
+          "scope": "Earlier foundational synthetic tests",
+          "variants": [
+            "coordinate",
+            "robust",
+            "temporal_coordinate",
+            "paper_daria",
+            "projected_gradient"
+          ]
+        },
+        {
+          "assertions_passed": 65,
+          "receipt": "daria_unit_results.toml",
+          "variants": [
+            "normalized",
+            "ls_parity",
+            "full",
+            "speed_s6",
+            "speed_s3",
+            "projected_gradient"
+          ],
+          "scope": "N16/n84/k21, three symbols; original/optimized/repeated equality and cross-frame isolation",
+          "unexercised_variants_in_that_run": 28
+        },
+        {
+          "assertions_passed": 240,
+          "receipt": "daria_speed_contract.toml",
+          "scope": "Earlier isolated S4 projector and four-variant full-state contract; overlaps the later 249-assertion contract"
+        }
+      ],
+      "paper_speed_owned_contract": {
+        "assertions_passed": 249,
+        "receipt": "daria_speed_owned_contract.toml",
+        "variants": [
+          "speed_s1",
+          "speed_s2",
+          "speed_s5",
+          "speed_s6"
+        ],
+        "scope": "N16/n84/k21, three symbols, two updates; full-state equivalence, original/owned S6 equality, cross-frame isolation",
+        "projection_vectors": 65,
+        "julia_flags": "--compile=min -O0",
+        "correctness_only": true
+      },
+      "owned_s6_native_regression": {
+        "assertions_passed": 40,
+        "receipt": "speed_s6_owned_native.toml",
+        "configurations": 4,
+        "repeated_solves_per_configuration": 256,
+        "total_repeated_solves": 1024,
+        "scope": "Float64/ComplexF64 x Int32/Int64; bitwise solutions, zero native byte/block growth, cleanup after injected post-native exception",
+        "julia_flags": "--compile=min -O0",
+        "correctness_only": true
+      },
+      "limitation": "These overlapping synthetic receipts and the run006 screen validate their pinned implementations only. Thirty other DARIA configurations and broader populations remain outside the completed comparison. Later S1/S2 OFDM workspace revisions merged from bf3d036 are not ranked by run006; interpreter timings are not performance evidence."
     },
     "terminal_decoders": {
       "status": "partial_synthetic_validation",
@@ -51,7 +116,49 @@
       "authenticated_integration_assertions_failed": 1,
       "numerical_outputs_matched": true,
       "full_pass": false,
-      "limitation": "One optimized invocation crossed the retained five-second limit. The cause is not isolated. No end-to-end speedup is established."
+      "limitation": "In this earlier fixture, one optimized invocation crossed the retained five-second limit; its cause was not isolated and that receipt alone did not establish an end-to-end speedup. Later bounded runner checks are documented separately in EXISTING_OFDM_SPEED.md."
+    },
+    "daria_paper_speed_run006": {
+      "status": "complete",
+      "run_id": "daria-speed-n1024-s1-s2-s5-s6-006",
+      "source_git_head": "cbe9cca6e3b332db7c528a19857be54916d1987d",
+      "summary": "../results/paper-speed-006/summary.json",
+      "report": "../results/paper-speed-006/README.md",
+      "audit": "speed_comparison_run006_audit.json",
+      "independent_audit_passed": true,
+      "variants": [
+        "speed_s1",
+        "speed_s2",
+        "speed_s5",
+        "speed_s6"
+      ],
+      "s6_implementation_revision": "s6_owned_cholmod_workspaces",
+      "valid_cases": 36,
+      "distinct_inputs": 36,
+      "measured_decodes": 576,
+      "warmup_decodes": 144,
+      "full_state_gates_passed": 720,
+      "bitwise_equal_gates": 720,
+      "cost_function": "same paper-DARIA objective",
+      "updates": 50,
+      "early_exit_enabled": false,
+      "timing_boundary": "Isolated warm complete-adapter latency including common frontend; pretrial full GC and allocator trim excluded and recorded separately",
+      "unique_winner": "speed_s6",
+      "winner_rule": "All 36 cases valid and upper family-wise 95% paired elapsed-ratio confidence bound below one against every rival",
+      "geometric_mean_of_case_median_seconds": {
+        "speed_s6": 1.901474,
+        "speed_s5": 2.163317,
+        "speed_s2": 2.452866,
+        "speed_s1": 3.402455
+      },
+      "payload_errors_per_variant": 5382,
+      "payload_bits_per_variant": 63744,
+      "ber_scoring": "Once per distinct input; timing repetitions do not multiply BER observations",
+      "scope_limitations": [
+        "Representative screen over 12 recorded channels and three pilot ratios; SNR 0/18/30 Latin-assigned, not a full channel/pilot/SNR grid",
+        "Not continuous campaign throughput or a full BER campaign",
+        "Ranks the pinned run006 implementations only; later S1/S2 OFDM workspace revisions from bf3d036 were merged after measurement and are not ranked"
+      ]
     }
   },
   "new_ber_campaign_results": false,
@@ -59,10 +166,34 @@
   "common_population_speed_ranking_available": false,
   "campaign_replaced_or_relaunched": false,
   "pending": [
-    "Complete final-source DARIA objective and speed-variant equivalence matrix",
-    "Validate terminal solvers on the exact mixed-degree canonical graph and authenticated waveform",
-    "Repeat REBECCA deadline-status equivalence under controlled load",
-    "Measure warmed full-boundary performance across common frames",
-    "Run remaining archived full-receiver variants and full H1-H3 populations"
-  ]
+    "Complete common-input comparisons for the 72 original configurations outside the four-variant run006 screen",
+    "Measure later S1/S2 OFDM workspace revisions and new IRIS aliases in their own source-pinned common-input comparisons",
+    "Validate terminal solvers on the exact mixed-degree canonical graph and authenticated waveforms across full schedules",
+    "Resolve retained REBECCA deadline-status mismatch within its original test scope and complete broader receiver populations",
+    "Run remaining archived full-receiver variants and full H1-H3 BER populations"
+  ],
+  "benchmark_source_verification": {
+    "status": "pass",
+    "run_id": "daria-speed-n1024-s1-s2-s5-s6-006",
+    "source_git_head": "cbe9cca6e3b332db7c528a19857be54916d1987d",
+    "exact_git_blobs": 92,
+    "bytes": 2311404,
+    "network_required": false,
+    "scope": "Historical archival source set used for run006; not the later merged checkout inventory"
+  },
+  "original_adapter_inventory": {
+    "configurations": 76,
+    "pinned_configurations_with_completed_screen": 4,
+    "configurations_outside_completed_screen": 72,
+    "remaining_by_family": {
+      "daria": 30,
+      "rebecca": 14,
+      "terminal_decoders": 28
+    },
+    "iris_aliases": "iris_bp and ofdm_bp_feedback_ici were added separately; outside this original 76 count and the run006 ranking"
+  },
+  "common_population_speed_ranking_scope": "Broader original 76 configuration inventory; the separately reported four-variant run006 screen is complete",
+  "paper_daria_four_variant_speed_ranking_available": true,
+  "syntax_source_files": 47,
+  "syntax_scope": "Current merged checkout; syntax parsing only, not a rerun of the source-pinned run006 measurements or earlier numerical tests"
 }

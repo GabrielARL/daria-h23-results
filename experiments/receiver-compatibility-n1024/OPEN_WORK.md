@@ -12,18 +12,37 @@ new DARIA and full/point REBECCA workspaces. Its bounded checks and timings are
 recorded separately from this original 76-configuration inventory. Full recorded
 populations and the remaining archived variants still require their own comparisons.
 
-## Adapters implemented; comparison unfinished
+## Completed four-variant screen
 
-All **76 selectable configurations** below still need complete common-input
-validation and benchmarking. These are configuration counts, including ablations
-and aliases, rather than 76 distinct mathematical algorithms.
+The [run006 comparison](results/paper-speed-006/README.md) completed all 36
+authenticated N=1024 cases for `speed_s1`, `speed_s2`, `speed_s5` and
+`speed_s6` with the workspace ownership fix. All 576 measured decodes and
+144 warmups passed bitwise full-state equivalence; see the
+[independent audit](validation/speed_comparison_run006_audit.json).
+S6 was the unique winner among these four pinned implementations under the
+same cost function and fixed 50-update budget. The measurement is isolated
+warm decode latency, with pretrial GC/trim excluded, rather than continuous
+campaign throughput. It is a representative screen, not a full BER campaign.
+
+This result applies to commit `cbe9cca6e3b332db7c528a19857be54916d1987d` and the
+source hashes in its saved plan. Later S1/S2 OFDM workspace revisions from
+`bf3d036` were merged after measurement and are not ranked by run006.
+
+## Original adapter inventory and remaining comparisons
+
+Of the original **76 selectable configurations**, four pinned implementations
+completed the screen above; **72 remain outside that comparison**: 30 DARIA,
+14 REBECCA and 28 terminal-decoder configurations. All retain broader population
+work, including full BER sweeps. These are configuration counts, including
+ablations and aliases, rather than 76 distinct mathematical algorithms.
 
 | Group | Count | Variants |
 | --- | ---: | --- |
 | DARIA foundational | 5 | `projected_gradient`, `coordinate`, `robust`, `temporal_coordinate`, `paper_daria` |
 | DARIA objectives | 11 | `ls_parity`, `ls_beta`, `ls_ev`, `scaled_anchor`, `majorized`, `exact_ev`, `pilot_temporal`, `robust_pilot_temporal`, `frequency_pilot_temporal`, `full`, `normalized` |
 | DARIA coefficient ablations | 7 | `coef_two_term`, `coef_beta_only`, `coef_temporal_only`, `coef_quadratic_core`, `coef_freq_ev`, `coef_freq`, `coef_ev` |
-| DARIA speed variants | 11 | `speed_s1`, `speed_s2`, `speed_s3`, `speed_s5`, `speed_s6`, `schedule_01`, `channel_pcg_01`, `terminal_c_elision_01`, `objective_carry_01`, `objective_carry_02`, `objective_carry_03` |
+| DARIA speed implementations with completed representative screen | 4 | `speed_s1`, `speed_s2`, `speed_s5`, `speed_s6` (workspace ownership fix); pinned run006 revisions only |
+| Other DARIA speed variants | 7 | `speed_s3`, `schedule_01`, `channel_pcg_01`, `terminal_c_elision_01`, `objective_carry_01`, `objective_carry_02`, `objective_carry_03` |
 | REBECCA two-pass receivers | 2 | `rebecca_fast_full`, `rebecca_point_nms2pass` |
 | Other REBECCA/Bethe receivers | 12 | `rebecca_cccp`, `rebecca_analytic_dense`, `rebecca_analytic_structured`, `rebecca_warmstart`, `rebecca_coordinate`, `rebecca_anderson`, `rebecca_fast_lbfgs`, `rebecca_fast_moment`, `rebecca_droot`, `rebecca_physical_gaussian`, `rebecca_physical_gaussian_speed002`, `bethe_cccp_penalized` |
 | Factorial decoder | 8 | `factorial-000`, `factorial-001`, `factorial-010`, `factorial-011`, `factorial-100`, `factorial-101`, `factorial-110`, `factorial-111` |
@@ -35,9 +54,15 @@ and aliases, rather than 76 distinct mathematical algorithms.
 
 The remaining validation differs by family:
 
-- DARIA: six configurations passed 65 equivalence/isolation assertions on a
-  small N16/n84/k21 synthetic fixture. The latest run left 28 configurations
-  unexercised. Canonical recorded-frame validation remains pending; interpreter
+- DARIA: the completed four-variant screen is supported by a
+  [249-assertion focused contract](validation/daria_speed_owned_contract.toml)
+  on the N16/n84/k21 fixture and [40 native ownership assertions](validation/speed_s6_owned_native.toml),
+  including 1,024 repeated solves without native memory growth and cleanup
+  after an injected error. The earlier 240-assertion speed contract and
+  65-assertion six-configuration test are retained as historical, overlapping
+  evidence. The latter left 28 configurations unexercised in that particular
+  run; it is not a current whole-suite coverage count. The other 30 DARIA
+  configurations still need their own common-input comparisons. Interpreter
   timings are not speed evidence.
 - REBECCA: full/point numerical outputs matched on one authenticated p05/H2
   frame. The integration test passed 25 of 26 assertions; one invocation crossed

@@ -72,6 +72,11 @@ state-equivalence checks. S5/S6 reproduce the archived S4 projector in an
 isolated module stack; its source hashes and focused correctness receipt are
 retained with this experiment.
 
+The [published S1/S2/S5/S6 snapshot](results/paper-speed-005/README.md)
+contains the current partial timings, source-pinned plan and compressed raw
+receipts. It is a saved snapshot of the offline run, not live progress. A speed
+winner requires all 36 cases to pass; earlier diagnostic protocols are excluded.
+
 This is an **experimental implementation checkpoint**, not a completed
 cross-variant benchmark. Validation receipts and their limitations are recorded
 in [validation/status.json](validation/status.json). The

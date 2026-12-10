@@ -5,13 +5,15 @@ Example (from the repository root):
   python -B tools/publish_speed_comparison.py --input RUNROOT \
     --output results/daria-speed-n1024 --source-git-head FULL_COMMIT_SHA
 
-The pinned analyzer is imported to revalidate all 36 receipts in memory. Input
-files are never rewritten. Incomplete or changed results leave existing output
-untouched. Python 3.11+ and the standard library are sufficient.
+The pinned analyzer revalidates receipt bytes in memory. Strict publication
+requires all 36 cases. --allow-partial captures a running job without trusting
+its changing summary/report. Input files are never rewritten. Python 3.11+
+and the standard library are sufficient.
 """
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import gzip
 import hashlib
 import importlib.util
@@ -82,46 +84,66 @@ def deterministic_archive(receipts):
     return result.getvalue()
 
 
-def load_verified_run(root):
+def load_verified_run(root, allow_partial=False):
     plan_bytes = (root / "plan.toml").read_bytes()
-    summary_bytes = (root / "summary.json").read_bytes()
-    report_bytes = (root / "REPORT.md").read_bytes()
     plan = tomllib.loads(plan_bytes.decode("utf-8"))
-    summary = json.loads(summary_bytes)
-    if summary.get("winner_eligible") is not True or summary.get("valid_complete_cases") != 36:
-        raise ValueError("Only a validated, winner-eligible 36-case run can be published")
-    if summary.get("plan_sha256") != digest(plan_bytes):
-        raise ValueError("Summary belongs to a different plan")
+    summary = None
+    if not allow_partial:
+        summary_bytes = (root / "summary.json").read_bytes()
+        report_bytes = (root / "REPORT.md").read_bytes()
+        summary = json.loads(summary_bytes)
+        if summary.get("winner_eligible") is not True or summary.get("valid_complete_cases") != 36:
+            raise ValueError("Only a validated, winner-eligible 36-case run can be published")
+        if summary.get("plan_sha256") != digest(plan_bytes):
+            raise ValueError("Summary belongs to a different plan")
     analyzer_hash = digest(ANALYZER.read_bytes())
     if (plan.get("source_hashes", {}).get("speed_analysis.py") != analyzer_hash
-            or summary.get("analysis_source_sha256") != analyzer_hash):
+            or (summary is not None and summary.get("analysis_source_sha256") != analyzer_hash)):
         raise ValueError("Current analyzer differs from the pinned run analyzer")
     specification = importlib.util.spec_from_file_location("daria_speed_publish_analysis", ANALYZER)
     analyzer = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(analyzer)
     receipts = {}
     records = []
+    planned = {case["case_id"]: case for case in plan.get("cases", [])}
     for path in sorted((root / "cases").glob("*.toml")):
-        if path.is_symlink():
+        if path.is_symlink() or not path.is_file():
             raise ValueError(f"Receipt must be a regular local file: {path}")
+        # Each worker receipt is atomically replaced. Read its bytes once and
+        # use this exact snapshot for both analysis and the published archive.
         raw = path.read_bytes()
         record = tomllib.loads(raw.decode("utf-8"))
         if path.stem != record.get("case_id"):
             raise ValueError(f"Receipt filename differs from case ID: {path}")
+        if (record.get("case_id") not in planned or record.get("run_id") != plan.get("run_id")
+                or record.get("plan_sha256") != digest(plan_bytes)):
+            raise ValueError(f"Receipt belongs to a different run or plan: {path}")
+        if any(record.get(key) != planned[record["case_id"]].get(key)
+               for key in ("hydrophone", "capture", "pilot", "snr_db", "frame")):
+            raise ValueError(f"Receipt identity differs from its planned case: {path}")
         name = "cases/" + path.name
         receipts[name] = raw
         records.append((name, record))
-    if len(receipts) != 36:
+    if not allow_partial and len(receipts) != 36:
         raise ValueError("Exactly 36 raw case receipts are required")
+    if (root / "plan.toml").read_bytes() != plan_bytes:
+        raise ValueError("Plan changed during snapshot publication")
     plan["_analysis_plan_sha256"] = digest(plan_bytes)
     verified = analyzer.analyze(plan, records)
-    if verified.get("winner_eligible") is not True or verified.get("valid_complete_cases") != 36:
-        raise ValueError("Receipt revalidation rejected coverage or numerical equivalence")
-    changed = [key for key, value in verified.items() if summary.get(key) != value]
-    if changed:
-        raise ValueError("Stored summary differs from recomputed receipts: " + ", ".join(changed))
-    if report_bytes.decode("utf-8").replace("\r\n", "\n") != analyzer.markdown(summary).replace("\r\n", "\n"):
-        raise ValueError("Stored report differs from the validated summary")
+    if allow_partial:
+        summary = verified
+        summary.update(created_utc=datetime.now(timezone.utc).isoformat(),
+                       plan_sha256=digest(plan_bytes), analysis_source_sha256=analyzer_hash)
+        summary_bytes = (json.dumps(summary, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        report_bytes = analyzer.markdown(summary).encode("utf-8")
+    else:
+        if verified.get("winner_eligible") is not True or verified.get("valid_complete_cases") != 36:
+            raise ValueError("Receipt revalidation rejected coverage or numerical equivalence")
+        changed = [key for key, value in verified.items() if summary.get(key) != value]
+        if changed:
+            raise ValueError("Stored summary differs from recomputed receipts: " + ", ".join(changed))
+        if report_bytes.decode("utf-8").replace("\r\n", "\n") != analyzer.markdown(summary).replace("\r\n", "\n"):
+            raise ValueError("Stored report differs from the validated summary")
     artifacts = {"plan.toml": plan_bytes, "summary.json": summary_bytes,
                  "README.md": report_bytes, "receipts.tar.gz": deterministic_archive(receipts)}
     if (root / "hardware.json").exists():
@@ -132,7 +154,7 @@ def load_verified_run(root):
     return artifacts, receipts, summary
 
 
-def reproduction_note(output):
+def reproduction_note(output, receipt_count):
     try:
         published = output.relative_to(REPO).as_posix()
     except ValueError:
@@ -142,8 +164,9 @@ def reproduction_note(output):
 
 ## Reproduce this report
 
-`receipts.tar.gz` contains exactly 36 original `cases/*.toml` receipts, including
-warm-ups and measured repetitions. The archive uses sorted entries, zero
+`receipts.tar.gz` contains {receipt_count} captured original `cases/*.toml` receipts,
+including completed cases and any captured in-progress case. Only validated
+complete cases contribute to the speed analysis. The archive uses sorted entries, zero
 timestamps, and normalized ownership. Logs and received capture data are omitted.
 `SHA256.json` records artifact hashes (excluding itself), receipt hashes, and the
 source commit. The immutable plan's file hashes identify the executed source bytes.
@@ -163,12 +186,13 @@ Julia, raw captures, or internet access. Use the analyzer revision pinned in
 """
 
 
-def publish(source, output, source_git_head=None):
+def publish(source, output, source_git_head=None, allow_partial=False):
     source = source.resolve()
     output = output.resolve()
     if source == output or source.is_relative_to(output) or output.is_relative_to(source):
         raise ValueError("Input and output directories must not overlap")
-    artifacts, receipts, summary = load_verified_run(source)
+    artifacts, receipts, summary = load_verified_run(source, allow_partial=allow_partial)
+    publication_status = "complete" if summary.get("winner_eligible") is True else "partial"
     head = commit_hash(source_git_head) if source_git_head else checkout_head()
     if output.exists():
         if not output.is_dir():
@@ -179,10 +203,28 @@ def publish(source, output, source_git_head=None):
             raise ValueError("Output contains unmanaged entries: " + ", ".join(sorted(unknown)))
         if (output / "hardware.json").exists() and "hardware.json" not in artifacts:
             raise ValueError("Existing output has hardware.json; replacement run must provide it")
-    artifacts["README.md"] += reproduction_note(output).encode("utf-8")
+        if publication_status == "partial":
+            existing_manifest = (json.loads((output / "SHA256.json").read_bytes())
+                                 if (output / "SHA256.json").exists() else {})
+            existing_summary = (json.loads((output / "summary.json").read_bytes())
+                                if (output / "summary.json").exists() else {})
+            if (existing_manifest.get("publication_status") == "complete"
+                    or existing_manifest.get("valid_complete_cases") == 36
+                    or existing_summary.get("winner_eligible") is True):
+                raise ValueError("Refusing to replace a complete published bundle with a partial snapshot")
+    if publication_status == "partial":
+        prefix = (f"**Partial snapshot: {summary['valid_complete_cases']}/36 validated complete cases; "
+                  f"{len(receipts)} receipts captured. No speed winner is declared.**\n\n")
+        artifacts["README.md"] = prefix.encode("utf-8") + artifacts["README.md"]
+    artifacts["README.md"] += reproduction_note(output, len(receipts)).encode("utf-8")
+    measured_rows_present = sum(len(tomllib.loads(raw.decode("utf-8")).get("rows", []))
+                                for raw in receipts.values())
     manifest = dict(schema_version=1, algorithm="sha256", run_id=summary["run_id"],
                     source_git_head=head, plan_source_hashes_are_authoritative=True,
-                    valid_complete_cases=36, measured_rows=576,
+                    publication_status=publication_status,
+                    valid_complete_cases=summary["valid_complete_cases"],
+                    captured_receipts=len(receipts), measured_rows_present=measured_rows_present,
+                    measured_rows_used=summary["measured_rows_used"],
                     files={name: digest(data) for name, data in sorted(artifacts.items())},
                     receipts={name: digest(data) for name, data in sorted(receipts.items())})
     artifacts["SHA256.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
@@ -207,10 +249,14 @@ def main():
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--source-git-head", help="full source commit; defaults to local checkout HEAD")
+    parser.add_argument("--allow-partial", action="store_true",
+                        help="publish an analyzed snapshot of captured receipts while the job continues")
     args = parser.parse_args()
-    manifest = publish(args.input, args.output, args.source_git_head)
+    manifest = publish(args.input, args.output, args.source_git_head, allow_partial=args.allow_partial)
     print(json.dumps(dict(output=str(args.output.resolve()), run_id=manifest["run_id"],
-                          valid_complete_cases=36, artifacts=sorted(manifest["files"]))))
+                          publication_status=manifest["publication_status"],
+                          valid_complete_cases=manifest["valid_complete_cases"],
+                          artifacts=sorted(manifest["files"]))))
 
 
 if __name__ == "__main__":

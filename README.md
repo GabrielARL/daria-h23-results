@@ -8,6 +8,7 @@ Receiver implementations, authenticated BER results, and historical research rec
 | --- | --- |
 | Active normalized-error N=2048 campaign | [Experiment, implementation and attempt results](experiments/normalized-error-n2048/README.md) |
 | Common N=1024 archived-variant adapters | [Implementation, offline runner and validation](experiments/receiver-compatibility-n1024/README.md) |
+| Matched paper-DARIA speed comparison | [Partial S1/S2/S5/S6 timings and validation](experiments/receiver-compatibility-n1024/results/paper-speed-005/README.md) |
 | Paper-DARIA grid extension (EXP-04) | [Plan and implementation](paper_grid/README.md) · [published progress](paper_grid/results/README.md) |
 | Complete N=1024 receiver comparisons | [Results guide](docs/RESULTS_GUIDE.md#complete-n1024-results) · [figures](plots/README.md) |
 | DARIA used in the v4 paper | [Frozen implementation and results](paper_v4/README.md) |

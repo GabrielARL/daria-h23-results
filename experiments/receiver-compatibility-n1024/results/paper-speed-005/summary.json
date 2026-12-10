@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "run_id": "daria-speed-n1024-s1-s2-s5-s6-005",
+  "status": "partial_or_invalid",
+  "scope": "36-case representative N=1024, rate=1/4 isolated warm-decode latency screen; fixed 50 updates; early exit disabled; not continuous campaign throughput or a full BER campaign",
+  "gc_policy": "full_gc_and_allocator_trim_before_each_arm",
+  "heap_size_hint": "1600M",
+  "expected_cases": 36,
+  "valid_complete_cases": 5,
+  "valid_case_ids": [
+    "p15-snr00-red1-h3-f01",
+    "p15-snr00-red2-h2-f01",
+    "p15-snr18-red1-h1-f01",
+    "p15-snr30-red1-h2-f01",
+    "p15-snr30-red2-h1-f01"
+  ],
+  "measured_rows_used": 80,
+  "unique_ber_frames_per_variant": 5,
+  "repetitions": 4,
+  "channels_used": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "invalid_or_incomplete_receipts": [
+    {
+      "file": "cases/p15-snr18-red2-h3-f01.toml",
+      "case_id": "p15-snr18-red2-h3-f01",
+      "reason": "receipt status is warming: "
+    }
+  ],
+  "analysis_errors": [],
+  "sources_pinned_in_plan": {
+    "speed_s1": "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa",
+    "speed_s2": "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd",
+    "speed_s5": "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773",
+    "speed_s6": "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+  },
+  "variants": {
+    "speed_s1": {
+      "cases": 5,
+      "measured_decodes": 20,
+      "geometric_mean_case_median_seconds": 2.9818768733585466,
+      "mean_case_median_seconds": 2.9898599928,
+      "median_case_median_seconds": 2.987749773,
+      "p90_case_median_seconds": 3.2338795062,
+      "median_case_allocated_bytes": 1697593096.0,
+      "median_case_gc_seconds": 0.126337551,
+      "unique_ber_frames": 5,
+      "payload_bits": 5020,
+      "payload_errors": 53,
+      "ber": 0.01055776892430279,
+      "exact_payload_frames": 3,
+      "crc_valid_frames": 3,
+      "case_median_seconds": {
+        "p15-snr00-red1-h3-f01": 2.8381424319999997,
+        "p15-snr00-red2-h2-f01": 2.987749773,
+        "p15-snr18-red1-h1-f01": 3.175973868,
+        "p15-snr30-red1-h2-f01": 3.272483265,
+        "p15-snr30-red2-h1-f01": 2.6749506259999998
+      },
+      "source_sha256": [
+        "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+      ],
+      "source_closures": [
+        {
+          "closure": {
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_coordinate_admm.jl": "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_robust_admm.jl": "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_temporal_admm.jl": "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_temporal_receiver.jl": "47f94e61203c48a9ebb9f3b72308a992fc6333e198006621f6e28ab5668dc35c",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/jade_red12/joint_parity_admm.jl": "37e98816939f4d9724c9795c04bc148cc4fc17b343645fa9aa3e70c75f299d02",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s1.jl": "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+          },
+          "parity_backend": "frozen_bisection52",
+          "parity_source_sha256": "37e98816939f4d9724c9795c04bc148cc4fc17b343645fa9aa3e70c75f299d02"
+        }
+      ],
+      "median_case_decode_seconds": 2.9802540730000002,
+      "median_case_frontend_seconds": 0.00571285,
+      "median_case_solve_seconds": 2.9730582730000004,
+      "median_case_outside_timer_gc_reset_seconds": 0.712133311,
+      "median_case_gc_live_bytes_before": 317130944.0,
+      "median_case_jit_bytes_before": 10482337.0,
+      "median_case_rss_mib_before": 1077.16015625,
+      "measured_timed_gc_pauses": 287,
+      "measured_timed_gc_full_sweeps": 3,
+      "measured_timed_heap_limit_full_sweeps": 0,
+      "allocator_trim_result_counts": {
+        "0": 0,
+        "1": 20
+      }
+    },
+    "speed_s2": {
+      "cases": 5,
+      "measured_decodes": 20,
+      "geometric_mean_case_median_seconds": 2.535985756215687,
+      "mean_case_median_seconds": 2.5390951862,
+      "median_case_median_seconds": 2.4954020989999997,
+      "p90_case_median_seconds": 2.6727215229000003,
+      "median_case_allocated_bytes": 952252392.0,
+      "median_case_gc_seconds": 0.031434998500000005,
+      "unique_ber_frames": 5,
+      "payload_bits": 5020,
+      "payload_errors": 53,
+      "ber": 0.01055776892430279,
+      "exact_payload_frames": 3,
+      "crc_valid_frames": 3,
+      "case_median_seconds": {
+        "p15-snr00-red1-h3-f01": 2.489474781,
+        "p15-snr00-red2-h2-f01": 2.4954020989999997,
+        "p15-snr18-red1-h1-f01": 2.7899212545000003,
+        "p15-snr30-red1-h2-f01": 2.423755871,
+        "p15-snr30-red2-h1-f01": 2.4969219255
+      },
+      "source_sha256": [
+        "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+      ],
+      "source_closures": [
+        {
+          "closure": {
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_coordinate_admm.jl": "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_robust_admm.jl": "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_temporal_admm.jl": "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/current_routemap/joint_cbz_temporal_receiver.jl": "47f94e61203c48a9ebb9f3b72308a992fc6333e198006621f6e28ab5668dc35c",
+            "/mnt/c/DARIA_H23/app/scaffolds/h2/frozen/daria/runtime/src/jade_red12/joint_parity_admm.jl": "37e98816939f4d9724c9795c04bc148cc4fc17b343645fa9aa3e70c75f299d02",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s1.jl": "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s2.jl": "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+          },
+          "parity_backend": "frozen_bisection52",
+          "parity_source_sha256": "37e98816939f4d9724c9795c04bc148cc4fc17b343645fa9aa3e70c75f299d02"
+        }
+      ],
+      "median_case_decode_seconds": 2.489577099,
+      "median_case_frontend_seconds": 0.00573875,
+      "median_case_solve_seconds": 2.4828353985,
+      "median_case_outside_timer_gc_reset_seconds": 0.709378852,
+      "median_case_gc_live_bytes_before": 314210528.0,
+      "median_case_jit_bytes_before": 10482337.0,
+      "median_case_rss_mib_before": 1077.154296875,
+      "measured_timed_gc_pauses": 80,
+      "measured_timed_gc_full_sweeps": 0,
+      "measured_timed_heap_limit_full_sweeps": 0,
+      "allocator_trim_result_counts": {
+        "0": 0,
+        "1": 20
+      }
+    },
+    "speed_s5": {
+      "cases": 5,
+      "measured_decodes": 20,
+      "geometric_mean_case_median_seconds": 2.320333315984169,
+      "mean_case_median_seconds": 2.3346228087,
+      "median_case_median_seconds": 2.2319071145000002,
+      "p90_case_median_seconds": 2.6585192832,
+      "median_case_allocated_bytes": 775838704.0,
+      "median_case_gc_seconds": 0.027697301,
+      "unique_ber_frames": 5,
+      "payload_bits": 5020,
+      "payload_errors": 53,
+      "ber": 0.01055776892430279,
+      "exact_payload_frames": 3,
+      "crc_valid_frames": 3,
+      "case_median_seconds": {
+        "p15-snr00-red1-h3-f01": 2.0602733109999996,
+        "p15-snr00-red2-h2-f01": 2.2319071145000002,
+        "p15-snr18-red1-h1-f01": 2.745544517,
+        "p15-snr30-red1-h2-f01": 2.5279814325,
+        "p15-snr30-red2-h1-f01": 2.1074076684999996
+      },
+      "source_sha256": [
+        "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773"
+      ],
+      "source_closures": [
+        {
+          "closure": {
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_coordinate_admm.jl": "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_robust_admm.jl": "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_admm.jl": "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_receiver.jl": "47f94e61203c48a9ebb9f3b72308a992fc6333e198006621f6e28ab5668dc35c",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s1.jl": "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s2.jl": "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s5.jl": "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/jade_red12/joint_parity_admm.jl": "6abad6f921e08ba5fbd8507f19d7004bbfc316ab3cff336718bf31505869573b"
+          },
+          "parity_backend": "archived_s4_active_set",
+          "parity_source_sha256": "6abad6f921e08ba5fbd8507f19d7004bbfc316ab3cff336718bf31505869573b"
+        }
+      ],
+      "median_case_decode_seconds": 2.2256519645,
+      "median_case_frontend_seconds": 0.00670505,
+      "median_case_solve_seconds": 2.2191815139999997,
+      "median_case_outside_timer_gc_reset_seconds": 0.6812999184999999,
+      "median_case_gc_live_bytes_before": 315044896.0,
+      "median_case_jit_bytes_before": 10482337.0,
+      "median_case_rss_mib_before": 1076.818359375,
+      "measured_timed_gc_pauses": 52,
+      "measured_timed_gc_full_sweeps": 0,
+      "measured_timed_heap_limit_full_sweeps": 0,
+      "allocator_trim_result_counts": {
+        "0": 0,
+        "1": 20
+      }
+    },
+    "speed_s6": {
+      "cases": 5,
+      "measured_decodes": 20,
+      "geometric_mean_case_median_seconds": 2.1652238503688963,
+      "mean_case_median_seconds": 2.1914010565,
+      "median_case_median_seconds": 2.3685416205000003,
+      "p90_case_median_seconds": 2.4992218001,
+      "median_case_allocated_bytes": 462772552.0,
+      "median_case_gc_seconds": 0.00904185,
+      "unique_ber_frames": 5,
+      "payload_bits": 5020,
+      "payload_errors": 53,
+      "ber": 0.01055776892430279,
+      "exact_payload_frames": 3,
+      "crc_valid_frames": 3,
+      "case_median_seconds": {
+        "p15-snr00-red1-h3-f01": 1.8819380705,
+        "p15-snr00-red2-h2-f01": 2.487385649,
+        "p15-snr18-red1-h1-f01": 2.3685416205000003,
+        "p15-snr30-red1-h2-f01": 1.712027375,
+        "p15-snr30-red2-h1-f01": 2.5071125675
+      },
+      "source_sha256": [
+        "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+      ],
+      "source_closures": [
+        {
+          "closure": {
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_coordinate_admm.jl": "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_robust_admm.jl": "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_admm.jl": "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_receiver.jl": "47f94e61203c48a9ebb9f3b72308a992fc6333e198006621f6e28ab5668dc35c",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s1.jl": "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s2.jl": "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s5.jl": "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/current_routemap/joint_cbz_temporal_speed_s6.jl": "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7",
+            "variants/archive/CAJODE-worktrees/daria-speed-01-20261129/src/jade_red12/joint_parity_admm.jl": "6abad6f921e08ba5fbd8507f19d7004bbfc316ab3cff336718bf31505869573b"
+          },
+          "parity_backend": "archived_s4_active_set",
+          "parity_source_sha256": "6abad6f921e08ba5fbd8507f19d7004bbfc316ab3cff336718bf31505869573b"
+        }
+      ],
+      "median_case_decode_seconds": 2.3615198705,
+      "median_case_frontend_seconds": 0.00702175,
+      "median_case_solve_seconds": 2.3549311205,
+      "median_case_outside_timer_gc_reset_seconds": 0.784106562,
+      "median_case_gc_live_bytes_before": 297114432.0,
+      "median_case_jit_bytes_before": 10482337.0,
+      "median_case_rss_mib_before": 1076.818359375,
+      "measured_timed_gc_pauses": 26,
+      "measured_timed_gc_full_sweeps": 0,
+      "measured_timed_heap_limit_full_sweeps": 0,
+      "allocator_trim_result_counts": {
+        "0": 0,
+        "1": 20
+      }
+    }
+  },
+  "fastest_observed": "speed_s6",
+  "unique_winner": null,
+  "joint_best": [],
+  "winner_eligible": false,
+  "winner_rule": "all 36 cases pass; upper family-wise 95% paired elapsed-ratio CI below 1 against every competitor",
+  "bootstrap": {
+    "unit": "hydrophone/capture channel block, preserving its pilot cases and paired variants",
+    "blocks": 5,
+    "samples": 10000,
+    "seed": 20261210,
+    "pairwise_comparisons": 6,
+    "multiplicity": "Bonferroni family-wise 95% intervals"
+  },
+  "pairwise_elapsed_ratios": [
+    {
+      "numerator": "speed_s1",
+      "denominator": "speed_s2",
+      "elapsed_ratio": 1.1758255605537147,
+      "ci95": [
+        1.1091046158384357,
+        1.2618383382612064
+      ],
+      "ci_familywise95": [
+        1.0953915416356905,
+        1.3052573255874793
+      ]
+    },
+    {
+      "numerator": "speed_s1",
+      "denominator": "speed_s5",
+      "elapsed_ratio": 1.285107123540044,
+      "ci95": [
+        1.213378016356233,
+        1.3450291390842386
+      ],
+      "ci_familywise95": [
+        1.1883693468721046,
+        1.3618612169395747
+      ]
+    },
+    {
+      "numerator": "speed_s1",
+      "denominator": "speed_s6",
+      "elapsed_ratio": 1.3771679417121303,
+      "ci95": [
+        1.170822751648218,
+        1.6612157082490693
+      ],
+      "ci_familywise95": [
+        1.118730815513894,
+        1.7418614322309058
+      ]
+    },
+    {
+      "numerator": "speed_s2",
+      "denominator": "speed_s5",
+      "elapsed_ratio": 1.0929402852365844,
+      "ci95": [
+        1.0119358198297765,
+        1.1803983789990633
+      ],
+      "ci_familywise95": [
+        0.9813284251503419,
+        1.1941723242735791
+      ]
+    },
+    {
+      "numerator": "speed_s2",
+      "denominator": "speed_s6",
+      "elapsed_ratio": 1.1712349075517632,
+      "ci95": [
+        1.0329364459479755,
+        1.3280499628501619
+      ],
+      "ci_familywise95": [
+        0.9988439469306638,
+        1.3778053377944086
+      ]
+    },
+    {
+      "numerator": "speed_s5",
+      "denominator": "speed_s6",
+      "elapsed_ratio": 1.0716366880906312,
+      "ci95": [
+        0.9081569807219119,
+        1.2770083928934657
+      ],
+      "ci_familywise95": [
+        0.8628156824212663,
+        1.3403459078980884
+      ]
+    }
+  ],
+  "limitations": [
+    "Warmups are excluded; four timing repeats contribute one BER frame per case.",
+    "Full GC and Linux allocator trimming run before every warmup and measured arm, outside the timer. This measures isolated warm-decode latency, not continuous campaign throughput.",
+    "Pretrial GC/trim duration is reported separately; natural GC during the timed frontend and decoder remains included.",
+    "The three SNRs are Latin-assigned across channel/pilot cases, not a full channel\u00d7pilot\u00d7SNR grid.",
+    "Channel-block bootstrap is conditional on this screen; hydrophones within a Red capture may be correlated.",
+    "Elapsed time describes the recorded machine/load; the existing campaign can cause contention.",
+    "Allocation totals measure bytes allocated, not peak resident memory."
+  ],
+  "created_utc": "2026-12-10T06:59:21.672098+00:00",
+  "plan_sha256": "39f3cbc3cbcad7a5f4216d9d984230fa10160ee4c0f81ec7bd38b78908609316",
+  "analysis_source_sha256": "4b4900f0c7a368cc6c0d5ce84e8b810d0604816bfaadd27cf2688d4ce717d233"
+}

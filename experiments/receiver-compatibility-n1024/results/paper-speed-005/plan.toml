@@ -1,0 +1,417 @@
+schema_version = 1
+run_id = "daria-speed-n1024-s1-s2-s5-s6-005"
+iterations = 50
+repetitions = 4
+variants = ["speed_s1", "speed_s2", "speed_s5", "speed_s6"]
+target_cases = 36
+expected_case_ids = ["p15-snr30-red1-h2-f01", "p15-snr18-red1-h1-f01", "p15-snr00-red1-h3-f01", "p15-snr00-red2-h2-f01", "p15-snr30-red2-h1-f01", "p15-snr18-red2-h3-f01", "p15-snr18-red3-h2-f01", "p15-snr00-red3-h1-f01", "p15-snr30-red3-h3-f01", "p15-snr30-red4-h2-f01", "p15-snr18-red4-h1-f01", "p15-snr00-red4-h3-f01", "p05-snr18-red1-h2-f01", "p05-snr00-red1-h1-f01", "p05-snr30-red1-h3-f01", "p05-snr30-red2-h2-f01", "p05-snr18-red2-h1-f01", "p05-snr00-red2-h3-f01", "p05-snr00-red3-h2-f01", "p05-snr30-red3-h1-f01", "p05-snr18-red3-h3-f01", "p05-snr18-red4-h2-f01", "p05-snr00-red4-h1-f01", "p05-snr30-red4-h3-f01", "p025-snr00-red1-h2-f01", "p025-snr30-red1-h1-f01", "p025-snr18-red1-h3-f01", "p025-snr18-red2-h2-f01", "p025-snr00-red2-h1-f01", "p025-snr30-red2-h3-f01", "p025-snr30-red3-h2-f01", "p025-snr18-red3-h1-f01", "p025-snr00-red3-h3-f01", "p025-snr00-red4-h2-f01", "p025-snr30-red4-h1-f01", "p025-snr18-red4-h3-f01"]
+N = 1024
+rate_numerator = 1
+rate_denominator = 4
+early_stop_on_accepted = false
+julia_threads = 1
+blas_threads = 1
+fftw_threads = 1
+heap_size_hint = "1600M"
+soft_rss_limit_mib = 2400
+gc_policy = "full_gc_and_allocator_trim_before_each_arm"
+created_utc = "2026-12-10T06:48:13+00:00"
+
+[source_hashes]
+"benchmark.jl" = "7f3f7fad5d4776e6dad4897fd6dc99f75a9b6ec3a993de53f4e31468a8cc4ff4"
+"daria_adapter.jl" = "02479223f9043303c9d794b18d6945cbf54571e70bbf7d218b3a99d62800aa0d"
+"fixtures.jl" = "b05afbf1b2dbf931df5d34c33795f0c625aadd95d23a01c2f6e57f093bc207e2"
+"prepare_sources.py" = "c4dbfb7d223c39d440b03f165489b684cd7cb7ad67c43dcec76077e4b02fad27"
+"run_julia.sh" = "9999b96a691b1c31d42bb46b6f56ce6abbc9db2cbdef7de87ae3b86bf67c3701"
+"run_speed_comparison.py" = "858e7bb0efb66660f59e211a2ab718a9b67a082c7c9312be6e9dda84646a5ef1"
+"sources/daria/channel_pcg_01.jl" = "67967be2a890eb4b3a2544d6df1b93fad9743c77098c9000be390aaeb6578674"
+"sources/daria/exact_ev.jl" = "d8a1af8b1fbcb2e7a737b8e221af841c11cd3bd58a49445b96ae478d3023b755"
+"sources/daria/frequency_pilot_temporal.jl" = "8eb359a53269795425406a1ab745ad8e94a0dc938843581af353b516d1336314"
+"sources/daria/full.jl" = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+"sources/daria/ls_beta.jl" = "1acfe500bff3b96871577eeb0f07f0aead79b55254eb57a57e08e288828966b8"
+"sources/daria/ls_ev.jl" = "6ffaa56c30f98bbb6f4ca45473933f7cc259175c12aa0a92d3daf076b02f54b2"
+"sources/daria/ls_parity.jl" = "05aa8b5dd44428f3a101f76555de65eec52f38911519b1057fee6c47db5fe4f7"
+"sources/daria/majorized.jl" = "826ef45615941323aecf199fcb7c70711bdb494a66c0c4bcdb02b77bc0c26c3c"
+"sources/daria/manifest.toml" = "4c0e9cbb8c9ba8337d0aefadff622df52b0af4bb87fd37313a03375b970fee20"
+"sources/daria/normalized_optimized.jl" = "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+"sources/daria/objective_carry_01.jl" = "da2223ebc7776c6e7b3764f2b20885986daadbc964a7f636538294b03997adcc"
+"sources/daria/objective_carry_02.jl" = "857e4ad2a8d790853d8ee85d3375999d2e621a14e56225b5494b3f26eb207350"
+"sources/daria/objective_carry_03.jl" = "1b591c63947ff58c125c7fb243caa6824c72793804ba6f172b8df0cf6e5b023b"
+"sources/daria/pilot_temporal.jl" = "d4740617612e63c1cfcb6953058fbbb0ddd67624bec73d1d187c45667e6613c8"
+"sources/daria/robust_pilot_temporal.jl" = "ea74cf2fa57bf2d2fc4b3ac12b7e01c7ec4958a03052d148c79a44a9bb730ce2"
+"sources/daria/s4_stack/src/current_routemap/joint_cbz_coordinate_admm.jl" = "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84"
+"sources/daria/s4_stack/src/current_routemap/joint_cbz_robust_admm.jl" = "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0"
+"sources/daria/s4_stack/src/current_routemap/joint_cbz_temporal_admm.jl" = "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8"
+"sources/daria/s4_stack/src/current_routemap/joint_cbz_temporal_receiver.jl" = "47f94e61203c48a9ebb9f3b72308a992fc6333e198006621f6e28ab5668dc35c"
+"sources/daria/s4_stack/src/current_routemap/joint_cbz_temporal_speed_s1.jl" = "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+"sources/daria/s4_stack/src/current_routemap/joint_cbz_temporal_speed_s2.jl" = "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+"sources/daria/s4_stack/src/jade_red12/joint_parity_admm.jl" = "6abad6f921e08ba5fbd8507f19d7004bbfc316ab3cff336718bf31505869573b"
+"sources/daria/scaled_anchor.jl" = "2ff71fbed2fdb41b92a6035029d9c533cdb5c88b6bbda4672e782ae8f22ec4e7"
+"sources/daria/schedule_01.jl" = "5c59f67116579498d5a558bd88d414a71d98ab2ef166d33bc5d2fa5c0ab99971"
+"sources/daria/speed_s1.jl" = "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+"sources/daria/speed_s2.jl" = "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+"sources/daria/speed_s3.jl" = "228455661aabb7db5c954d3b1436d2d08efe9d57c122ec98e7d1d8cc70ebaa52"
+"sources/daria/speed_s5.jl" = "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773"
+"sources/daria/speed_s6.jl" = "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+"sources/daria/terminal_c_elision_01.jl" = "468eb76996d3e81cb8e9e754765d50b886bff096668e40ac550e53223c1ba3c6"
+"sources/decoder/CheckLocalParityAWGN.jl" = "86d5bfa765bfce98813be7d4eb401588332386f4983b6d9903b4a7fd75469a5b"
+"sources/decoder/affine_codeword_decoder.jl" = "e75c634d9a07dfe2db57fd42c3132f578292c8a81cb1fdde813504f57b5bed8c"
+"sources/decoder/factorial_solver.jl" = "ebac5cb3e9e2e31d5ebac858e29398ff5a8241ca21ebf3252dd89744418f4a7d"
+"sources/decoder/frozen_schedule.toml" = "8b18d95d1161cf3da6892801b9e5f1da7747cfd40034dba7cf24b6fb2ecc8e8f"
+"sources/decoder/manifest.json" = "bbd1f77413d806b4eefe327aa9ea13f4ba2aef62ad8c34361c16bea0dcdc892d"
+"sources/decoder/parity_admm_decoder.jl" = "6623ab2690356af3f0a3dbfc9ed6bf69ac29769d4b91db66a6aca1f280b801b5"
+"sources/decoder/persistence_split_solver.jl" = "97186d13eaf6c79ebb2d2f1e0724226c85724deeec413ab79137df54bf32ecee"
+"sources/decoder/predictor_corrector_solver.jl" = "da6b4251b76391e1d9008dc27f453f9a549d9597532b8fbe49c413715eae1d02"
+"sources/decoder/smooth_exact_solver.jl" = "61ed27af9b72172b5fbe5db5f6a447e281df1fc6c093e8d2c5d47706d3f5378d"
+"sources/decoder/smooth_metric_solver.jl" = "c6fd30d302d483fd6ed4621424a8bd77d6a30dfd1b8f78b75288f92ce20ee51f"
+"sources/decoder/smooth_product_solver.jl" = "d45f7c6e97026397bb771bc001431f011495c73925457dba3c51814d594954e4"
+"sources/rebecca/coordinate_revision/experiments/jade_awgn/bethe_cccp.jl" = "6f4c46c88c087ea0b0d3b5e237eb8a38bb70fcce3c7dd8d75e38a62f3b6a5bca"
+"sources/rebecca/coordinate_revision/experiments/jade_awgn/bethe_cccp_coordinate.jl" = "0406581cbc6760febd6b529d732fcc3e8506923c71a8e737841fa1e29ab4b2ba"
+"sources/rebecca/coordinate_revision/experiments/jade_awgn/bethe_cccp_newton.jl" = "a9b8a2994300be6446f5d28c305b47f7ec01e7af4068991243027ce39c452cce"
+"sources/rebecca/coordinate_revision/experiments/jade_red12/bethe_cccp_conditioning.jl" = "8252e8431d4042484d26b74bd19cfbc204890630bd6e55a202e4920cb9433566"
+"sources/rebecca/coordinate_revision/experiments/jade_red12/bethe_cccp_coupled.jl" = "81cfd7c29658a7ad1de447ef8a4c2e654a4882b7aa209250c76120a9012fa0c6"
+"sources/rebecca/coordinate_revision/experiments/jade_red12/bethe_cccp_physical.jl" = "d0e0565d2e543c6b22efda1e72e433883d6c8f42c366cb0e5209f41bae617f12"
+"sources/rebecca/coordinate_revision/experiments/jade_red12/bethe_cccp_receiver.jl" = "187d89db28bd90253451cd06fa33cb2f13728708e5820b28e17b2be2c3141e77"
+"sources/rebecca/dense_revision/experiments/jade_awgn/bethe_cccp.jl" = "2e99de6ccaef4fb79ff26ea2be324f8332f072d9314f79280530939a7642766e"
+"sources/rebecca/dense_revision/experiments/jade_awgn/bethe_cccp_analytic_newton.jl" = "a148835903773bc0a4aa2a6ef763bdff164a213ddbb17ce5fe614bc30ce0065f"
+"sources/rebecca/dense_revision/experiments/jade_awgn/bethe_cccp_coordinate.jl" = "0406581cbc6760febd6b529d732fcc3e8506923c71a8e737841fa1e29ab4b2ba"
+"sources/rebecca/dense_revision/experiments/jade_awgn/bethe_cccp_newton.jl" = "a9b8a2994300be6446f5d28c305b47f7ec01e7af4068991243027ce39c452cce"
+"sources/rebecca/dense_revision/experiments/jade_red12/bethe_cccp_conditioning.jl" = "8252e8431d4042484d26b74bd19cfbc204890630bd6e55a202e4920cb9433566"
+"sources/rebecca/dense_revision/experiments/jade_red12/bethe_cccp_coupled.jl" = "ff9ecb6ff49525fbd7817bb06ec70b9679cc1c9e638b9e524513427bc8e5d045"
+"sources/rebecca/dense_revision/experiments/jade_red12/bethe_cccp_physical.jl" = "d0e0565d2e543c6b22efda1e72e433883d6c8f42c366cb0e5209f41bae617f12"
+"sources/rebecca/dense_revision/experiments/jade_red12/bethe_cccp_receiver.jl" = "cf93131191abe4e080e6bbdfeb92424f806bec0bf35cbf2e60a6f28a56633ea8"
+"sources/rebecca/runtime/experiments/fix_fast_fullc_01/fullc_nms_2pass.jl" = "037f55eb0d5b610a768730beeb2d1241c036a6e3898a432f160f6aa784baa990"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp.jl" = "9b63d3ed867685dcffc3d702aabc26c773a83239490e7e205c1670bac6f23655"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_analytic_flat_kernels.jl" = "9b9ee90a52cc42689040e6d3083cfc18015f883dd5802d2a1242a519f25493a6"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_analytic_newton.jl" = "0d7c3ce1b7e63873e4ca46eb931a8db62e33056c094f3be1d0fd718e29db76c1"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_anderson.jl" = "e105f5d975180cc33fa093364e0fdb655d50e6782cf4423fefa9c242276284c6"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_coordinate.jl" = "0406581cbc6760febd6b529d732fcc3e8506923c71a8e737841fa1e29ab4b2ba"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_cyclic_ngmres.jl" = "2465f9514c560dad0bc2aa979212856329c94e34a1a6b1e3963210a345eeeed1"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_fast_lbfgs.jl" = "9f056901b6f32577734678a40a06b4f85ce4fe5d5b1734232fbf3e7103fff747"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_fast_moment_newton.jl" = "c9767696f968875ae120d53da3f6eb72f0d644219f891a682bf91720c78a8850"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_fast_moment_newton_bound.jl" = "d2ec39dfa171705c742c8df9ca0f5184f7aeaf9a26e387ede6b324763bb44698"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_fast_moments.jl" = "25e3f9700867a6ff1acc4f931f7e63e29b4a305b784e20b6e8c8928062ee0cdc"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_flat_schwarz_preconditioner.jl" = "3dded9d54a83b52177862d8983d6ff8aa5f8f4d38cf4fb57375583ad9bafd655"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_newton.jl" = "a9b8a2994300be6446f5d28c305b47f7ec01e7af4068991243027ce39c452cce"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_schwarz_preconditioner.jl" = "654879003823b4bd3964f8ff3260ba28ddcc69ac6843122be75b007a21e6bca2"
+"sources/rebecca/runtime/experiments/jade_awgn/bethe_cccp_symmetric_multiplicative_schwarz.jl" = "e16d0d29d3f3bed16f4f9862cd4dcfd7bca07dcbb10a33ad40f9dd4c0ec862bd"
+"sources/rebecca/runtime/experiments/jade_red12/bethe_cccp_conditioning.jl" = "8252e8431d4042484d26b74bd19cfbc204890630bd6e55a202e4920cb9433566"
+"sources/rebecca/runtime/experiments/jade_red12/bethe_cccp_coupled.jl" = "9dbdfe23f3b1733ae0dda9157219bd2aa8e867c2721f02090858b6847bc399ff"
+"sources/rebecca/runtime/experiments/jade_red12/bethe_cccp_dual_diagnostic.jl" = "cdcc226df53bf361bdd97011ceff2f8d891f4357ee5ac2516a7db7dc81f4a209"
+"sources/rebecca/runtime/experiments/jade_red12/bethe_cccp_physical.jl" = "d0e0565d2e543c6b22efda1e72e433883d6c8f42c366cb0e5209f41bae617f12"
+"sources/rebecca/runtime/experiments/jade_red12/bethe_cccp_receiver.jl" = "d801901d1507e2002c33ae0ea9f4a39b0695cb7c58d1c79b070b6fda24d8866e"
+"sources/rebecca/runtime/experiments/jade_red12/joint_persistent_bethe.jl" = "e3d5c988c41728db3ed9c3a240086e79ef3ce648a880967decf72f3e133dfe5e"
+"sources/rebecca/runtime/experiments/ls_parity_admm_red_h1_curve_001/receiver.jl" = "7d7e1175b40efe0578f4257e819ce6b234d4a8dcb85efb89e928bbe65317444d"
+"sources/rebecca/runtime/experiments/ls_parity_admm_red_h1_curve_001/receiver_adapter.jl" = "88e1ab45f89b792a037a09b2213f10145da13be6ec3b614676001a02ceb3072f"
+"sources/rebecca/runtime/experiments/rebecca_analytic_flat_kernel_001/synthetic_protocol_graph.jl" = "7a8555a275d3d13483c98138a2265e210875eec069dc40842d2a27360f1bca97"
+"sources/rebecca/runtime/experiments/rebecca_droot_single_sweep_approx_001/droot_single_sweep_approx.jl" = "61f5af8908cb0f5401ec18faf58460fcd9f139ef97c76957cd0007c1048da047"
+"sources/rebecca/runtime/experiments/rebecca_droot_single_sweep_approx_001/receiver_extension.jl" = "795102d0340ba7342bb70941a0e70d03ae38f082f6deb8918d901ca1b38b75d3"
+"sources/rebecca/runtime/experiments/rebecca_droot_single_sweep_approx_001/synthetic_protocol_graph.jl" = "a358633c5e125ce49cd6e58c6cb098ce91b2b016194858a929c9a2baab127a2a"
+"sources/rebecca/runtime/experiments/rebecca_fast_moment_receiver_001/receiver_extension.jl" = "afd2024fc9cea6ffe79c03ab3aa63f46b7e7daa877efc8bdda8ba3d3dcb4c720"
+"sources/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_001/physical_basis_gaussian_sp.jl" = "d59256492c9672fdf6fc2a7cc3eeae4931d2a58c9fd5287ffb45411629a1b9b0"
+"sources/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_001/receiver_extension.jl" = "00a6e3301a7b272edbfc5471701f8509d161c2ffafc49056cc7d002acd54862c"
+"sources/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/physical_basis_gaussian_sp_speed.jl" = "b703db0f9e4c2a7b3c4bb74b38464286f1b2c303b92f96a411d630068100c10b"
+"sources/rebecca/runtime/experiments/rebecca_physical_basis_gaussian_sp_speed_002/receiver_extension.jl" = "a5397d9b9b8b9bad7400a24469e54bafe079bfb5df8f72f67c3e9c96758c0c88"
+"sources/rebecca/runtime/experiments/rebecca_physical_point_nms_2pass_p15_001/physical_point_nms_2pass.jl" = "cb148380211d1d8e90a77a9d7be33e8343d7661d292ce3d661529b34fe0c97cc"
+"sources/rebecca/runtime/experiments/rebecca_physical_point_nms_2pass_p15_001/receiver_extension.jl" = "4dfb7c5548197eb782ac0385e5737ac09914f825b7cd9e50e11d5341c5e55138"
+"sources/rebecca/runtime/experiments/rebecca_physical_point_nms_2pass_red_curve_001/campaign_local_basis_loader.jl" = "a113c12c6384985921ca260385068cc6174926679b999c10fcbe5edfd4f80c3e"
+"sources/rebecca/runtime/experiments/rebecca_physical_point_nms_2pass_red_curve_001/fixed_path_channel.jl" = "585676077e55e6c29c3c31208b6066860dc33754491fc503e808c3c6b5e4655b"
+"sources/rebecca/runtime/experiments/rebecca_physical_point_nms_2pass_red_curve_001/geometry_generalized_receiver.jl" = "edfb38d3027a679a3d3a056fce1b2411cda3ae09dceb1b14179485f8ac9f7128"
+"sources/rebecca/runtime/experiments/rebecca_physical_point_nms_2pass_red_curve_001/receiver_extension.jl" = "b9b484274301efab85aa1f073bc6616254b11f8ca695c3d2db21cf169d9d15d9"
+"sources/rebecca/source_manifest.json" = "cd190bc3f4439355f33b7b25c7025a279616cb058325eb6d683d9e25f9de49da"
+"speed_analysis.py" = "4b4900f0c7a368cc6c0d5ce84e8b810d0604816bfaadd27cf2688d4ce717d233"
+"speed_compare.jl" = "a171683737ca0f8676b8b79821f68943d3d876c256b3cd9588d61654c9ad944b"
+
+[variant_source_hashes]
+"speed_s1" = "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+"speed_s2" = "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+"speed_s5" = "7d95c8ad429bd14284eb2500a6c6ab16feed0f1f4e3df4aa971403729328f773"
+"speed_s6" = "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+
+[[cases]]
+case_id = "p15-snr30-red1-h2-f01"
+pilot = "p15"
+hydrophone = 2
+capture = 1
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p15-snr18-red1-h1-f01"
+pilot = "p15"
+hydrophone = 1
+capture = 1
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p15-snr00-red1-h3-f01"
+pilot = "p15"
+hydrophone = 3
+capture = 1
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p15-snr00-red2-h2-f01"
+pilot = "p15"
+hydrophone = 2
+capture = 2
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p15-snr30-red2-h1-f01"
+pilot = "p15"
+hydrophone = 1
+capture = 2
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p15-snr18-red2-h3-f01"
+pilot = "p15"
+hydrophone = 3
+capture = 2
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p15-snr18-red3-h2-f01"
+pilot = "p15"
+hydrophone = 2
+capture = 3
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p15-snr00-red3-h1-f01"
+pilot = "p15"
+hydrophone = 1
+capture = 3
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p15-snr30-red3-h3-f01"
+pilot = "p15"
+hydrophone = 3
+capture = 3
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p15-snr30-red4-h2-f01"
+pilot = "p15"
+hydrophone = 2
+capture = 4
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p15-snr18-red4-h1-f01"
+pilot = "p15"
+hydrophone = 1
+capture = 4
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p15-snr00-red4-h3-f01"
+pilot = "p15"
+hydrophone = 3
+capture = 4
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p05-snr18-red1-h2-f01"
+pilot = "p05"
+hydrophone = 2
+capture = 1
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p05-snr00-red1-h1-f01"
+pilot = "p05"
+hydrophone = 1
+capture = 1
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p05-snr30-red1-h3-f01"
+pilot = "p05"
+hydrophone = 3
+capture = 1
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p05-snr30-red2-h2-f01"
+pilot = "p05"
+hydrophone = 2
+capture = 2
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p05-snr18-red2-h1-f01"
+pilot = "p05"
+hydrophone = 1
+capture = 2
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p05-snr00-red2-h3-f01"
+pilot = "p05"
+hydrophone = 3
+capture = 2
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p05-snr00-red3-h2-f01"
+pilot = "p05"
+hydrophone = 2
+capture = 3
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p05-snr30-red3-h1-f01"
+pilot = "p05"
+hydrophone = 1
+capture = 3
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p05-snr18-red3-h3-f01"
+pilot = "p05"
+hydrophone = 3
+capture = 3
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p05-snr18-red4-h2-f01"
+pilot = "p05"
+hydrophone = 2
+capture = 4
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p05-snr00-red4-h1-f01"
+pilot = "p05"
+hydrophone = 1
+capture = 4
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p05-snr30-red4-h3-f01"
+pilot = "p05"
+hydrophone = 3
+capture = 4
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p025-snr00-red1-h2-f01"
+pilot = "p025"
+hydrophone = 2
+capture = 1
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p025-snr30-red1-h1-f01"
+pilot = "p025"
+hydrophone = 1
+capture = 1
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p025-snr18-red1-h3-f01"
+pilot = "p025"
+hydrophone = 3
+capture = 1
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p025-snr18-red2-h2-f01"
+pilot = "p025"
+hydrophone = 2
+capture = 2
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p025-snr00-red2-h1-f01"
+pilot = "p025"
+hydrophone = 1
+capture = 2
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p025-snr30-red2-h3-f01"
+pilot = "p025"
+hydrophone = 3
+capture = 2
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p025-snr30-red3-h2-f01"
+pilot = "p025"
+hydrophone = 2
+capture = 3
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p025-snr18-red3-h1-f01"
+pilot = "p025"
+hydrophone = 1
+capture = 3
+snr_db = 18
+frame = 1
+
+[[cases]]
+case_id = "p025-snr00-red3-h3-f01"
+pilot = "p025"
+hydrophone = 3
+capture = 3
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p025-snr00-red4-h2-f01"
+pilot = "p025"
+hydrophone = 2
+capture = 4
+snr_db = 0
+frame = 1
+
+[[cases]]
+case_id = "p025-snr30-red4-h1-f01"
+pilot = "p025"
+hydrophone = 1
+capture = 4
+snr_db = 30
+frame = 1
+
+[[cases]]
+case_id = "p025-snr18-red4-h3-f01"
+pilot = "p025"
+hydrophone = 3
+capture = 4
+snr_db = 18
+frame = 1

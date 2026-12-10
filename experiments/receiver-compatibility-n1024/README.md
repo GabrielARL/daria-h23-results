@@ -67,7 +67,9 @@ are one for reproducibility. Run heavy tests sequentially on this 8 GB machine.
 
 This is an **experimental implementation checkpoint**, not a completed
 cross-variant benchmark. Validation receipts and their limitations are recorded
-in [validation/status.json](validation/status.json). The recorded REBECCA
+in [validation/status.json](validation/status.json). The
+[unfinished-variant checklist](OPEN_WORK.md) lists all 76 adapter configurations,
+archived methods without adapters, and profiles still to register. The recorded REBECCA
 fixture matched numerical outputs, but one call crossed its unchanged five-second
 deadline under background load. That status mismatch is retained as a limitation.
 Mixed-degree terminal decoders and the full archived objective/speed matrix

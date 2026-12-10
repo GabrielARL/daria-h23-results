@@ -1,0 +1,49 @@
+Windows DARIA case concurrency, 2026-12-10
+
+Diagnosis: the v4 smoke process had affinity to all eight logical CPUs, but
+averaged approximately one busy core after compilation. Only two small kernels
+were threaded. Two independent processes therefore provided roughly two busy
+cores, despite configuring four compute threads in each process.
+
+The v5 profile runs one process with eight independent case lanes. Each lane
+owns a separately prepared decoder plan, modem audit and working state. Input
+reconstruction remains serial; completed inputs are then queued for concurrent
+solves. Each lane takes another case immediately when its previous case ends.
+Inner kernels execute serially to avoid nested thread pools. Their numerical
+operation order is preserved. The objective, configuration, iteration counts,
+stopping rules and 60-second post-return eligibility rule are unchanged.
+
+Validation: 24 distinct cases across p025, p05 and p15, each repeated three
+times concurrently. All 72 comparisons matched decoder bits, payload,
+posterior values and terminal channels exactly against candidate_trial.jl.
+Summed serial batch times: 26.8559914 seconds.
+Summed median concurrent batch times: 13.4281871 seconds (approximately 2x).
+Peak validation RSS: 4045.1875 MiB. Sampled peak CPU: 7.89 core equivalents.
+These are local batch measurements, not a whole-campaign speed guarantee.
+
+Candidate SHA256:
+8ad7f9b3587808b93caa1bbd283a03da29c481fab5914dea7af669cea073d1d6
+Parent SHA256:
+f984a1d3f99d3a9898ee5aecd8438a60ecc4ab6c1ed57be210389ce92f7d1034
+
+Runtime: 8 compute threads, no interactive pool, 1 GC mark thread, serial
+BLAS/FFTW. Heap hint 4800 MiB; restart threshold 6400 MiB. The heap hint is not
+a hard process-memory cap. Native stack sizes remain unchanged. Allocation
+counters in concurrent case records cover process activity during overlapping
+intervals and must not be summed as independent per-case allocation totals.
+
+Results remain separate in campaign-results-windows-009. The launcher requires
+the complete numerical validation receipt, then verifies a fresh 188-case smoke
+chunk before continuing. Current smoke/campaign state is in job-status.json;
+a smoke completion receipt alone is checked again against every case artifact.
+The v4 run's 188 verified cases are preserved in campaign-results-windows-008.
+The portable runtime, packages and recordings are local; running needs no network.
+
+Observed smoke gate: passed 188/188 usable cases on 2026-12-10 at 12:35:53
+Asia/Singapore. No worker memory restart was needed. The launcher verified
+the atomic case artifacts before entering the campaign phase.
+All 188 smoke outputs also match the v4 run exactly after deserialization:
+752 comparisons of payloads, decoder bits, posteriors and terminal channels.
+Input identities and outcome metrics match as well. See
+CASE-PARALLEL-SMOKE-EQUIVALENCE.json. Raw BitVector serialization bytes can
+differ between runs, so logical values and logical-bit digests are compared.

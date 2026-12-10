@@ -48,9 +48,9 @@ def atomic_json(path, data):
 def comparison_cases():
     cases = []
     pilot_indices = {"p025": 0, "p05": 1, "p15": 2}
-    for capture in range(1, 5):
-        for hydrophone in (2, 1, 3):
-            for pilot in ("p05", "p025", "p15"):
+    for pilot in ("p15", "p05", "p025"):
+        for capture in range(1, 5):
+            for hydrophone in (2, 1, 3):
                 index = (capture - 1 + hydrophone - 1 + pilot_indices[pilot] - 1) % 3
                 snr = (0, 18, 30)[index]
                 cases.append(dict(
@@ -120,7 +120,7 @@ def prepare_plan(output, root=ROOT):
         expected_case_ids=[case["case_id"] for case in cases],
         N=1024, rate_numerator=1, rate_denominator=4,
         early_stop_on_accepted=False, julia_threads=1,
-        blas_threads=1, fftw_threads=1, soft_rss_limit_mib=2000,
+        blas_threads=1, fftw_threads=1, heap_size_hint="1600M", soft_rss_limit_mib=2400,
         source_hashes=source_inventory(root), variant_source_hashes=variant_sources, cases=cases,
     )
     path = output / "plan.toml"
@@ -189,7 +189,17 @@ def analyze(output, root=ROOT):
         ).returncode
 
 
-def run(output, plan, hard_rss_limit_mib=2600, root=ROOT):
+def worker_environment(plan):
+    environment = os.environ.copy()
+    environment.update(JULIA_PKG_OFFLINE="true", JULIA_PKG_PRECOMPILE_AUTO="0",
+                       JULIA_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
+                       OMP_NUM_THREADS="1", FFTW_NUM_THREADS="1",
+                       JULIA_HEAP_SIZE_HINT=plan["heap_size_hint"],
+                       DARIA_SPEED_SOFT_RSS_MIB=str(plan["soft_rss_limit_mib"]))
+    return environment
+
+
+def run(output, plan, hard_rss_limit_mib=2800, root=ROOT):
     if os.name != "posix":
         raise ValueError("Run this controller inside Linux/WSL; --prepare-only works on Windows")
     import fcntl
@@ -227,11 +237,7 @@ def run_locked(output, plan, hard_rss_limit_mib, root=ROOT):
                 raise RuntimeError("Worker restart limit exceeded")
             count_before = len(completed)
             log_path = output / "logs" / f"worker-{time.time_ns()}.log"
-            environment = os.environ.copy()
-            environment.update(JULIA_PKG_OFFLINE="true", JULIA_PKG_PRECOMPILE_AUTO="0",
-                               JULIA_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
-                               OMP_NUM_THREADS="1", FFTW_NUM_THREADS="1",
-                               DARIA_SPEED_SOFT_RSS_MIB=str(plan["soft_rss_limit_mib"]))
+            environment = worker_environment(plan)
             memory_stopped = False
             with log_path.open("ab", buffering=0) as log:
                 process = subprocess.Popen(
@@ -292,7 +298,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true")
-    parser.add_argument("--hard-rss-limit-mib", type=int, default=2600)
+    parser.add_argument("--hard-rss-limit-mib", type=int, default=2800)
     args = parser.parse_args()
     if args.hard_rss_limit_mib < 512:
         parser.error("RSS limit must be at least 512 MiB")

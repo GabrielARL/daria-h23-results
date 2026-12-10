@@ -10,6 +10,7 @@ This experiment compares S1, S2, S5/SPEED-01 and S6/SPEED-02 with the paper-DARI
 - Exactly 50 ADMM updates for every variant, with CRC early termination disabled.
 - One Julia thread, one BLAS thread and one FFTW thread. The existing N2048 campaign stays active on this host.
 - One untimed warm-up per variant per case, then four measured repetitions. A four-treatment Williams order balances position and predecessor effects. The starting row rotates across cases.
+- Cases are grouped by pilot ratio so only one immutable receiver configuration is retained. The controller pins a 1600M Julia heap hint, 2400 MiB soft worker recycling threshold and 2800 MiB hard limit.
 
 This is a representative fixed-budget speed benchmark, not a full BER curve or a measurement of native early-exit latency. Its 576 measured decodes are repeated timings of 36 distinct inputs. BER is scored once per distinct case, never multiplied by timing repetitions.
 
@@ -39,7 +40,7 @@ python3 experiments/receiver-compatibility-n1024/run_speed_comparison.py \
 
 All sources, raw captures, reference indices, Julia packages and the frozen runtime must already be installed locally. `JULIA_PKG_OFFLINE=true` is set by the launcher. Neither the worker nor controller performs network operations; Git publication is separate from computation.
 
-The controller pins a plan, writes a heartbeat and worker logs, and restarts bounded memory-recycling workers. Each decode is saved atomically; complete cases are skipped on resume. An interrupted case restarts its balanced timing sequence. Source changes invalidate resume rather than mixing implementations in one run. Large raw capture arrays are released between cases. The controller leaves the separate N2048 campaign untouched.
+The controller pins a plan, writes a heartbeat and worker logs, and restarts bounded memory-recycling workers. Each decode is saved atomically; complete cases are skipped on resume. An interrupted case restarts its balanced timing sequence. Source changes invalidate resume rather than mixing implementations in one run. Large raw capture arrays are released between cases; previous pilot configurations are released when the pilot changes. The controller leaves the separate N2048 campaign untouched.
 
 ```sh
 python3 experiments/receiver-compatibility-n1024/speed_analysis.py \

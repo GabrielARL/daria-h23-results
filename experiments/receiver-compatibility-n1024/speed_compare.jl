@@ -65,6 +65,12 @@ end
 
 function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
     println("Reconstructing $(case["case_id"])");flush(stdout)
+    # Cases are grouped by pilot. Retain one immutable receiver configuration,
+    # avoiding a rising live-heap floor as additional pilot plans are prepared.
+    if !isempty(runtime.contexts) && !haskey(runtime.contexts,case["pilot"])
+        empty!(runtime.contexts)
+        GC.gc(true)
+    end
     fixture=authenticated_fixture(runtime;pilot=case["pilot"],
         hydrophone=case["hydrophone"],capture=case["capture"],
         snr_db=case["snr_db"],frame=case["frame"])
@@ -80,6 +86,8 @@ function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
         "iterations"=>50,"early_stop_on_accepted"=>false,
         "created_utc"=>string(now(UTC)),"N"=>1024,"rate_numerator"=>1,"rate_denominator"=>4,
         "julia_version"=>string(VERSION),"julia_threads"=>Threads.nthreads(),
+        "julia_heap_size_hint"=>get(ENV,"JULIA_HEAP_SIZE_HINT","unset"),
+        "retained_pilot_contexts"=>length(runtime.contexts),
         "blas_threads"=>BLAS.get_num_threads(),"fftw_threads"=>FFTW.get_num_threads(),
         "blas_configuration"=>string(BLAS.get_config()),
         "timing_boundary"=>"common post-acquisition per-frame frontend plus decoder; reconstruction, module loading, immutable plans and validation excluded",
@@ -138,6 +146,7 @@ function run_speed_plan(plan_path,runtime)
     plan["variants"]==SPEED_VARIANTS || error("Plan variant order changed")
     plan["iterations"]==50 && plan["repetitions"]==4 || error("Unsupported fixed budget")
     get(plan,"early_stop_on_accepted",false)==false || error("Early exit must be disabled")
+    get(ENV,"JULIA_HEAP_SIZE_HINT","")==plan["heap_size_hint"] || error("Heap setting differs from plan")
     Threads.nthreads()==1 && BLAS.get_num_threads()==1 && FFTW.get_num_threads()==1 ||
         error("Benchmark requires one Julia/BLAS/FFTW thread")
     plan_hash=bytes2hex(open(sha256,plan_path))
@@ -152,7 +161,7 @@ function run_speed_plan(plan_path,runtime)
         path=joinpath(dirname(plan_path),"cases",case["case_id"]*".toml")
         case_complete(path,plan_hash,plan["run_id"]) && continue
         benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
-        if ordinal<length(plan["cases"]) && resident_mib()>parse(Float64,get(ENV,"DARIA_SPEED_SOFT_RSS_MIB","2000"))
+        if ordinal<length(plan["cases"]) && resident_mib()>parse(Float64,get(ENV,"DARIA_SPEED_SOFT_RSS_MIB","2400"))
             println("Recycling worker after complete case; RSS=$(round(resident_mib())) MiB");flush(stdout)
             exit(75)
         end

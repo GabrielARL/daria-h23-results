@@ -19,8 +19,11 @@ class ControllerTests(unittest.TestCase):
     def test_balanced_recorded_case_schedule(self):
         cases = CONTROLLER.comparison_cases()
         self.assertEqual(len({case["case_id"] for case in cases}), 36)
-        self.assertEqual(cases[0]["case_id"], "p05-snr18-red1-h2-f01")
-        self.assertEqual(cases[1]["case_id"], "p025-snr00-red1-h2-f01")
+        self.assertEqual(cases[0]["case_id"], "p15-snr30-red1-h2-f01")
+        self.assertEqual(cases[1]["case_id"], "p15-snr18-red1-h1-f01")
+        self.assertEqual(cases[2]["case_id"], "p15-snr00-red1-h3-f01")
+        self.assertEqual(cases[24]["case_id"], "p025-snr00-red1-h2-f01")
+        self.assertEqual([case["pilot"] for case in cases], ["p15"] * 12 + ["p05"] * 12 + ["p025"] * 12)
         by_channel = collections.defaultdict(list)
         pilot_snr = collections.Counter()
         for case in cases:
@@ -41,10 +44,22 @@ class ControllerTests(unittest.TestCase):
                 self.assertEqual(CONTROLLER.prepare_plan(output), first)
                 parsed = tomllib.loads(initial_bytes.decode())
                 self.assertEqual(set(parsed["variant_source_hashes"]), set(CONTROLLER.VARIANTS))
+                self.assertEqual(parsed["heap_size_hint"], "1600M")
+                self.assertEqual(parsed["soft_rss_limit_mib"], 2400)
             with patch.object(CONTROLLER, "source_inventory", return_value={"runner": "b" * 64}):
                 with self.assertRaisesRegex(ValueError, "source_hashes"):
                     CONTROLLER.prepare_plan(output)
             self.assertEqual((output / "plan.toml").read_bytes(), initial_bytes)
+
+    def test_worker_memory_settings_come_from_frozen_plan(self):
+        with patch.dict(CONTROLLER.os.environ, {"JULIA_HEAP_SIZE_HINT": "1000M",
+                                               "DARIA_SPEED_SOFT_RSS_MIB": "2000"}):
+            environment = CONTROLLER.worker_environment({"heap_size_hint": "1600M",
+                                                        "soft_rss_limit_mib": 2400})
+        self.assertEqual(environment["JULIA_HEAP_SIZE_HINT"], "1600M")
+        self.assertEqual(environment["DARIA_SPEED_SOFT_RSS_MIB"], "2400")
+        self.assertEqual(environment["JULIA_PKG_OFFLINE"], "true")
+        self.assertEqual(environment["JULIA_NUM_THREADS"], "1")
 
     def test_rejects_foreign_and_incomplete_completed_receipts(self):
         with tempfile.TemporaryDirectory() as temporary:

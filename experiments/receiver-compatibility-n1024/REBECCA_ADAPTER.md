@@ -1,5 +1,5 @@
 The adapter exposes 14 archived full-receiver variants through
-`CompatibleRebecca.decode_variant(id, context; optimized=false)`. Call
+`CompatibleRebecca.decode_variant(id, context; optimized=true)`. Call
 `prepare_variant!` outside timed repetitions to load the source modules; every
 decode still includes that algorithm's waveform-to-model frontend and solver
 initialization. The shared fixture's earlier DARIA model materialization must not
@@ -15,8 +15,12 @@ analytic and cyclic-coordinate revisions use their actual earlier snapshots;
 the coordinate snapshot retains its 2,000 inner-iteration limit. No numerical
 objective, coefficient, tolerance, iteration limit, or stopping rule is changed.
 
-The optimized full-channel and physical-point NMS adapters reuse only the
-waveform immutability-check buffer. They preserve the original validation,
+The optimized full-channel and physical-point NMS adapters reuse the waveform
+immutability-check buffer, a compact parity graph and per-decode message
+buffers. Fast-full also uses the shared DARIA channel solve buffers and
+converted sparse matrix. Both retain the exact native reduction order,
+clipping, two passes of three NMS sweeps, and their five-second deadline.
+They preserve the original validation,
 plan locking, before/after dynamic-state scrubbing, receiver kernel, output
 validation, and trace construction. Scratch is zeroed in a `finally` block,
 including receiver failures and detected input mutations. Other variant IDs
@@ -55,3 +59,8 @@ pass or a demonstrated end-to-end speed improvement**. The cause of the deadline
 mismatch has not been isolated. The failed checkpoint and its limits are
 preserved in `rebecca_validation_receipt.json` and the accompanying transcript;
 the strict status comparison remains in the test.
+
+The current optimized runner adds channel and NMS buffer reuse. Its strict
+comparisons and paired timing receipts are linked from
+[validation/EXISTING_OFDM_SPEED.md](validation/EXISTING_OFDM_SPEED.md). The older
+deadline mismatch above remains part of the original checkpoint's history.

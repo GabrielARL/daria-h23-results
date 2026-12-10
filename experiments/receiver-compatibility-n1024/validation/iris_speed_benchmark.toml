@@ -1,0 +1,116 @@
+blas_threads = 1
+boundary = "existing IRIS adapter corrected waveform through native OFDM frontend, feedback, BP, returned traces, word and payload extraction"
+bp = "native cold-start and continuation unchanged"
+cpu = "haswell"
+julia_threads = 1
+julia_version = "1.12.6"
+protocol = "eight alternating warmed pairs; GC before each pair; code/layout/module/JIT preparation excluded"
+scope = "fixed synthetic frames and implementation equivalence; no BER or replay throughput claim"
+
+[round0_accept_legacy]
+accepted_gradient_steps = 0
+all_returned_candidate_fields_bitwise_equal = true
+bp_scratch_fields_exact = true
+channel_fits = 0
+code_n = 10200
+decoder_calls = 1
+decoder_iterations = 1
+feedback_updates = 0
+native_bytes = 3.03568e6
+native_seconds = 0.010502166
+native_seconds_samples = [0.012086535, 0.011071478, 0.009796241, 0.01034219, 0.010876203, 0.010165097, 0.010516923, 0.010487409]
+optimized_bytes = 3.036064e6
+optimized_seconds = 0.0102438095
+optimized_seconds_samples = [0.008711134, 0.010259, 0.009685136, 0.011243848, 0.010228619, 0.009875836, 0.01182291, 0.01173221]
+paired_repetitions = 8
+payload_bits = 2024
+payload_errors = 0
+selected_round = 0
+selected_syndrome = 0
+speedup = 1.0252207442943957
+strict = true
+waveform_sha256 = "bf438b2e30c8c6ae3e4e96819515dea0ac1271d3bf568a1e45b387135b9356e4"
+
+[round0_accept_pilot_variance]
+accepted_gradient_steps = 0
+all_returned_candidate_fields_bitwise_equal = true
+bp_scratch_fields_exact = true
+channel_fits = 0
+code_n = 10200
+decoder_calls = 1
+decoder_iterations = 1
+feedback_updates = 0
+native_bytes = 4.637112e6
+native_seconds = 0.0113088335
+native_seconds_samples = [0.011855532, 0.012301464, 0.013333732, 0.006727449, 0.008137542, 0.010852293, 0.011157988, 0.011459679]
+optimized_bytes = 4.637448e6
+optimized_seconds = 0.0113396225
+optimized_seconds_samples = [0.012724735, 0.011848147, 0.011395829, 0.011464856, 0.009569365, 0.011054013, 0.011283416, 0.011207529]
+paired_repetitions = 8
+payload_bits = 2024
+payload_errors = 0
+selected_round = 0
+selected_syndrome = 0
+speedup = 0.9972848302489787
+strict = true
+waveform_sha256 = "bf438b2e30c8c6ae3e4e96819515dea0ac1271d3bf568a1e45b387135b9356e4"
+
+[source_pin_inventory.helpers]
+"iris_adapter.jl" = "7a62441622aacba4b97b8cce4b5768226c1eb8b2020888625f2d08ad26f09bb9"
+"iris_speed_adapter.jl" = "86f83ddd7c29c404086621fd5e5bb93effc745bea79377a831a958ffa228b6d0"
+"iris_speed_kernels.jl" = "19fed6830d6ba7e80d5df73ba0a09a83bb3278a6f24c651e885d052c79b7d80c"
+
+[source_pin_inventory.native]
+"baseline_likelihood.jl" = "920c8ce007e744e4538fbf11af60dfc1724b4af90fedaa5e3ca94c9ee6ad1b0f"
+"common.jl" = "e19c242157070d88e1b64e841ac718a57f2b2759c40a97271244919780d19ba3"
+"ofdm_bp_feedback.jl" = "bf3ea731116c2ceafb382a362ec6aff880876f0eac58085c5552d34004b27707"
+"ofdm_bp_feedback_conformance.jl" = "627378de3428f3ef0a5890a3adb2cc39280a64985db0ab2823be1019832f1622"
+"ofdm_bp_feedback_ici.jl" = "99cb502231d0203406f09c1b7abb10d28a9ee87cb2168afe93080e6c5dd5d51b"
+
+[three_updates_legacy]
+accepted_gradient_steps = 360
+all_returned_candidate_fields_bitwise_equal = true
+bp_scratch_fields_exact = true
+channel_fits = 45
+code_n = 10200
+decoder_calls = 4
+decoder_iterations = 32
+feedback_updates = 3
+native_bytes = 1.17157952e8
+native_seconds = 0.5512517775
+native_seconds_samples = [0.550093361, 0.557365457, 0.542519886, 0.549946181, 0.554334921, 0.570985808, 0.458642794, 0.552410194]
+optimized_bytes = 1.2150512e7
+optimized_seconds = 0.234887296
+optimized_seconds_samples = [0.243869859, 0.232252411, 0.228199876, 0.237522181, 0.258895236, 0.254798739, 0.220507032, 0.219434257]
+paired_repetitions = 8
+payload_bits = 2024
+payload_errors = 528
+selected_round = 3
+selected_syndrome = 3344
+speedup = 2.3468777872942095
+strict = false
+waveform_sha256 = "fdd81654e0e8a74e380d3c30efd7dc7fa8593c6219909d5759020d33de9e1a3c"
+
+[three_updates_pilot_variance]
+accepted_gradient_steps = 360
+all_returned_candidate_fields_bitwise_equal = true
+bp_scratch_fields_exact = true
+channel_fits = 45
+code_n = 10200
+decoder_calls = 4
+decoder_iterations = 32
+feedback_updates = 3
+native_bytes = 1.18758968e8
+native_seconds = 0.36260145499999996
+native_seconds_samples = [0.521718828, 0.348231377, 0.327103435, 0.36731991, 0.363841013, 0.325888706, 0.361361897, 0.480977978]
+optimized_bytes = 1.3751736e7
+optimized_seconds = 0.152571095
+optimized_seconds_samples = [0.147261369, 0.175771091, 0.150841335, 0.147713847, 0.153427156, 0.161573415, 0.151715034, 0.242264895]
+paired_repetitions = 8
+payload_bits = 2024
+payload_errors = 5
+selected_round = 3
+selected_syndrome = 20
+speedup = 2.3766064928615735
+strict = false
+waveform_sha256 = "fdd81654e0e8a74e380d3c30efd7dc7fa8593c6219909d5759020d33de9e1a3c"

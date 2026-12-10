@@ -7,6 +7,7 @@ export decode_variant, prepare_variant!, available_variants, verify_guard_worksp
 
 const SOURCE_ROOT = joinpath(@__DIR__, "sources", "rebecca")
 const EXPERIMENTS = joinpath(SOURCE_ROOT, "runtime", "experiments")
+include("rebecca_speed_backend.jl")
 const VARIANTS = (
     :rebecca_fast_full, :rebecca_point_nms2pass,
     :rebecca_physical_gaussian, :rebecca_physical_gaussian_speed002,
@@ -80,14 +81,14 @@ function source_path(id)
     joinpath(EXPERIMENTS,"jade_red12","bethe_cccp_receiver.jl")
 end
 
-function prepare_variant!(variant_id, context)
+function prepare_variant!(variant_id, context;optimized=true)
     id=Symbol(variant_id)
     id in VARIANTS || throw(ArgumentError("unknown REBECCA variant: $id"))
     s=state(context)
     get!(s.guards,id) do
         GuardWorkspace()
     end
-    get!(s.loaded,id) do
+    loaded=get!(s.loaded,id) do
         if id in (:rebecca_fast_full,:rebecca_point_nms2pass,
                   :rebecca_physical_gaussian,:rebecca_physical_gaussian_speed002)
             f=full_module(context)
@@ -107,15 +108,25 @@ function prepare_variant!(variant_id, context)
             error("variant $id uses a different ReceiverCore")
         (module_value=module_value, source_sha256=bytes2hex(sha256(read(source_path(id)))))
     end
+    optimized && id in (:rebecca_fast_full,:rebecca_point_nms2pass) &&
+        _prepare_rebecca_speed!(full_module(context),context.plan)
+    loaded
 end
 
 """Original full-C receiver boundary with a reusable waveform guard.
 
 The original validation, plan lock, before/after scrubbing, decode kernel,
-observer call, and scrub audit are retained. Only copy(waveform) allocation is
-replaced with copyto! into a private buffer that is zeroed after every call.
+observer call, and scrub audit are retained. A prepared compact Tanner graph,
+exact clipped NMS loops and sparse channel workspaces replace repeated work.
+The private waveform guard buffer is zeroed after every call.
 """
 function optimized_full(f,plan,waveform,noise,guard; time_limit=5.0,observer=nothing)
+    isfinite(time_limit) && time_limit>0 || throw(ArgumentError("positive finite time limit required"))
+    _prepare_rebecca_speed!(f,plan)
+    Base.invokelatest(_optimized_full_current,f,plan,waveform,noise,guard;time_limit,observer)
+end
+
+function _optimized_full_current(f,plan,waveform,noise,guard;time_limit=5.0,observer=nothing)
     isfinite(time_limit) && time_limit>0 || throw(ArgumentError("positive finite time limit required"))
     noise=f._validate_noise_power(noise)
     spec=f.Curve._registered_spec(plan.payload_length)
@@ -124,7 +135,7 @@ function optimized_full(f,plan,waveform,noise,guard; time_limit=5.0,observer=not
         lock(plan.call_lock)
         try
             f.P15._scrub_dynamic!(plan)
-            outcome=f._decode_locked(plan,waveform,noise,time_limit,observer)
+            outcome=f._decode_locked_rebecca_speed(plan,waveform,noise,time_limit,observer)
             observer===nothing || observer(:finished,(;result=outcome))
             outcome
         finally
@@ -137,11 +148,26 @@ function optimized_full(f,plan,waveform,noise,guard; time_limit=5.0,observer=not
     result
 end
 
-function optimized_point(curve,plan,waveform,guard;time_limit=5.0,observer=nothing)
+function optimized_point(curve,plan,waveform,guard;time_limit=5.0,observer=nothing,
+                         backend=_prepare_rebecca_speed!(parentmodule(curve),plan))
+    Base.invokelatest(_optimized_point_current,curve,plan,waveform,guard;time_limit,observer)
+end
+
+function _optimized_point_current(curve,plan,waveform,guard;time_limit=5.0,observer=nothing)
     spec=curve._registered_spec(plan.payload_length)
     curve._validate_registered_geometry(plan.modem,plan.code,plan.layouts,plan.physical,spec)
     outcome=guarded_call!(guard,waveform) do
-        curve.P15.decode(plan,waveform;time_limit,observer)
+        isfinite(time_limit) && time_limit>0 || throw(ArgumentError("positive finite time limit required"))
+        lock(plan.call_lock)
+        try
+            curve.P15._scrub_dynamic!(plan)
+            result=curve.P15._decode_locked_rebecca_speed(plan,waveform,time_limit,observer)
+            observer===nothing || observer(:finished,(;result))
+            result
+        finally
+            curve.P15._scrub_dynamic!(plan)
+            unlock(plan.call_lock)
+        end
     end
     issues=curve.dynamic_scrub_issues(plan)
     isempty(issues) || error("prepared plan retained dynamic frame state: "*join(issues,"; "))
@@ -177,7 +203,8 @@ function _decode(id,m,context,optimized,observer)
         return optimized ? optimized_full(m,p,w,context.noise_power,state(context).guards[id];observer) :
             m.decode_prepared(p,w;noise_power=context.noise_power,observer)
     elseif id===:rebecca_point_nms2pass
-        return optimized ? optimized_point(m,p,w,state(context).guards[id];observer) :
+        return optimized ? optimized_point(m,p,w,state(context).guards[id];observer,
+                backend=_prepare_rebecca_speed!(full_module(context),p)) :
             m.decode_prepared(p,w;observer)
     elseif id in (:rebecca_physical_gaussian,:rebecca_physical_gaussian_speed002)
         return gaussian_decode(m,context)
@@ -213,9 +240,9 @@ end
 
 getfield_or(value,name,default)=hasproperty(value,name) ? getproperty(value,name) : default
 
-function decode_variant(variant_id,context;optimized=false)
+function decode_variant(variant_id,context;optimized=true)
     id=Symbol(variant_id)
-    loaded=prepare_variant!(id,context)
+    loaded=prepare_variant!(id,context;optimized)
     word_ref=Ref{Any}(nothing)
     initial_ns=Ref{UInt64}(0)
     solver_seconds=Ref{Union{Nothing,Float64}}(nothing)
@@ -247,14 +274,20 @@ function decode_variant(variant_id,context;optimized=false)
         getfield_or(trace,:iterations,getfield_or(trace,:normalized_minsum_sweeps,0)))
     solve_seconds=getfield_or(trace,:solve_seconds,solver_seconds[])
     config=(variant=id,optimized=optimized,
-        optimization=(optimized && id in (:rebecca_fast_full,:rebecca_point_nms2pass)) ?
-            "reusable scrubbed waveform guard; numerical kernels unchanged" : "retained implementation",
+        optimization=optimized && id===:rebecca_fast_full ?
+            "checked compact Tanner incidence and exact NMS loops; sparse channel workspaces; reusable scrubbed waveform guard" :
+            optimized && id===:rebecca_point_nms2pass ?
+                "checked compact Tanner incidence and exact NMS loops; reusable scrubbed waveform guard" : "retained implementation",
         time_limit_seconds=id in (:rebecca_fast_full,:rebecca_point_nms2pass) ? 5.0 : 120.0,
         iteration_policy="retained original defaults; context.iterations does not override algorithm budgets",
         boundary="complete receiver post-acquisition boundary; shared immutable geometry preparation excluded",
         solver_metric=hasproperty(trace,:solve_seconds) ? "source trace solve_seconds" :
             "observer initial-to-finished iterative solver interval; excludes solver initialization",
         source_path=source_path(id))
+    if optimized && id in (:rebecca_fast_full,:rebecca_point_nms2pass)
+        backend=_prepare_rebecca_speed!(full_module(context),context.plan)
+        config=merge(config,(;implementation_sources=copy(backend.source_inventory)))
+    end
     (word=word,payload=payload,syndrome=getfield_or(raw,:syndrome,-1),
      known_bits_valid=getfield_or(raw,:known_bits_valid,false),
      numerical_status=getfield_or(raw,:status,:unknown),

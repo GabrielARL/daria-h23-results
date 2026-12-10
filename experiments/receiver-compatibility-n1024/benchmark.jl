@@ -13,7 +13,7 @@ function arguments(args)
         haskey(options,name) || error("Unknown option: $name")
         options[name]=args[i+1]
     end
-    options["family"] in ("daria","rebecca","decoder") || error("Unknown family")
+    options["family"] in ("daria","rebecca","iris","decoder") || error("Unknown family")
     parse(Int,options["repetitions"])>=1 || error("At least one repetition required")
     options
 end
@@ -50,11 +50,14 @@ function validation_state(result)
                hasproperty(result,:iterations) ? result.iterations : -1
     valid=hasproperty(result,:numerical_valid) ? Bool(result.numerical_valid) :
           !occursin(r"fail|nonfinite|invalid|error",lowercase(status))
-    (;word=copy(result.word),arrays,status,iterations,valid)
+    # IRIS exposes native candidate histories, fit responses and selection as
+    # immutable nested records. Keep all of them for the paired comparison.
+    candidate=raw!==nothing && hasproperty(raw,:selected_lpost_metric) ? deepcopy(raw) : nothing
+    (;word=copy(result.word),arrays,status,iterations,valid,candidate)
 end
 
 function make_context(fixture,family,variant,cache)
-    family=="rebecca" && return receiver_context(fixture;cache)
+    family in ("rebecca","iris") && return receiver_context(fixture;cache)
     ctx=decoder_context(fixture;cache)
     family=="daria" && return merge(ctx,(iterations=CompatibleDARIA.recommended_iterations(Symbol(variant),ctx),))
     ctx
@@ -64,7 +67,9 @@ function prepare(family,variant,ctx,optimized)
     if family=="daria"
         CompatibleDARIA.load_variant!(Symbol(variant),ctx;optimized)
     elseif family=="rebecca"
-        CompatibleRebecca.prepare_variant!(Symbol(variant),ctx)
+        CompatibleRebecca.prepare_variant!(Symbol(variant),ctx;optimized)
+    elseif family=="iris"
+        CompatibleIRISAdapter.prepare_variant!(Symbol(variant),ctx;optimized)
     else
         CompatibleDecoders.prepare_variant!(variant,ctx;optimized)
     end
@@ -73,6 +78,7 @@ end
 function decode(family,variant,ctx,optimized)
     family=="daria" && return CompatibleDARIA.decode_variant(Symbol(variant),ctx;optimized)
     family=="rebecca" && return CompatibleRebecca.decode_variant(Symbol(variant),ctx;optimized)
+    family=="iris" && return CompatibleIRISAdapter.decode_variant(Symbol(variant),ctx;optimized)
     CompatibleDecoders.decode_variant(variant,ctx;optimized)
 end
 
@@ -86,11 +92,16 @@ function benchmark(options,runtime)
         "created_utc"=>string(now(UTC)),"family"=>family,"variant"=>variant,
         "case_id"=>fixture.case.case_id,"configuration"=>fixture.context.configuration,
         "N"=>1024,"rate_numerator"=>1,"rate_denominator"=>4,"julia_version"=>string(VERSION),
-        "julia_threads"=>Threads.nthreads(),"terminal_llr_clip"=>20.0,
+        "julia_threads"=>Threads.nthreads(),
+        "heap_size_hint"=>get(ENV,"JULIA_HEAP_SIZE_HINT","Julia default"),
         "scope"=>"paired single-frame validation; not a BER campaign or population speed ranking",
         "boundary"=>"post-acquisition adapter plus per-frame frontend; module load and immutable geometry preparation excluded",
         "waveform_sha256"=>bytes2hex(sha256(reinterpret(UInt8,fixture.case.waveform))),
         "rows"=>Any[])
+    record["runner_source_sha256"]=Dict(name=>bytes2hex(open(sha256,joinpath(@__DIR__,name)))
+        for name in ("benchmark.jl","fixtures.jl","runtime_compatibility.jl",
+                     "run_julia.sh","Project.toml","Manifest.toml"))
+    family=="decoder" && (record["terminal_llr_clip"]=20.0)
     atomic_receipt(options["output"],record)
     for optimized in (false,true)
         println("Warming $family/$variant optimized=$optimized");flush(stdout)
@@ -122,11 +133,15 @@ function benchmark(options,runtime)
                 "known_bits_valid"=>score.known_bits_valid,"input_sha256"=>before,
                 "numerically_valid"=>returned[optimized].valid,
                 "word_sha256"=>bytes2hex(sha256(UInt8.(result.word))))
-            score.known_bits_valid || error("Returned word violates known pilots")
+            # Native IRIS reports fixed-bit validity in its certificate; it
+            # does not force returned decisions. Preserve that native result.
+            family=="iris" || score.known_bits_valid || error("Returned word violates known pilots")
             for name in (:solve_seconds,:source_sha256,:source_path,:numerical_status,:iterations_run,
                          :iterations,:requested_iterations,:effective_config,:allocated_bytes,
                          :gc_seconds,:setup_seconds,:setup_allocated_bytes,:optimization,
-                         :iteration_unit,:requested_iteration_unit)
+                         :iteration_unit,:requested_iteration_unit,:source_closure,
+                         :implementation_revision,:implementation_source_sha256,
+                         :effective_source_sha256,:archive_source_sha256)
                 if hasproperty(result,name) && getproperty(result,name)!==nothing
                     value=getproperty(result,name)
                     row[string(name)]=toml_value(value)
@@ -143,6 +158,7 @@ function benchmark(options,runtime)
         for name in keys(a.arrays)
             isapprox(a.arrays[name],b.arrays[name];rtol=1e-9,atol=1e-10) || error("Optimization changed $name")
         end
+        isequal(a.candidate,b.candidate) || error("Optimization changed native candidate histories or selection")
     end
     record["status"]=all(row["numerically_valid"] for row in record["rows"]) ? "complete" : "complete_with_numerical_failure"
     record["paired_codewords_equal"]=true;record["paired_status_iterations_state_equal"]=true

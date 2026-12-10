@@ -1,0 +1,787 @@
+test_exitcode = 0
+test_assertions = 1578
+test_and_benchmark_command = "julia --project=experiments/receiver-compatibility-n1024 --threads=1 experiments/receiver-compatibility-n1024/test_daria_speed_runners.jl --all"
+adapter_source_sha256 = "edcd538b4a61462b1c2be2f227254344cf3bdb84d6695ac5e6c2f38d4edb3e48"
+correctness_source_sha256 = "0a3f47ae1c9b15a0515d569164b6666d67d920769d7e3342b7b234a616e5d821"
+blas_threads = 1
+boundary = "complete existing decode_variant including fresh wrapper, plan/config setup and provenance; waveform frontend excluded"
+julia_threads = 1
+julia_version = "1.12.6"
+scope = "fixed synthetic actual OFDM layouts; no BER result"
+shared_host = true
+
+[[cases]]
+bitwise_whole_result = true
+code_n = 252
+fft_size = 64
+iterations = 5
+native_median_allocations = 16669.0
+native_median_bytes = 8.269536e6
+native_median_seconds = 0.011642586
+optimized_median_allocations = 11637.0
+optimized_median_bytes = 6.187768e6
+optimized_median_seconds = 0.011501214499999999
+symbols = 3
+variant = "paper_daria"
+
+    [cases.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    rho = 3.0
+
+    [[cases.rows]]
+    allocated_bytes = 8269648
+    allocations = 16669
+    optimized = false
+    pair = 1
+    seconds = 0.020379176
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.001803427
+    solve_allocated_bytes = 8133424
+    solve_seconds = 0.018023495
+    [[cases.rows]]
+    allocated_bytes = 6187520
+    allocations = 11637
+    optimized = true
+    pair = 1
+    seconds = 0.010319329
+    setup_allocated_bytes = 43424
+    setup_seconds = 0.000287543
+    solve_allocated_bytes = 6018184
+    solve_seconds = 0.008350955
+    [[cases.rows]]
+    allocated_bytes = 6188016
+    allocations = 11637
+    optimized = true
+    pair = 2
+    seconds = 0.012942888
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.001139006
+    solve_allocated_bytes = 6018712
+    solve_seconds = 0.009932934
+    [[cases.rows]]
+    allocated_bytes = 8269424
+    allocations = 16669
+    optimized = false
+    pair = 2
+    seconds = 0.011147709
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.000270192
+    solve_allocated_bytes = 8133200
+    solve_seconds = 0.010387677
+    [[cases.rows]]
+    allocated_bytes = 8269888
+    allocations = 16669
+    optimized = false
+    pair = 3
+    seconds = 0.012137463
+    setup_allocated_bytes = 115960
+    setup_seconds = 0.00071678
+    solve_allocated_bytes = 8133632
+    solve_seconds = 0.010856428
+    [[cases.rows]]
+    allocated_bytes = 6187248
+    allocations = 11637
+    optimized = true
+    pair = 3
+    seconds = 0.011446895
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000234251
+    solve_allocated_bytes = 6017944
+    solve_seconds = 0.009290252
+    [[cases.rows]]
+    allocated_bytes = 6188048
+    allocations = 11637
+    optimized = true
+    pair = 4
+    seconds = 0.011555534
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000811125
+    solve_allocated_bytes = 6018744
+    solve_seconds = 0.00889285
+    [[cases.rows]]
+    allocated_bytes = 8269376
+    allocations = 16669
+    optimized = false
+    pair = 4
+    seconds = 0.011099301
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.000244337
+    solve_allocated_bytes = 8133152
+    solve_seconds = 0.010338983
+[[cases]]
+bitwise_whole_result = true
+code_n = 252
+fft_size = 64
+iterations = 5
+native_median_allocations = 16680.0
+native_median_bytes = 5.063872e6
+native_median_seconds = 0.0199379585
+optimized_median_allocations = 11856.0
+optimized_median_bytes = 3.510432e6
+optimized_median_seconds = 0.012846071
+symbols = 3
+variant = "speed_s1"
+
+    [cases.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    rho = 3.0
+
+    [[cases.rows]]
+    allocated_bytes = 5064000
+    allocations = 16680
+    optimized = false
+    pair = 1
+    seconds = 0.013780751
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.001866297
+    solve_allocated_bytes = 4932472
+    solve_seconds = 0.011774503
+    [[cases.rows]]
+    allocated_bytes = 3510336
+    allocations = 11856
+    optimized = true
+    pair = 1
+    seconds = 0.008606328
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000229047
+    solve_allocated_bytes = 3346352
+    solve_seconds = 0.006829997
+    [[cases.rows]]
+    allocated_bytes = 3510560
+    allocations = 11856
+    optimized = true
+    pair = 2
+    seconds = 0.023398886
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.003060979
+    solve_allocated_bytes = 3346576
+    solve_seconds = 0.016266247
+    [[cases.rows]]
+    allocated_bytes = 5063744
+    allocations = 16680
+    optimized = false
+    pair = 2
+    seconds = 0.016852353
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.000329641
+    solve_allocated_bytes = 4932216
+    solve_seconds = 0.016384717
+    [[cases.rows]]
+    allocated_bytes = 5064032
+    allocations = 16680
+    optimized = false
+    pair = 3
+    seconds = 0.023023564
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.00059499
+    solve_allocated_bytes = 4932504
+    solve_seconds = 0.022303805
+    [[cases.rows]]
+    allocated_bytes = 3510256
+    allocations = 11856
+    optimized = true
+    pair = 3
+    seconds = 0.015739126
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000209162
+    solve_allocated_bytes = 3346272
+    solve_seconds = 0.01105216
+    [[cases.rows]]
+    allocated_bytes = 3510528
+    allocations = 11856
+    optimized = true
+    pair = 4
+    seconds = 0.009953016
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000852894
+    solve_allocated_bytes = 3346544
+    solve_seconds = 0.007506284
+    [[cases.rows]]
+    allocated_bytes = 5063728
+    allocations = 16680
+    optimized = false
+    pair = 4
+    seconds = 0.027470407
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.000249225
+    solve_allocated_bytes = 4932200
+    solve_seconds = 0.027084937
+[[cases]]
+bitwise_whole_result = true
+code_n = 252
+fft_size = 64
+iterations = 5
+native_median_allocations = 8805.0
+native_median_bytes = 3.918288e6
+native_median_seconds = 0.010881221
+optimized_median_allocations = 3835.0
+optimized_median_bytes = 2.148936e6
+optimized_median_seconds = 0.0073608805
+symbols = 3
+variant = "speed_s2"
+
+    [cases.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    rho = 3.0
+
+    [[cases.rows]]
+    allocated_bytes = 3918360
+    allocations = 8805
+    optimized = false
+    pair = 1
+    seconds = 0.011035592
+    setup_allocated_bytes = 115960
+    setup_seconds = 0.000689603
+    solve_allocated_bytes = 3785856
+    solve_seconds = 0.010218041
+    [[cases.rows]]
+    allocated_bytes = 2148816
+    allocations = 3835
+    optimized = true
+    pair = 1
+    seconds = 0.012154875
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000206782
+    solve_allocated_bytes = 1983888
+    solve_seconds = 0.007396979
+    [[cases.rows]]
+    allocated_bytes = 2149056
+    allocations = 3835
+    optimized = true
+    pair = 2
+    seconds = 0.007725025
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000625727
+    solve_allocated_bytes = 1984128
+    solve_seconds = 0.004760418
+    [[cases.rows]]
+    allocated_bytes = 3918216
+    allocations = 8805
+    optimized = false
+    pair = 2
+    seconds = 0.009701985
+    setup_allocated_bytes = 115960
+    setup_seconds = 0.000233648
+    solve_allocated_bytes = 3785712
+    solve_seconds = 0.009345525
+    [[cases.rows]]
+    allocated_bytes = 3918360
+    allocations = 8805
+    optimized = false
+    pair = 3
+    seconds = 0.01072685
+    setup_allocated_bytes = 115960
+    setup_seconds = 0.000555702
+    solve_allocated_bytes = 3785856
+    solve_seconds = 0.010038895
+    [[cases.rows]]
+    allocated_bytes = 2148816
+    allocations = 3835
+    optimized = true
+    pair = 3
+    seconds = 0.006474433
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000221021
+    solve_allocated_bytes = 1983888
+    solve_seconds = 0.00468787
+    [[cases.rows]]
+    allocated_bytes = 2149056
+    allocations = 3835
+    optimized = true
+    pair = 4
+    seconds = 0.006996736
+    setup_allocated_bytes = 43392
+    setup_seconds = 0.000625357
+    solve_allocated_bytes = 1984128
+    solve_seconds = 0.004737389
+    [[cases.rows]]
+    allocated_bytes = 3918216
+    allocations = 8805
+    optimized = false
+    pair = 4
+    seconds = 0.013021866
+    setup_allocated_bytes = 115928
+    setup_seconds = 0.000269845
+    solve_allocated_bytes = 3785744
+    solve_seconds = 0.012622784
+[[cases]]
+baseline = "existing main optimized normalized candidate before owned channel revision"
+bitwise_whole_result = true
+boundary = "existing decode numerical setup plus solve, fresh workspace on both paths; provenance metadata excluded"
+code_n = 252
+fft_size = 64
+iterations = 5
+native_median_allocations = 5562.0
+native_median_bytes = 3.871888e6
+native_median_seconds = 0.0081473365
+optimized_median_allocations = 3817.0
+optimized_median_bytes = 2.697896e6
+optimized_median_seconds = 0.006502618
+symbols = 3
+variant = "normalized"
+
+    [cases.objective]
+    beta = 0.8
+    delta = +inf
+    expected_variance_weight = 1.0
+    frequency_weight = 0.2
+    lambda = 4.0
+    noise_subtraction = 1.0
+    rho = 3.0
+    temporal_weight = 1.0
+
+    [[cases.rows]]
+    allocated_bytes = 3871880
+    allocations = 5562
+    optimized = false
+    pair = 1
+    seconds = 0.008525745
+    [[cases.rows]]
+    allocated_bytes = 2697936
+    allocations = 3817
+    optimized = true
+    pair = 1
+    seconds = 0.006014432
+    [[cases.rows]]
+    allocated_bytes = 2697872
+    allocations = 3817
+    optimized = true
+    pair = 2
+    seconds = 0.006990804
+    [[cases.rows]]
+    allocated_bytes = 3871896
+    allocations = 5562
+    optimized = false
+    pair = 2
+    seconds = 0.007485892
+    [[cases.rows]]
+    allocated_bytes = 3871896
+    allocations = 5562
+    optimized = false
+    pair = 3
+    seconds = 0.009300582
+    [[cases.rows]]
+    allocated_bytes = 2697920
+    allocations = 3817
+    optimized = true
+    pair = 3
+    seconds = 0.008694846
+    [[cases.rows]]
+    allocated_bytes = 2697856
+    allocations = 3817
+    optimized = true
+    pair = 4
+    seconds = 0.005930886
+    [[cases.rows]]
+    allocated_bytes = 3871864
+    allocations = 5562
+    optimized = false
+    pair = 4
+    seconds = 0.007768928
+[[cases]]
+bitwise_whole_result = true
+code_n = 10200
+fft_size = 1024
+iterations = 5
+native_median_allocations = 496193.5
+native_median_bytes = 4.92015184e8
+native_median_seconds = 0.7198390335
+optimized_median_allocations = 361290.0
+optimized_median_bytes = 3.26360224e8
+optimized_median_seconds = 0.48689647550000004
+symbols = 5
+variant = "paper_daria"
+
+    [cases.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    rho = 3.0
+
+    [[cases.rows]]
+    allocated_bytes = 492015112
+    allocations = 496192
+    optimized = false
+    pair = 1
+    seconds = 0.558954099
+    setup_allocated_bytes = 6860944
+    setup_seconds = 0.010062849
+    solve_allocated_bytes = 485131152
+    solve_seconds = 0.547339163
+    [[cases.rows]]
+    allocated_bytes = 326360432
+    allocations = 361291
+    optimized = true
+    pair = 1
+    seconds = 0.83871402
+    setup_allocated_bytes = 2609488
+    setup_seconds = 0.009494337
+    solve_allocated_bytes = 323622312
+    solve_seconds = 0.82642135
+    [[cases.rows]]
+    allocated_bytes = 326359600
+    allocations = 361287
+    optimized = true
+    pair = 2
+    seconds = 0.491476162
+    setup_allocated_bytes = 2609584
+    setup_seconds = 0.009665487
+    solve_allocated_bytes = 323621384
+    solve_seconds = 0.479008124
+    [[cases.rows]]
+    allocated_bytes = 492016568
+    allocations = 496197
+    optimized = false
+    pair = 2
+    seconds = 1.02139135
+    setup_allocated_bytes = 6860848
+    setup_seconds = 0.009332618
+    solve_allocated_bytes = 485132704
+    solve_seconds = 1.010681694
+    [[cases.rows]]
+    allocated_bytes = 492015144
+    allocations = 496192
+    optimized = false
+    pair = 3
+    seconds = 0.508751696
+    setup_allocated_bytes = 6860976
+    setup_seconds = 0.011015211
+    solve_allocated_bytes = 485131152
+    solve_seconds = 0.496380548
+    [[cases.rows]]
+    allocated_bytes = 326360016
+    allocations = 361293
+    optimized = true
+    pair = 3
+    seconds = 0.481491677
+    setup_allocated_bytes = 2609552
+    setup_seconds = 0.009295616
+    solve_allocated_bytes = 323621832
+    solve_seconds = 0.469277557
+    [[cases.rows]]
+    allocated_bytes = 326360560
+    allocations = 361289
+    optimized = true
+    pair = 4
+    seconds = 0.482316789
+    setup_allocated_bytes = 2609584
+    setup_seconds = 0.008989707
+    solve_allocated_bytes = 323622344
+    solve_seconds = 0.470697472
+    [[cases.rows]]
+    allocated_bytes = 492015224
+    allocations = 496195
+    optimized = false
+    pair = 4
+    seconds = 0.880723968
+    setup_allocated_bytes = 6860944
+    setup_seconds = 0.008607578
+    solve_allocated_bytes = 485131264
+    solve_seconds = 0.870769152
+[[cases]]
+bitwise_whole_result = true
+code_n = 10200
+fft_size = 1024
+iterations = 5
+native_median_allocations = 603411.5
+native_median_bytes = 2.9941856e8
+native_median_seconds = 0.389504701
+optimized_median_allocations = 400816.0
+optimized_median_bytes = 2.06764728e8
+optimized_median_seconds = 0.29912053699999996
+symbols = 5
+variant = "speed_s1"
+
+    [cases.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    rho = 3.0
+
+    [[cases.rows]]
+    allocated_bytes = 299418688
+    allocations = 603410
+    optimized = false
+    pair = 1
+    seconds = 0.320133674
+    setup_allocated_bytes = 6860880
+    setup_seconds = 0.006859072
+    solve_allocated_bytes = 292539488
+    solve_seconds = 0.312602794
+    [[cases.rows]]
+    allocated_bytes = 206764888
+    allocations = 400821
+    optimized = true
+    pair = 1
+    seconds = 0.252763173
+    setup_allocated_bytes = 2609584
+    setup_seconds = 0.005555984
+    solve_allocated_bytes = 204031992
+    solve_seconds = 0.244855097
+    [[cases.rows]]
+    allocated_bytes = 206764472
+    allocations = 400811
+    optimized = true
+    pair = 2
+    seconds = 0.342537904
+    setup_allocated_bytes = 2609584
+    setup_seconds = 0.010314976
+    solve_allocated_bytes = 204031576
+    solve_seconds = 0.32988167
+    [[cases.rows]]
+    allocated_bytes = 299418432
+    allocations = 603413
+    optimized = false
+    pair = 2
+    seconds = 0.436373829
+    setup_allocated_bytes = 6860976
+    setup_seconds = 0.010835627
+    solve_allocated_bytes = 292539136
+    solve_seconds = 0.424833704
+    [[cases.rows]]
+    allocated_bytes = 299418240
+    allocations = 603410
+    optimized = false
+    pair = 3
+    seconds = 0.372738814
+    setup_allocated_bytes = 6860944
+    setup_seconds = 0.006037128
+    solve_allocated_bytes = 292538976
+    solve_seconds = 0.365800735
+    [[cases.rows]]
+    allocated_bytes = 206764984
+    allocations = 400821
+    optimized = true
+    pair = 3
+    seconds = 0.276113881
+    setup_allocated_bytes = 2609584
+    setup_seconds = 0.009258369
+    solve_allocated_bytes = 204032088
+    solve_seconds = 0.264554756
+    [[cases.rows]]
+    allocated_bytes = 206764568
+    allocations = 400811
+    optimized = true
+    pair = 4
+    seconds = 0.322127193
+    setup_allocated_bytes = 2609584
+    setup_seconds = 0.009531901
+    solve_allocated_bytes = 204031672
+    solve_seconds = 0.31030075
+    [[cases.rows]]
+    allocated_bytes = 299419200
+    allocations = 603413
+    optimized = false
+    pair = 4
+    seconds = 0.406270588
+    setup_allocated_bytes = 6860944
+    setup_seconds = 0.010007367
+    solve_allocated_bytes = 292539936
+    solve_seconds = 0.395354292
+[[cases]]
+bitwise_whole_result = true
+code_n = 10200
+fft_size = 1024
+iterations = 5
+native_median_allocations = 317018.5
+native_median_bytes = 1.95512216e8
+native_median_seconds = 0.404393267
+optimized_median_allocations = 114237.0
+optimized_median_bytes = 9.1373696e7
+optimized_median_seconds = 0.23368953250000002
+symbols = 5
+variant = "speed_s2"
+
+    [cases.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    rho = 3.0
+
+    [[cases.rows]]
+    allocated_bytes = 195512344
+    allocations = 317020
+    optimized = false
+    pair = 1
+    seconds = 0.382513774
+    setup_allocated_bytes = 6860880
+    setup_seconds = 0.010132616
+    solve_allocated_bytes = 188632200
+    solve_seconds = 0.371445803
+    [[cases.rows]]
+    allocated_bytes = 91373984
+    allocations = 114247
+    optimized = true
+    pair = 1
+    seconds = 0.239903202
+    setup_allocated_bytes = 2609552
+    setup_seconds = 0.00885711
+    solve_allocated_bytes = 88640176
+    solve_seconds = 0.22856656
+    [[cases.rows]]
+    allocated_bytes = 91373504
+    allocations = 114237
+    optimized = true
+    pair = 2
+    seconds = 0.22428018
+    setup_allocated_bytes = 2609552
+    setup_seconds = 0.008995395
+    solve_allocated_bytes = 88639696
+    solve_seconds = 0.213123296
+    [[cases.rows]]
+    allocated_bytes = 195512040
+    allocations = 317017
+    optimized = false
+    pair = 2
+    seconds = 0.416621596
+    setup_allocated_bytes = 6860912
+    setup_seconds = 0.009269375
+    solve_allocated_bytes = 188631864
+    solve_seconds = 0.40626533
+    [[cases.rows]]
+    allocated_bytes = 195512760
+    allocations = 317027
+    optimized = false
+    pair = 3
+    seconds = 0.416739362
+    setup_allocated_bytes = 6860912
+    setup_seconds = 0.011042199
+    solve_allocated_bytes = 188632584
+    solve_seconds = 0.404499704
+    [[cases.rows]]
+    allocated_bytes = 91373824
+    allocations = 114237
+    optimized = true
+    pair = 3
+    seconds = 0.241680472
+    setup_allocated_bytes = 2609520
+    setup_seconds = 0.009903209
+    solve_allocated_bytes = 88640048
+    solve_seconds = 0.229300537
+    [[cases.rows]]
+    allocated_bytes = 91373568
+    allocations = 114237
+    optimized = true
+    pair = 4
+    seconds = 0.227475863
+    setup_allocated_bytes = 2609552
+    setup_seconds = 0.009245088
+    solve_allocated_bytes = 88639760
+    solve_seconds = 0.215898091
+    [[cases.rows]]
+    allocated_bytes = 195512088
+    allocations = 317017
+    optimized = false
+    pair = 4
+    seconds = 0.392164938
+    setup_allocated_bytes = 6860944
+    setup_seconds = 0.009438389
+    solve_allocated_bytes = 188631880
+    solve_seconds = 0.381728111
+[[cases]]
+baseline = "existing main optimized normalized candidate before owned channel revision"
+bitwise_whole_result = true
+boundary = "existing decode numerical setup plus solve, fresh workspace on both paths; provenance metadata excluded"
+code_n = 10200
+fft_size = 1024
+iterations = 5
+native_median_allocations = 157962.0
+native_median_bytes = 1.99885304e8
+native_median_seconds = 0.36744808100000004
+optimized_median_allocations = 114527.0
+optimized_median_bytes = 1.08597752e8
+optimized_median_seconds = 0.27920690000000004
+symbols = 5
+variant = "normalized"
+
+    [cases.objective]
+    beta = 0.8
+    delta = +inf
+    expected_variance_weight = 1.0
+    frequency_weight = 0.2
+    lambda = 4.0
+    noise_subtraction = 1.0
+    rho = 3.0
+    temporal_weight = 1.0
+
+    [[cases.rows]]
+    allocated_bytes = 199885232
+    allocations = 157962
+    optimized = false
+    pair = 1
+    seconds = 0.387284517
+    [[cases.rows]]
+    allocated_bytes = 108597688
+    allocations = 114530
+    optimized = true
+    pair = 1
+    seconds = 0.271092153
+    [[cases.rows]]
+    allocated_bytes = 108597800
+    allocations = 114527
+    optimized = true
+    pair = 2
+    seconds = 0.321973062
+    [[cases.rows]]
+    allocated_bytes = 199885168
+    allocations = 157962
+    optimized = false
+    pair = 2
+    seconds = 0.361887357
+    [[cases.rows]]
+    allocated_bytes = 199885376
+    allocations = 157962
+    optimized = false
+    pair = 3
+    seconds = 0.309044042
+    [[cases.rows]]
+    allocated_bytes = 108597736
+    allocations = 114527
+    optimized = true
+    pair = 3
+    seconds = 0.250465985
+    [[cases.rows]]
+    allocated_bytes = 108597768
+    allocations = 114527
+    optimized = true
+    pair = 4
+    seconds = 0.287321647
+    [[cases.rows]]
+    allocated_bytes = 199885392
+    allocations = 157962
+    optimized = false
+    pair = 4
+    seconds = 0.373008805
+
+[helper_sources]
+"experiments/receiver-compatibility-n1024/daria_speed_backend.jl" = "2974c8dc878305cb5b11f32398ed7e9fad0394bacff386e921ba00b42290a07d"
+"experiments/receiver-compatibility-n1024/daria_speed_bit_pattern.jl" = "0624b19fb0050bdd755dee01df5485481c7b6b9dc896e13af233e2716d284933"
+"experiments/receiver-compatibility-n1024/daria_speed_bit_update.jl" = "12fcf01fe45114053b22a054e8d67e048eb8f78db42e0771d6d4455005316380"
+"experiments/receiver-compatibility-n1024/daria_speed_bits.jl" = "f5732b04c3c40e372671b1b2c1382347682ad0533910b7fe771fa332ea747d59"
+"experiments/receiver-compatibility-n1024/daria_speed_channel.jl" = "f6dfbe521bb69bd60a1cdf03353911348a1d02208aa16918ca69b2a3f6cec10d"
+"experiments/receiver-compatibility-n1024/daria_speed_channel_assembly.jl" = "c87f742433f797b59c8f8492a8e5f143578e870fdbc1c9a83d918ecec57b1b79"
+"experiments/receiver-compatibility-n1024/daria_speed_channel_build.jl" = "7caf7a60821b1935c28eca50fdacc434428d9da1381b0e47012e32ce6a0b84a4"
+"experiments/receiver-compatibility-n1024/daria_speed_channel_numeric.jl" = "f931dd43f132e039dc1e698326c9a711027f7f936f9aa7136fe062b992e84087"
+"experiments/receiver-compatibility-n1024/daria_speed_normalized.jl" = "a9af023364d27da7108b8e6915e1dcf69c40c9356c729e9638060783b59fe3dd"
+"experiments/receiver-compatibility-n1024/daria_speed_objectives.jl" = "fe1d3d7d11ef66f0f4072b354644f9cdea83f9e402d72a5e40bc8391defe8a78"
+"experiments/receiver-compatibility-n1024/daria_speed_paper_channel.jl" = "35ec4ea4b22ef926ef1f476c25715eb146e74c62fed4dde55c96652144e0fd5a"
+"experiments/receiver-compatibility-n1024/daria_speed_steps.jl" = "f33537d564b41c13b06ac741bc19c5817caba0e6b5d4fd19212bdd6287919ef4"
+"experiments/receiver-compatibility-n1024/daria_speed_workspace.jl" = "b0b30217c193eb18e25907c125c9ff8982b916c016beb3a0d54574bedaaff5fe"

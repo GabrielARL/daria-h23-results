@@ -58,7 +58,7 @@ function run_tests(rt)
         println("TESTING ",id); flush(stdout)
         testctx=id==:speed_s3 ? merge(ctx,(iterations=10,)) : ctx
         @testset "$id original/optimized/repeat" begin
-            a=decode_variant(id,testctx)
+            a=decode_variant(id,testctx;optimized=false)
             b=decode_variant(id,testctx;optimized=true)
             c=decode_variant(id,testctx;optimized=true)
             @test a.word==b.word==c.word
@@ -104,7 +104,12 @@ end
 if abspath(PROGRAM_FILE)==abspath(@__FILE__)
     package_root=get(ENV,"DARIA_PACKAGE_ROOT","/mnt/c/DARIA_H23")
     holder=Module(gensym(:FrozenDARIATest))
-    Base.include(holder,joinpath(package_root,"app","scaffolds","h2","frozen","daria","runtime","src","CAJODE.jl"))
+    runtime_source=joinpath(package_root,"app","scaffolds","h2","frozen","daria","runtime","src","CAJODE.jl")
+    if !isfile(runtime_source)
+        runtime_source=joinpath(@__DIR__,"sources","runtime","cache","daria","runtime","src","CAJODE.jl")
+    end
+    isfile(runtime_source) || error("DARIA runtime missing; run prepare_sources.py first")
+    Base.include(holder,runtime_source)
     cajode=getfield(holder,:CAJODE)
     Base.invokelatest(run_tests,(;cajode,core=cajode.TemporalObjective.Core))
 end

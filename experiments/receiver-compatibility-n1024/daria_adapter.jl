@@ -2,9 +2,10 @@ module CompatibleDARIA
 
 using SHA, TOML
 include("speed_s6_owned.jl")
+include("daria_speed_backend.jl")
 
 export decode_variant, variant_ids, recommended_iterations, load_variant!, source_record,
-       compare_results
+       compare_results, prepare_speed_backend!
 
 const SOURCE_DIR = joinpath(@__DIR__, "sources", "daria")
 const MANIFEST = TOML.parsefile(joinpath(SOURCE_DIR, "manifest.toml"))
@@ -12,6 +13,8 @@ const SOURCES = Dict(Symbol(x["id"]) => x for x in MANIFEST["sources"])
 const MODULES = IdDict{Module,Dict{Symbol,Module}}()
 const PROVENANCE = IdDict{Module,Any}()
 const OWNED_S6_TRANSFORMS = IdDict{Module,String}()
+const WORKSPACE_SPEED_IDS = (:paper_daria,:speed_s1,:speed_s2)
+prepare_speed_backend!(solver::Module)=DariaSpeedBackend.prepare_speed_backend!(solver)
 const SPEEDS = [
     :speed_s1 => :JointCBZTemporalSpeedS1,
     :speed_s2 => :JointCBZTemporalSpeedS2,
@@ -80,7 +83,13 @@ function load_variant!(id, context; optimized=false)
     id = canonical(id)
     id in variant_ids() || throw(ArgumentError("unregistered DARIA variant: $id"))
     cajode = context.cajode
-    haskey(FOUNDATIONS,id) && return getproperty(cajode, FOUNDATIONS[id])
+    if haskey(FOUNDATIONS,id)
+        if optimized && id==:paper_daria
+            native=load_variant!(:speed_s2,context;optimized=false)
+            Base.invokelatest(prepare_speed_backend!,native)
+        end
+        return getproperty(cajode, FOUNDATIONS[id])
+    end
     modules = get!(MODULES,cajode) do
         Dict{Symbol,Module}()
     end
@@ -100,6 +109,9 @@ function load_variant!(id, context; optimized=false)
                 loaded[key] = solver
             end
             merge!(modules,loaded)
+        end
+        if optimized && id in WORKSPACE_SPEED_IDS
+            Base.invokelatest(prepare_speed_backend!,modules[:speed_s2])
         end
         return modules[id]
     end
@@ -147,7 +159,7 @@ function load_variant!(id, context; optimized=false)
     end
     key = id in ABLATIONS || id == :normalized ? :full : id
     optimized && id == :normalized && (key=:normalized_optimized)
-    get!(modules,key) do
+    loaded=get!(modules,key) do
         holder=Module(gensym(:CompatibleObjectiveSource))
         _bind!(holder,:CoordinateADMM,cajode.CoordinateADMM)
         Base.include(holder,checked_source(key))
@@ -156,6 +168,10 @@ function load_variant!(id, context; optimized=false)
         Base.invokelatest(getfield,solver,:Core) === context.core || error("mixed receiver types")
         solver
     end
+    if optimized && id==:normalized
+        Base.invokelatest(DariaSpeedBackend.prepare_normalized_backend!,loaded)
+    end
+    loaded
 end
 
 function backend_context(id,context)
@@ -290,12 +306,13 @@ end
 
 """Common-input receiver adapter. Setup and solve allocations are reported separately.
 
-`optimized=true` caches immutable graph topology only for historical objectives;
+`optimized=true` uses solve-owned numerical workspaces for paper DARIA/S1/S2,
+and caches immutable graph topology for historical objectives;
 the normalized objective additionally selects its already optimized source.
 Each invocation allocates a fresh mutable state, cache and workspace. No payload
 truth enters decoding. CRC acceptance is recorded but does not end the budget.
 """
-function decode_variant(variant_id,context;optimized=false)
+function decode_variant(variant_id,context;optimized=true)
     id=canonical(variant_id)
     solver=Base.invokelatest(load_variant!,id,context;optimized)
     selected=Base.invokelatest(backend_context,id,context)
@@ -311,6 +328,14 @@ function _decode_loaded(id,context,solver;optimized=false)
         kwargs=(plan=plan,iterations=iterations,accept_word=context.accept_word,
                 early_stop_on_accepted,channel_kkt_tolerance=1e-10)
         solve_problem=context.problem
+        if optimized && id in WORKSPACE_SPEED_IDS
+            native=load_variant!(:speed_s2,context;optimized=false)
+            backend=Base.invokelatest(prepare_speed_backend!,native)
+            solve_problem=Base.invokelatest(backend.wrap_problem,context.problem)
+        elseif optimized && id==:normalized
+            prepared=Base.invokelatest(DariaSpeedBackend.prepare_normalized_backend!,solver)
+            solve_problem=Base.invokelatest(prepared.backend.wrap_problem,context.problem)
+        end
         if id == :projected_gradient
             config=nothing
             # The historical receiver wrapper disables the polynomial parity
@@ -330,7 +355,7 @@ function _decode_loaded(id,context,solver;optimized=false)
             if get(effective,:noise_subtraction,0.0) == 1.0
                 context.frontend === nothing && throw(ArgumentError("$id requires authenticated frontend metadata"))
             end
-            workspace=Base.invokelatest(solver.prepare_workspace,context.problem)
+            workspace=Base.invokelatest(solver.prepare_workspace,solve_problem)
             kwargs=merge(kwargs,(config=config,workspace=workspace,
                 bit_kkt_tolerance=1e-8,bit_max_sweeps=50))
             if id == :exact_ev || id == :full || id == :normalized || id in ABLATIONS
@@ -361,7 +386,7 @@ function _decode_loaded(id,context,solver;optimized=false)
         initial=(C=copy(context.problem.C0),x=1.0 .- 2.0 .* context.initial_b)
         Base.invokelatest(solver.solve,setup.value.solve_problem,initial;setup.value.kwargs...)
     else
-        Base.invokelatest(solver.solve,context.problem,context.problem.C0,context.initial_b;setup.value.kwargs...)
+        Base.invokelatest(solver.solve,setup.value.solve_problem,context.problem.C0,context.initial_b;setup.value.kwargs...)
     end
     raw=solved.value
     word=BitVector(id == :projected_gradient ? raw.best_word : raw.word)
@@ -392,6 +417,24 @@ function _decode_loaded(id,context,solver;optimized=false)
     end
     provenance=backend_provenance(id,context,solver)
     provenance.source_closure[source["source"]]=source["sha256"]
+    if optimized && (id in WORKSPACE_SPEED_IDS || id==:normalized)
+        inventory=DariaSpeedBackend.source_inventory()
+        merge!(provenance.source_closure,inventory)
+        io=IOBuffer()
+        write(io,source["sha256"])
+        for name in sort!(collect(keys(inventory)))
+            write(io,name); write(io,inventory[name])
+        end
+        if id==:normalized
+            prepared=Base.invokelatest(DariaSpeedBackend.prepare_normalized_backend!,solver)
+            provenance.source_closure["derived:normalized_owned_channel"]=prepared.transformed_sha256
+            write(io,prepared.transformed_sha256)
+        end
+        implementation_sha=bytes2hex(sha256(take!(io)))
+        provenance=merge(provenance,(implementation_revision=id==:normalized ? :normalized_owned_channel_workspaces : :decode_owned_julia_workspaces,
+            implementation_source_sha256=implementation_sha,
+            effective_source_sha256=implementation_sha))
+    end
     (;variant_id=id,optimized,word,payload=context.payload_from_word(word),syndrome,
       known_bits_valid,numerical_status,iterations_run,requested_iterations=Int(context.iterations),
       numerical_valid,finite_state,budget_complete,expected_updates,accepted,
@@ -403,7 +446,7 @@ function _decode_loaded(id,context,solver;optimized=false)
       gc_seconds=solved.gctime,setup_seconds=setup.time,setup_allocated_bytes=setup.bytes,
       source_sha256=source["sha256"],source_path=source["source"],
       effective_config=setup.value.effective,provenance...,
-      optimization=optimized ? (id==:normalized ? :optimized_normalized_source_and_immutable_plan : :immutable_parity_plan_reuse) : :original,
+      optimization=optimized ? (id in WORKSPACE_SPEED_IDS ? :decode_owned_julia_workspaces_and_immutable_plan : id==:normalized ? :optimized_normalized_source_owned_channel_and_immutable_plan : :immutable_parity_plan_reuse) : :original,
       timing_boundary=:solver_only_setup_separately_reported)
 end
 

@@ -1,12 +1,13 @@
 # Common N=1024, rate-1/4 receiver adapters
 
-This experiment adapts archived DARIA, REBECCA and standalone decoder variants
+This experiment adapts archived DARIA, REBECCA, IRIS-BP and standalone decoder variants
 to the majority comparison geometry: N=1024, a 10,200-bit LDPC word with
 2,550 information bits, and pilot ratios 2.5%, 5% and 15%. The registered
 payloads contain 2,284, 2,024 and 1,004 bits respectively.
 
 The adapters preserve each source objective, coefficients and native update
 policy. Known pilot bits become exact shared constraints for terminal solvers.
+IRIS retains its native BP decisions and reports pilot validity in its certificate.
 The standalone decoders receive the same channel LLRs, clipped at ±20 as in
 the archived smooth-decoder input runners. DARIA retains its raw likelihood
 initialization and original joint objective. Payload truth is held separately
@@ -16,12 +17,16 @@ and is used only after decoding to score errors.
 
 | Adapter | Configurations | Optimization |
 | --- | ---: | --- |
-| `daria_adapter.jl` | 34 | Reuse immutable parity graph plans; select the retained optimized normalized-error implementation |
-| `rebecca_adapter.jl` | 14 | Reuse and scrub the full/point receivers' waveform guard buffer |
+| `daria_adapter.jl` | 34 | Typed solves and symbol/objective buffers for paper DARIA/S1/S2; cached patterns for S1/S2; converted channel matrices for normalized error |
+| `rebecca_adapter.jl` | 14 | Compact parity graph and retained message buffers for fast-full and point NMS; fast-full also reuses the DARIA channel buffers |
+| `iris_adapter.jl` | 2 aliases | Reuse fit buffers and curvature while soft symbols are fixed; store contributing received rows for each carrier likelihood |
 | `decoder_adapter.jl` | 28 default entries | Remove temporary sorting allocations; replace parity projection bisections with exact breakpoint arithmetic and a numerical fallback |
 
 These counts describe selectable configurations, including named aliases and
 ablation settings; they are not a count of distinct mathematical algorithms.
+All three receiver adapters select `optimized=true` by default. Explicit
+`optimized=false` selects the retained reference implementation. Other archived
+DARIA and REBECCA variants retain their registered numerical implementation.
 S3 retains its 10/50-update SNR policy; LS/parity retains its registered 50 updates; the
 REBECCA variants retain their own stopping and time limits. S4 is a projection
 kernel, so it is not presented as an independent receiver. Historical failed
@@ -40,14 +45,19 @@ python prepare_sources.py --repo /path/to/daria-h23-results
 python prepare_sources.py --check
 ```
 
-The supplied `run_julia.sh` defaults to the existing Windows/WSL installation
-under `/mnt/c/DARIA_H23`. Other installations can set `DARIA_PACKAGE_ROOT`,
+The supplied `run_julia.sh` uses the existing Windows/WSL installation
+under `/mnt/c/DARIA_H23` when present. Otherwise it uses this checkout's
+`code/app/scaffolds`, the prepared source cache and the local `Project.toml` /
+`Manifest.toml` with Julia on `PATH`. Its pinned dependencies must already be
+installed in the local Julia depot. Other installations can set `DARIA_PACKAGE_ROOT`,
 `DARIA_DATA_ROOT`, `JULIA_BIN`, `DARIA_JULIA_PROJECT`, `JULIA_DEPOT_PATH` and
 `DARIA_REPO_ROOT`. H1 also needs `DARIA_N1024_H1_SCAFFOLD` pointing to its frozen
 reference scaffold; H2/H3 use the packaged scaffolds.
 
 ```sh
 bash run_julia.sh benchmark.jl --family daria --variant normalized --pilot p05 --hydrophone 2 --snr 18 --frame 1
+bash run_julia.sh benchmark.jl --family rebecca --variant rebecca_fast_full --pilot p05 --hydrophone 2 --snr 18 --frame 1
+bash run_julia.sh benchmark.jl --family iris --variant iris_bp --pilot p05 --hydrophone 2 --snr 18 --frame 1
 ```
 
 The runner authenticates waveform reconstruction against the original reference
@@ -61,9 +71,17 @@ The complete timing boundary includes per-frame setup and decoding after the
 shared acquisition step. Solver-only times are separate fields. REBECCA uses
 its own frontend; its boundary excludes the unused DARIA frontend. Immutable
 geometry and module loading are prepared before measurement. Thread counts
-are one for reproducibility. Run heavy tests sequentially on this 8 GB machine.
+are one for reproducibility. IRIS uses its native Standard-OFDM frontend on the
+corrected waveform, then runs its unchanged BP and feedback schedule. Run heavy
+tests and timings sequentially.
 
 ## Validation
+
+The current changes to the existing runners are described in
+[validation/EXISTING_OFDM_SPEED.md](validation/EXISTING_OFDM_SPEED.md), including
+the bounded timing receipts and exact numerical comparisons. These changes
+were implemented on a new main-derived branch without merging the separate
+single-carrier feature branch.
 
 The fixed-objective S1/S2/S5/S6 experiment has a dedicated
 [comparison protocol and offline controller](SPEED_COMPARISON.md). It uses all
@@ -82,7 +100,7 @@ and validation gates. The archived implementation remains unchanged.
 This is an **experimental implementation checkpoint**, not a completed
 cross-variant benchmark. Validation receipts and their limitations are recorded
 in [validation/status.json](validation/status.json). The
-[unfinished-variant checklist](OPEN_WORK.md) lists all 76 adapter configurations,
+[unfinished-variant checklist](OPEN_WORK.md) retains the original 76-configuration inventory,
 archived methods without adapters, and profiles still to register. The recorded REBECCA
 fixture matched numerical outputs, but one call crossed its unchanged five-second
 deadline under background load. That status mismatch is retained as a limitation.
@@ -96,6 +114,10 @@ bash run_julia.sh --compile=min -O0 test_decoder_focused.jl
 bash run_julia.sh test_daria_adapter.jl
 bash run_julia.sh test_rebecca_adapter.jl
 bash run_julia.sh test_rebecca_fixture.jl
+bash run_julia.sh --depwarn=error test_daria_speed_runners.jl
+bash run_julia.sh --depwarn=error test_rebecca_speed.jl --quick
+bash run_julia.sh --depwarn=error iris_speed_test_kernels.jl
+bash run_julia.sh --depwarn=error iris_speed_test_receiver.jl
 ```
 
 The adapter work does not replace or relaunch the active N=2048 campaign.

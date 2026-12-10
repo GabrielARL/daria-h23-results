@@ -1,0 +1,33 @@
+Test Summary:                                                       | Pass  Total  Time
+Reusable waveform guard preserves checking and cleans failure paths |   13     13  1.2s
+Test Summary:                                   | Pass  Total  Time
+Warmed guard removes a full waveform allocation |    3      3  0.2s
+Test Summary:                                            | Pass  Total  Time
+All named full-receiver variants retain source artifacts |   15     15  0.2s
+REBECCA integration: loading shared offline runtime
+REBECCA integration: reconstructing authenticated p05 H2 Red1 18dB frame1
+REBECCA integration: using receiver context without unused DARIA frontend
+REBECCA integration: original/optimized/repeated equivalence
+REBECCA complete-boundary optimized equivalence: Test Failed at /mnt/c/Users/ARL/Documents/Codex/2026-12-03/run-this/work/compatible_n1024/test_rebecca_adapter.jl:65
+  Expression: original.numerical_status == optimized.numerical_status == repeated.numerical_status
+   Evaluated: completed == time_limit == completed
+
+Stacktrace:
+ [1] macro expansion
+   @ /mnt/c/DARIA_H23/runtime/julia-linux/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /mnt/c/Users/ARL/Documents/Codex/2026-12-03/run-this/work/compatible_n1024/test_rebecca_adapter.jl:65 [inlined]
+ [3] macro expansion
+   @ /mnt/c/DARIA_H23/runtime/julia-linux/share/julia/stdlib/v1.12/Test/src/Test.jl:1777 [inlined]
+ [4] test_rebecca_fixture(context::@NamedTuple{core::Module, modules::@NamedTuple{replay::Module, candidate::Module, decode::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.decode_prepared), warmup::Nothing, prepare::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.prepare_registered_plan), scrub::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.dynamic_scrub_issues)}, cajode::Module, plan::Main.RebeccaRedCurveDecoder.FixFastFullC01.PhysicalPointNMS2PassRedCurve.PhysicalPointNMS2Pass.PreparedPlan, waveform::Vector{ComplexF64}, noise_power::Float64, cache::Dict{Symbol, Any}, problem::Main.RebeccaRedCurveDecoder.FixFastFullC01.PhysicalPointNMS2PassRedCurve.PhysicalBasisGaussianSP.Problem, check_vars::Vector{Vector{Int64}}, fixed::BitVector, fixed_bits::BitVector, accept_word, payload_from_word, case_id::String, configuration_id::String}; variants::Tuple{Symbol, Symbol})
+   @ Main /mnt/c/Users/ARL/Documents/Codex/2026-12-03/run-this/work/compatible_n1024/test_rebecca_adapter.jl:54
+Test Summary:                                   | Pass  Fail  Total     Time
+REBECCA complete-boundary optimized equivalence |   25     1     26  2m24.3s
+RNG of the outermost testset: Random.Xoshiro(0x17a8ba2653d65dea, 0x18255343a99b74c4, 0x1878fc78dcca3fc8, 0xe800cfcd6b113529, 0x327b50eb8e146f3d)
+ERROR: LoadError: Some tests did not pass: 25 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /mnt/c/Users/ARL/Documents/Codex/2026-12-03/run-this/work/compatible_n1024/test_rebecca_fixture.jl:50
+
+Capture note: this is a transcript assembled from the retained exec output
+chunks. The long concrete type arguments in stack frame [4] are abbreviated;
+the diagnostic expression, evaluated statuses, pass/fail counts and error are
+preserved. The command was not originally redirected to a raw log file.

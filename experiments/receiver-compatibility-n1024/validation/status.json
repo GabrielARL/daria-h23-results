@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "release_status": "experimental_checkpoint",
+  "target": {
+    "N": 1024,
+    "rate": "1/4",
+    "coded_bits": 10200,
+    "information_bits": 2550,
+    "pilot_ratios": [0.025, 0.05, 0.15],
+    "checks": 7650,
+    "edges": 43350,
+    "check_degree_range": [1, 15],
+    "variable_degree_range": [1, 14],
+    "parity_sha256": "fd8a50fb12c3206cbed2df604168bc2aa7d338b5a4317efdc4974a7c913bf9e7",
+    "graph_evidence": "rebecca/archive/anchors/rebecca-red-anchor-01-20261124/comparators/coral_manifest.json"
+  },
+  "source_verification": {
+    "status": "pass",
+    "exact_git_blobs": 85,
+    "bytes": 2079958,
+    "network_required": false,
+    "commands": ["python prepare_sources.py --verify-git", "python prepare_sources.py --check"]
+  },
+  "validation": {
+    "daria": {
+      "status": "partial_synthetic_validation",
+      "earlier_foundational_assertions_passed": 50,
+      "earlier_foundational_variants": ["coordinate", "robust", "temporal_coordinate", "paper_daria", "projected_gradient"],
+      "latest_equivalence_and_isolation_assertions_passed": 65,
+      "latest_receipt": "daria_unit_results.toml",
+      "latest_tested_variants": ["normalized", "ls_parity", "full", "speed_s6", "speed_s3", "projected_gradient"],
+      "latest_scope": "N16/n84/k21, three symbols, original/optimized/repeated equality, cross-frame isolation; compile=min/O0 correctness only",
+      "unexercised_variants_in_latest_run": 28,
+      "limitation": "Final full objective/speed matrix and authenticated N1024 receiver calls remain pending. Interpreter timings are not performance evidence."
+    },
+    "terminal_decoders": {
+      "status": "partial_synthetic_validation",
+      "earlier_archived_equivalence_assertions_passed": 100,
+      "earlier_fixed_constraint_assertions_passed": 326,
+      "latest_focused_assertions_passed": 16,
+      "latest_focused_receipt": "decoder_focused_validation.toml",
+      "latest_focused_scope": "Two updates of factorial111 and parityADMM on mixed degrees1/4; fixed pilots and graph-cache mutation",
+      "limitation": "The earlier tests cover original degree-six equations and degree-four fixed constraints. The exact canonical mixed degree1:15 graph, all full schedules and authenticated-frame validation remain pending."
+    },
+    "rebecca": {
+      "status": "partial_validation_deadline_status_mismatch",
+      "receipt": "rebecca_validation_receipt.json",
+      "unit_assertions_passed": 31,
+      "source_loading_assertions_passed": 33,
+      "authenticated_integration_assertions_passed": 25,
+      "authenticated_integration_assertions_failed": 1,
+      "numerical_outputs_matched": true,
+      "full_pass": false,
+      "limitation": "One optimized invocation crossed the retained five-second limit. The cause is not isolated. No end-to-end speedup is established."
+    }
+  },
+  "new_ber_campaign_results": false,
+  "syntax_receipt": "syntax_validation.toml",
+  "common_population_speed_ranking_available": false,
+  "campaign_replaced_or_relaunched": false,
+  "pending": [
+    "Complete final-source DARIA objective and speed-variant equivalence matrix",
+    "Validate terminal solvers on the exact mixed-degree canonical graph and authenticated waveform",
+    "Repeat REBECCA deadline-status equivalence under controlled load",
+    "Measure warmed full-boundary performance across common frames",
+    "Run remaining archived full-receiver variants and full H1-H3 populations"
+  ]
+}

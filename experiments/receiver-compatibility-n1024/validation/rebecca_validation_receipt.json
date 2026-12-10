@@ -1,0 +1,85 @@
+{
+  "attempt_id": "REBECCA-COMPATIBLE-N1024-INTEGRATION-001",
+  "status": "partial_validation_deadline_status_mismatch",
+  "full_pass": false,
+  "case_id": "p05-snr18-red1-h2-f01",
+  "configuration_id": "n1024-p05",
+  "authenticated_fixture": true,
+  "authentication_method": "canonical reconstruct_frame completed with retained sample-identity checks before tests",
+  "variants": [
+    "rebecca_point_nms2pass",
+    "rebecca_fast_full"
+  ],
+  "original_guard_unit_tests": {
+    "passed": 31,
+    "failed": 0,
+    "total": 31
+  },
+  "source_closure_tests": {
+    "passed": 33,
+    "failed": 0,
+    "total": 33,
+    "julia_depwarn": "error"
+  },
+  "integration_tests": {
+    "passed": 25,
+    "failed": 1,
+    "total": 26,
+    "testset_elapsed_seconds": 144.3
+  },
+  "numerical_fields_equal": true,
+  "matched_fields": [
+    "decoded words",
+    "payloads",
+    "syndrome",
+    "iteration counts",
+    "posterior",
+    "channel means",
+    "channel LLRs",
+    "empty dynamic scrub audits"
+  ],
+  "timing_status_stable": false,
+  "deadline_status_mismatch": {
+    "original": "completed",
+    "optimized": "time_limit",
+    "optimized_repeat": "completed",
+    "variant": "not identified in the first test transcript"
+  },
+  "native_time_limit_seconds": 5.0,
+  "native_time_limit_unchanged": true,
+  "objective_coefficients_tolerances_and_iteration_budgets_unchanged": true,
+  "allocation_validation": {
+    "waveform_elements": 65536,
+    "element_type": "ComplexF64",
+    "saved_bytes_lower_bound": 1047552,
+    "scope": "warmed standalone guard; no end-to-end allocation result available"
+  },
+  "optimization": "reuse and zero the waveform-immutability guard buffer; original numerical kernels retained",
+  "runtime": "installed offline Julia 1.12 runtime, one Julia/BLAS/OMP thread, 1000M heap hint",
+  "environment_note": "production campaign and another Julia helper active; host memory pressure occurred. The cause of the single deadline mismatch is not isolated.",
+  "end_to_end_performance_receipt_available": false,
+  "reason_no_performance_receipt": "original script raised after the failed testset before writing timed rows",
+  "rebecca_source_sha256": {
+    "full_channel": "037f55eb0d5b610a768730beeb2d1241c036a6e3898a432f160f6aa784baa990",
+    "physical_point": "edfb38d3027a679a3d3a056fce1b2411cda3ae09dceb1b14179485f8ac9f7128"
+  },
+  "execution_script_sha256": null,
+  "hash_note": "Working files received loader/world-age and test-progress edits while the long helper was running. The hashes below describe the checkpoint working files, not an asserted byte hash of the initially loaded script.",
+  "checkpoint_file_sha256": {
+    "rebecca_adapter.jl": "b75a35e0b9b3407a191685794901512e6a45265033d220e21e3a919e1f07e9fd",
+    "test_rebecca_adapter.jl": "b52a8978d15b47f267c8978edc1ae025345c5abfd11e3a6f745d68927ce3ee58",
+    "test_rebecca_fixture.jl": "a01189093956095ee4f0fb9cc73595f19256bb6f775066bb8b5c0dd520f6e3ca",
+    "test_rebecca_sources.jl": "6621cf0dc2d954d5f9523466adec420388174549d3e305c16e4a58ba65cfae7b",
+    "REBECCA_ADAPTER.md": "78a21e8c0dffef8ddf6d90ed22fb6e569dc6ce03bb7461bbdf8e5dc2aa0e27dd",
+    "sources/rebecca/source_manifest.json": "cd190bc3f4439355f33b7b25c7025a279616cb058325eb6d683d9e25f9de49da",
+    "rebecca_integration_attempt_001.log": "889c3f62958dd1a67c191e378b811a0a7961d0a98d410f537ea7f8f1038755e4"
+  },
+  "log": "rebecca_integration_attempt_001.log",
+  "log_completeness": "exec transcript with long concrete type arguments abbreviated; not a raw redirected stderr capture",
+  "remaining": [
+    "complete successful deadline-status equivalence under controlled load",
+    "warmed complete-boundary timing/allocation comparison",
+    "full receiver calls for other adapter variants"
+  ],
+  "rerun_performed_after_failure": false
+}

@@ -1,0 +1,88 @@
+# Common N=1024, rate-1/4 receiver adapters
+
+This experiment adapts archived DARIA, REBECCA and standalone decoder variants
+to the majority comparison geometry: N=1024, a 10,200-bit LDPC word with
+2,550 information bits, and pilot ratios 2.5%, 5% and 15%. The registered
+payloads contain 2,284, 2,024 and 1,004 bits respectively.
+
+The adapters preserve each source objective, coefficients and native update
+policy. Known pilot bits become exact shared constraints for terminal solvers.
+The standalone decoders receive the same channel LLRs, clipped at ±20 as in
+the archived smooth-decoder input runners. DARIA retains its raw likelihood
+initialization and original joint objective. Payload truth is held separately
+and is used only after decoding to score errors.
+
+## Implementations and optimization scope
+
+| Adapter | Configurations | Optimization |
+| --- | ---: | --- |
+| `daria_adapter.jl` | 34 | Reuse immutable parity graph plans; select the retained optimized normalized-error implementation |
+| `rebecca_adapter.jl` | 14 | Reuse and scrub the full/point receivers' waveform guard buffer |
+| `decoder_adapter.jl` | 28 default entries | Remove temporary sorting allocations; replace parity projection bisections with exact breakpoint arithmetic and a numerical fallback |
+
+These counts describe selectable configurations, including named aliases and
+ablation settings; they are not a count of distinct mathematical algorithms.
+S3 retains its 10/50-update SNR policy; LS/parity retains its registered 50 updates; the
+REBECCA variants retain their own stopping and time limits. S4 is a projection
+kernel, so it is not presented as an independent receiver. Historical failed
+or rejected variants remain labeled in the source audit; a runnable adapter
+does not establish BER quality or campaign acceptance.
+
+## Offline execution
+
+Use the installed Julia 1.12.6 environment, dependency depot and original local
+recordings. The runner never downloads packages or recordings. Source caches
+are generated from the repository's own pinned Git objects, avoiding new
+archival source copies. Run once after checkout with Python 3.11+:
+
+```sh
+python prepare_sources.py --repo /path/to/daria-h23-results
+python prepare_sources.py --check
+```
+
+The supplied `run_julia.sh` defaults to the existing Windows/WSL installation
+under `/mnt/c/DARIA_H23`. Other installations can set `DARIA_PACKAGE_ROOT`,
+`DARIA_DATA_ROOT`, `JULIA_BIN`, `DARIA_JULIA_PROJECT`, `JULIA_DEPOT_PATH` and
+`DARIA_REPO_ROOT`. H1 also needs `DARIA_N1024_H1_SCAFFOLD` pointing to its frozen
+reference scaffold; H2/H3 use the packaged scaffolds.
+
+```sh
+bash run_julia.sh benchmark.jl --family daria --variant normalized --pilot p05 --hydrophone 2 --snr 18 --frame 1
+```
+
+The runner authenticates waveform reconstruction against the original reference
+index, warms both implementations, alternates their execution order and saves
+a TOML receipt after each completed decode. Returned words must agree between
+the original and optimized arms. It records allocation, GC time, input hashes,
+payload errors, syndrome and CRC. Codeword equality on one frame is validation,
+not a population speed ranking or a new BER curve.
+
+The complete timing boundary includes per-frame setup and decoding after the
+shared acquisition step. Solver-only times are separate fields. REBECCA uses
+its own frontend; its boundary excludes the unused DARIA frontend. Immutable
+geometry and module loading are prepared before measurement. Thread counts
+are one for reproducibility. Run heavy tests sequentially on this 8 GB machine.
+
+## Validation
+
+This is an **experimental implementation checkpoint**, not a completed
+cross-variant benchmark. Validation receipts and their limitations are recorded
+in [validation/status.json](validation/status.json). The recorded REBECCA
+fixture matched numerical outputs, but one call crossed its unchanged five-second
+deadline under background load. That status mismatch is retained as a limitation.
+Mixed-degree terminal decoders and the full archived objective/speed matrix
+require additional integration validation; source availability is not a pass.
+Run the synthetic and recorded-frame checks with:
+
+```sh
+bash run_julia.sh test_decoder_adapter.jl
+bash run_julia.sh --compile=min -O0 test_decoder_focused.jl
+bash run_julia.sh test_daria_adapter.jl
+bash run_julia.sh test_rebecca_adapter.jl
+bash run_julia.sh test_rebecca_fixture.jl
+```
+
+The adapter work does not replace or relaunch the active N=2048 campaign.
+Full H1–H3 BER sweeps and a common-population speed ranking require separate
+campaign runs; archived timing values with different frame sizes, stopping
+rules or measurement boundaries must not be pooled.

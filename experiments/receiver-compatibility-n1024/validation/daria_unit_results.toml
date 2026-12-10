@@ -1,0 +1,87 @@
+fixture_modem_nc = 16
+fixture_ldpc_n = 84
+fixture_ldpc_k = 21
+fixture_ofdm_symbols = 3
+julia_flags = "--compile=min -O0"
+correctness_only = true
+timings_usable_for_speed_ranking = false
+cross_frame_isolation_passed = true
+native_budget_policy_verified = true
+ls_parity_native_updates = 50
+s3_low_snr_native_updates = 10
+s3_high_snr_native_updates = 50
+tested_variant_count = 6
+registered_variant_count = 34
+full_matrix_validated = false
+projected_gradient_iteration_unit = "consensus_updates; eight updates across two outer rounds"
+unexercised_variants = ["coordinate", "robust", "temporal_coordinate", "paper_daria", "ls_beta", "ls_ev", "scaled_anchor", "majorized", "exact_ev", "pilot_temporal", "robust_pilot_temporal", "frequency_pilot_temporal", "coef_two_term", "coef_beta_only", "coef_temporal_only", "coef_quadratic_core", "coef_freq_ev", "coef_freq", "coef_ev", "speed_s1", "speed_s2", "speed_s5", "schedule_01", "channel_pcg_01", "terminal_c_elision_01", "objective_carry_01", "objective_carry_02", "objective_carry_03"]
+
+boundary = "synthetic compatibility tests; not N1024 speed ranking"
+passed = true
+
+[[variants]]
+id = "normalized"
+iterations = 2
+optimized_bytes = 65684280
+optimized_seconds = 4.788283051
+optimized_source_sha256 = "d002fbfaba61e469dd0a8098fcffaaa827f0284fc96677843e0f6b511660c28a"
+original_bytes = 124585104
+original_seconds = 6.244919064
+repeat_seconds = 5.971691399
+source_sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+status = "passed"
+[[variants]]
+id = "ls_parity"
+iterations = 2
+optimized_bytes = 22453904
+optimized_seconds = 1.462093933
+optimized_source_sha256 = "05aa8b5dd44428f3a101f76555de65eec52f38911519b1057fee6c47db5fe4f7"
+original_bytes = 22791032
+original_seconds = 1.795253608
+repeat_seconds = 1.539498101
+source_sha256 = "05aa8b5dd44428f3a101f76555de65eec52f38911519b1057fee6c47db5fe4f7"
+status = "passed"
+[[variants]]
+id = "full"
+iterations = 2
+optimized_bytes = 73366688
+optimized_seconds = 6.701212475
+optimized_source_sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+original_bytes = 73374896
+original_seconds = 10.97529038
+repeat_seconds = 5.744401615
+source_sha256 = "9930455301136f8bd4f6f9125698248f07bb909daaed2b89281ee086629821d2"
+status = "passed"
+[[variants]]
+id = "speed_s6"
+iterations = 2
+optimized_bytes = 45008336
+optimized_seconds = 4.643969383
+optimized_source_sha256 = "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+original_bytes = 53155432
+original_seconds = 4.727309442
+repeat_seconds = 4.180259807
+source_sha256 = "75343b944a9bad45200767919cac348b4ab2cbca39a36a89534fe64dc8ef02d7"
+status = "passed"
+[[variants]]
+id = "speed_s3"
+iterations = 10
+optimized_bytes = 194458360
+optimized_seconds = 16.383932525
+optimized_source_sha256 = "228455661aabb7db5c954d3b1436d2d08efe9d57c122ec98e7d1d8cc70ebaa52"
+original_bytes = 194892688
+original_seconds = 20.407490782
+repeat_seconds = 15.727650991
+source_sha256 = "228455661aabb7db5c954d3b1436d2d08efe9d57c122ec98e7d1d8cc70ebaa52"
+status = "passed"
+[[variants]]
+id = "projected_gradient"
+iterations = 8
+optimized_bytes = 433756488
+optimized_seconds = 42.769647596
+optimized_source_sha256 = "37e98816939f4d9724c9795c04bc148cc4fc17b343645fa9aa3e70c75f299d02"
+original_bytes = 435494400
+original_seconds = 42.896402769
+repeat_seconds = 38.01405452
+source_sha256 = "37e98816939f4d9724c9795c04bc148cc4fc17b343645fa9aa3e70c75f299d02"
+status = "not_reported"

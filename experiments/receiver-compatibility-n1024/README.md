@@ -75,8 +75,9 @@ retained with this experiment.
 The [published run005 snapshot](results/paper-speed-005/README.md) preserves
 partial timings from before the [S6 native-memory repair](validation/S6_NATIVE_MEMORY.md),
 with its source-pinned plan and compressed raw receipts. It is diagnostic
-evidence, not a speed winner. The repaired S6 uses a fresh 36-case run and is
-reported separately; the archived implementation remains unchanged.
+evidence, not a speed winner. The [current repaired-S6 comparison](results/paper-speed-006/README.md)
+reports the fresh 36-case run separately, with its completion count, timings
+and validation gates. The archived implementation remains unchanged.
 
 This is an **experimental implementation checkpoint**, not a completed
 cross-variant benchmark. Validation receipts and their limitations are recorded

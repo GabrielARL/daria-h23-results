@@ -1,8 +1,8 @@
 # Requested S2 follow-up runs
 
 User request, 10 December 2026: other machines should run the updated
-paper-DARIA S2 implementation for these configurations **if the corresponding
-S2 work has not already been completed or is not already running**:
+paper-DARIA S2 implementation for these configurations **only for cases that
+are neither already completed nor already running**:
 
 | OFDM size N | LDPC code rate |
 | --- | --- |

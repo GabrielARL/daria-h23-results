@@ -76,3 +76,29 @@ takes approximately the same time.
 These measurements describe the fixed waveform and schedules in each linked
 receipt. A full recorded-population speed comparison and BER evaluation require
 separate runs.
+
+## Authenticated recorded frame
+
+The final sequential replay exited with code zero. It reconstructed p05,
+hydrophone 2, Red1, 18 dB, frame 1 against the original reference-index hashes.
+Each route used two warmed alternating pairs at the complete adapter boundary,
+including its per-frame frontend after common acquisition. All returned words,
+statuses, update counts and exposed numerical states agree between the arms.
+IRIS also compares every returned native candidate field and history.
+Payload errors are zero and CRC/pilot checks pass in all 20 measured decodes.
+
+| Recorded route | Reference ms | Optimized ms | Reference / optimized allocated MB |
+| --- | ---: | ---: | ---: |
+| [speed_s2](ofdm_replay_daria_speed_s2.toml) | 4250.21 | 2295.25 | 997.65 / 279.59 |
+| [normalized](ofdm_replay_daria_normalized.toml) | 6817.18 | 2374.83 | 3500.92 / 302.77 |
+| [rebecca_fast_full](ofdm_replay_rebecca_rebecca_fast_full.toml) | 526.31 | 106.56 | 113.74 / 60.34 |
+| [rebecca_point_nms2pass](ofdm_replay_rebecca_rebecca_point_nms2pass.toml) | 58.64 | 48.58 | 1.54 / 1.39 |
+| [iris_bp](ofdm_replay_iris_iris_bp.toml) | 25.80 | 25.59 | 4.64 / 4.64 |
+
+Normalized DARIA retains syndrome weight 5 in both arms; the other four routes
+return syndrome zero. The IRIS frame accepts before any feedback update, so its
+small latency difference does not measure the channel-fit optimization. These
+two-pair timings describe this frame and do not establish a population ranking.
+
+The [machine-readable replay summary](ofdm_runner_replay_summary.json),
+[raw transcript](ofdm_runner_replay.log) and exit-code file retain the final run.

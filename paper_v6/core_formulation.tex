@@ -1,0 +1,377 @@
+\section{Core DARIA Formulation}
+\label{sec:core-formulation}
+
+The core problem uses the same soft values to predict the received signal
+and express the code constraints. We first consider the observations from
+one OFDM symbol. The vector $\bvec$ collects the coded-bit estimates;
+the entries mapped to this symbol determine its symbol moments. This
+preserves one shared set of bit estimates when the observations are later
+extended to several OFDM symbols. We develop the observation cost and
+pilot information, construct the permitted region for these estimates,
+and then combine them into the joint problem.
+
+\subsection{Received observations and fitted channel}
+\label{sec:core-observations}
+
+Consider the useful samples $\mathbf r$ after acquisition, cyclic-prefix
+removal and compensation for a common frequency offset. With an $N$-point
+FFT matrix $\Fmat$, the physical frequency-domain relation is
+\begin{equation}
+\begin{aligned}
+ \yvec^{\rm full}&=\Fmat\mathbf r
+       =\mathbf H^{\rm fd}\xvec^{\rm tx}+\boldsymbol\nu,\\
+ \mathbf H^{\rm fd}&=\Fmat\mathbf G\Fmat^{-1}.
+\end{aligned}
+\label{eq:physical}
+\end{equation}
+Here $\mathbf G$ maps transmitted time samples to the acquired interval,
+$\xvec^{\rm tx}$ is the transmitted QPSK vector with zeros on unused
+carriers, and $\boldsymbol\nu$ is the frequency-domain noise.
+Entry $H^{\rm fd}_{kq}$ describes the contribution of transmitted carrier
+$q$ to received bin $k$. Thus
+\begin{equation}
+ y_k^{\rm full}=H^{\rm fd}_{kk}x_k^{\rm tx}
+       +\sum_{q\ne k}H^{\rm fd}_{kq}x_q^{\rm tx}+\nu_k.
+\label{eq:ici-row}
+\end{equation}
+The first term is the own-carrier contribution, and the sum contains ICI.
+With a sufficient cyclic prefix and a channel constant during the useful
+interval, the matrix is diagonal. Residual Doppler introduces
+off-diagonal contributions, illustrated in Fig.~\ref{fig:channel-coupling}.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{\input{channel_coupling_diagram.tex}}
+\caption{Physical frequency-domain coupling. Columns represent transmitted
+carriers and rows represent received bins. Diagonal entries describe
+own-carrier gains; off-diagonal entries describe ICI. The highlighted band
+illustrates the coefficients retained in the receiver fit. Shading is
+schematic.}
+\label{fig:channel-coupling}
+\end{figure}
+
+The receiver scales the observation by a fixed pilot-derived gain $g>0$:
+\begin{equation}
+ \yvec=\yvec^{\rm full}/g.
+\label{eq:observation-scale}
+\end{equation}
+Here $g^2$ is the average squared magnitude of the channel gains
+interpolated from the pilots over the active carriers. The estimated matrix $\Cmat$ approximates
+$\mathbf H^{\rm fd}/g$ using its main diagonal and the two adjacent
+diagonals:
+\begin{equation}
+ C_{kq}=0\quad\text{when }|k-q|>1.
+\label{eq:retained-band}
+\end{equation}
+These fitted coefficients describe own-carrier gains and interference
+from neighbouring carriers. More distant coupling remains in the
+observation residual. The core cost below uses the full observation
+vector; the frame extension will specify the active received bins used
+by the evaluated implementation.
+
+\subsection{Soft values and the observation cost}
+\label{sec:core-moments}
+
+The data symbols are unknown, so the channel fit must account for their
+possible values. Let $b_i\in[0,1]$ be the current soft value for coded
+bit $i$. For the symbol-moment calculation, it assigns probability $b_i$
+to bit one and $1-b_i$ to bit zero. Write $\widetilde{\xvec}$ for the
+random symbol vector under this model. At fixed $\Cmat$ and measured
+$\yvec$, the observation cost averages the squared error over those
+possible symbols:
+\begin{equation}
+ \mathbb E_{\bvec}\!
+   \left[\|\Cmat\widetilde{\xvec}-\yvec\|_2^2\right].
+\label{eq:expected-error}
+\end{equation}
+
+Define their mean and covariance by
+\begin{equation}
+\begin{aligned}
+ \xvec(\bvec)&=\mathbb E_{\bvec}[\widetilde{\xvec}],\\
+ \boldsymbol\Sigma(\bvec)
+ &=\mathbb E_{\bvec}\!\left[
+ (\widetilde{\xvec}-\xvec)(\widetilde{\xvec}-\xvec)^{\mathsf H}\right].
+\end{aligned}
+\label{eq:symbol-moments}
+\end{equation}
+Substituting $\widetilde{\xvec}=\xvec+(\widetilde{\xvec}-\xvec)$ and
+using the zero mean of the second term gives
+\begin{equation}
+\begin{aligned}
+ &\mathbb E_{\bvec}\!
+     \left[\|\Cmat\widetilde{\xvec}-\yvec\|_2^2\right]\\
+ &\quad=\underbrace{\|\Cmat\xvec(\bvec)-\yvec\|_2^2}_{R(\Cmat,\bvec)}
+  +\underbrace{\operatorname{tr}\!\left(
+    \Cmat\boldsymbol\Sigma(\bvec)\Cmat^{\mathsf H}\right)}
+    _{U(\Cmat,\bvec)}.
+\end{aligned}
+\label{eq:meanvariance}
+\end{equation}
+The term $R$ measures the squared error of the mean prediction. The term
+$U$ accounts for the spread of the possible received vectors around that
+prediction. Both follow from the same expected squared error.
+
+To evaluate these moments, the calculation models the coded bits as
+independent Bernoulli variables $B_i$, with $\Pr(B_i=1)=b_i$.
+For one QPSK symbol, use $B_{\rm I}$ and $B_{\rm Q}$ for its two bits:
+\begin{equation}
+\begin{aligned}
+ X&=\frac{(1-2B_{\rm I})+\mathrm j(1-2B_{\rm Q})}{\sqrt2},\\
+ x&=\mathbb E[X]
+   =\frac{(1-2b_{\rm I})+\mathrm j(1-2b_{\rm Q})}{\sqrt2},\\
+ u&=\mathbb E[|X-x|^2]=1-|x|^2\\
+  &=2b_{\rm I}(1-b_{\rm I})+2b_{\rm Q}(1-b_{\rm Q}).
+\end{aligned}
+\label{eq:qpsk-moments}
+\end{equation}
+Applying these formulas in carrier order forms $\xvec(\bvec)$ and the
+variance vector $\mathbf u(\bvec)$. Independence in this moment model
+gives
+\begin{equation}
+ \boldsymbol\Sigma(\bvec)=\operatorname{Diag}(\mathbf u(\bvec)).
+\label{eq:diagonal-covariance}
+\end{equation}
+Unused carriers have zero mean and variance. At
+$b_{\rm I}=b_{\rm Q}=1/2$, a QPSK symbol has $x=0$ and $u=1$:
+the four unit-energy symbols have zero mean but retain their uncertainty.
+Their contribution therefore remains in $U$. Revising a soft value
+changes these moments and hence the cost used to fit $\Cmat$.
+
+\subsection{Pilot constraints and the channel reference}
+\label{sec:core-pilots}
+
+Pilots constrain both sides of this fit. The transmitter inserts known
+pilot bits alongside unknown message bits before LDPC encoding.
+Encoding is systematic: the input bits remain unchanged at known
+codeword coordinates, and additional parity bits are computed from them.
+The mapping to carriers groups the known bits into complete QPSK pilot
+symbols. Both ends construct this mapping from the shared configuration,
+so the receiver knows the pilot carriers and transmitted symbols before
+decoding the unknown message.
+
+Let $\mathcal P$ contain the known pilot-bit positions and define
+\begin{equation}
+ \mathcal B_{\rm pilot}
+ =\{\bvec\in[0,1]^n:
+      b_i=b_i^{\rm pilot}\text{ for every }i\in\mathcal P\},
+\label{eq:pilot-set}
+\end{equation}
+where $n$ is the codeword length and $b_i^{\rm pilot}$ is the known
+binary value. A complete known pilot symbol then has its transmitted
+symbol as its mean and zero transmitted-symbol variance. The known
+pilots, unknown message bits and generated parity bits belong to one
+codeword and obey the same set of parity-check equations. Each check
+selects its own subset of these coordinates.
+
+The pilot observations also provide a reference for the unknown channel.
+At each pilot carrier $k$, the receiver divides the unscaled received
+value by the known transmitted symbol:
+\begin{equation*}
+ \widehat h_k^{\rm pilot}
+    =\frac{y_k^{\rm full}}{x_k^{\rm pilot}}.
+\end{equation*}
+Interpolating these gains over the active carriers gives $\mathbf h^0$,
+with zeros on inactive carriers. Noise and the ICI in~\eqref{eq:ici-row}
+affect this initial estimate. The scaled reference is
+\begin{equation}
+ \Cmat^0=\operatorname{Diag}(\mathbf h^0/g).
+\label{eq:pilot-reference}
+\end{equation}
+The reference remains fixed during optimization. Its off-diagonal
+entries are zero, while the fitted matrix can develop nonzero adjacent
+diagonals to explain ICI. We penalize changes from this reference using
+the squared Frobenius norm, which sums the squared magnitudes of the
+coefficient corrections. With the selected penalty weight of four, the
+core objective is
+\begin{equation}
+ \boxed{J_{\rm core}(\Cmat,\bvec)
+   =R(\Cmat,\bvec)+U(\Cmat,\bvec)
+      +4\|\Cmat-\Cmat^0\|_{\rm F}^2.}
+\label{eq:core}
+\end{equation}
+The pilot-bit equalities restrict $\bvec$, while the reference penalty
+controls changes to $\Cmat$. Its weight is a modelling choice.
+For example, a correction with two coefficients $0.4$ and $0.2$ and all
+other corrections zero incurs $4(0.4^2+0.2^2)=0.80$. At fixed soft
+values, that correction improves the objective if it reduces $R+U$ by
+more than $0.80$ relative to the reference.
+
+Including the pilots in the codeword also makes their fixed values
+available to the checks containing unknown data and parity bits. Such
+a check rules out assignments incompatible with the known pilot, and
+overlapping checks connect these restrictions to other shared estimates.
+Changes to the soft values revise the symbol means and variances
+in~\eqref{eq:qpsk-moments}, which enter the channel fit through $R+U$.
+The channel fit can therefore use nonpilot symbol estimates informed by
+the parity checks, alongside the known pilot symbols, while $\Cmat^0$
+controls the channel corrections. For example, a check containing a known
+pilot with value one and two unknown binary bits $a_i,a_j$ requires
+$1\oplus a_i\oplus a_j=0$, or $a_i\oplus a_j=1$. The known value thus
+restricts the remaining bits. The next step specifies the parity
+restrictions for continuous estimates.
+
+\subsection{Parity constraints for continuous estimates}
+\label{sec:core-parity}
+
+The observation cost now depends on continuous estimates $\bvec$.
+Parity checks must guide these estimates while they are fractional.
+Let $\mathbf H$ be the code's binary parity-check matrix. A binary
+candidate $\mathbf a$ is a codeword when
+\begin{equation}
+ \mathbf H\mathbf a\equiv\mathbf0\pmod2.
+\label{eq:binary-code}
+\end{equation}
+Each row selects a group of bits whose sum must be even. A Tanner graph
+draws one circle for each bit and one square for each check, with an edge
+where $H_{ci}=1$. We use the following two-check example throughout the
+formulation and iteration:
+\begin{equation*}
+ \mathbf H_{\rm ex}=
+ \begin{bmatrix}1&1&1&0&0\\0&0&1&1&1\end{bmatrix}.
+\end{equation*}
+Its checks use positions $(1,2,3)$ and $(3,4,5)$, respectively.
+Figure~\ref{fig:tanner-checks} shows their overlap: bit~3 is one variable
+participating in both checks. The five displayed coordinates are unknown
+bits; the pilot equalities apply to known coordinates in the full codeword.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{tanner_checks.tex}}
+\caption{Tanner graph of the two-check example. Circles denote bit
+positions, labeled by their soft estimates, and squares denote parity
+checks. An edge indicates participation in a check. The highlighted
+edges meet at the same shared estimate $b_3$.}
+\label{fig:tanner-checks}
+\end{figure}
+\FloatBarrier
+
+Each check needs a permitted region for its selected soft values. For
+check~1, the valid binary assignments on $(1,2,3)$ are
+$000$, $011$, $101$ and $110$.
+
+To retain these assignments and allow continuous estimates between them,
+we choose their convex hull: the smallest convex set containing every
+valid assignment. This choice defines the parity polytope~\cite{feldman,barman},
+\begin{equation}
+ \cset=\operatorname{conv}\{(0,0,0),(0,1,1),(1,0,1),(1,1,0)\}.
+\label{eq:three-bit-hull}
+\end{equation}
+Its points are weighted averages of the four corners, with nonnegative
+weights summing to one. The normalization keeps the result an average
+within their convex hull. For example,
+\begin{equation*}
+ \tfrac12(0,1,1)+\tfrac12(1,0,1)=(0.5,0.5,1).
+\end{equation*}
+Convexity is the chosen relaxation of the binary condition. It gives
+fractional estimates a permitted region determined by the valid
+assignments, shown in Fig.~\ref{fig:parity-region}.
+The pilot equalities in $\mathcal B_{\rm pilot}$ select the part of
+this region compatible with the known values.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{0.90\columnwidth}{!}{\input{parity_region.tex}}
+\caption{Permitted region for one three-bit check. Its four vertices are
+the binary assignments with even parity. Their convex hull is the
+tetrahedron inside the unit cube. Points on its edges, faces and interior
+provide continuous choices for the same three soft values used in the
+observation cost.}
+\label{fig:parity-region}
+\end{figure}
+
+To test whether a check's selected soft values lie in this region, we
+express it by inequalities. Every valid binary
+assignment differs from the forbidden pattern $001$ in at least one
+position. Counting those differences gives
+\begin{equation*}
+ b_1+b_2+(1-b_3)\geq1,
+ \quad\text{or}\quad b_1+b_2-b_3\geq0.
+\end{equation*}
+At a binary assignment each term counts a differing bit. Because the
+left side is affine, the bound also holds for every normalized
+nonnegative weighted average of the valid assignments. Applying the
+same rule to $010$, $100$ and $111$ gives the complete three-bit region:
+\begin{equation}
+\begin{aligned}
+ b_1+b_2-b_3&\geq0,&\quad b_1-b_2+b_3&\geq0,\\
+ -b_1+b_2+b_3&\geq0,& b_1+b_2+b_3&\leq2.
+\end{aligned}
+\label{eq:three-bit-inequalities}
+\end{equation}
+For a general check $c$, let $\mathcal N(c)$ contain its bit positions
+and let $d_c=|\mathcal N(c)|$. Its region $\cset_c$ is the convex hull
+of the even-parity binary vectors of length $d_c$. A forbidden pattern
+has an odd number of ones. If $S\subseteq\mathcal N(c)$ contains their
+positions, its inequality is
+\begin{equation}
+ \sum_{i\in S}(1-b_i)
+   +\sum_{i\in\mathcal N(c)\setminus S}b_i\geq1,
+ \qquad |S|\text{ odd}.
+\label{eq:odd-pattern-inequality}
+\end{equation}
+The threshold one is the minimum number of bit differences between an
+odd-parity pattern and an even-parity assignment; changing one bit
+attains it. Requiring~\eqref{eq:odd-pattern-inequality} for every odd
+$S$, together with $0\leq b_i\leq1$, describes exactly the convex hull
+for this check~\cite[Sec.~III-C.2, Theorem~4]{feldman}.
+Thus each check restricts the corresponding entries of $\bvec$ through
+$\bvec_{\mathcal N(c)}\in\cset_c$.
+
+These conditions make the restriction usable while estimates are
+fractional. For instance, $(b_1,b_2,b_3)=(0.1,0.1,0.8)$ fails the first
+condition in~\eqref{eq:three-bit-inequalities} because
+$0.1+0.1-0.8=-0.6$. The receiver must account for this violation when it
+revises its estimates. Section~\ref{sec:core-iteration} uses this same
+input to calculate the check's contribution to the next bit update.
+
+\subsection{The joint problem and overlapping checks}
+\label{sec:core-joint}
+
+Every check acts on the same vector of soft values. The two checks in
+Fig.~\ref{fig:tanner-checks} require
+\begin{equation*}
+ (b_1,b_2,b_3)\in\cset,\qquad (b_3,b_4,b_5)\in\cset.
+\end{equation*}
+Both use the same $b_3$, so a feasible vector must satisfy their
+restrictions simultaneously. Combining all checks with the pilot
+constraints gives
+\begin{equation}
+ \mathcal B=\{\bvec\in\mathcal B_{\rm pilot}:
+      \bvec_{\mathcal N(c)}\in\cset_c\text{ for every }c\}.
+\label{eq:feasible-set}
+\end{equation}
+Each local region is an exact one-check convex hull. Their intersection
+is a relaxation of the codeword problem and can contain additional
+fractional points beyond the convex hull of the full code's valid
+assignments. Binary vectors in $\mathcal B$ satisfy both
+\eqref{eq:binary-code} and the known pilot values.
+
+The core joint problem is therefore
+\begin{equation}
+ \begin{aligned}
+ \min_{\Cmat,\;\bvec\in\mathcal B}\quad
+ &J_{\rm core}(\Cmat,\bvec)\\
+ \text{subject to}\quad
+ &C_{kq}=0\text{ when }|k-q|>1.
+ \end{aligned}
+\label{eq:core-problem}
+\end{equation}
+The constraints specify the permitted estimates; the objective compares
+their observation fit and channel corrections. At fixed $\Cmat$, the
+reference penalty is constant, so
+\begin{equation}
+ \underset{\bvec\in\mathcal B}{\operatorname{arg\,min}}J_{\rm core}
+ =\underset{\bvec\in\mathcal B}{\operatorname{arg\,min}}(R+U).
+\label{eq:fixed-channel-choice}
+\end{equation}
+Changing $\Cmat$ changes all three terms in~\eqref{eq:core}.
+The feasible set is convex, while the coupling between the channel and
+symbol moments makes the joint objective generally nonconvex. At fixed
+$\bvec$, the positive reference penalty makes the channel cost strictly
+convex over its retained coefficients.
+
+The next section develops the iteration for this problem. Its central
+coordination requirement comes from the overlap above: each check must
+apply its own restriction while referring to a single shared estimate
+for every bit used by the observation model.

@@ -1,0 +1,33 @@
+% Frame geometry retained from V5; widths are proportional to duration.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,
+  part/.style={draw=black!60,line width=0.4pt,minimum height=0.54cm,
+    inner sep=1pt,align=center}]
+\definecolor{lfmfill}{RGB}{220,235,247}
+\definecolor{guardfill}{RGB}{242,242,242}
+\definecolor{cpfill}{RGB}{244,191,117}
+\definecolor{usefulfill}{RGB}{198,224,180}
+\node[anchor=east,font=\scriptsize\bfseries] at (-0.10,0.95) {$N=1024$};
+\node[part,fill=lfmfill,minimum width=0.35cm] at (0.175,0.95) {};
+\node[part,fill=guardfill,minimum width=0.35cm] at (0.525,0.95) {};
+\foreach \i in {0,...,4}{
+  \pgfmathsetmacro{\xcp}{0.70+1.12*\i}
+  \pgfmathsetmacro{\xuse}{\xcp+0.3733}
+  \pgfmathtruncatemacro{\blocknumber}{\i+1}
+  \node[part,fill=cpfill,minimum width=0.3733cm] at ({\xcp+0.18665},0.95) {};
+  \node[part,fill=usefulfill,minimum width=0.7467cm] at ({\xuse+0.37335},0.95) {\blocknumber};
+}
+\node[part,fill=guardfill,minimum width=0.35cm] at (6.475,0.95) {};
+\node[part,fill=lfmfill,minimum width=0.35cm] at (6.825,0.95) {};
+\node[anchor=south] at (3.50,1.27)
+  {5 symbols: 53.3-ms prefix $+$ 106.7-ms useful};
+\node[part,fill=lfmfill,minimum width=0.28cm,minimum height=0.22cm] at (0.20,0.02) {};
+\node[anchor=west] at (0.38,0.02) {LFM};
+\node[part,fill=guardfill,minimum width=0.28cm,minimum height=0.22cm] at (1.50,0.02) {};
+\node[anchor=west] at (1.68,0.02) {guard};
+\node[part,fill=cpfill,minimum width=0.28cm,minimum height=0.22cm] at (3.12,0.02) {};
+\node[anchor=west] at (3.30,0.02) {prefix};
+\node[part,fill=usefulfill,minimum width=0.28cm,minimum height=0.22cm] at (4.74,0.02) {};
+\node[anchor=west] at (4.92,0.02) {useful interval};
+\node[anchor=north,align=center] at (3.50,-0.25)
+  {One-second frame; 50-ms LFM signals and guards;\\800-ms OFDM region.};
+\end{tikzpicture}

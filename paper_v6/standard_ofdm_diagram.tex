@@ -1,0 +1,17 @@
+\input{receiver_diagram_style.tex}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[alt box,fill=altBlue] (fft) at (1.2,0) {Full FFT\\$\Fmat\mathbf r$};
+\node[alt box,fill=altBlue] (eq) at (4.1,0) {One-tap\\equalization};
+\node[alt box,fill=altBlue] (llr) at (7,0) {Channel LLRs};
+\node[alt box,fill=altCream] (pilot) at (4.1,1.5) {Estimate channel\\from pilots};
+\node[align=center] (known) at (7,1.5) {Known pilots};
+\node[alt box,fill=altGreen] (bp) at (7,-1.35) {LDPC decoder};
+\node[align=center] (bits) at (4.1,-1.35) {Bit decisions};
+\draw[alt flow] (fft)--(eq);
+\draw[alt flow] (eq)--(llr);
+\draw[alt flow] (fft.north)|-node[alt label,pos=.72] {Pilot bins} (pilot.west);
+\draw[alt flow] (known)--(pilot);
+\draw[alt flow] (pilot)--(eq);
+\draw[alt flow] (llr)--(bp);
+\draw[alt flow] (bp)--(bits);
+\end{tikzpicture}

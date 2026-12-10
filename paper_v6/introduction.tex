@@ -1,0 +1,85 @@
+\section{Introduction}
+
+Underwater acoustic orthogonal frequency-division multiplexing (OFDM)
+uses a cyclic prefix and frequency-domain equalization to accommodate
+long delay spreads. Time variation during an OFDM symbol disturbs the
+separation of its carriers. After compensation for a common frequency
+offset, residual Doppler can still spread the contribution of a transmitted
+carrier across several received frequency bins, producing intercarrier
+interference (ICI)~\cite{huangprogressive}. Recovering the coded data then
+requires estimates of both the transmitted symbols and the channel
+coefficients that describe this mixing.
+
+A sequential receiver estimates the channel from pilots, equalizes or
+demodulates the observations, and passes soft information to a decoder.
+When the channel estimate remains fixed during decoding, the relationships
+supplied by the code cannot revise that estimate. An error in an ICI
+coefficient may therefore continue to attribute part of a received bin to
+the wrong symbol. Channel refinement also depends on the reliability of
+the symbol estimates used in the fit. These two dependencies motivate
+using the observations, pilots and code relations together during
+estimation.
+
+Existing receivers exploit this connection through decoder feedback and
+joint inference. Huang \emph{et al.} use decoder soft information to
+refine channel estimation and ICI equalization, progressively increasing
+the represented ICI span~\cite{huangprogressive}. Schniter combines
+unknown channel coefficients and coded OFDM data in a factor-graph
+receiver~\cite{schniter}. In an optimization approach, Sun \emph{et al.}
+jointly treat channel estimation, symbol detection and LDPC decoding
+using ADMM~\cite{sunjcdd}. These methods establish the relevance of code
+information to estimation. The present work develops this connection for
+an underwater acoustic OFDM receiver that fits ICI coefficients and
+allows the channel to vary across the symbols of a coded frame.
+
+DARIA connects the observation fit and LDPC constraints through one
+shared vector of soft values, with one scalar for each coded bit. The
+fitted channel matrix retains the main diagonal and its two adjacent
+diagonals to represent interference from neighbouring carriers. The soft
+values determine the quadrature phase-shift keying (QPSK) symbol means and
+variances. Averaging the squared observation error over the possible symbols
+gives the squared error between the received vector and its mean prediction,
+together with a
+channel-weighted symbol-variance term. Both terms enter the channel fit,
+so an uncertain symbol contributes its remaining variance as well as its
+mean. Pilots provide two forms of information: their known bit values
+remain fixed, and their channel estimate supplies the reference for a
+penalty on channel corrections. The parity constraints act on the same
+soft values that determine the symbol moments.
+
+To apply a parity check while the estimates are fractional, we use the
+convex hull of that check's valid binary assignments, called its parity
+polytope~\cite{feldman,barman}. Checks that share a bit must coordinate
+their values with the same shared estimate. DARIA assigns each check a
+replica variable restricted to its parity polytope and uses ADMM to
+coordinate the replicas with the shared soft values~\cite{boyd}.
+Each iteration first updates the soft values using the observation cost
+and the current check targets, then recomputes the symbol moments and
+updates the channel. Each check next projects the corresponding soft
+values, adjusted by its scaled dual variable, onto its permitted region.
+The scaled dual variables accumulate the disagreement between each replica
+and the shared values. Each replica and its scaled dual variable then form
+a target for the next soft-value update, connecting the parity restriction
+to the next channel fit through the symbol moments.
+
+We evaluate DARIA alongside Standard OFDM, Partial FFT and
+IRIS-BP. IRIS-BP provides an iterative comparison that refines the channel
+using decoder-derived symbol means and variances, cancels interference
+using extrinsic information, and continues LDPC decoding. DARIA supplies code information
+through explicit parity constraints and the resulting check targets. The
+replay grid spans four Red recordings, three hydrophones, three pilot
+ratios and 16 signal-to-noise ratios, with 47 frames per condition. DARIA
+and IRIS-BP process identical received samples in all 27,072 cases. DARIA
+has lower payload bit error rate (BER) in 461 of the 576 conditions and exactly recovers
+16,949 payloads, compared with 13,632 for IRIS-BP. These measurements
+compare the complete receiver configurations, including their processing
+and stopping rules.
+
+The paper first develops the core observation cost and parity constraints,
+using a two-check Tanner graph to identify the shared estimates. It then
+derives the bit, channel, replica and scaled dual updates, with the worked
+two-check calculation alongside the corresponding operations. With this
+iteration established, we extend the formulation to a complete coded frame and
+specify the additional objective terms and their numerical updates. The
+remaining sections describe the comparison receivers, evaluation protocol
+and results.

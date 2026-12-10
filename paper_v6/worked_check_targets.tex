@@ -1,0 +1,57 @@
+With the zero previous scaled dual variables,
+\eqref{eq:core-dual-update} gives
+\begin{equation*}
+\begin{aligned}
+ \boldsymbol\phi_1^+
+ &=(0.1,0.1,0.8)-(0.3,0.3,0.6)\\
+ &=(-0.2,-0.2,0.2),\\
+ \boldsymbol\phi_2^+
+ &=(0.8,0.4,0.4)-(0.8,0.4,0.4)=\mathbf0.
+\end{aligned}
+\end{equation*}
+The targets from~\eqref{eq:next-check-targets} are consequently
+\begin{equation}
+\begin{aligned}
+ \mathbf z_1^+-\boldsymbol\phi_1^+&=(0.5,0.5,0.4),\\
+ \mathbf z_2^+-\boldsymbol\phi_2^+&=(0.8,0.4,0.4).
+\end{aligned}
+\label{eq:demo-returned-targets}
+\end{equation}
+Each target uses its newly calculated replica and updated scaled dual
+variable. If the receiver continues, its next bit step holds these
+quantities and $\Cmat^+$ fixed. Omitting terms constant in a candidate
+$\bvec'$, its objective is
+\begin{equation}
+\begin{aligned}
+ &J_{\rm core}(\Cmat^+,\bvec')\\
+ &\quad+\frac{\rho}{2}
+   \|\bvec'_{(1,2,3)}-(0.5,0.5,0.4)\|_2^2\\
+ &\quad+\frac{\rho}{2}
+   \|\bvec'_{(3,4,5)}-(0.8,0.4,0.4)\|_2^2,
+ \quad\bvec'\in\mathcal B_{\rm pilot}.
+\end{aligned}
+\label{eq:demo-next-bit-objective}
+\end{equation}
+In particular, bit~3 receives the check contribution
+\begin{equation*}
+ \frac{\rho}{2}\big[(b'_3-0.4)^2+(b'_3-0.8)^2\big].
+\end{equation*}
+
+The explicit bit update~\eqref{eq:core-bit-update} shows how these numbers
+enter the next receiver operation. With $\Cmat^+$ fixed, write
+$F(\bvec')=R(\Cmat^+,\bvec')+U(\Cmat^+,\bvec')$ and calculate $h_3$
+from~\eqref{eq:bit-curvature} for this updated channel. Bit~3 participates
+in exactly the two checks of this example, so $d_3=2$. Substitution gives
+\begin{equation}
+ b_3^{\rm next}=\Pi_{[0,1]}\!\left(
+ \frac{0.8h_3-\partial_3 F(\bvec^+)+1.2\rho}
+      {h_3+2\rho}\right),
+\label{eq:demo-next-shared-bit}
+\end{equation}
+where $\partial_3 F$ is the partial derivative with respect to $b_3$.
+The term $1.2\rho=\rho(0.4+0.8)$ comes from the two returned targets;
+the partial derivative and curvature retain the observation information.
+Evaluating the next numerical soft values also requires $\yvec$,
+$\Cmat^+$ and $\rho$. The displayed state specifies the check calculation,
+while~\eqref{eq:demo-next-shared-bit} identifies its effect on the next
+observation-dependent update.

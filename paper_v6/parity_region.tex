@@ -1,0 +1,22 @@
+% V5's tetrahedron geometry, with only the corners needed in this section.
+\begin{tikzpicture}[x={(3.90cm,0cm)},y={(1.44cm,1.155cm)},z={(0cm,3.00cm)},
+  font=\footnotesize,
+  word/.style={inner sep=2pt},
+  kept/.style={circle,fill=blue!70!black,inner sep=0pt,minimum size=5pt}]
+ \draw[black!40,line width=.35pt,dash pattern=on 1.6pt off 1.6pt]
+   (0,1,0)--(0,0,0) (0,1,0)--(1,1,0) (0,1,0)--(0,1,1);
+ \draw[black!55,line width=.45pt]
+   (0,0,0)--(1,0,0)--(1,1,0)--(1,1,1)--(0,1,1)--(0,0,1)--cycle
+   (1,0,0)--(1,0,1)--(0,0,1) (1,0,1)--(1,1,1);
+ \fill[blue!10] (0,0,0)--(1,0,1)--(1,1,0)--cycle;
+ \fill[blue!16] (0,0,0)--(0,1,1)--(1,0,1)--cycle;
+ \fill[blue!6] (0,1,1)--(1,0,1)--(1,1,0)--cycle;
+ \draw[blue!70!black,line width=.9pt]
+   (0,0,0)--(0,1,1)--(1,0,1)--cycle (0,0,0)--(1,1,0) (1,0,1)--(1,1,0);
+ \draw[blue!70!black,line width=.7pt,dash pattern=on 2pt off 1.4pt]
+   (0,1,1)--(1,1,0);
+ \node[kept,label={[word]below left:$000$}] at (0,0,0) {};
+ \node[kept,label={[word]above:$011$}] at (0,1,1) {};
+ \node[kept,label={[word,xshift=2pt]right:$101$}] at (1,0,1) {};
+ \node[kept,label={[word]right:$110$}] at (1,1,0) {};
+\end{tikzpicture}

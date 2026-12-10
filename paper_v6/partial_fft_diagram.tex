@@ -1,0 +1,21 @@
+\input{receiver_diagram_style.tex}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[alt box,fill=altBlue] (fft) at (1.2,0) {Four segment FFTs\\with zero padding};
+\node[alt box,fill=altBlue] (sum) at (4.1,0) {Weighted sum};
+\node[alt box,fill=altBlue] (eq) at (7,0) {One-tap\\equalization};
+\node[alt box,fill=altCream,text width=3.3cm] (pilot) at (5.55,1.5)
+  {Known pilots: estimate weights and channel gains};
+\node[align=center] (samples) at (1.2,1.5) {Useful samples\\$\mathbf r$};
+\node[alt box,fill=altBlue] (llr) at (7,-1.35) {Channel LLRs};
+\node[alt box,fill=altGreen] (bp) at (4.1,-1.35) {LDPC decoder};
+\node[align=center] (bits) at (1.2,-1.35) {Bit decisions};
+\draw[alt flow] (samples)--(fft);
+\draw[alt flow] (fft.north east)--(2.8,.7)|-(pilot.west);
+\draw[alt flow] (fft)--(sum);
+\draw[alt flow] (sum)--(eq);
+\draw[alt flow] ([xshift=-1cm]pilot.south)--(4.55,.72)-|(sum.north);
+\draw[alt flow] ([xshift=1cm]pilot.south)--(6.55,.72)-|(eq.north);
+\draw[alt flow] (eq)--(llr);
+\draw[alt flow] (llr)--(bp);
+\draw[alt flow] (bp)--(bits);
+\end{tikzpicture}

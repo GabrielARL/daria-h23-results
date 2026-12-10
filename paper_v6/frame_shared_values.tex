@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+ block/.style={draw=blue!70!black,rounded corners=2pt,fill=blue!3,
+   text width=2.0cm,minimum height=1.05cm,align=center,inner sep=3pt},
+ flow/.style={-{Stealth[length=1.5mm]},draw=blue!70!black,line width=.7pt}]
+ \node[draw=black!60,rounded corners=2pt,align=center,inner sep=4pt]
+   (bits) at (3.0,1.75) {one codeword: shared $\mathbf b$\\same parity-check matrix $\mathbf H$};
+ \node[block] (one) at (.30,0)
+   {symbol $1$\\$\mathbf y_1,\mathbf C_1$\\$\mathbf x_1(\mathbf b),\boldsymbol\Sigma_1(\mathbf b)$};
+ \node[block] (two) at (3.0,0)
+   {symbol $2$\\$\mathbf y_2,\mathbf C_2$\\$\mathbf x_2(\mathbf b),\boldsymbol\Sigma_2(\mathbf b)$};
+ \node[block] (last) at (6.0,0)
+   {symbol $S$\\$\mathbf y_S,\mathbf C_S$\\$\mathbf x_S(\mathbf b),\boldsymbol\Sigma_S(\mathbf b)$};
+ \draw[flow] (bits.south)--(one.north);
+ \draw[flow] (bits.south)--(two.north);
+ \draw[flow] (bits.south)--(last.north);
+ \node at (4.5,0) {$\cdots$};
+\end{tikzpicture}

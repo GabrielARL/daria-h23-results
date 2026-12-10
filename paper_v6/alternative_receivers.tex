@@ -1,0 +1,152 @@
+% Receiver mechanisms checked against the evaluated implementation sources.
+% Numerical budgets and replay-comparison boundaries belong in the protocol.
+\section{Alternative Receivers}
+\label{sec:alternatives}
+
+The comparison receivers use pilot and code information at different
+points in the estimation process. Standard OFDM+FEC estimates the channel
+from pilots and then decodes. Partial FFT+FEC also uses pilots to adjust
+the combination of observations before equalization. IRIS-BP returns
+decoder information to channel estimation and interference cancellation.
+We describe these paths after acquisition and frequency-offset compensation,
+with the cyclic prefix removed. Forward error correction (FEC) uses the
+frame's LDPC code; the following section specifies the processing budgets
+and the replay conditions for comparing the complete receivers.
+
+\subsection{Standard OFDM+FEC}
+\label{sec:standard-ofdm}
+
+Standard OFDM+FEC computes the full FFT
+$\yvec^{\rm full}=\Fmat\mathbf r$ and estimates one channel gain per
+active carrier (Fig.~\ref{fig:standard-ofdm}). Dividing each received
+pilot by its known symbol gives the pilot channel estimates. Linear
+interpolation in the ordered list of active carriers supplies the gains
+between pilots, with the nearest pilot estimate extended beyond the
+pilot range. One-tap equalization divides each active received bin by its
+estimated gain. The equalized symbols then determine the channel bit
+log-likelihood ratios (LLRs).
+
+The LLRs from all OFDM symbols in the frame enter one normalized-min-sum
+LDPC decoder call. Its message-passing iterations refine the bit decisions
+while the pilot-derived channel estimate remains fixed. The receiver
+therefore compensates the own-carrier gains; residual contributions from
+other carriers enter the detection error. Code information acts during
+decoding, after this channel estimate has been formed.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{standard_ofdm_diagram.tex}}
+\caption{Standard OFDM+FEC. The full FFT supplies pilot observations for
+channel estimation and received bins for one-tap equalization. The resulting
+channel LLRs enter the LDPC decoder. The channel estimate stays fixed
+throughout decoding.}
+\label{fig:standard-ofdm}
+\end{figure}
+
+\subsection{Partial FFT+FEC}
+\label{sec:pfft}
+
+Partial FFT+FEC addresses variation within the useful OFDM interval
+before the same equalization and decoding sequence~\cite{pfft}.
+It partitions the useful samples into four disjoint time segments.
+Each segment retains its original sample positions, with zeros elsewhere,
+and undergoes an $N$-point FFT. One complex weight per segment, shared
+across the carriers of that OFDM symbol, controls how the four FFT
+vectors combine (Fig.~\ref{fig:partial-fft}).
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{partial_fft_diagram.tex}}
+\caption{Partial FFT+FEC. Four zero-padded time segments produce four FFT
+vectors. Pilot-derived weights adjust their phases before summation, and
+pilot-derived gains equalize the combined bins. The weights and gains stay
+fixed during LDPC decoding.}
+\label{fig:partial-fft}
+\end{figure}
+
+To express this combination, let $\mathbf M_m$ be the diagonal mask
+selecting segment $m$, so that $\sum_{m=1}^4\mathbf M_m=\mathbf I$.
+With segment weights $\alpha_m$, the combined observation is
+\begin{equation}
+ \yvec^{\rm partial}
+   =\sum_{m=1}^4\alpha_m\Fmat\mathbf M_m\mathbf r,
+ \qquad
+ \left.\yvec^{\rm partial}\right|_{\alpha_m=1\;\forall m}
+   =\yvec^{\rm full}.
+\label{eq:partial-fft-combination}
+\end{equation}
+Thus changing the segment phases changes how their contributions add
+before equalization, while unit weights reproduce the full FFT.
+
+The evaluated implementation fits the weights to predicted received
+pilots by least squares, with a quadratic penalty on each weight's
+departure from the complex value $1$. It then keeps each fitted weight's
+phase while setting its magnitude to $1$. The combined pilot bins supply
+the channel gains for one-tap equalization, and the resulting channel
+LLRs enter one LDPC decoder call. Both the segment weights and channel
+gains remain fixed during decoding. Pilots therefore control the
+combination and channel estimate; the LDPC relations act afterward.
+
+\subsection{IRIS-BP}
+\label{sec:iris}
+
+IRIS-BP uses code information to revise the channel and detection after
+an initial Standard-OFDM decoder call. It separates the two forms of
+decoder feedback according to their role (Fig.~\ref{fig:iris-bp}).
+A-posteriori LLRs determine QPSK means and variances for channel
+refinement. Extrinsic information, obtained by subtracting the decoder's
+input channel LLRs from its a-posteriori LLRs, determines a separate set
+of means and variances for soft interference cancellation.
+
+The fitted channel retains the main diagonal and its two adjacent
+diagonals. Its objective combines the mean-prediction residual and
+channel-weighted symbol variances with penalties on the correction to
+the pilot estimate and on neighbouring differences of that correction.
+It therefore uses the decomposition of expected error
+in~\eqref{eq:meanvariance}. Symbol means and variances from the decoder
+now supply the uncertain-symbol contribution to this fit.
+
+To limit direct reuse of a group's own decoder estimates in the channel
+fit used to detect that group, the carriers with unknown symbols are
+divided into three groups. For detection of one group, a separate channel
+fit uses means and variances from the decoder for the other two groups.
+Symbols in the target group have
+zero means and unit variances in this fit; their uncertainty remains in
+the expected error. Known pilots retain their known means and zero
+variances in every fit. The receiver consequently maintains three
+channel fits per OFDM symbol and uses the appropriate fit to detect each
+group.
+
+For each detected symbol, the refined channel and the symbol means
+calculated from extrinsic information predict the contributions of the
+other symbols to its observation.
+Soft interference cancellation subtracts these contributions, and their
+remaining variances enter the new channel LLRs. These LLRs return to the
+LDPC decoder, which continues with its retained edge messages. Another
+feedback round can then revise the channel and detection again. The
+receiver accepts the first candidate satisfying the known-bit, parity
+and CRC tests. If none passes within the budget, it selects a candidate
+with the smallest syndrome weight, retaining the earliest in a tie.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{iris_bp_diagram.tex}}
+\caption{IRIS-BP after initialization by Standard OFDM. A-posteriori LLRs
+supply symbol means and variances for channel refinement; extrinsic
+information supplies separate means and variances for soft interference
+cancellation. The refined channel
+and cancellation produce new channel LLRs for continued LDPC decoding.
+Received observations and known pilots remain fixed.}
+\label{fig:iris-bp}
+\end{figure}
+
+These processing paths locate the distinction from DARIA. Standard
+OFDM+FEC and Partial FFT+FEC apply the code after the pilot-based
+estimates have been fixed. IRIS-BP connects decoding to subsequent
+channel estimation and interference cancellation through LLR feedback.
+DARIA connects the observation fit and parity constraints through the
+same shared soft values: the check targets change $\bvec$, which changes
+the symbol means and variances and the next channel fit. The evaluation therefore
+compares complete receiver configurations, including their processing
+and stopping rules. The next section states those settings and the
+replay conditions before presenting the results.

@@ -1,0 +1,216 @@
+% Protocol for the authenticated archived comparison; no receiver reruns.
+\section{Evaluation Protocol}
+\label{sec:evaluation-protocol}
+
+The receiver descriptions establish how pilot and code information enter
+each method. To compare their decoding outcomes, we now specify the
+transmitted frame, replay population, execution budgets and scoring rules.
+The comparison uses archived frame records whose sample hashes and error
+counts have been checked. The distinction between identical received
+samples and receiver-specific processing is retained throughout.
+
+\subsection{Frame configuration and pilot allocation}
+\label{sec:evaluation-frame}
+
+Each frame carries one rate-$1/4$ LDPC codeword across five $N=1024$
+OFDM symbols at a sampling rate of 9.6~ksample/s. Every symbol has a
+512-sample cyclic prefix and a 1024-sample useful interval. The five
+blocks occupy $5(512+1024)=7680$ samples, or 800~ms. Linear
+frequency-modulated (LFM) signals and guard intervals occupy 480 samples
+each at both ends, completing the 9600-sample, one-second frame
+(Fig.~\ref{fig:evaluated-frame}).
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{evaluated_frame_diagram.tex}}
+\caption{Evaluated one-second frame. Five OFDM symbols occupy 800~ms;
+each has a 512-sample prefix and a 1024-sample useful interval. Each LFM
+signal and guard occupies 480 samples, or 50~ms.}
+\label{fig:evaluated-frame}
+\end{figure}
+
+The encoder maps 2550 message bits to 10,200 coded bits, which supply
+5100 QPSK symbols. The message contains the payload, its 16-bit CRC and
+the known pilot bits introduced in Section~\ref{sec:core-pilots}.
+Systematic encoding preserves these known bits, and the mapping groups
+them into complete pilot symbols. Thus the payload length is 2550 minus
+the number of known bits and the 16 CRC bits. Table~\ref{tab:pilot-allocation}
+gives the implemented allocations. The pilot percentages refer to all
+10,200 coded bits. The nominal 2.5\% label corresponds to 250 known bits,
+or approximately 2.451\%; the other two labels are exact. Varying this
+allocation changes the payload length while keeping the frame duration,
+FFT length and code rate fixed.
+
+\begin{table}[!ht]
+\centering
+\caption{Known pilots and payload in each coded frame. The QPSK counts
+are totals across the five OFDM symbols.}
+\label{tab:pilot-allocation}
+\small
+\begin{tabular}{@{}crrr@{}}
+\toprule
+\shortstack{Pilot\\label} & \shortstack{Known\\bits}
+ & \shortstack{Pilot QPSK\\symbols} & \shortstack{Payload\\bits}\\
+\midrule
+2.5\% & 250 & 125 & 2284\\
+5\%   & 510 & 255 & 2024\\
+15\%  & 1530 & 765 & 1004\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Channel replay and tested population}
+\label{sec:evaluation-replay}
+
+Generated frames pass through the measured Red channels from the
+Underwater Acoustic Channel Library~\cite{redlibrary}. These channels
+were extracted from recordings of a drifting shallow-water link near
+Singapore. We add complex additive white Gaussian noise after replay.
+If $P_{\rm replay}$ is the mean sample power of the complete noiseless
+replay and $\sigma_{\rm in}^2$ is the expected added-noise power per
+sample, the specified signal-to-noise ratio (SNR) is
+\begin{equation}
+ \gamma_{\rm dB}=10\log_{10}
+       \left(\frac{P_{\rm replay}}{\sigma_{\rm in}^2}\right).
+\label{eq:replay-snr}
+\end{equation}
+The power average includes the LFM signals, guards and channel tail.
+The SNR therefore compares sample powers; each finite noise realization
+has its own measured power. Acquisition using the LFM signals and frequency-offset
+compensation precede channel and data estimation.
+
+The population covers Red recordings 1--4, hydrophones 1--3 (H1--H3),
+the three pilot settings in Table~\ref{tab:pilot-allocation}, and SNRs from 0 to
+30~dB in 2-dB steps. Each recording--hydrophone--pilot--SNR condition
+contains 47 frames. There are consequently 576 conditions and 27,072
+frames per receiver, or 192 conditions and 9024 frames per hydrophone.
+These counts describe the tested grid; the replay windows can overlap
+within a recording.
+
+\subsection{Receiver settings and execution budgets}
+\label{sec:evaluation-budgets}
+
+DARIA uses the frame objective~\eqref{eq:frame-objective} and the
+updates in Section~\ref{sec:frame-updates}, with the stated coefficients,
+$\tau=0.926$ and $\rho=3$. Its adjacent-symbol precision uses the
+replay's added-noise power. Table~\ref{tab:receiver-budgets} gives the
+maximum iteration budgets. DARIA can accept a candidate when its
+known-bit, parity and CRC tests pass. The archive identifies this
+implementation by the code and data key \texttt{CAJODE}; the paper uses DARIA.
+
+\begin{table}[!ht]
+\centering
+\caption{Maximum execution budgets. Decoder iterations are
+normalized-min-sum message-passing iterations. An IRIS-BP call continues
+the retained decoder state after its initial call.}
+\label{tab:receiver-budgets}
+\small
+\begin{tabular}{@{}p{0.42\columnwidth}p{0.51\columnwidth}@{}}
+\toprule
+Receiver & Maximum budget\\
+\midrule
+DARIA & 50 outer iterations\\
+Standard OFDM+FEC & 1 decoder call, 8 iterations\\
+Partial FFT+FEC & 1 decoder call, 8 iterations\\
+Standard BP32 control & 1 decoder call, 32 iterations\\
+IRIS-BP & 4 decoder calls, 8 iterations each\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Partial FFT uses four time segments and the pilot-fitted weights of
+Section~\ref{sec:pfft}. The additional Standard BP32 control increases
+the decoder budget while retaining the fixed pilot channel estimate.
+It is reported separately from the Standard-OFDM curve with an
+eight-iteration limit.
+
+\needspace{8\baselineskip}
+IRIS-BP permits an initial decoder call followed by three feedback
+updates, giving at most 32 message-passing iterations. Its channel-reference
+and frequency-difference coefficients are $4$ and $0.2$. Each carrier
+group and OFDM symbol receives up to eight gradient steps for the channel,
+with backtracking; half of the resulting channel change is then applied
+(damping $0.5$). In each group-specific channel fit, the aggregate contribution
+from the data means is capped at $0.25$, $0.5$ and $1$ times the pilot
+contribution in successive feedback rounds. Each contribution is the sum
+of squared symbol means divided by their fixed per-carrier variance
+scales. Attenuating the data
+means to satisfy this cap also updates their variances to one minus the
+squared mean magnitude. The three-group construction, separate extrinsic
+information for cancellation, decoder continuation and candidate selection
+follow Section~\ref{sec:iris}.
+
+These budgets count different operations: a DARIA outer iteration
+includes updates of the bits, channels, replicas and scaled dual variables,
+whereas a decoder iteration updates graph messages. The archived
+measurements compare decoding outcomes. A timing experiment on a specified computing platform
+would be needed to compare execution cost directly.
+
+\subsection{Which receiver records are directly comparable}
+\label{sec:evaluation-comparison}
+
+We pair frame records by recording, hydrophone, pilot setting, SNR and
+frame number. DARIA and IRIS-BP have identical hashes for the payload,
+transmitted waveform, noiseless replay, added noise and received samples
+in all 9024 cases per hydrophone. The Standard OFDM controls with eight
+and 32 decoder iterations were executed with IRIS-BP and share these
+samples. They supply the Standard-OFDM results used here on all three
+hydrophones.
+
+After acquisition and frequency correction, the hashes of the resulting
+sample vectors for DARIA and IRIS-BP agree in
+6222, 6132 and 6162 cases on H1, H2 and H3, respectively. The remaining
+corrected waveforms differ. The comparison therefore includes each
+receiver's acquisition and frequency correction as well as its observation
+transform, regularization, update rules and stopping tests. It measures
+the complete receivers on identical received waveforms. Isolating the
+effect of the parity update would require holding these other choices
+fixed.
+
+The retained Partial FFT curves share the received samples of these
+receivers on H1. On H2 and H3, their payload bits agree but the
+transmitted waveforms and received samples differ in all 9024 cases.
+An asterisk identifies these historical Partial FFT curves in the
+results. They provide context for the earlier measurements; the
+comparison of DARIA, IRIS-BP and the Standard controls uses identical
+received samples on all three hydrophones.
+
+The IRIS-BP settings were frozen for the campaigns. An earlier
+94-case development comparison had a registered improvement criterion
+that included a ceiling of 7165 payload-bit errors alongside comparisons
+of errors and correctly recovered payloads with the two Standard OFDM
+controls. IRIS-BP exceeded that ceiling and failed the criterion.
+The wider campaigns retained this failed test in their
+records and are reported here as descriptive measurements with unchanged
+settings. This history is retained when interpreting the results.
+
+\subsection{Scoring the decoded payloads}
+\label{sec:evaluation-metrics}
+
+Payload BER counts errors in the user bits, excluding pilots, parity
+and CRC bits. For one condition, let $e_f$ be the payload-bit errors
+and $L_f$ the tested payload length in frame $f$. The reported BER and
+the number of payloads recovered exactly are
+\begin{equation}
+\begin{aligned}
+ \operatorname{BER}&=\frac{\sum_{f=1}^{47} e_f}
+                              {\sum_{f=1}^{47} L_f},\\
+ N_{\rm exact}&=\sum_{f=1}^{47}\mathbf 1\{e_f=0\}.
+\end{aligned}
+\label{eq:evaluation-metrics}
+\end{equation}
+The indicator contributes one when every payload bit is correct. This
+uses the transmitted payload for scoring; the receiver's known-bit,
+parity and CRC tests decide acceptance during reception. Both outcomes
+are recorded separately. All 47 frames contribute to the denominators
+and counts, including unsuccessful decoding attempts. The archive
+contains the full expected frame population for every receiver and
+condition, with successful acquisition in every stored case.
+
+The results retain each recording, hydrophone, pilot setting and SNR
+as a separate condition. Where a BER plot shows zero observed errors,
+an open symbol is placed at $0.5/\sum_f L_f$ for display; the stored
+BER remains zero. Grid-wide counts of exactly recovered payloads
+include the low-SNR cases and are identified by their full denominator.
+With these settings, comparison boundaries and metrics established,
+the next section presents the measured BER and payload-recovery results.

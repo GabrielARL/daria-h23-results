@@ -1,0 +1,24 @@
+% Four approved operation names; formulas are introduced in the main text.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  stage/.style={rectangle,rounded corners=2pt,line width=.65pt,
+    text width=1.52cm,minimum height=1.55cm,align=center,inner sep=3pt},
+  flow/.style={-{Stealth[length=1.5mm]},line width=.7pt,draw=blue!70!black}]
+ \node[align=center,font=\footnotesize,text width=8.2cm] at (3.95,1.35)
+   {Fixed: received $\mathbf y$, known pilot bits and reference $\mathbf C^0$};
+ \node[stage,draw=blue!70!black,fill=blue!4] (bits) at (.80,0)
+   {\textbf{1. Update $\mathbf b$}\\observations\\+ check targets};
+ \node[stage,draw=blue!70!black,fill=blue!4] (channel) at (2.90,0)
+   {\textbf{2. Update $\mathbf C$}\\new means\\and variances};
+ \node[stage,draw=orange!80!black,fill=orange!5] (replicas) at (5.00,0)
+   {\textbf{3. Replicas}\\nearest\\permitted point};
+ \node[stage,draw=violet!80!black,fill=violet!4] (dual) at (7.10,0)
+   {\textbf{4. Scaled dual}\\\textbf{variables}\\accumulate\\disagreement};
+ \draw[flow] (bits)--(channel);
+ \draw[flow] (channel)--(replicas);
+ \draw[flow] (replicas)--(dual);
+ \draw[flow,draw=violet!80!black] (dual.south)--(7.10,-1.55)
+   --(.80,-1.55)--(bits.south);
+ \node[fill=white,inner sep=2pt,text width=5.8cm,align=center,
+   text=violet!80!black] at (3.95,-1.55)
+   {replicas and scaled dual variables supply the next check targets};
+\end{tikzpicture}

@@ -1,0 +1,113 @@
+% Results from the authenticated archived comparison, not a new experiment.
+\section{Results}
+\label{sec:results}
+
+On the tested grid, DARIA has lower payload BER than IRIS-BP in 461 of
+576 conditions and recovers 16,949 of 27,072 payloads exactly, compared
+with 13,632 for IRIS-BP. We examine the BER by condition before using
+the payload counts to summarize the outcomes across the grid. Both
+measures follow~\eqref{eq:evaluation-metrics} and include every tested
+frame.
+
+\subsection{BER across the replay conditions}
+\label{sec:results-ber}
+
+Figures~\ref{fig:results-h1}--\ref{fig:results-h3} show the BER curves
+for H1--H3. Each panel fixes the recording, hydrophone and pilot setting
+while varying SNR. Rows correspond to the three pilot labels in
+Table~\ref{tab:pilot-allocation}; columns correspond to Red recordings
+1--4. This layout retains the dependence on channel recording and pilot
+allocation. The Standard-OFDM curve uses the eight-iteration decoder
+control, while the 32-iteration control is included in
+Table~\ref{tab:paired-results}.
+
+The BER columns of Table~\ref{tab:paired-results} compare DARIA and
+IRIS-BP within each recording--hydrophone--pilot--SNR condition. DARIA
+has lower BER in 164 of 192 conditions on H1, 156 on H2 and 141 on H3.
+Across all three hydrophones, there are 101 ties and 14 conditions with
+higher BER for DARIA. The comparison is evaluated separately at each
+SNR, recording and pilot setting. The curves also show the conditions where no payload-bit
+errors were observed; their open symbols use the display convention
+specified in Section~\ref{sec:evaluation-metrics}.
+
+On H1, the Standard OFDM, Partial FFT, IRIS-BP and DARIA curves use
+identical received samples. On H2 and H3, the historical Partial FFT
+curves marked with an asterisk use different transmitted waveforms and
+received samples, as specified in Section~\ref{sec:evaluation-comparison}.
+The BER counts in Table~\ref{tab:paired-results} use DARIA and
+IRIS-BP; the historical Partial FFT measurements supply context in the
+figures.
+
+\input{paired_results.tex}
+
+\subsection{Payloads recovered exactly}
+\label{sec:results-payloads}
+
+The payload columns of Table~\ref{tab:paired-results} summarize how many
+complete user payloads have zero errors. Each hydrophone contributes
+9024 frames; the total covers all 27,072 frames, including the low-SNR
+cases. The denominator is the same for each receiver.
+
+Increasing the Standard-OFDM decoder limit from eight to 32 iterations
+raises its total from 13,146 to 13,429 correctly recovered payloads.
+The IRIS-BP configuration, with up to 32 decoder iterations distributed
+across its initial and feedback calls, recovers 13,632. On every
+hydrophone, Standard BP32 recovers more payloads than Standard BP8,
+and IRIS-BP recovers more than Standard BP32. These increments are
+smaller than the difference between IRIS-BP and DARIA. The Standard
+BP32 control holds its pilot channel estimate fixed;
+IRIS-BP also changes channel estimation and interference cancellation.
+These are outcomes of the specified configurations and budgets.
+
+\subsection{What the measured difference establishes}
+\label{sec:results-interpretation}
+
+Both DARIA and IRIS-BP refine the main and adjacent channel diagonals
+and retain symbol variance in the channel fit. They connect the code
+to this fit differently. IRIS-BP returns LLRs from the decoder to channel
+estimation and interference cancellation. DARIA updates the shared soft values using the observation cost and
+check targets. The observed BER and payload counts establish how the
+complete receivers perform on the tested received waveforms.
+
+The DARIA curves use the transformed-error objective
+in~\eqref{eq:frame-objective}, including its channel penalties and
+preference for binary values. Together with the processing and stopping
+differences in Section~\ref{sec:evaluation-comparison}, these choices
+remain part of the measured configuration. A controlled comparison
+holding them fixed would be required to isolate the contribution of
+the parity update. These descriptive outcomes retain the development-test
+history in Section~\ref{sec:evaluation-comparison}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/replay_h1.pdf}
+\caption{Payload BER on H1 at $N=1024$ and code rate $1/4$.
+Rows show the nominal 2.5\%, 5\% and 15\% pilot settings; columns show
+Red recordings 1--4. Every point contains 47 frames. Standard OFDM is
+the BP8 control. Standard OFDM, Partial FFT, IRIS-BP and DARIA process
+identical received samples. Open symbols mark zero observed errors,
+placed at $0.5/\sum_f L_f$ for display; the stored BER remains zero.}
+\label{fig:results-h1}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/replay_h2.pdf}
+\caption{Payload BER on H2; panel layout and zero-error convention
+follow Fig.~\ref{fig:results-h1}. Standard OFDM, IRIS-BP and DARIA process
+identical received samples. The historical Partial FFT curve marked
+with an asterisk uses different transmitted waveforms and received
+samples, with the same payload bits.}
+\label{fig:results-h2}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/replay_h3.pdf}
+\caption{Payload BER on H3; panel layout and zero-error convention
+follow Fig.~\ref{fig:results-h1}. Standard OFDM, IRIS-BP and DARIA process
+identical received samples. The asterisk identifies the historical
+Partial FFT curve with different transmitted waveforms and received
+samples, with the same payload bits.}
+\label{fig:results-h3}
+\end{figure*}

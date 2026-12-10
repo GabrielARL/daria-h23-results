@@ -1,0 +1,268 @@
+\section{Extension to the Coded OFDM Frame}
+\label{sec:coded-frame}
+
+The worked iteration connects parity restrictions to symbol moments and
+the channel fit. A complete frame retains that connection while supplying
+several observations of one codeword. Each OFDM symbol has its own
+channel, and the evaluated receiver relates these channels across time
+and frequency. We first extend the observations, then introduce the
+additional objective terms and the changes they require in the same
+four-stage iteration.
+
+\subsection{One codeword supplies the moments for several observations}
+\label{sec:frame-observations}
+
+One LDPC codeword is mapped across $S$ OFDM symbols; the evaluated
+configuration uses $S=5$. The vector $\bvec$ continues to contain one
+soft value for every coded bit. A parity check may connect bits carried
+by different OFDM symbols, but all its entries still refer to this one
+vector. The systematic pilot construction of Section~\ref{sec:core-pilots}
+provides complete known pilot symbols in each block.
+
+Symbol $s$ has an observation $\yvec_s$, channel $\Cmat_s$, and symbol
+moments $\xvec_s(\bvec)$ and
+$\boldsymbol\Sigma_s(\bvec)=\operatorname{Diag}(\mathbf u_s(\bvec))$.
+Its pilots supply $\mathbf h_s^0$ and the gain scale $g_s$, calculated
+as in Section~\ref{sec:core-observations}. Thus
+\begin{equation}
+\begin{aligned}
+ \yvec_s&=\yvec_s^{\rm full}/g_s,
+ &\Cmat_s^0&=\operatorname{Diag}(\mathbf h_s^0/g_s),\\
+ \boldsymbol\Delta_s&=\Cmat_s-\Cmat_s^0,
+ &\mathcal C&=(\Cmat_1,\ldots,\Cmat_S).
+\end{aligned}
+\label{eq:frame-symbol-state}
+\end{equation}
+The observations, scales and pilot references stay fixed; the matrices
+in $\mathcal C$ are estimated. Each retains the main and adjacent
+diagonals on active carriers, with unused coefficients fixed at zero.
+Figure~\ref{fig:frame-shared-values} shows how one vector supplies all
+the symbol moments.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{frame_shared_values.tex}}
+\caption{One codeword supplies the estimates used by every observation
+block. Each OFDM symbol has its own channel and moments, while parity
+checks coordinate the common vector $\bvec$ across symbol boundaries.}
+\label{fig:frame-shared-values}
+\end{figure}
+
+The frame fit uses the active received bins $k\in\mathcal K$.
+A fixed positive scale $v_s$ measures pilot prediction error for symbol
+$s$. It is computed by predicting each held-out pilot from the other
+pilots, averaging the adjusted squared errors, and dividing by $g_s^2$.
+It therefore accounts for both noise and variation left by the pilot
+interpolation. On this scale, the expected error of one received bin is
+\begin{equation}
+ E_{s,k}=\frac{
+ |[\Cmat_s\xvec_s(\bvec)-\yvec_s]_k|^2
+ +[\Cmat_s\boldsymbol\Sigma_s(\bvec)\Cmat_s^{\mathsf H}]_{kk}}
+ {v_s},\qquad k\in\mathcal K.
+\label{eq:frame-bin-energy}
+\end{equation}
+The numerator is the same mean-error plus symbol-variance decomposition
+as~\eqref{eq:meanvariance}, now restricted to a received bin. Summing
+$E_{s,k}$ over the active bins and symbols extends the observation cost;
+the reference contribution becomes
+$4\sum_s\|\boldsymbol\Delta_s\|_{\rm F}^2/v_s$.
+
+\subsection{The additional terms and the behaviour they control}
+\label{sec:frame-terms}
+
+\subsubsection{Influence of large observation errors}
+A received bin with a large error can otherwise dominate the fit. The
+evaluated receiver transforms its full expected error using
+\begin{equation}
+ f_\tau(E)=2\tau^2\left(\sqrt{1+E/\tau^2}-1\right),
+ \qquad\tau=0.926.
+\label{eq:frame-error-transform}
+\end{equation}
+Near zero this agrees with $E$ to first order; for large $E$ it grows
+with $\sqrt E$. Both the mean error and symbol uncertainty remain inside
+the transformed quantity in~\eqref{eq:frame-bin-energy}.
+
+\subsubsection{Variation of the correction across frequency}
+Let $\mathcal D\boldsymbol\Delta_s$ contain first differences between
+adjacent valid entries along each retained channel diagonal. The term
+$0.2\|\mathcal D\boldsymbol\Delta_s\|_2^2/v_s$ penalizes rapid variation
+of the correction added to the pilot reference. A difference is included
+only between physically adjacent active carriers whose channel
+coefficients are both valid; it never bridges an inactive gap.
+
+\subsubsection{Relation between adjacent OFDM symbols}
+The pilots also provide a prediction from $\Cmat_s$ to $\Cmat_{s+1}$.
+Let $\mathbf c_s$ and $\mathbf c_{s+1}$ collect the diagonal entries of
+their scaled pilot references on shared pilot carriers. With at least
+three shared pilots and positive pilot energy, calculate
+\begin{equation}
+\begin{aligned}
+ a_s&=\frac{\mathbf c_s^{\mathsf H}\mathbf c_{s+1}}
+                 {\|\mathbf c_s\|_2^2},\\
+ r_s^{\rm pilot}
+    &=\operatorname{mean}|\mathbf c_{s+1}-a_s\mathbf c_s|^2.
+\end{aligned}
+\label{eq:frame-pilot-relation}
+\end{equation}
+The mean in the second line is over the shared pilot entries. If
+$\sigma_{\rm in}^2$ is the per-sample added-noise power, the pilot-noise
+variance in these scaled units is
+$\sigma_{{\rm p},s}^2=N\sigma_{\rm in}^2/g_s^2$.
+The receiver uses the pilot-noise variances to set the correction
+$n_s=\sigma_{{\rm p},s+1}^2+|a_s|^2\sigma_{{\rm p},s}^2$.
+Subtracting it gives the fixed precision
+\begin{equation}
+ p_s=\left[\max\left\{
+ r_s^{\rm pilot}-n_s,
+ \frac{\max(v_s,v_{s+1})}{4}\right\}\right]^{-1}.
+\label{eq:frame-temporal-precision}
+\end{equation}
+The selected variance floor gives
+$p_s\leq\min(4/v_s,4/v_{s+1})$, tying the coupling strength to the
+pilot-error scales of both symbols. The evaluated archived configuration
+uses the added-noise power supplied by the replay for
+$\sigma_{\rm in}^2$. Both $a_s$ and $p_s$ are fixed before optimization.
+
+The resulting penalty is
+$p_s\|\Cmat_{s+1}-a_s\Cmat_s\|_{\rm valid}^2$.
+Its norm includes channel coefficients valid in both symbols. It acts
+on the fitted matrices themselves; the frequency penalty acts on their
+corrections $\boldsymbol\Delta_s$. Each symbol retains its own channel
+while the penalty controls departure from the pilot-derived relation.
+
+\subsubsection{Preference for binary values}
+The permitted regions contain fractional estimates, as the worked
+example shows. The term
+$0.8\sum_{i\notin\mathcal P}b_i(1-b_i)$ encourages unknown values
+toward zero or one~\cite{liu}. Each summand vanishes at the endpoints
+and is largest at $1/2$. The binary decisions are still tested after
+the iteration as in Section~\ref{sec:core-decisions}.
+
+\subsection{The complete frame objective}
+\label{sec:frame-objective}
+
+Combining these contributions gives
+\begin{equation}
+\begin{aligned}
+ J(\mathcal C,\bvec)={}&
+ \sum_{s=1}^S\sum_{k\in\mathcal K}f_\tau(E_{s,k})
+ +4\sum_{s=1}^S\frac{\|\boldsymbol\Delta_s\|_{\rm F}^2}{v_s}\\
+ &+0.2\sum_{s=1}^S
+       \frac{\|\mathcal D\boldsymbol\Delta_s\|_2^2}{v_s}\\
+ &+\sum_{s=1}^{S-1}p_s
+       \|\Cmat_{s+1}-a_s\Cmat_s\|_{\rm valid}^2\\
+ &+0.8\sum_{i\notin\mathcal P}b_i(1-b_i).
+\end{aligned}
+\label{eq:frame-objective}
+\end{equation}
+The frame problem is
+\begin{equation}
+ \min_{\mathcal C,\;\bvec\in\mathcal B}\quad J(\mathcal C,\bvec),
+\label{eq:frame-problem}
+\end{equation}
+with every channel restricted to its valid retained coefficients.
+The same feasible set $\mathcal B$ applies to the whole codeword;
+the new terms change the objective, preserving the pilot and parity
+restrictions. The values $4$, $0.2$, $0.8$ and $\tau=0.926$ specify
+the evaluated configuration. The symbol-variance contribution within
+$E_{s,k}$ retains the unit coefficient derived from expected error.
+The channel--symbol coupling and the concave term $b_i(1-b_i)$ make
+the problem generally nonconvex.
+
+\subsection{The same four operations for the frame objective}
+\label{sec:frame-updates}
+
+Replacing $J_{\rm core}$ by $J$ in~\eqref{eq:core-admm} defines the frame
+augmented expression $J_\rho$. Its evaluated penalty weight is $\rho=3$.
+The replicas, scaled dual variables and check targets keep the roles
+illustrated in Section~\ref{sec:core-iteration}.
+
+\subsubsection{Update the soft values}
+For $E\geq0$, the observation transform has the identity
+\begin{equation}
+\begin{aligned}
+ f_\tau(E)&=\min_{w>0}
+       \left\{wE+\tau^2\frac{(1-w)^2}{w}\right\},\\
+ w^*(E)&=(1+E/\tau^2)^{-1/2}.
+\end{aligned}
+\label{eq:frame-observation-weights}
+\end{equation}
+At the start of the bit step, calculate
+$w_{s,k}=w^*(E_{s,k})$ from the current state. Each weight lies in
+$(0,1]$ and scales one received bin's mean-error and variance
+contributions together. Replacing each transform by the expression in
+braces gives a surrogate function
+$\widetilde J(\mathcal C,\bvec;\mathbf w)$ that equals $J$ at the
+current state and bounds it from above elsewhere.
+
+Hold the channels and these weights fixed, and write
+$Q_{\mathbf w}(\bvec)=\sum_s\sum_{k\in\mathcal K}w_{s,k}E_{s,k}$.
+Use the diagonal curvature bound~\eqref{eq:bit-curvature}, now computed
+for $Q_{\mathbf w}$ on the unknown coordinates. Minimizing the resulting
+bit surrogate gives
+\begin{equation}
+ b_i^+=\Pi_{[0,1]}\!\left(
+ \frac{h_i b_i-\partial_iQ_{\mathbf w}-0.8
+       +\rho\displaystyle\sum_{c:\,i\in\mathcal N(c)}
+                            (z_{c,i}-\phi_{c,i})}
+      {h_i+\rho d_i-1.6}\right).
+\label{eq:frame-bit-update}
+\end{equation}
+All right-hand quantities use the pre-bit-update state; pilot values
+stay fixed. The binary term supplies the linear coefficient $0.8$ and
+curvature $-1.6$. The Hessian of $Q_{\mathbf w}$ still has zero diagonal under
+the unit symbol-variance factor, giving $h_i\geq0$. Since $d_i\geq1$,
+the denominator is at least $1.4$. Thus this operation minimizes a
+positive diagonal quadratic surrogate, with the same check targets
+as the core update.
+
+\subsubsection{Update the frame channels}
+With $\bvec^+$ fixed, recompute the symbol moments and refresh the
+weights at $(\mathcal C,\bvec^+)$. Then solve
+\begin{equation}
+ \mathcal C^+=\underset{\mathcal C}{\operatorname{arg\,min}}\;
+       \widetilde J(\mathcal C,\bvec^+;\mathbf w)
+\label{eq:frame-channel-update}
+\end{equation}
+over the valid retained coefficients. At these fixed weights, the
+reference term makes the quadratic positive definite. The frequency
+and adjacent-symbol terms couple its coefficients into one sparse
+Hermitian system over the frame. The system has a unique solution;
+the implementation checks its maximum per-symbol relative residual of
+the normal equations against $10^{-10}$. This solves the quadratic
+surrogate with the weights fixed. The weights are recalculated as the
+iteration proceeds.
+
+\subsubsection{Update replicas and scaled dual variables}
+The receiver applies~\eqref{eq:core-replica-update} and
+\eqref{eq:core-dual-update} to every check, then uses the binary tests
+of Section~\ref{sec:core-decisions}. Weight refreshes belong inside
+the bit and channel operations, preserving the four-stage order in
+Fig.~\ref{fig:core-iteration}. In particular, the second refresh uses
+the revised soft values before the channel solve.
+
+\subsubsection{Fixed preprocessing and numerical checks}
+For $v_s$, an interior held-out pilot is predicted by linear
+interpolation from its neighbors. If the interpolation weights are
+$1-\alpha$ and $\alpha$, its squared prediction error is divided by
+$1+(1-\alpha)^2+\alpha^2$. At an endpoint, the nearest other pilot
+provides the prediction and the divisor is two. The mean adjusted error
+is floored at
+$\max\{\epsilon,10^{-8}\operatorname{mean}_{k\in\mathcal K}
+|y_{s,k}^{\rm full}|^2\}$ before division by $g_s^2$, with
+$\epsilon$ the positive machine-precision floor.
+
+The primal bit and channel operations are checked for nonincrease with
+the other variables fixed. The checked loss is
+$J_\rho+\frac{\rho}{2}\sum_c\|\boldsymbol\phi_c\|_2^2$, omitting the
+dual-only constant, and the tolerance is
+$10^{-10}\max(1,|\text{loss before}|)$.
+The receiver permits at most 50 outer iterations and can accept a
+candidate after its known-bit, parity and CRC tests pass. Updating the
+scaled dual variables changes the augmented expression, so the individual
+primal checks do not assert monotonicity of a complete iteration.
+
+The objective and update settings above identify the complete DARIA
+configuration used for the reported archived comparison. We next describe
+how the comparison receivers use pilot and code information, before
+specifying the evaluation conditions.

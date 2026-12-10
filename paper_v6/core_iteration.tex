@@ -1,0 +1,286 @@
+\section{Core Receiver Iteration with a Worked Example}
+\label{sec:core-iteration}
+
+The problem in~\eqref{eq:core-problem} requires the channel and soft values
+to explain the observations while satisfying overlapping parity checks.
+We update the soft values and channel alternately, and use ADMM to
+coordinate the checks. Figure~\ref{fig:core-iteration} shows the resulting
+order: update $\bvec$, update $\Cmat$, calculate the check replicas, and
+update the scaled dual variables. The check state returned by the last
+two operations supplies the targets for the next soft-value update.
+The received vector, known pilot values and reference $\Cmat^0$ remain
+fixed throughout this cycle.
+The two-check example from Fig.~\ref{fig:tanner-checks} accompanies the
+operations below, so each numerical result is followed to the receiver
+update that uses it.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{core_iteration_diagram.tex}}
+\caption{One core receiver iteration. Revised soft values supply the
+symbol moments for the channel fit. The check replicas and scaled dual
+variables then supply the targets for the next soft-value update. The
+received observations, known pilots and pilot channel reference stay fixed.}
+\label{fig:core-iteration}
+\end{figure}
+
+\subsection{Replicas let each check apply its restriction}
+\label{sec:core-replicas}
+
+The two checks on $(1,2,3)$ and $(3,4,5)$ both constrain $b_3$.
+We give check $c$ a replica variable $\mathbf z_c$ for the entries
+$\bvec_{\mathcal N(c)}$. Its own parity restriction acts on this
+replica. Requiring every replica to agree with the corresponding shared
+values gives the equivalent constrained problem
+\begin{equation}
+\begin{aligned}
+ \min_{\Cmat,\,\bvec,\,\mathbf z}\quad
+ &J_{\rm core}(\Cmat,\bvec)\\
+ \text{subject to}\quad
+ &\bvec\in\mathcal B_{\rm pilot},\\
+ &\mathbf z_c\in\cset_c,\\
+ &\bvec_{\mathcal N(c)}-\mathbf z_c=\mathbf0
+       \quad\text{for every }c.
+\end{aligned}
+\label{eq:replica-problem}
+\end{equation}
+Here $\mathbf z$ collects the replicas, and $\Cmat$ retains the band
+restriction in~\eqref{eq:retained-band}. For the two checks, agreement
+requires the third entry of $\mathbf z_1$ and the first entry of
+$\mathbf z_2$ to equal the same $b_3$. Eliminating the replicas recovers
+the feasible set~\eqref{eq:feasible-set}. The separate check variables
+therefore preserve the joint problem while allowing its local
+restrictions to be applied independently.
+
+\subsection{Disagreement produces the targets for the shared values}
+\label{sec:core-coordination}
+
+Measure a check's disagreement with the shared values by
+\begin{equation}
+ \mathbf r_c=\bvec_{\mathcal N(c)}-\mathbf z_c.
+\label{eq:check-disagreement}
+\end{equation}
+Agreement means $\mathbf r_c=\mathbf0$. Associate a Lagrange multiplier
+$\boldsymbol\lambda_c$ with this equality. The augmented Lagrangian
+adds a linear term and a quadratic penalty for each disagreement:
+\begin{equation}
+\begin{aligned}
+ \mathcal L_\rho(\Cmat,\bvec;\mathbf z,\boldsymbol\lambda)
+ ={}&J_{\rm core}(\Cmat,\bvec)
+      +\sum_c\boldsymbol\lambda_c^{\mathsf T}\mathbf r_c\\
+ &+\frac{\rho}{2}\sum_c\|\mathbf r_c\|_2^2,
+ \qquad\rho>0.
+\end{aligned}
+\label{eq:unscaled-augmented}
+\end{equation}
+The box and pilot constraints on $\bvec$, the band restriction on
+$\Cmat$, and the parity-polytope restrictions on $\mathbf z_c$ remain
+enforced during their respective updates. The penalty weight $\rho$
+sets the scale of the agreement term relative to the observation cost.
+
+For a fixed $\rho$, define the scaled dual variable
+$\boldsymbol\phi_c=\boldsymbol\lambda_c/\rho$. Completing the square
+gives~\cite[Sec.~3.1.1]{boyd}
+\begin{equation}
+\begin{aligned}
+ \boldsymbol\lambda_c^{\mathsf T}\mathbf r_c
+   +\frac{\rho}{2}\|\mathbf r_c\|_2^2
+ ={}&\frac{\rho}{2}\|\mathbf r_c+\boldsymbol\phi_c\|_2^2\\
+ &-\frac{\rho}{2}\|\boldsymbol\phi_c\|_2^2.
+\end{aligned}
+\label{eq:complete-square}
+\end{equation}
+The receiver retains $\boldsymbol\phi_c$ as its dual state. Stacking
+these variables into $\boldsymbol\phi$ yields the scaled expression
+\begin{equation}
+\begin{aligned}
+ J_{{\rm core},\rho}(\Cmat,\bvec;\mathbf z,\boldsymbol\phi)
+ ={}&J_{\rm core}(\Cmat,\bvec)\\
+ &+\frac{\rho}{2}\sum_c
+   \|\bvec_{\mathcal N(c)}-\mathbf z_c+\boldsymbol\phi_c\|_2^2\\
+ &-\frac{\rho}{2}\sum_c\|\boldsymbol\phi_c\|_2^2.
+\end{aligned}
+\label{eq:core-admm}
+\end{equation}
+During the bit, channel and replica updates, $\boldsymbol\phi$ is fixed,
+so the final term is constant. The squared term can be written as
+\begin{equation}
+ \|\bvec_{\mathcal N(c)}-\mathbf z_c+\boldsymbol\phi_c\|_2^2
+ =\|\bvec_{\mathcal N(c)}-(\mathbf z_c-\boldsymbol\phi_c)\|_2^2.
+\label{eq:check-target}
+\end{equation}
+Thus check $c$ supplies the target $\mathbf z_c-\boldsymbol\phi_c$
+for its entries of $\bvec$. All checks containing a bit contribute to
+the update of that one shared estimate. The agreement terms are
+independent of $\Cmat$, so the channel update continues to fit the
+observation cost and pilot reference with the current symbol moments.
+
+\subsection{Initialization and the bit and channel updates}
+\label{sec:four-updates}
+
+Start $\Cmat$ at $\Cmat^0$. Initial channel log-likelihood ratios
+supply hard decisions for the unknown bits, and the known pilot values
+are restored. Initialize each replica by projecting the corresponding
+entries of $\bvec$ onto its parity polytope, and initialize every
+$\boldsymbol\phi_c$ at zero. For the updates below, unmarked variables
+denote the values at the start of the iteration, and a superscript $+$
+denotes the updated value. We use a parity-check matrix in which every unknown
+bit participates in at least one check.
+
+\subsubsection{Update \texorpdfstring{$\bvec$}{b} using observations and check targets}
+Hold $\Cmat$, $\mathbf z$ and $\boldsymbol\phi$ fixed. Omitting terms
+constant in a candidate $\bvec'$, the bit objective is
+\begin{equation}
+ J_{\rm core}(\Cmat,\bvec')
+  +\frac{\rho}{2}\sum_c
+       \|\bvec'_{\mathcal N(c)}-(\mathbf z_c-\boldsymbol\phi_c)\|_2^2,
+ \quad \bvec'\in\mathcal B_{\rm pilot}.
+\label{eq:bit-objective}
+\end{equation}
+The observation term couples the soft values through the predicted
+received vector. To obtain a simultaneous update with a controlled
+effect on this objective, construct a quadratic upper bound for that
+term at the current $\bvec$.
+
+With $\Cmat$ fixed, write $F(\bvec)=R(\Cmat,\bvec)+U(\Cmat,\bvec)$.
+The QPSK formulas~\eqref{eq:qpsk-moments} make $F$ quadratic. For unknown
+coordinates, let $Q_{ij}=\partial^2F/(\partial b_i\partial b_j)$ and
+choose
+\begin{equation}
+ h_i=Q_{ii}+\sum_{\substack{j\notin\mathcal P\\j\ne i}}|Q_{ij}|,
+ \qquad i\notin\mathcal P.
+\label{eq:bit-curvature}
+\end{equation}
+The diagonal matrix with entries $h_i$ bounds this Hessian from above.
+Consequently,
+\begin{equation}
+\begin{aligned}
+ \widehat F(\bvec';\bvec)
+ ={}&F(\bvec)+\nabla F(\bvec)^{\mathsf T}(\bvec'-\bvec)\\
+ &+\frac12\sum_{i\notin\mathcal P}h_i(b'_i-b_i)^2
+\end{aligned}
+\label{eq:bit-upper-bound}
+\end{equation}
+satisfies $\widehat F(\bvec;\bvec)=F(\bvec)$ and
+$\widehat F(\bvec';\bvec)\geq F(\bvec')$ on
+$\mathcal B_{\rm pilot}$. Keeping the check penalty exact and minimizing
+this surrogate function gives the update.
+
+To show the resulting calculation, let $d_i$ be the number of checks
+containing bit $i$. Write $z_{c,i}$ and $\phi_{c,i}$ for the entries of
+check $c$ associated with that bit. For each unknown bit,
+\begin{equation}
+ b_i^+=\Pi_{[0,1]}\!\left(
+ \frac{h_i b_i-\partial F/\partial b_i
+       +\rho\displaystyle\sum_{c:\,i\in\mathcal N(c)}
+                          (z_{c,i}-\phi_{c,i})}
+      {h_i+\rho d_i}\right).
+\label{eq:core-bit-update}
+\end{equation}
+Here $\Pi_{[0,1]}$ clips a real number to $[0,1]$; pilot coordinates
+retain their known values. All quantities on the right use the same
+pre-update state. In this core moment model $Q_{ii}=0$: the diagonal
+curvature of $R$ cancels that of $U$. Hence $h_i\geq0$, and
+$h_i+\rho d_i>0$ under the stated check participation. This update
+minimizes the surrogate and decreases or preserves
+$J_{{\rm core},\rho}$ with $\Cmat$, $\mathbf z$ and
+$\boldsymbol\phi$ fixed. It combines the observation's partial derivative
+with every check target for the bit.
+
+\subsubsection{Update \texorpdfstring{$\Cmat$}{C} using the revised symbol moments}
+Calculate $\xvec(\bvec^+)$ and $\boldsymbol\Sigma(\bvec^+)$, then hold
+$\bvec^+$ fixed and solve
+\begin{equation}
+ \Cmat^+=\underset{\Cmat:\,C_{kq}=0\ {\rm if}\ |k-q|>1}
+        {\operatorname{arg\,min}}\;
+       J_{\rm core}(\Cmat,\bvec^+).
+\label{eq:core-channel-update}
+\end{equation}
+The agreement penalty is constant in this operation. The remaining
+problem separates by received-bin row into quadratic fits with at most
+three unknown coefficients. The positive pilot-reference penalty makes
+these systems positive definite and gives a unique channel update.
+The new channel is retained for the next bit update.
+
+\subsection{Replica updates}
+\label{sec:replica-updates}
+Hold $\bvec^+$ and the previous $\boldsymbol\phi_c$ fixed.
+Each replica occurs in one squared term of~\eqref{eq:core-admm}, so
+its constrained minimization is
+\begin{equation}
+\begin{aligned}
+ \mathbf z_c^+
+ &=\underset{\mathbf z_c\in\cset_c}{\operatorname{arg\,min}}\;
+       \|\mathbf z_c-(\bvec_{\mathcal N(c)}^+
+                                +\boldsymbol\phi_c)\|_2^2\\
+ &=\Pi_{\cset_c}
+       (\bvec_{\mathcal N(c)}^++\boldsymbol\phi_c).
+\end{aligned}
+\label{eq:core-replica-update}
+\end{equation}
+The positive factor $\rho/2$ does not change the minimizer. This is
+Euclidean projection onto the convex parity polytope: it selects the
+unique permitted point nearest to the shifted shared values~\cite{barman}.
+Each check retains its result as $\mathbf z_c^+$. The shared
+$\bvec^+$ stays fixed while all checks are calculated.
+
+\input{worked_check_inputs.tex}
+\input{worked_replica_calculation.tex}
+
+\subsection{Scaled dual variables and returned targets}
+\label{sec:dual-updates}
+After the projections, the remaining disagreement is
+$\mathbf r_c^+=\bvec_{\mathcal N(c)}^+-\mathbf z_c^+$.
+The multiplier update and its scaled form are
+\begin{equation}
+\begin{aligned}
+ \boldsymbol\lambda_c^+
+   &=\boldsymbol\lambda_c+\rho\mathbf r_c^+,\\
+ \boldsymbol\phi_c^+
+   &=\boldsymbol\phi_c+\bvec_{\mathcal N(c)}^+-\mathbf z_c^+.
+\end{aligned}
+\label{eq:core-dual-update}
+\end{equation}
+The second line follows by dividing the first by the fixed $\rho$.
+Each scaled dual variable accumulates the signed disagreements over
+iterations. The next bit objective therefore uses the revised targets
+\begin{equation}
+ \mathbf z_c^+-\boldsymbol\phi_c^+.
+\label{eq:next-check-targets}
+\end{equation}
+\input{worked_check_targets.tex}
+
+The revised soft values supply new symbol moments for the next channel
+fit. On the following pass, each projection also uses the retained scaled
+dual variable in its input. These two uses close the loop in
+Fig.~\ref{fig:core-iteration}.
+
+\subsection{Binary decisions and completion of an iteration}
+\label{sec:core-decisions}
+
+After all four operations, form the binary candidate
+\begin{equation}
+ \widehat b_i=\mathbf1\{b_i^+\geq1/2\}
+\label{eq:binary-decisions}
+\end{equation}
+and restore the known pilot values. Check its syndrome
+$\mathbf H\widehat{\bvec}\pmod2$ and, when the known-bit and parity
+tests pass, its cyclic redundancy check (CRC). The receiver accepts a
+candidate when all three tests pass; otherwise it continues until its
+iteration budget or a numerical failure stops it. Exact payload recovery
+is measured separately against the transmitted payload.
+
+Each replica is feasible for its own continuous parity region, while
+agreement with $\bvec$ is the equality coordinated by the iteration.
+Thresholding the soft values produces a separate binary candidate whose
+parity must be tested. The bit surrogate minimization, channel fit and
+replica projections decrease or preserve the augmented expression with
+the dual state fixed.
+The subsequent dual update changes that expression and can increase it.
+These conditional descent statements apply to the individual operations
+of the generally nonconvex joint problem.
+
+The worked calculation has followed a parity restriction through a
+replica, its scaled dual variable and the next shared bit equation.
+We now retain this coordination while extending the observations and
+channel fit to a complete coded OFDM frame.

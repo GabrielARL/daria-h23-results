@@ -1,0 +1,34 @@
+% Retained from V5's vector ICI schematic; shading is qualitative.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,
+                    flow/.style={-{Stealth[length=1.4mm]},line width=.5pt}]
+ \node[font=\small] at (3.85,3.30) {Frequency-domain channel matrix};
+ \node at (3.85,2.93) {Transmitted carriers};
+ \node[rotate=90] at (.10,1.12) {Received bins};
+ \foreach \panel/\shift/\paneltitle in
+       {0/.80/No residual Doppler,1/4.70/Residual Doppler}{
+   \begin{scope}[shift={(\shift,0)}]
+    \node at (1.12,2.60) {\paneltitle};
+    \draw[flow] (0,2.39)--(2.24,2.39);
+    \draw[flow] (-.14,2.24)--(-.14,0);
+    \foreach \row in {0,...,6}{
+     \foreach \col in {0,...,6}{
+      \def\cellfill{white}
+      \ifnum\panel=1
+        \def\cellfill{orange!12}
+        \pgfmathtruncatemacro{\distance}{abs(\row-\col)}
+        \ifnum\distance<2 \def\cellfill{orange!45}\fi
+      \fi
+      \ifnum\row=\col \def\cellfill{blue!45}\fi
+      \filldraw[fill=\cellfill,draw=black!40,line width=.2pt]
+          ({.32*\col},{.32*(6-\row)}) rectangle ++(.32,.32);
+     }
+    }
+   \end{scope}
+ }
+ \filldraw[fill=blue!45,draw=black!40,line width=.2pt]
+       (1.4,-.48) rectangle ++(.18,.18);
+ \node[anchor=west] at (1.68,-.39) {Desired signal component};
+ \filldraw[fill=orange!45,draw=black!40,line width=.2pt]
+       (4.65,-.48) rectangle ++(.18,.18);
+ \node[anchor=west] at (4.93,-.39) {ICI};
+\end{tikzpicture}

@@ -1,0 +1,23 @@
+% One graph for the two-check example reused throughout the receiver iteration.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+ bit/.style={circle,draw=blue!70!black,minimum size=.57cm,inner sep=1pt},
+ check/.style={rectangle,draw=black!75,minimum size=.53cm,inner sep=2pt},
+ edge/.style={draw=black!55,line width=.65pt},
+ shared/.style={draw=blue!70!black,line width=1.1pt}]
+ \node[check] (c1) at (1.35,1.55) {$c_1$};
+ \node[check] (c2) at (4.05,1.55) {$c_2$};
+ \foreach \i/\x in {1/0,2/1.35,3/2.70,4/4.05,5/5.40}{
+   \node[bit,fill=white] (b\i) at (\x,0) {$b_{\i}$};
+ }
+ \node[bit,fill=blue!12,line width=1pt] at (2.70,0) {$b_3$};
+ \draw[edge] (c1)--(b1);
+ \draw[edge] (c1)--(b2);
+ \draw[shared] (c1)--(b3);
+ \draw[shared] (c2)--(b3);
+ \draw[edge] (c2)--(b4);
+ \draw[edge] (c2)--(b5);
+ \node[anchor=south,align=center] at (1.35,1.93) {check 1\\positions $1,2,3$};
+ \node[anchor=south,align=center] at (4.05,1.93) {check 2\\positions $3,4,5$};
+ \node[anchor=north,text=blue!70!black] at (2.70,-.43)
+   {one shared $b_3$ participates in both checks};
+\end{tikzpicture}

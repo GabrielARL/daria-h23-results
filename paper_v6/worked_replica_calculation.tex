@@ -1,0 +1,138 @@
+\subsubsection{Check 1: calculate the nearest permitted replica}
+\label{sec:demo-check-one}
+
+Use $(z_1,z_2,z_3)$ for the entries of check~1's candidate replica.
+Substituting its input into~\eqref{eq:core-replica-update} gives
+\begin{equation}
+\begin{aligned}
+ \min_{z_1,z_2,z_3}\quad
+ &(z_1-0.1)^2+(z_2-0.1)^2+(z_3-0.8)^2\\
+ \text{subject to}\quad
+ &z_1+z_2-z_3\geq0,\\
+ &z_1-z_2+z_3\geq0,\\
+ &-z_1+z_2+z_3\geq0,\\
+ &z_1+z_2+z_3\leq2.
+\end{aligned}
+\label{eq:demo-projection-problem}
+\end{equation}
+These are the four inequalities derived in
+Section~\ref{sec:core-parity}. For this three-bit region they also imply
+$0\leq z_i\leq1$. The constraints specify where the replica may lie;
+the squared-distance objective selects its location within that region.
+At the input, the four left sides are $-0.6$, $0.8$, $0.8$ and $1.0$.
+Only the first inequality fails. Every permitted replica must therefore
+close its gap of $0.6$.
+
+How the entries share the change matters because the objective squares
+each displacement separately. Allow three independent signed changes:
+\begin{equation*}
+ (z_1,z_2,z_3)=(0.1+u_1,\;0.1+u_2,\;0.8-u_3).
+\end{equation*}
+The actual displacement is $(u_1,u_2,-u_3)$. Closing the gap requires
+\begin{equation*}
+ u_1+u_2+u_3\geq0.6,
+ \qquad\text{with cost }u_1^2+u_2^2+u_3^2.
+\end{equation*}
+The following candidates all satisfy the four inequalities and close
+the gap exactly:
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Changes $(u_1,u_2,u_3)$ & Replica $(z_1,z_2,z_3)$ & Cost\\
+\midrule
+$(0.6,0,0)$ & $(0.7,0.1,0.8)$ & $0.36$\\
+$(0.3,0.3,0)$ & $(0.4,0.4,0.8)$ & $0.18$\\
+$(0.2,0.2,0.2)$ & $(0.3,0.3,0.6)$ & $0.12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Equal sharing costs least among these three choices. To establish the
+minimum over every permitted replica, apply the Cauchy--Schwarz inequality
+to $(u_1,u_2,u_3)$ and $(1,1,1)$:
+\begin{equation*}
+ (u_1+u_2+u_3)^2\leq3(u_1^2+u_2^2+u_3^2).
+\end{equation*}
+Its factor $3$ is $1^2+1^2+1^2$. The inequality and its equality
+condition can be seen directly from
+\begin{equation*}
+\begin{aligned}
+ &3(u_1^2+u_2^2+u_3^2)-(u_1+u_2+u_3)^2\\
+ &\quad=(u_1-u_2)^2+(u_1-u_3)^2+(u_2-u_3)^2\geq0.
+\end{aligned}
+\end{equation*}
+Equality holds exactly when $u_1=u_2=u_3$. Since every permitted
+replica must also have $u_1+u_2+u_3\geq0.6$,
+\begin{equation}
+ u_1^2+u_2^2+u_3^2
+ \geq\frac{(u_1+u_2+u_3)^2}{3}
+ \geq\frac{0.6^2}{3}=0.12.
+\label{eq:demo-distance-bound}
+\end{equation}
+Attaining both bounds requires equal changes and a total of exactly
+$0.6$. Thus
+\begin{equation*}
+ u_1=u_2=u_3=t,\qquad3t=0.6,\qquad t=0.2,
+\end{equation*}
+giving the candidate $\mathbf z_1^+=(0.3,0.3,0.6)$.
+
+The candidate must still satisfy every constraint. Substitution gives
+\begin{equation*}
+\begin{aligned}
+ 0.3+0.3-0.6&=0\geq0,\\
+ 0.3-0.3+0.6&=0.6\geq0,\\
+ -0.3+0.3+0.6&=0.6\geq0,\\
+ 0.3+0.3+0.6&=1.2\leq2.
+\end{aligned}
+\end{equation*}
+It is feasible and attains the universal lower bound $0.12$, establishing
+it as the unique nearest replica. Its corner weights provide the same
+membership certificate:
+\begin{equation*}
+ (0.3,0.3,0.6)=0.4(000)+0.3(011)+0.3(101)+0(110).
+\end{equation*}
+The weights certify that the point is permitted; the distance calculation
+explains why this point is selected.
+
+The displacement $(0.2,0.2,-0.2)=0.2(1,1,-1)$ follows the perpendicular
+direction to $z_1+z_2-z_3=0$, as illustrated in
+Fig.~\ref{fig:demo-projection-normal}. Equal magnitudes arise here from
+the equally weighted squared-distance objective and the equal magnitudes
+of this boundary's coefficients. The receiver stores $\mathbf z_1^+$
+and keeps $\bvec^+$ unchanged for check~2.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\columnwidth}{!}{\input{parity_projection_normal.tex}}
+\caption{Schematic side view of the violated boundary for check~1.
+The calculated displacement follows its perpendicular direction
+$(1,1,-1)$. The resulting point $(0.3,0.3,0.6)$ satisfies all four
+constraints and attains the squared-distance lower bound $0.12$.}
+\label{fig:demo-projection-normal}
+\end{figure}
+
+\subsubsection{Check 2: retain an already permitted input}
+
+Check~2 receives positions $(3,4,5)$ of the unchanged $\bvec^+$, giving
+$(0.8,0.4,0.4)$. Its first entry refers to the shared bit $b_3$.
+The same four inequalities in this local order give
+\begin{equation*}
+\begin{aligned}
+ 0.8+0.4-0.4&=0.8\geq0,\\
+ 0.8-0.4+0.4&=0.8\geq0,\\
+ -0.8+0.4+0.4&=0\geq0,\\
+ 0.8+0.4+0.4&=1.6\leq2.
+\end{aligned}
+\end{equation*}
+The input is permitted. Choosing it as the replica yields zero cost in
+\begin{equation*}
+ \min_{\mathbf z_2\in\cset}\;
+       \|\mathbf z_2-(0.8,0.4,0.4)\|_2^2,
+\end{equation*}
+the smallest possible squared distance. The replica therefore remains
+\begin{equation*}
+ \mathbf z_2^+=(0.8,0.4,0.4).
+\end{equation*}
+Both replicas now satisfy their own
+restrictions, but their entries for bit~3 are $0.6$ and $0.8$, while
+$b_3^+$ is still $0.8$. The dual step records this remaining disagreement
+for the next shared update.

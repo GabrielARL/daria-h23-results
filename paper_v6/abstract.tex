@@ -1,0 +1,25 @@
+\begin{abstract}
+Residual Doppler produces intercarrier interference in underwater acoustic
+orthogonal frequency-division multiplexing (OFDM), coupling the recovery
+of transmitted symbols with estimation of the channel. A receiver that
+fixes its channel estimate before decoding leaves the code information
+unused in that estimate. We present DARIA, which jointly estimates
+channel matrices and continuous soft values for the low-density
+parity-check (LDPC) coded bits using received observations, known pilots
+and parity constraints. The same soft values determine the symbol means
+and variances used in the observation cost. Known pilot bits remain fixed,
+and a penalty anchors the channel to its pilot estimate. The alternating
+direction method of multipliers (ADMM) coordinates a replica variable for
+each parity check with the shared soft values. Each iteration updates the
+soft values and channel, computes each replica by projection onto its
+parity polytope, and updates the scaled dual variables. The resulting check targets
+influence the next soft-value update and, through the revised symbol
+moments, the following channel fit. The evaluated frame receiver accounts
+for channel variation and limits the influence of large observation
+errors. On a replay grid covering four Red recordings, three hydrophones
+and three pilot ratios, DARIA has lower payload bit error rate than
+IRIS-BP, an iterative receiver using decoder feedback, in 461 of 576
+conditions. Each condition contains 47 frames, and both receivers process
+identical received samples. DARIA exactly recovers 16,949 of the 27,072
+payloads, compared with 13,632 for IRIS-BP.
+\end{abstract}

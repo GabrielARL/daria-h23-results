@@ -6,6 +6,8 @@ Receiver implementations, authenticated BER results, and historical research rec
 
 | Looking for | Location |
 | --- | --- |
+| DARIA V6 paper | [16-page draft through the results: PDF, sources and evidence](paper_v6/README.md) |
+| Requested S2 follow-up runs | [Check existing coverage before running the three additional N/rate configurations](paper_v6/S2_RUN_REQUEST.md) |
 | Active normalized-error N=2048 campaign | [Experiment, implementation and attempt results](experiments/normalized-error-n2048/README.md) |
 | Common N=1024 DARIA, REBECCA and IRIS-BP runners | [Implementation, offline runner and validation](experiments/receiver-compatibility-n1024/README.md) |
 | Current paper-DARIA speed comparison | [Completed: updated S2 fastest across the same 36 cases](experiments/receiver-compatibility-n1024/results/paper-speed-007/README.md) |
@@ -46,6 +48,7 @@ code/, results/    Established N=1024 normalized-error package and results
 plots/            Derived comparison figures and their recorded input hashes
 docs/             Results guide, layout rules and migration record
 tools/            Repository consistency checks
+paper_v6/         Current manuscript draft, build sources and frozen results
 paper_v4/         Frozen paper implementation and evidence
 rebecca/          REBECCA implementation, results and earlier experiments
 variants/         Historical DARIA implementation and experiment evidence

@@ -1,0 +1,27 @@
+\input{receiver_diagram_style.tex}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[alt box,fill=altGreen,text width=2.8cm] (bp) at (4.15,0)
+  {LDPC decoder\\Retained edge messages};
+\node[align=center] (init) at (4.15,1.15) {Initial channel LLRs from Standard OFDM};
+\node[align=center] (bits) at (.65,0) {Bit\\decisions};
+\node[alt box,fill=altGreen,text width=2.65cm] (post) at (1.65,-1.5)
+  {A-posteriori LLRs\\Symbol means and variances};
+\node[alt box,fill=altGreen,text width=2.65cm] (ext) at (6.65,-1.5)
+  {Extrinsic information\\Symbol means and variances};
+\node[alt box,fill=altBlue,text width=2.65cm] (fit) at (1.65,-3.05)
+  {Channel refinement\\Pilot reference};
+\node[alt box,fill=altBlue,text width=2.65cm] (sic) at (6.65,-3.05)
+  {Soft interference cancellation\\Channel LLRs};
+\node[alt box,fill=altCream,text width=4cm] (fixed) at (4.15,-4.55)
+  {Received observations and known pilots};
+\draw[alt flow] (init)--(bp);
+\draw[alt flow] (bp)--(bits);
+\draw[alt feedback] ([xshift=-.8cm]bp.south)--(post.north);
+\draw[alt feedback] ([xshift=.8cm]bp.south)--(ext.north);
+\draw[alt flow] (post)--(fit);
+\draw[alt flow] (ext)--(sic);
+\draw[alt flow] (fit)--node[alt label] {Refined\\channel}(sic);
+\draw[alt flow] (sic.east)--(8.55,-3.05)--(8.55,0)--(bp.east);
+\draw[alt flow] (fixed.west)-|(fit.south);
+\draw[alt flow] (fixed.east)-|(sic.south);
+\end{tikzpicture}

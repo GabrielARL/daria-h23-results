@@ -40,6 +40,7 @@ independent of this repository layout.
 
 | Path | Owner / update rule |
 | --- | --- |
+| `paper_v6/` | Current manuscript draft; keep its PDF, sources and frozen evidence together. Follow-up requests do not establish completed experiments. |
 | `experiments/normalized-error-n2048/` | N=2048 publisher; stage only this experiment |
 | `paper_grid/results/` | EXP-04 publisher; independent of N=2048 normalized error |
 | `code/`, `results/h1`, `results/h2`, `results/h3` | Established N=1024 package; preserve historical variant identities |

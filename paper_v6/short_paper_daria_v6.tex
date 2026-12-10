@@ -1,0 +1,43 @@
+% V6 work in progress through the results.
+% The numerical demonstration is integrated into the core receiver iteration.
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm,graphicx,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype,placeins,needspace}
+\hyphenation{hydro-phone hydro-phones inter-carrier}
+\newcommand{\bvec}{\mathbf b}
+\newcommand{\xvec}{\mathbf x}
+\newcommand{\yvec}{\mathbf y}
+\newcommand{\Cmat}{\mathbf C}
+\newcommand{\Fmat}{\mathbf F}
+\newcommand{\cset}{\mathcal Z}
+\begin{document}
+\title{DARIA: Joint Channel Estimation and Decoding\\
+for Underwater Acoustic OFDM\\[3pt]
+{\large V6 Draft Through the Results}}
+\author{Gabriel Chua Yu Han and Mandar Chitre}
+\maketitle
+\raggedbottom
+\input{abstract.tex}
+\begin{IEEEkeywords}
+Underwater acoustic OFDM, intercarrier interference, joint channel estimation
+and decoding, LDPC code, parity polytope, ADMM.
+\end{IEEEkeywords}
+\input{introduction.tex}
+\input{core_formulation.tex}
+\FloatBarrier
+\input{core_iteration.tex}
+\FloatBarrier
+\input{coded_frame.tex}
+\FloatBarrier
+\input{alternative_receivers.tex}
+\FloatBarrier
+\input{evaluation_protocol.tex}
+\FloatBarrier
+\input{results.tex}
+\FloatBarrier
+\input{references.tex}
+\end{document}

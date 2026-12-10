@@ -1,8 +1,6 @@
-**Partial snapshot: 24/36 validated complete cases; 25 receipts captured. No speed winner is declared.**
-
 # DARIA S1/S2/S5/S6 isolated warm-decode latency
 
-**Coverage: 24/36 valid complete cases.** Four measured repeats per variant/case; warmups excluded.
+**Coverage: 36/36 valid complete cases.** Four measured repeats per variant/case; warmups excluded.
 
 N=1024, rate=1/4; Red1–4 × H1–3 × pilots 2.5%, 5%, 15%. SNR 0, 18, 30 dB are Latin-assigned. Every solve uses 50 updates with early exit disabled. This is a representative screen, not a full BER campaign.
 
@@ -16,40 +14,36 @@ The plan uses a `1600M` Julia heap hint and one Julia, BLAS, and FFTW thread. Ea
 
 **S1 (Julia workspace reuse), S2 (Julia workspace reuse)** use the plan's newer workspace implementations. Their implementation and effective-source hashes are composite digests of the archival source hash and the complete sorted helper path/hash inventory. Every helper must match the pinned plan. These results do not reuse the archived S1/S2 implementation timings from run006.
 
-**No winner is declared:** coverage or validation is incomplete. The values below are descriptive results on the same valid cases for every variant.
+**Fastest with statistical separation on this screen: S2 (Julia workspace reuse).** Its paired elapsed-ratio upper confidence bound is below 1 against all three competitors.
 
 | Variant | Geometric mean of case medians (ms) | Median (ms) | P90 (ms) | Speedup vs S1 [95% CI] | Allocated MiB | BER |
 |---|---:|---:|---:|---|---:|---:|
-| S2 (Julia workspace reuse) | 1620.188 | 1596.155 | 1826.740 | 1.661× [1.607, 1.727] | 265.462 | 5.479414% |
-| S6 / SPEED-02 (workspace ownership fix) | 1913.763 | 1860.946 | 2143.021 | 1.406× [1.362, 1.459] | 442.895 | 5.479414% |
-| speed_s5 | 2215.018 | 2138.891 | 2511.243 | 1.215× [1.171, 1.260] | 741.458 | 5.479414% |
-| S1 (Julia workspace reuse) | 2691.567 | 2898.902 | 3166.399 | 1.000× [1.000, 1.000] | 1344.097 | 5.479414% |
+| S2 (Julia workspace reuse) | 1654.810 | 1614.088 | 1855.528 | 1.781× [1.702, 1.898] | 265.584 | 8.443148% |
+| S6 / SPEED-02 (workspace ownership fix) | 1957.914 | 1875.208 | 2257.014 | 1.505× [1.437, 1.618] | 443.261 | 8.443148% |
+| speed_s5 | 2255.521 | 2146.061 | 2491.092 | 1.307× [1.259, 1.369] | 741.824 | 8.443148% |
+| S1 (Julia workspace reuse) | 2947.315 | 3028.217 | 3222.621 | 1.000× [1.000, 1.000] | 1533.647 | 8.443148% |
 
-Each variant's BER uses **24 unique frames and 36,336 payload bits**. Timing repetitions are never counted as additional BER observations.
+Each variant's BER uses **36 unique frames and 63,744 payload bits**. Timing repetitions are never counted as additional BER observations.
 
 | Variant | Frontend median (ms) | Decoder median (ms) | Solver median (ms) | GC median (ms) |
 |---|---:|---:|---:|---:|
-| S2 (Julia workspace reuse) | 5.401 | 1590.691 | 1581.041 | 7.333 |
-| S6 / SPEED-02 (workspace ownership fix) | 5.185 | 1856.664 | 1849.673 | 9.396 |
-| speed_s5 | 4.960 | 2133.702 | 2126.033 | 30.194 |
-| S1 (Julia workspace reuse) | 4.958 | 2892.652 | 2882.704 | 535.150 |
+| S2 (Julia workspace reuse) | 5.399 | 1608.585 | 1600.154 | 7.779 |
+| S6 / SPEED-02 (workspace ownership fix) | 5.115 | 1868.819 | 1861.646 | 9.458 |
+| speed_s5 | 5.017 | 2140.674 | 2133.846 | 30.683 |
+| S1 (Julia workspace reuse) | 5.109 | 3022.822 | 3013.147 | 680.491 |
 
 Component medians are computed separately and need not sum to the median total. Solver time is contained within decoder time; GC time is contained within total time.
 
 | Variant | Excluded pretrial GC/trim median (ms) | Live GC heap before (MiB) | JIT before (MiB) | RSS before (MiB) | Timed GC pauses / full sweeps / heap-limit full sweeps |
 |---|---:|---:|---:|---:|---|
-| S2 (Julia workspace reuse) | 680.634 | 127.392 | 10.540 | 936.962 | 107 / 0 / 0 |
-| S6 / SPEED-02 (workspace ownership fix) | 660.018 | 123.444 | 10.540 | 936.961 | 159 / 0 / 0 |
-| speed_s5 | 648.354 | 171.080 | 10.540 | 936.959 | 375 / 0 / 0 |
-| S1 (Julia workspace reuse) | 670.452 | 127.699 | 10.540 | 936.963 | 845 / 63 / 0 |
+| S2 (Julia workspace reuse) | 674.425 | 128.263 | 10.540 | 932.062 | 155 / 0 / 0 |
+| S6 / SPEED-02 (workspace ownership fix) | 660.018 | 123.430 | 10.540 | 932.062 | 217 / 0 / 0 |
+| speed_s5 | 648.354 | 171.687 | 10.540 | 932.061 | 519 / 0 / 0 |
+| S1 (Julia workspace reuse) | 689.477 | 127.840 | 10.540 | 932.062 | 1302 / 110 / 0 |
 
 Pretrial memory values are medians of per-case medians. GC event counts sum all measured repeats and exclude warmups. RSS before a trial is not peak RSS. Allocator trim return values are retained in `summary.json` and the receipts; zero means no memory was released by that call.
 
 Confidence intervals use 10,000 paired channel-block resamples (seed 20261210). The displayed intervals are nominal 95%; winner selection uses conservative family-wise 95% intervals across all six pairs.
-
-## Pending or failed checks
-
-- `cases/p025-snr00-red1-h2-f01.toml`: receipt status is running: 
 
 ## Interpretation
 
@@ -67,7 +61,7 @@ Source hashes, per-case medians, paired ratios, and coverage diagnostics are ret
 
 ## Reproduce this report
 
-`receipts.tar.gz` contains 25 captured original `cases/*.toml` receipts,
+`receipts.tar.gz` contains 36 captured original `cases/*.toml` receipts,
 including completed cases and any captured in-progress case. Only validated
 complete cases contribute to the speed analysis. The archive uses sorted entries, zero
 timestamps, and normalized ownership. Logs and received capture data are omitted.

@@ -90,38 +90,48 @@ state-equivalence checks. S5/S6 reproduce the archived S4 projector in an
 isolated module stack; its source hashes and focused correctness receipt are
 retained with this experiment.
 
-The [published run005 snapshot](results/paper-speed-005/README.md) preserves
-partial timings from before the [S6 native-memory repair](validation/S6_NATIVE_MEMORY.md),
-with its source-pinned plan and compressed raw receipts. It is diagnostic
-evidence, not a speed winner. The [completed repaired-S6 comparison](results/paper-speed-006/README.md)
-validated all 36 cases, with 576 measured decodes and 144 warmups. All 720
-full-state comparisons were bitwise equal; the [independent receipt audit](validation/speed_comparison_run006_audit.json)
-records the validation gates. Every variant made 5,382 payload errors across
-63,744 bits, counted once per distinct input rather than once per timing repeat.
+The latest [completed run007 comparison](results/paper-speed-007/README.md)
+validated all 36 cases for the current S1/S2 Julia workspace implementations,
+S5 and repaired S6. **S2 with Julia workspace reuse was the unique winner.**
+The geometric means of per-case median complete-adapter times were:
 
-S6 / SPEED-02 **with the workspace ownership fix** was the unique speed winner
-among these four source-pinned implementations. The geometric means of per-case
-median complete-adapter times were:
-
-| Implementation measured in run006 | Seconds |
+| Implementation measured in run007 | Seconds |
 | --- | ---: |
-| S6 / SPEED-02 (workspace ownership fix) | 1.901474 |
-| S5 / SPEED-01 | 2.163317 |
-| S2 | 2.452866 |
-| S1 | 3.402455 |
+| S2 (Julia workspace reuse) | 1.654810 |
+| S6 / SPEED-02 (workspace ownership fix) | 1.957914 |
+| S5 / SPEED-01 | 2.255521 |
+| S1 (Julia workspace reuse) | 2.947315 |
+
+Within run007, S2's speedup over repaired S6 was 1.18317×, with a family-wise
+95% confidence interval of 1.13217–1.22424×. All 576 measured decodes and
+144 warmups passed their recorded bitwise full-state checks. Every variant
+made 5,382 payload errors across 63,744 bits, counted once per distinct input.
+All 36 waveform, decoder-input and decoded-word fingerprints, scores and
+effective costs match run006. The [independent audit](validation/speed_comparison_run007_audit.json)
+passed 78 checks, including 317 snapshot source pins, five external dependencies
+and the 13 S1/S2 workspace helper files.
 
 These results use the same paper-DARIA cost function and 50 updates, with early
 exit disabled. They measure isolated warm decode latency: pretrial full GC and
 allocator trimming are excluded and reported separately. They do not measure
 continuous campaign throughput or a full BER curve. The measured source snapshot
-is commit `cbe9cca6e3b332db7c528a19857be54916d1987d`. The later S1/S2 OFDM workspace
-revisions from `bf3d036`, merged after measurement, are **not ranked by run006**.
-The archived implementations remain unchanged.
+is commit `c3e7480fc1c473150ba1f5ba452f5319c52cd4c0`; implementation sources remained
+stable throughout the run.
 
-The [run007 comparison](results/paper-speed-007/README.md) tests those newer
-S1/S2 workspace implementations against S5 and repaired S6 on the same 36
-inputs and protocol. Its report records completion status and validation gates
-separately; measurements from the two source revisions are not pooled.
+A host-latency episode affected case 31; every slow sample remains included.
+The exact host cause is not established. Heap-limit-triggered GC sweeps stayed
+at zero, and measured pretrial CHOLMOD retention stayed at four allocation
+blocks / 1,222,408 bytes, with no accumulating native-workspace leak. These
+counters describe retained memory, not peak memory.
+
+The historical [run006 comparison](results/paper-speed-006/README.md), at commit
+`cbe9cca6e3b332db7c528a19857be54916d1987d`, ranked the earlier S1/S2 implementations
+and found repaired S6 fastest. Its [audit](validation/speed_comparison_run006_audit.json)
+and complete results remain separate. The newer S1/S2 revisions are now tested
+by run007; elapsed times from the two runs are not pooled or treated as paired
+cross-run speedups. The [run005 snapshot](results/paper-speed-005/README.md)
+predates the [S6 native-memory repair](validation/S6_NATIVE_MEMORY.md) and remains
+diagnostic evidence. The archived implementations remain unchanged.
 
 The ownership repair also passed [40 native regression assertions](validation/speed_s6_owned_native.toml),
 including 1,024 repeated solves with no native byte/block growth and cleanup on

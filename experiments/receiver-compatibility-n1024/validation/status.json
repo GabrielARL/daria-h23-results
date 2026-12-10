@@ -29,7 +29,7 @@
     "exact_git_blobs": 293,
     "bytes": 9723025,
     "network_required": false,
-    "scope": "Current merged checkout prepared source inventory; historical run006 source verification is recorded separately",
+    "scope": "Current prepared source inventory; run006 and run007 snapshot checks are recorded separately",
     "commands": [
       "python prepare_sources.py",
       "python prepare_sources.py --check"
@@ -96,7 +96,7 @@
         "julia_flags": "--compile=min -O0",
         "correctness_only": true
       },
-      "limitation": "These overlapping synthetic receipts and the run006 screen validate their pinned implementations only. Thirty other DARIA configurations and broader populations remain outside the completed comparison. Later S1/S2 OFDM workspace revisions merged from bf3d036 are not ranked by run006; interpreter timings are not performance evidence."
+      "limitation": "The overlapping synthetic receipts and run006/run007 screens validate their pinned implementations only. Run007 includes the current S1/S2 Julia workspace revisions. Thirty other DARIA configurations and broader populations remain outside the completed comparison; interpreter timings are not performance evidence."
     },
     "terminal_decoders": {
       "status": "partial_synthetic_validation",
@@ -159,6 +159,187 @@
         "Not continuous campaign throughput or a full BER campaign",
         "Ranks the pinned run006 implementations only; later S1/S2 OFDM workspace revisions from bf3d036 were merged after measurement and are not ranked"
       ]
+    },
+    "daria_paper_speed_run007": {
+      "status": "complete",
+      "run_id": "daria-speed-n1024-s1-s2-s5-s6-007",
+      "source_git_head": "c3e7480fc1c473150ba1f5ba452f5319c52cd4c0",
+      "summary": "../results/paper-speed-007/summary.json",
+      "report": "../results/paper-speed-007/README.md",
+      "audit": "speed_comparison_run007_audit.json",
+      "independent_audit_passed": true,
+      "variants": [
+        "speed_s1",
+        "speed_s2",
+        "speed_s5",
+        "speed_s6"
+      ],
+      "s6_implementation_revision": "s6_owned_cholmod_workspaces",
+      "valid_cases": 36,
+      "distinct_inputs": 36,
+      "measured_decodes": 576,
+      "warmup_decodes": 144,
+      "full_state_gates_passed": 720,
+      "bitwise_equal_gates": 720,
+      "cost_function": "same paper-DARIA objective",
+      "updates": 50,
+      "early_exit_enabled": false,
+      "timing_boundary": "Isolated warm complete-adapter latency including common frontend; pretrial full GC and allocator trim excluded and recorded separately",
+      "unique_winner": "speed_s2",
+      "winner_rule": "All 36 cases valid and upper family-wise 95% paired elapsed-ratio confidence bound below one against every rival",
+      "geometric_mean_of_case_median_seconds": {
+        "speed_s1": 2.9473149533421754,
+        "speed_s2": 1.654809576595774,
+        "speed_s5": 2.2555210361303355,
+        "speed_s6": 1.9579144180611618
+      },
+      "payload_errors_per_variant": 5382,
+      "payload_bits_per_variant": 63744,
+      "ber_scoring": "Once per distinct input; timing repetitions do not multiply BER observations",
+      "scope_limitations": [
+        "Representative screen over 12 recorded channels and three pilot ratios; SNR 0/18/30 Latin-assigned, not a full channel/pilot/SNR grid",
+        "Isolated warm complete-adapter latency with pretrial GC/trim excluded; not continuous campaign throughput or a full BER campaign",
+        "Ranks source-pinned current S1/S2 Julia workspace implementations, archived S5 and native-ownership-fixed S6",
+        "Run006 and run007 timings remain separate; no paired cross-run speedup claim",
+        "All case-31 host-latency samples remain included; exact host cause is not established"
+      ],
+      "independent_audit_checks_passed": 78,
+      "plan_sha256": "2aae746b0933d3b03bfbeedb195e000d882d487fb7d8073701ab4b5d3d4c1df1",
+      "implementation_revisions": {
+        "speed_s1": "decode_owned_julia_workspaces",
+        "speed_s2": "decode_owned_julia_workspaces",
+        "speed_s5": "archived",
+        "speed_s6": "s6_owned_cholmod_workspaces"
+      },
+      "source_stability": {
+        "repository_snapshot_pins_validated": 317,
+        "external_frozen_sources_validated": 5,
+        "s1_s2_workspace_helpers_validated": 13,
+        "one_stable_closure_per_variant": true
+      },
+      "comparison_to_run006": {
+        "matched_cases": 36,
+        "waveforms_match": true,
+        "decoder_inputs_match": true,
+        "decoded_word_fingerprints_match": true,
+        "scores_match": true,
+        "effective_costs_match": true,
+        "S5_S6_implementations_unchanged": true,
+        "full_state_arrays_reconstructed_for_cross_run_audit": false,
+        "scope": "Cross-run audit compares recorded identities, word fingerprints, scores, effective costs and flags. Within-run full-state agreement is established by recorded decoder gates; raw state arrays are not serialized."
+      },
+      "native_memory_and_gc": {
+        "all_arms_malloc_count_before": {
+          "minimum": 0,
+          "maximum": 4
+        },
+        "all_arms_memory_inuse_before": {
+          "minimum": 0,
+          "maximum": 1222408
+        },
+        "measured_malloc_count_before": {
+          "minimum": 4,
+          "maximum": 4
+        },
+        "measured_memory_inuse_before": {
+          "minimum": 1222408,
+          "maximum": 1222408
+        },
+        "all_arms_heap_limit_full_sweeps": 0,
+        "measured_heap_limit_full_sweeps": 0,
+        "measured_full_sweeps": 110,
+        "by_pilot": {
+          "p025": {
+            "gc_live_bytes_before": {
+              "minimum": 121448472,
+              "maximum": 232780784
+            },
+            "rss_mib_before": {
+              "minimum": 910.2265625,
+              "maximum": 924.15234375
+            },
+            "malloc_count_before": {
+              "minimum": 4,
+              "maximum": 4
+            },
+            "memory_inuse_before": {
+              "minimum": 1222408,
+              "maximum": 1222408
+            },
+            "heap_limit_full_sweeps": 0
+          },
+          "p05": {
+            "gc_live_bytes_before": {
+              "minimum": 121472616,
+              "maximum": 232819872
+            },
+            "rss_mib_before": {
+              "minimum": 922.1796875,
+              "maximum": 938.5234375
+            },
+            "malloc_count_before": {
+              "minimum": 4,
+              "maximum": 4
+            },
+            "memory_inuse_before": {
+              "minimum": 1222408,
+              "maximum": 1222408
+            },
+            "heap_limit_full_sweeps": 0
+          },
+          "p15": {
+            "gc_live_bytes_before": {
+              "minimum": 121663224,
+              "maximum": 230985312
+            },
+            "rss_mib_before": {
+              "minimum": 937.296875,
+              "maximum": 940.19921875
+            },
+            "malloc_count_before": {
+              "minimum": 4,
+              "maximum": 4
+            },
+            "memory_inuse_before": {
+              "minimum": 1222408,
+              "maximum": 1222408
+            },
+            "heap_limit_full_sweeps": 0
+          }
+        }
+      },
+      "case31_host_latency_episode": {
+        "case_id": "p025-snr30-red3-h2-f01",
+        "ordinal": 31,
+        "all_samples_retained": true,
+        "source_hashes_stable": true,
+        "native_retained_memory_stable": true,
+        "heap_limit_full_sweeps": 0,
+        "interpretation": "Frontend and excluded reset latencies rose together. Host memory pressure was observed and is a plausible contributor, but its exact causal contribution is not established. No accumulating native-workspace leak was observed."
+      },
+      "S2_paired_speedup_within_run007": {
+        "speed_s6": {
+          "speedup": 1.183165994294598,
+          "ci_familywise95": [
+            1.1321696754090043,
+            1.224243930351962
+          ]
+        },
+        "speed_s5": {
+          "speedup": 1.3630094169326286,
+          "ci_familywise95": [
+            1.2944134243668777,
+            1.427887111721667
+          ]
+        },
+        "speed_s1": {
+          "speedup": 1.7810598844885257,
+          "ci_familywise95": [
+            1.6860024265182694,
+            1.9517907722155599
+          ]
+        }
+      }
     }
   },
   "new_ber_campaign_results": false,
@@ -166,8 +347,8 @@
   "common_population_speed_ranking_available": false,
   "campaign_replaced_or_relaunched": false,
   "pending": [
-    "Complete common-input comparisons for the 72 original configurations outside the four-variant run006 screen",
-    "Measure later S1/S2 OFDM workspace revisions and new IRIS aliases in their own source-pinned common-input comparisons",
+    "Complete common-input comparisons for the 72 original configurations outside the four-variant run007 screen",
+    "Measure the new IRIS aliases in their own source-pinned common-input comparison",
     "Validate terminal solvers on the exact mixed-degree canonical graph and authenticated waveforms across full schedules",
     "Resolve retained REBECCA deadline-status mismatch within its original test scope and complete broader receiver populations",
     "Run remaining archived full-receiver variants and full H1-H3 BER populations"
@@ -190,10 +371,22 @@
       "rebecca": 14,
       "terminal_decoders": 28
     },
-    "iris_aliases": "iris_bp and ofdm_bp_feedback_ici were added separately; outside this original 76 count and the run006 ranking"
+    "iris_aliases": "iris_bp and ofdm_bp_feedback_ici were added separately; outside this original 76 count and the run006/run007 rankings",
+    "latest_completed_screen": "daria-speed-n1024-s1-s2-s5-s6-007"
   },
-  "common_population_speed_ranking_scope": "Broader original 76 configuration inventory; the separately reported four-variant run006 screen is complete",
+  "common_population_speed_ranking_scope": "Broader original 76-configuration inventory remains incomplete; the separately reported four-variant run007 screen is complete, with run006 retained historically",
   "paper_daria_four_variant_speed_ranking_available": true,
   "syntax_source_files": 47,
-  "syntax_scope": "Current merged checkout; syntax parsing only, not a rerun of the source-pinned run006 measurements or earlier numerical tests"
+  "syntax_scope": "Current merged checkout; syntax parsing only, not a rerun of the source-pinned run006 measurements or earlier numerical tests",
+  "latest_completed_speed_screen": "daria_paper_speed_run007",
+  "benchmark_source_verification_run007": {
+    "status": "pass",
+    "run_id": "daria-speed-n1024-s1-s2-s5-s6-007",
+    "source_git_head": "c3e7480fc1c473150ba1f5ba452f5319c52cd4c0",
+    "repository_snapshot_pins": 317,
+    "external_frozen_sources": 5,
+    "S1_S2_workspace_helpers": 13,
+    "helper_count_is_subset_of_repository_pins": true,
+    "audit": "speed_comparison_run007_audit.json"
+  }
 }

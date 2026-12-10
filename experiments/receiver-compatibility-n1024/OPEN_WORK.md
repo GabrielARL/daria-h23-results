@@ -14,19 +14,25 @@ populations and the remaining archived variants still require their own comparis
 
 ## Completed four-variant screen
 
-The [run006 comparison](results/paper-speed-006/README.md) completed all 36
-authenticated N=1024 cases for `speed_s1`, `speed_s2`, `speed_s5` and
-`speed_s6` with the workspace ownership fix. All 576 measured decodes and
-144 warmups passed bitwise full-state equivalence; see the
-[independent audit](validation/speed_comparison_run006_audit.json).
-S6 was the unique winner among these four pinned implementations under the
-same cost function and fixed 50-update budget. The measurement is isolated
+The latest [run007 comparison](results/paper-speed-007/README.md) completed all
+36 authenticated N=1024 cases for current Julia-workspace `speed_s1`/`speed_s2`,
+`speed_s5`, and `speed_s6` with the native-workspace ownership fix.
+All 576 measured decodes and 144 warmups passed their recorded bitwise
+full-state checks; the [independent audit](validation/speed_comparison_run007_audit.json)
+passed 78 checks. **S2 with Julia workspace reuse was the unique winner** among
+these four pinned implementations under the same cost function and fixed
+50-update budget. The measurement is isolated
 warm decode latency, with pretrial GC/trim excluded, rather than continuous
 campaign throughput. It is a representative screen, not a full BER campaign.
 
-This result applies to commit `cbe9cca6e3b332db7c528a19857be54916d1987d` and the
-source hashes in its saved plan. Later S1/S2 OFDM workspace revisions from
-`bf3d036` were merged after measurement and are not ranked by run006.
+Run007 applies to commit `c3e7480fc1c473150ba1f5ba452f5319c52cd4c0` and its saved
+source hashes. All 36 waveform/input/decoded-word fingerprints, scores and
+effective costs match the historical [run006 screen](results/paper-speed-006/README.md),
+which ranked earlier S1/S2 revisions and found repaired S6 fastest. Current
+S1/S2 workspace revisions are no longer awaiting this representative comparison.
+The two runs' elapsed times are kept separate. All samples from run007's case-31
+host-latency episode remain included; its source hashes and native retained
+memory stayed stable, and no heap-limit-triggered sweeps occurred.
 
 ## Original adapter inventory and remaining comparisons
 
@@ -41,7 +47,7 @@ ablations and aliases, rather than 76 distinct mathematical algorithms.
 | DARIA foundational | 5 | `projected_gradient`, `coordinate`, `robust`, `temporal_coordinate`, `paper_daria` |
 | DARIA objectives | 11 | `ls_parity`, `ls_beta`, `ls_ev`, `scaled_anchor`, `majorized`, `exact_ev`, `pilot_temporal`, `robust_pilot_temporal`, `frequency_pilot_temporal`, `full`, `normalized` |
 | DARIA coefficient ablations | 7 | `coef_two_term`, `coef_beta_only`, `coef_temporal_only`, `coef_quadratic_core`, `coef_freq_ev`, `coef_freq`, `coef_ev` |
-| DARIA speed implementations with completed representative screen | 4 | `speed_s1`, `speed_s2`, `speed_s5`, `speed_s6` (workspace ownership fix); pinned run006 revisions only |
+| DARIA speed implementations with completed representative screen | 4 | `speed_s1`, `speed_s2` (Julia workspace reuse), `speed_s5`, `speed_s6` (workspace ownership fix); latest pinned run007 revisions, with run006 retained historically |
 | Other DARIA speed variants | 7 | `speed_s3`, `schedule_01`, `channel_pcg_01`, `terminal_c_elision_01`, `objective_carry_01`, `objective_carry_02`, `objective_carry_03` |
 | REBECCA two-pass receivers | 2 | `rebecca_fast_full`, `rebecca_point_nms2pass` |
 | Other REBECCA/Bethe receivers | 12 | `rebecca_cccp`, `rebecca_analytic_dense`, `rebecca_analytic_structured`, `rebecca_warmstart`, `rebecca_coordinate`, `rebecca_anderson`, `rebecca_fast_lbfgs`, `rebecca_fast_moment`, `rebecca_droot`, `rebecca_physical_gaussian`, `rebecca_physical_gaussian_speed002`, `bethe_cccp_penalized` |

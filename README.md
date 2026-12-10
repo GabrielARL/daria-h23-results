@@ -8,7 +8,7 @@ Receiver implementations, authenticated BER results, and historical research rec
 | --- | --- |
 | Active normalized-error N=2048 campaign | [Experiment, implementation and attempt results](experiments/normalized-error-n2048/README.md) |
 | Common N=1024 DARIA, REBECCA and IRIS-BP runners | [Implementation, offline runner and validation](experiments/receiver-compatibility-n1024/README.md) |
-| Current paper-DARIA speed comparison | [New S1/S2 workspace rerun: progress and results](experiments/receiver-compatibility-n1024/results/paper-speed-007/README.md) |
+| Current paper-DARIA speed comparison | [Completed: updated S2 fastest across the same 36 cases](experiments/receiver-compatibility-n1024/results/paper-speed-007/README.md) |
 | Previous paper-DARIA speed comparison | [Run006: repaired S6 fastest across 36 cases at its pinned revision](experiments/receiver-compatibility-n1024/results/paper-speed-006/README.md) |
 | Paper-DARIA grid extension (EXP-04) | [Plan and implementation](paper_grid/README.md) · [published progress](paper_grid/results/README.md) |
 | Complete N=1024 receiver comparisons | [Results guide](docs/RESULTS_GUIDE.md#complete-n1024-results) · [figures](plots/README.md) |

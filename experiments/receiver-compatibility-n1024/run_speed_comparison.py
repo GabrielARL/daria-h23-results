@@ -24,10 +24,13 @@ SCRIPTS = [
     "run_speed_comparison.py", "speed_compare.jl", "speed_analysis.py",
     "benchmark.jl", "fixtures.jl", "daria_adapter.jl", "run_julia.sh",
     "prepare_sources.py", "speed_s6_owned.jl", "speed_s6_owned_manifest.toml",
+    "runtime_compatibility.jl", "Project.toml", "Manifest.toml",
 ]
+SCRIPTS += sorted(path.name for path in ROOT.glob("daria_speed_*.jl"))
 MANIFESTS = [
     "sources/daria/manifest.toml", "sources/decoder/manifest.json",
     "sources/rebecca/source_manifest.json",
+    "sources/runtime/manifest.json",
 ]
 PLAN_TABLES = (
     "source_hashes", "variant_source_hashes", "variant_implementation_source_hashes",
@@ -126,6 +129,18 @@ def implementation_provenance(variant_sources, root=ROOT):
     effective = dict(variant_sources, speed_s6=manifest["effective_source_sha256"])
     revisions = {variant: "archived" for variant in VARIANTS}
     revisions["speed_s6"] = "s6_owned_cholmod_workspaces"
+    inventory = {"experiments/receiver-compatibility-n1024/" + path.name:
+                 hashlib.sha256(path.read_bytes()).hexdigest()
+                 for path in sorted(root.glob("daria_speed_*.jl"))}
+    if not inventory:
+        raise ValueError("Missing existing-runner DARIA workspace helpers")
+    for variant in ("speed_s1", "speed_s2"):
+        digest = hashlib.sha256(variant_sources[variant].encode())
+        for name, value in sorted(inventory.items()):
+            digest.update(name.encode())
+            digest.update(value.encode())
+        implementations[variant] = effective[variant] = digest.hexdigest()
+        revisions[variant] = "decode_owned_julia_workspaces"
     return implementations, effective, revisions
 
 

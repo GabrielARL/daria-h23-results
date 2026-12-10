@@ -5,19 +5,33 @@ using LinearAlgebra, SHA, TOML
 export load_runtime, authenticated_fixture, decoder_context, receiver_context, input_digest, score_word
 
 const PILOTS = Dict("p025" => 2284, "p05" => 2024, "p15" => 1004)
+const REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
+const SOURCE_CACHE = joinpath(@__DIR__, "sources", "runtime", "cache")
+default_package_root() = isdir("/mnt/c/DARIA_H23") ? "/mnt/c/DARIA_H23" : joinpath(REPOSITORY_ROOT,"code")
 sha_file(path) = bytes2hex(open(SHA.sha256, path))
+include("runtime_compatibility.jl")
 
 """Load the installed, offline frozen type universe once, without changing a campaign."""
-function load_runtime(; package_root=get(ENV,"DARIA_PACKAGE_ROOT","/mnt/c/DARIA_H23"))
+function load_runtime(; package_root=get(ENV,"DARIA_PACKAGE_ROOT",default_package_root()))
     scaffold=realpath(joinpath(package_root,"app","scaffolds","h2"))
     record=TOML.parsefile(joinpath(scaffold,"campaign.toml"))
     runtime=joinpath(scaffold,record["paths"]["frozen_runtime"])
+    if !isfile(joinpath(runtime,"experiments","rebecca_fast_full_red_curve_001","run_worker.jl"))
+        runtime=joinpath(SOURCE_CACHE,"rebecca","runtime")
+        isfile(joinpath(runtime,"experiments","rebecca_fast_full_red_curve_001","run_worker.jl")) ||
+            error("prepare the pinned runtime first: python3.11 prepare_sources.py")
+    end
     holder=Module(gensym(:CompatibleReplay))
     Base.include(holder,joinpath(runtime,"experiments","rebecca_fast_full_red_curve_001","run_worker.jl"))
     worker=Base.invokelatest(getfield,holder,:RunRebeccaFastFullRedCurveWorker)
     generic=Base.invokelatest(getfield,worker,:Generic)
-    modules=Base.invokelatest(Base.invokelatest(getfield,worker,:load_modules),runtime,record["decoder"])
-    paper=Base.invokelatest(Base.invokelatest(getfield,generic,:load_support_latest),joinpath(scaffold,record["paths"]["frozen_sonique"]))
+    modules=Base.invokelatest(load_compatible_modules,generic,runtime,record["decoder"])
+    sonique=joinpath(scaffold,record["paths"]["frozen_sonique"])
+    isfile(joinpath(sonique,"research","jade","experiments","two_lfm","run.jl")) ||
+        (sonique=joinpath(SOURCE_CACHE,"sonique"))
+    record["paths"]["frozen_runtime"]=runtime
+    record["paths"]["frozen_sonique"]=sonique
+    paper=Base.invokelatest(Base.invokelatest(getfield,generic,:load_support_latest),sonique)
     cajode=Base.invokelatest(getfield,modules.candidate,:CAJODE)
     core=Base.invokelatest(getfield,modules.candidate,:RC)
     (; package_root,scaffold,record,runtime,worker,generic,modules,paper,cajode,core,
@@ -39,7 +53,9 @@ function authenticated_fixture(runtime; pilot="p05",hydrophone=2,capture=1,snr_d
         throw(ArgumentError("case lies outside the canonical comparison grid"))
     record=deepcopy(runtime.record)
     record["population"]["hydrophone"]=hydrophone
-    record["paths"]["data_root"]=realpath(get(ENV,"DARIA_DATA_ROOT",joinpath(runtime.package_root,"inputs","data")))
+    packaged_data=joinpath(runtime.package_root,"inputs","data")
+    default_data=isdir(packaged_data) ? packaged_data : record["paths"]["data_root"]
+    record["paths"]["data_root"]=realpath(get(ENV,"DARIA_DATA_ROOT",default_data))
     context=get!(runtime.contexts,pilot) do
         Base.invokelatest(runtime.worker.configuration_context,runtime.scaffold,record,
                          runtime.modules,runtime.paper,"n1024-$pilot")
@@ -92,7 +108,7 @@ end
 
 """Per-frame materialization. Include this call in a complete receiver timing boundary."""
 function decoder_context(fixture; cache=Dict{Symbol,Any}(), iterations=50,
-                         repo_root=get(ENV,"DARIA_REPO_ROOT","/mnt/c/DARIA_H23_PUBLISH"))
+                         repo_root=get(ENV,"DARIA_REPO_ROOT",REPOSITORY_ROOT))
     rt=fixture.runtime; core=rt.core; plan=fixture.context.plan
     waveform=fixture.case.waveform
     received=core._require_finite_waveform(core._complex_waveform(waveform))

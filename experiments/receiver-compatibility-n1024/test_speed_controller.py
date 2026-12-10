@@ -28,6 +28,7 @@ class ControllerTests(unittest.TestCase):
                         effective_source_sha256="e" * 64)
         (root / "speed_s6_owned_manifest.toml").write_text("\n".join(
             f'{key} = "{value}"' for key, value in manifest.items()), encoding="utf-8")
+        (root / "daria_speed_backend.jl").write_text("module SyntheticWorkspace\nend\n", encoding="utf-8")
         return variants, manifest
 
     def test_balanced_recorded_case_schedule(self):
@@ -61,10 +62,15 @@ class ControllerTests(unittest.TestCase):
                 parsed = tomllib.loads(initial_bytes.decode())
                 self.assertEqual(set(parsed["variant_source_hashes"]), set(CONTROLLER.VARIANTS))
                 self.assertEqual(parsed["variant_source_hashes"], variants)
-                for variant in ("speed_s1", "speed_s2", "speed_s5"):
+                for variant in ("speed_s5",):
                     self.assertEqual(parsed["variant_implementation_source_hashes"][variant], variants[variant])
                     self.assertEqual(parsed["variant_effective_source_hashes"][variant], variants[variant])
                     self.assertEqual(parsed["variant_implementation_revisions"][variant], "archived")
+                for variant in ("speed_s1", "speed_s2"):
+                    self.assertNotEqual(parsed["variant_implementation_source_hashes"][variant], variants[variant])
+                    self.assertEqual(parsed["variant_implementation_source_hashes"][variant],
+                                     parsed["variant_effective_source_hashes"][variant])
+                    self.assertEqual(parsed["variant_implementation_revisions"][variant], "decode_owned_julia_workspaces")
                 self.assertEqual(parsed["variant_implementation_source_hashes"]["speed_s6"], owned["implementation_source_sha256"])
                 self.assertEqual(parsed["variant_effective_source_hashes"]["speed_s6"], owned["effective_source_sha256"])
                 self.assertEqual(parsed["variant_implementation_revisions"]["speed_s6"], "s6_owned_cholmod_workspaces")
@@ -75,6 +81,17 @@ class ControllerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "source_hashes"):
                     CONTROLLER.prepare_plan(output, fixture_root)
             self.assertEqual((output / "plan.toml").read_bytes(), initial_bytes)
+
+    def test_workspace_change_invalidates_resume_plan(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "source"
+            self.provenance_fixture(root)
+            output = Path(temporary) / "run"
+            with patch.object(CONTROLLER, "source_inventory", return_value={}):
+                CONTROLLER.prepare_plan(output, root)
+                (root / "daria_speed_backend.jl").write_text("changed workspace", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "variant_implementation_source_hashes"):
+                    CONTROLLER.prepare_plan(output, root)
 
     def test_owned_implementation_requires_matching_helper_and_archive(self):
         with tempfile.TemporaryDirectory() as temporary:

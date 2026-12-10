@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-10",
+  "scope": "Existing corrected-waveform OFDM compatibility runner; deterministic synthetic complete frames, not BER or replay-throughput evidence.",
+  "tests": {
+    "kernel_checks": 2079,
+    "final_receiver_checks": 347,
+    "total_checks": 2426,
+    "all_passed": true,
+    "kernel_process_exit_code": 0,
+    "receiver_process_exit_code": 0,
+    "strict_julia_world_age_check": "--depwarn=error",
+    "kernel_log_origin": "Kernel testset section of successful combined run; unchanged kernel code. Final receiver suite was rechecked after adding cached source-pin inventory."
+  },
+  "benchmark": {
+    "exit_code": 0,
+    "paired_repetitions": 8,
+    "julia_threads": 1,
+    "blas_threads": 1,
+    "started_utc": "2026-12-10 07:50:04 UTC",
+    "report_sha256": "63451c7fd6c74e97966566a639b867c2640e352cb5e059b481435101cba04a0f",
+    "all_returned_candidate_fields_bitwise_equal": true,
+    "all_native_bp_scratch_fields_exact": true,
+    "source_pin_inventory_matches_current_files": true,
+    "completion_observed_utc": "2026-12-10 07:52:23 UTC"
+  },
+  "feedback_outcomes": "Both noise-1 stress cases reject identically in native and optimized paths. Legacy: 528 payload errors, syndrome 3344. Pilot variance: 5 payload errors, syndrome 20. Both execute all 3 updates, 45 fits, 360 accepted gradient steps and 32 BP iterations. No decoding-success claim.",
+  "sources": {
+    "helpers": {
+      "iris_adapter.jl": "7a62441622aacba4b97b8cce4b5768226c1eb8b2020888625f2d08ad26f09bb9",
+      "iris_speed_adapter.jl": "86f83ddd7c29c404086621fd5e5bb93effc745bea79377a831a958ffa228b6d0",
+      "iris_speed_benchmark.jl": "89c2b155426a00b4d2d2ef86ab3f05df9114968d048f80d9ceba26129bd9a6d7",
+      "iris_speed_fixtures.jl": "f562ab9566a518a936b8e3a67e693c8a760c42e9dd562839de84947179cff727",
+      "iris_speed_kernels.jl": "19fed6830d6ba7e80d5df73ba0a09a83bb3278a6f24c651e885d052c79b7d80c",
+      "iris_speed_receiver_fixture.jl": "9b4996437d3d5b0fb8f262e35094aa8dc5da9394451bed87068d46fe48e30698",
+      "iris_speed_test_kernels.jl": "0bf2998cd5b27ab9a5c4f9181beaa8228dc6d62a12c9fa1d2c7f3e1837e56e0a",
+      "iris_speed_test_receiver.jl": "56e3b9d2a84c5390e24935c0b49afc6fd70fe64bc29c7daf2f291a1bea5ce0a6"
+    },
+    "native": {
+      "baseline_likelihood.jl": "920c8ce007e744e4538fbf11af60dfc1724b4af90fedaa5e3ca94c9ee6ad1b0f",
+      "common.jl": "e19c242157070d88e1b64e841ac718a57f2b2759c40a97271244919780d19ba3",
+      "ofdm_bp_feedback.jl": "bf3ea731116c2ceafb382a362ec6aff880876f0eac58085c5552d34004b27707",
+      "ofdm_bp_feedback_conformance.jl": "627378de3428f3ef0a5890a3adb2cc39280a64985db0ab2823be1019832f1622",
+      "ofdm_bp_feedback_ici.jl": "99cb502231d0203406f09c1b7abb10d28a9ee87cb2168afe93080e6c5dd5d51b"
+    }
+  },
+  "logs": {
+    "iris_speed_kernel_tests.log": "b2ecc4758ea4f22fc912add156db6186e2a55ec46cc33e9acd0398c3dde2ad11",
+    "iris_speed_receiver.log": "0241588f7dc801267a8802a0c671c315dac8631180cd43e260aabfad97af40f0",
+    "iris_speed_benchmark.log": "61c4701d3859cc3d0f99a6b4c3779477a15856bf7405a7dbd0e05034d00759fa"
+  },
+  "integration": "Ordinary CompatibleIRISAdapter.decode_variant defaults optimized=true; explicit optimized=false keeps native reference. Existing benchmark.jl dispatches family iris with aliases iris_bp and ofdm_bp_feedback_ici.",
+  "bp": "Native BP unchanged, including cold start, continuation and half-width-zero conformance delegation."
+}

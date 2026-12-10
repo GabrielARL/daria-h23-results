@@ -11,7 +11,8 @@ import tomllib
 ROOT = Path(__file__).resolve().parent
 
 def records():
-    for family, name in (("daria", "manifest.toml"), ("decoder", "manifest.json"), ("rebecca", "source_manifest.json")):
+    for family, name in (("daria", "manifest.toml"), ("decoder", "manifest.json"), ("rebecca", "source_manifest.json"),
+                         ("runtime", "manifest.json"), ("iris", "manifest.json")):
         directory = ROOT / "sources" / family
         contents = (directory / name).read_text(encoding="utf-8")
         data = tomllib.loads(contents) if name.endswith(".toml") else json.loads(contents)

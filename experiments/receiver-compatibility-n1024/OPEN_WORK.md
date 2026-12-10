@@ -6,6 +6,12 @@ graph and recorded inputs, and an explicitly matched timing boundary.
 Existing historical campaigns remain separate evidence. See
 [validation/status.json](validation/status.json) for the published test limits.
 
+The 2026-12-10 [existing-runner update](validation/EXISTING_OFDM_SPEED.md) adds
+IRIS-BP under the aliases `iris_bp` and `ofdm_bp_feedback_ici`, and validates the
+new DARIA and full/point REBECCA workspaces. Its bounded checks and timings are
+recorded separately from this original 76-configuration inventory. Full recorded
+populations and the remaining archived variants still require their own comparisons.
+
 ## Adapters implemented; comparison unfinished
 
 All **76 selectable configurations** below still need complete common-input

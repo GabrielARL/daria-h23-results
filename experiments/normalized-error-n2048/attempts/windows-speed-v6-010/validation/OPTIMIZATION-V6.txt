@@ -1,0 +1,80 @@
+DARIA Windows speed profile v6, 2026-12-10
+
+The campaign is paused. Run 009 retains 2,256 completed cases and its STOP marker.
+The v5 candidate, harness, launcher, source pins and results are unchanged.
+The staged v6 profile is runner_fast_frontend.py / settings-fast-frontend.json.
+Its default destination is campaign-results-windows-010, a separate attempt.
+No full v6 campaign has been launched. DARIA-FAST.cmd without arguments only
+shows status. DARIA.cmd retains the existing paused v5 profile.
+
+Changes
+
+Reconstruction was the principal serial bottleneck. Each case allocated about
+1.65 GB, mostly while fitting one- and two-arrival LFM models. The new frontend
+reuses observations, basis matrices, residuals, phase vectors and the native
+LAPACK Q-times-vector workspace. It retains pivoted QR and the original
+minimum-norm path for rank-deficient or vanishing arrivals. Independent coarse
+frequency searches use eight Julia threads and preserve their original ordering.
+Search seeds, iteration budgets, tolerances, BIC and pilot selection are unchanged.
+
+Replay output rows run independently on eight threads, retaining the original
+tap accumulation order. Only channel-snapshot indices use Int16, with an explicit
+32,767 bound check (Red has 4,588 snapshots). Signals remain ComplexF64/Float64.
+A cache scoped to one configuration/capture stores the 47 deterministic replay
+signals and seeded unit-noise vectors shared by SNR levels. Each SNR still
+constructs and authenticates its own noisy waveform and receiver acquisition.
+No transmitted truth enters the receiver's selection or decoding decisions.
+
+The decoder remains candidate_case_parallel.jl: eight independent case lanes,
+serial inner kernels and BLAS/FFTW. Julia already targets the native CPU. Stack
+sizes are unchanged; the speed gain comes from fewer heap allocations and less
+repeated work. Automatic GC remains enabled. The heap hint is 4,800 MiB, and the
+process restart threshold remains 6,400 MiB. Startup requires 7,680 MiB available
+RAM, leaving 1,280 MiB at that threshold. Prior eight-lane validation peaked at
+4,046 MiB. The heap hint is not a hard RSS cap.
+
+Measured checks
+
+120 exact reconstruction comparisons cover all three pilot configurations,
+four Red recordings and all three hydrophones. These compare the complete case:
+waveform, diagnostics, bits, identity and authenticated input hashes. Fourteen
+additional objective checks cover coincident, near-coincident, zero-energy and
+invalid candidates. The paired H1 benchmark has 96 cases; excluding the first
+JIT warmup, total reconstruction time improved 3.01x and allocated bytes fell
+93.26%. Median times: 0.9599 s -> 0.3380 s. Median allocated bytes: 1.652 GB ->
+0.110 GB. These are allocation totals, not peak heap/RSS, and reconstruction
+speed is not a measured whole-campaign speedup.
+
+A C replay kernel matched Julia exactly in 36 comparisons but ran about 8%
+slower; it is not a runtime dependency. Narrow decoder scratch indices matched
+27 comparisons but timing was inconsistent across configurations, with only
+0.0915% fewer allocated bytes. The existing decoder is retained. Existing
+sum(abs2, ...) reductions already avoid broadcast temporaries; no reassociated
+floating-point mapreduce or fast-math approximation was introduced.
+
+FAST-FRONTEND-VALIDATION.json binds the validated source hashes. Raw measurements
+are in validation-fast-frontend/*.toml. The isolated integrated 188-case smoke
+test lives in validation-fast-frontend/smoke-run. Its equivalence receipt is
+FAST-FRONTEND-SMOKE-EQUIVALENCE.json. Full launches refuse to run
+until that receipt records all 188 cases. Each prepared campaign snapshots the
+optimized sources and verifies their hashes before and after every chunk.
+
+Integrated smoke result: PASSED 188/188 on 2026-12-10 at 14:47 Singapore time.
+All 752 decoded-artifact value comparisons match v5 exactly; 564 persisted
+artifact hashes match (posterior, terminal channel and LFM diagnostics).
+Input hashes/identity and outcome metrics match too. No memory restart occurred.
+Eight distinct compute threads each accumulated over 13 seconds of CPU in a
+20.3-second sample. Mean busy-core equivalents in that sample: 5.53; peak across
+the monitor: 7.89. Eight lanes each completed cases. Compilation, GC, I/O and
+the final queue tail still prevent continuous 100% utilization. This was an
+isolated validation run; the campaign remains paused and no Julia worker remains.
+
+Offline use after a later explicit resume request
+
+DARIA-FAST.cmd check
+DARIA-FAST.cmd run
+DARIA-FAST.cmd stop
+
+All runtime packages, recordings and native libraries are local. The runner
+does not download or publish anything. The separate v6 attempt does not rewrite
+or silently relabel earlier v5 results. Partial v5 results remain in run 009.

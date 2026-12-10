@@ -46,6 +46,7 @@ class ControllerTests(unittest.TestCase):
                 self.assertEqual(set(parsed["variant_source_hashes"]), set(CONTROLLER.VARIANTS))
                 self.assertEqual(parsed["heap_size_hint"], "1600M")
                 self.assertEqual(parsed["soft_rss_limit_mib"], 2400)
+                self.assertEqual(parsed["gc_policy"], "full_gc_and_allocator_trim_before_each_arm")
             with patch.object(CONTROLLER, "source_inventory", return_value={"runner": "b" * 64}):
                 with self.assertRaisesRegex(ValueError, "source_hashes"):
                     CONTROLLER.prepare_plan(output)

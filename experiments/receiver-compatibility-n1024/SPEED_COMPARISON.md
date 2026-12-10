@@ -16,9 +16,11 @@ This is a representative fixed-budget speed benchmark, not a full BER curve or a
 
 ## Boundaries and validity
 
-The primary timing includes the common post-acquisition per-frame frontend, fresh mutable solver workspaces, and decoding. Authenticated waveform reconstruction, source/module loading, immutable topology preparation, and equivalence checks are excluded. Solver time, frontend time, allocation bytes and GC time are also recorded separately. Natural GC remains in timed work; a full GC occurs before each case outside timing.
+The primary timing measures **isolated warm decode latency**: the common post-acquisition per-frame frontend, fresh mutable solver workspaces, and decoding. Authenticated waveform reconstruction, source/module loading, immutable topology preparation, and equivalence checks are excluded. Solver time, frontend time, allocation bytes and GC time are recorded separately.
 
-A timed collection can also reclaim garbage produced by preceding untimed input/state validation. Balanced order distributes this carryover, but the GC seconds are not an isolated measure of each algorithm's own garbage. Allocation bytes measure only the timed calls.
+Every warm-up and measured trial starts with full GC and Linux allocator trimming **outside the timer**. Their time is recorded separately. Natural GC inside timed work remains included. This prevents untimed waveform reconstruction and state validation from leaving accumulated garbage for a later variant to collect. The result is not sustained campaign throughput: callers that force collection between real decodes would also pay the separately recorded reset time. Each row records live heap, JIT bytes, RSS, GC pauses, full sweeps, and heap-limit-triggered sweeps.
+
+Input hashing between the frontend and decoder timers still allocates; a decoder collection can reclaim that current trial's validation garbage. Only the S1 reference state is deliberately retained between trials.
 
 Every reconstructed waveform is checked against the original campaign identity hashes. Decoder inputs are hashed before and after each call. S1 is the per-case reference. Returned words, payloads, syndrome, update counts, C/b/x, parity q/z/dual, available hard-word history and objective/update traces must agree. Floating-point comparisons use elementwise rtol=1e-10 and atol=1e-12; bitwise equality is reported separately. Invalid or incomplete solves cannot qualify through agreement with another failed solve. CRC failure is a BER outcome and is retained if implementations agree and complete their numerical budget.
 
@@ -40,7 +42,7 @@ python3 experiments/receiver-compatibility-n1024/run_speed_comparison.py \
 
 All sources, raw captures, reference indices, Julia packages and the frozen runtime must already be installed locally. `JULIA_PKG_OFFLINE=true` is set by the launcher. Neither the worker nor controller performs network operations; Git publication is separate from computation.
 
-The controller pins a plan, writes a heartbeat and worker logs, and restarts bounded memory-recycling workers. Each decode is saved atomically; complete cases are skipped on resume. An interrupted case restarts its balanced timing sequence. Source changes invalidate resume rather than mixing implementations in one run. Large raw capture arrays are released between cases; previous pilot configurations are released when the pilot changes. The controller leaves the separate N2048 campaign untouched.
+The controller pins a plan, writes a heartbeat and worker logs, and restarts bounded memory-recycling workers. Each decode is saved atomically; complete cases are skipped on resume. An interrupted case restarts its balanced timing sequence. Source changes invalidate resume rather than mixing implementations in one run. Large raw capture arrays are released between cases; previous pilot configurations are released when the pilot changes. Original reference indexes are authenticated in full, then compacted to the registered case identifiers. The controller leaves the separate N2048 campaign untouched.
 
 ```sh
 python3 experiments/receiver-compatibility-n1024/speed_analysis.py \

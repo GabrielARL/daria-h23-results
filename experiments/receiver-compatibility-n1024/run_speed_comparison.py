@@ -121,6 +121,7 @@ def prepare_plan(output, root=ROOT):
         N=1024, rate_numerator=1, rate_denominator=4,
         early_stop_on_accepted=False, julia_threads=1,
         blas_threads=1, fftw_threads=1, heap_size_hint="1600M", soft_rss_limit_mib=2400,
+        gc_policy="full_gc_and_allocator_trim_before_each_arm",
         source_hashes=source_inventory(root), variant_source_hashes=variant_sources, cases=cases,
     )
     path = output / "plan.toml"

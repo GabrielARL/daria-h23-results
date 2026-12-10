@@ -17,11 +17,29 @@ function speed_context(fixture,cache)
 end
 
 function speed_row(fixture,variant,cache,reference,expected_digest,repetition,position)
+    # Begin each isolated decode trial from a collected heap. Returning freed
+    # libc pages prevents a capture/validation high-water mark from forcing
+    # repeated full GC in later trials. GC inside either timer remains included.
+    reset_started=time_ns()
+    GC.gc(true)
+    trim_result=Sys.islinux() ? ccall(:malloc_trim,Cint,(Csize_t,),0) : -1
+    reset_seconds=(time_ns()-reset_started)/1e9
+    live_bytes=Base.gc_live_bytes()
+    jit_bytes=Base.jit_total_bytes()
+    rss_before=resident_mib()
+    reasons_before=Base.full_sweep_reasons()
+    gc_before=Base.gc_num()
     front=@timed speed_context(fixture,cache)
+    front_gc=Base.GC_Diff(Base.gc_num(),gc_before)
+    front_limit_sweeps=get(Base.full_sweep_reasons(),:FULL_SWEEP_REASON_USER_MAX_EXCEEDED,0)-get(reasons_before,:FULL_SWEEP_REASON_USER_MAX_EXCEEDED,0)
     ctx=front.value
     before=input_digest(ctx)
     expected_digest===nothing || before==expected_digest || error("Variant inputs differ")
+    reasons_before=Base.full_sweep_reasons()
+    gc_before=Base.gc_num()
     measured=@timed CompatibleDARIA.decode_variant(Symbol(variant),ctx;optimized=true)
+    decode_gc=Base.GC_Diff(Base.gc_num(),gc_before)
+    decode_limit_sweeps=get(Base.full_sweep_reasons(),:FULL_SWEEP_REASON_USER_MAX_EXCEEDED,0)-get(reasons_before,:FULL_SWEEP_REASON_USER_MAX_EXCEEDED,0)
     result=measured.value
     input_digest(ctx)==before || error("Decoder mutated inputs")
     score=score_word(fixture,ctx,result.word)
@@ -33,6 +51,13 @@ function speed_row(fixture,variant,cache,reference,expected_digest,repetition,po
         "solve_seconds"=>result.solve_seconds,
         "allocated_bytes"=>front.bytes+measured.bytes,
         "gc_seconds"=>front.gctime+measured.gctime,
+        "outside_timer_gc_reset_seconds"=>reset_seconds,
+        "allocator_trim_result"=>trim_result,
+        "gc_live_bytes_before"=>live_bytes,"jit_bytes_before"=>jit_bytes,
+        "rss_mib_before"=>rss_before,
+        "timed_gc_pauses"=>Int(front_gc.pause+decode_gc.pause),
+        "timed_gc_full_sweeps"=>Int(front_gc.full_sweep+decode_gc.full_sweep),
+        "timed_heap_limit_full_sweeps"=>Int(front_limit_sweeps+decode_limit_sweeps),
         "solver_allocated_bytes"=>result.allocated_bytes,
         "solver_gc_seconds"=>result.gc_seconds,
         "payload_errors"=>score.payload_errors,"payload_bits"=>score.payload_bits,
@@ -75,6 +100,10 @@ function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
         hydrophone=case["hydrophone"],capture=case["capture"],
         snr_db=case["snr_db"],frame=case["frame"])
     fixture.case.case_id==case["case_id"] || error("Reconstructed identity $(fixture.case.case_id) differs from $(case["case_id"])")
+    # Each original index was authenticated in full by fixtures.jl. Retain only
+    # the registered lookups, not 9,024 nested string dictionaries per hydrophone.
+    needed=Set(c["case_id"] for c in plan["cases"] if c["hydrophone"]==case["hydrophone"])
+    filter!(pair -> first(pair) in needed,runtime.references[case["hydrophone"]])
     # The returned waveform owns its data. Release large MAT capture arrays
     # after reconstruction, rather than retaining every pilot/channel capture.
     empty!(runtime.captures)
@@ -92,8 +121,8 @@ function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
         "blas_configuration"=>string(BLAS.get_config()),
         "timing_boundary"=>"common post-acquisition per-frame frontend plus decoder; reconstruction, module loading, immutable plans and validation excluded",
         "background_load"=>"existing N2048 campaign remains active; paired balanced orders control local drift",
-        "gc_policy"=>"natural GC during timed decodes; one full GC before each case, outside timings",
-        "gc_attribution_limit"=>"a timed collection may reclaim garbage from preceding untimed input/state validation; balanced order distributes this carryover",
+        "gc_policy"=>"full_gc_and_allocator_trim_before_each_arm",
+        "gc_attribution_limit"=>"isolated warm decode latency; explicit pre-trial collection/trim excluded and separately recorded; natural GC inside timed calls included; current-arm input hashing between timers can contribute garbage to decode GC",
         "equivalence_rtol"=>1e-10,"equivalence_atol"=>1e-12,
         "waveform_sha256"=>bytes2hex(sha256(reinterpret(UInt8,fixture.case.waveform))),
         "input_identity"=>toml_value(fixture.identity),"warmups"=>Any[],"rows"=>Any[])
@@ -116,6 +145,7 @@ function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
                 reference=arm.result;digest=arm.digest
             end
             arm.row["equivalence_passed"] || error("Warm-up equivalence failed: $(arm.row["equivalence_issues"])")
+            arm=nothing
         end
         record["status"]="running"
         for repetition in 1:4
@@ -127,6 +157,7 @@ function benchmark_case(runtime,plan,case,ordinal,plan_hash,path)
                 atomic_receipt(path,record)
                 println("Measured $(case["case_id"]) $variant repeat=$repetition seconds=$(round(arm.row["complete_adapter_seconds"];digits=3)) errors=$(arm.row["payload_errors"])");flush(stdout)
                 arm.row["equivalence_passed"] || error("Measured equivalence failed: $(arm.row["equivalence_issues"])")
+                arm=nothing
             end
         end
         record["status"]="complete"
@@ -147,6 +178,7 @@ function run_speed_plan(plan_path,runtime)
     plan["iterations"]==50 && plan["repetitions"]==4 || error("Unsupported fixed budget")
     get(plan,"early_stop_on_accepted",false)==false || error("Early exit must be disabled")
     get(ENV,"JULIA_HEAP_SIZE_HINT","")==plan["heap_size_hint"] || error("Heap setting differs from plan")
+    plan["gc_policy"]=="full_gc_and_allocator_trim_before_each_arm" || error("GC policy differs from plan")
     Threads.nthreads()==1 && BLAS.get_num_threads()==1 && FFTW.get_num_threads()==1 ||
         error("Benchmark requires one Julia/BLAS/FFTW thread")
     plan_hash=bytes2hex(open(sha256,plan_path))

@@ -32,6 +32,7 @@ REPETITIONS = 4
 TARGET_CASES = 36
 BOOTSTRAP_SAMPLES = 10_000
 BOOTSTRAP_SEED = 20261210
+GC_POLICY = "full_gc_and_allocator_trim_before_each_arm"
 
 
 def quantile(values, probability):
@@ -88,7 +89,17 @@ def source_closure(row):
                        "parity_source_sha256": row["parity_source_sha256"]}, sort_keys=True)
 
 
-def validate_case(record, source_pins):
+def validate_memory_diagnostics(row):
+    finite_number(row, "outside_timer_gc_reset_seconds")
+    finite_number(row, "rss_mib_before", positive=True)
+    if integer(row, "allocator_trim_result") not in (0, 1):
+        raise ValueError("allocator_trim_result must be 0 or 1 on the Linux benchmark")
+    for field in ("gc_live_bytes_before", "jit_bytes_before", "timed_gc_pauses",
+                  "timed_gc_full_sweeps", "timed_heap_limit_full_sweeps"):
+        integer(row, field)
+
+
+def validate_case(record, source_pins, plan):
     if record.get("status") != "complete":
         raise ValueError(f"receipt status is {record.get('status', 'missing')}: {record.get('error', '')}")
     if record.get("schema_version") != 1:
@@ -103,6 +114,15 @@ def validate_case(record, source_pins):
         raise ValueError("expected frame1, fixed50 updates, early_stop_on_accepted=false")
     if not record.get("case_id") or not record.get("run_id"):
         raise ValueError("missing case/run identity")
+    if record.get("gc_policy") != GC_POLICY or record.get("gc_policy") != plan.get("gc_policy"):
+        raise ValueError("GC policy differs from the planned isolated warm-decode protocol")
+    if record.get("julia_heap_size_hint") != plan.get("heap_size_hint"):
+        raise ValueError("Julia heap hint differs from plan")
+    for field in ("julia_threads", "blas_threads", "fftw_threads"):
+        if integer(record, field, 1) != 1 or record[field] != plan.get(field):
+            raise ValueError(f"{field} differs from the single-thread plan")
+    if integer(record, "retained_pilot_contexts", 1) != 1:
+        raise ValueError("expected exactly one retained pilot context")
     rows = record.get("rows", [])
     expected = set(itertools.product(VARIANTS, range(1, REPETITIONS + 1)))
     grouped = {variant: [] for variant in VARIANTS}
@@ -119,6 +139,7 @@ def validate_case(record, source_pins):
         if row.get("iterations_run") != 50 or row.get("requested_iterations") != 50 or row.get("early_stop_on_accepted") is not False:
             raise ValueError(f"{key}: native stopping/update budget differs")
         source_closure(row)
+        validate_memory_diagnostics(row)
         for field in ("complete_adapter_seconds", "decode_seconds", "frontend_seconds", "solve_seconds", "gc_seconds", "max_abs_difference"):
             finite_number(row, field, positive=field == "complete_adapter_seconds")
         elapsed = float(row["complete_adapter_seconds"])
@@ -165,6 +186,7 @@ def validate_case(record, source_pins):
     if len(warmups) != len(VARIANTS) or {row.get("variant_id") for row in warmups} != set(VARIANTS):
         raise ValueError("expected exactly one excluded warmup per variant")
     for row in warmups:
+        validate_memory_diagnostics(row)
         if row.get("repetition") != 0 or row.get("input_sha256") not in hashes:
             raise ValueError("warmup input or repetition differs")
         if any(row.get(flag) is not True for flag in ("known_bits_valid", "numerically_valid", "budget_complete", "equivalence_passed")):
@@ -222,7 +244,7 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
     seen_ids, seen_cells = set(), set()
     for filename, record in records:
         try:
-            case = validate_case(record, source_pins)
+            case = validate_case(record, source_pins, plan)
             case_id = record["case_id"]
             if case_id in seen_ids or case["cell"] in seen_cells:
                 raise ValueError("duplicate case ID or channel/pilot cell")
@@ -238,6 +260,10 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
             errors.append(f"plan {key} does not match the declared screen")
     if plan.get("variants") != list(VARIANTS) or plan.get("early_stop_on_accepted") is not False:
         errors.append("plan variants or stopping policy differ from the declared screen")
+    if plan.get("gc_policy") != GC_POLICY or plan.get("heap_size_hint") != "1600M":
+        errors.append("plan GC policy or heap hint differs from the isolated warm-decode protocol")
+    if any(plan.get(field) != 1 for field in ("julia_threads", "blas_threads", "fftw_threads")):
+        errors.append("plan must use one Julia, BLAS, and FFTW thread")
     if set(source_pins) != set(VARIANTS):
         errors.append("plan does not pin all four variant source hashes")
     run_ids = {case["record"]["run_id"] for case in valid}
@@ -305,6 +331,14 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
             "median_case_decode_seconds": statistics.median(statistics.median(row["decode_seconds"] for row in c["grouped"][variant]) for c in valid),
             "median_case_frontend_seconds": statistics.median(statistics.median(row["frontend_seconds"] for row in c["grouped"][variant]) for c in valid),
             "median_case_solve_seconds": statistics.median(statistics.median(row["solve_seconds"] for row in c["grouped"][variant]) for c in valid),
+            "median_case_outside_timer_gc_reset_seconds": statistics.median(statistics.median(row["outside_timer_gc_reset_seconds"] for row in c["grouped"][variant]) for c in valid),
+            "median_case_gc_live_bytes_before": statistics.median(statistics.median(row["gc_live_bytes_before"] for row in c["grouped"][variant]) for c in valid),
+            "median_case_jit_bytes_before": statistics.median(statistics.median(row["jit_bytes_before"] for row in c["grouped"][variant]) for c in valid),
+            "median_case_rss_mib_before": statistics.median(statistics.median(row["rss_mib_before"] for row in c["grouped"][variant]) for c in valid),
+            "measured_timed_gc_pauses": sum(row["timed_gc_pauses"] for c in valid for row in c["grouped"][variant]),
+            "measured_timed_gc_full_sweeps": sum(row["timed_gc_full_sweeps"] for c in valid for row in c["grouped"][variant]),
+            "measured_timed_heap_limit_full_sweeps": sum(row["timed_heap_limit_full_sweeps"] for c in valid for row in c["grouped"][variant]),
+            "allocator_trim_result_counts": {str(outcome):sum(row["allocator_trim_result"] == outcome for c in valid for row in c["grouped"][variant]) for outcome in (0, 1)},
         }
     pairs = bootstrap_pairs(valid, medians, samples, seed) if valid else []
     complete = complete_grid and not invalid and not errors
@@ -319,11 +353,12 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
     return {
         "schema_version": 1, "run_id": plan.get("run_id"),
         "status": "complete" if complete else "partial_or_invalid",
-        "scope": "36-case representative N=1024, rate=1/4 screen; fixed 50 updates; early exit disabled; not a full BER campaign",
+        "scope": "36-case representative N=1024, rate=1/4 isolated warm-decode latency screen; fixed 50 updates; early exit disabled; not continuous campaign throughput or a full BER campaign",
+        "gc_policy": plan.get("gc_policy"), "heap_size_hint": plan.get("heap_size_hint"),
         "expected_cases": TARGET_CASES, "valid_complete_cases": len(valid),
         "valid_case_ids": [c["record"]["case_id"] for c in valid],
         "measured_rows_used": len(valid) * len(VARIANTS) * REPETITIONS,
-        "independent_ber_frames_per_variant": len(valid), "repetitions": REPETITIONS,
+        "unique_ber_frames_per_variant": len(valid), "repetitions": REPETITIONS,
         "channels_used": [list(x) for x in sorted({c["channel"] for c in valid})],
         "invalid_or_incomplete_receipts": invalid, "analysis_errors": errors,
         "sources_pinned_in_plan": source_pins, "variants": statistics_by_variant,
@@ -335,6 +370,8 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
                       "pairwise_comparisons": 6, "multiplicity": "Bonferroni family-wise 95% intervals"},
         "pairwise_elapsed_ratios": pairs,
         "limitations": ["Warmups are excluded; four timing repeats contribute one BER frame per case.",
+                        "Full GC and Linux allocator trimming run before every warmup and measured arm, outside the timer. This measures isolated warm-decode latency, not continuous campaign throughput.",
+                        "Pretrial GC/trim duration is reported separately; natural GC during the timed frontend and decoder remains included.",
                         "The three SNRs are Latin-assigned across channel/pilot cases, not a full channel×pilot×SNR grid.",
                         "Channel-block bootstrap is conditional on this screen; hydrophones within a Red capture may be correlated.",
                         "Elapsed time describes the recorded machine/load; the existing campaign can cause contention.",
@@ -343,10 +380,12 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
 
 
 def markdown(summary):
-    lines = ["# DARIA S1/S2/S5/S6 matched speed screen", "",
+    lines = ["# DARIA S1/S2/S5/S6 isolated warm-decode latency", "",
              f"**Coverage: {summary['valid_complete_cases']}/{TARGET_CASES} valid complete cases.** Four measured repeats per variant/case; warmups excluded.", "",
              "N=1024, rate=1/4; Red1–4 × H1–3 × pilots 2.5%, 5%, 15%. SNR 0, 18, 30 dB are Latin-assigned. Every solve uses 50 updates with early exit disabled. This is a representative screen, not a full BER campaign.", "",
              "The primary timing includes the common frontend and complete decoder adapter. Capture reconstruction, source loading, immutable plans, scoring, and validation are excluded.", ""]
+    lines += ["**This measures isolated warm-decode latency, not continuous campaign throughput.** Full GC and Linux allocator trimming run before every warmup and measured arm, outside the timer. Their duration is recorded separately; natural GC inside the timed calls remains included.", "",
+              f"The plan uses a `{summary['heap_size_hint']}` Julia heap hint and one Julia, BLAS, and FFTW thread. Each receipt must match these settings and the `{GC_POLICY}` policy.", ""]
     if not summary["winner_eligible"]:
         lines += ["**No winner is declared:** coverage or validation is incomplete. The values below are descriptive results on the same valid cases for every variant.", ""]
     elif summary["unique_winner"]:
@@ -371,6 +410,12 @@ def markdown(summary):
             row = summary["variants"][variant]
             lines.append(f"| `{variant}` | {1000*row['median_case_frontend_seconds']:.3f} | {1000*row['median_case_decode_seconds']:.3f} | {1000*row['median_case_solve_seconds']:.3f} | {1000*row['median_case_gc_seconds']:.3f} |")
         lines += ["", "Component medians are computed separately and need not sum to the median total. Solver time is contained within decoder time; GC time is contained within total time.", ""]
+        lines += ["| Variant | Excluded pretrial GC/trim median (ms) | Live GC heap before (MiB) | JIT before (MiB) | RSS before (MiB) | Timed GC pauses / full sweeps / heap-limit full sweeps |",
+                  "|---|---:|---:|---:|---:|---|"]
+        for variant in ranked:
+            row = summary["variants"][variant]
+            lines.append(f"| `{variant}` | {1000*row['median_case_outside_timer_gc_reset_seconds']:.3f} | {row['median_case_gc_live_bytes_before']/2**20:.3f} | {row['median_case_jit_bytes_before']/2**20:.3f} | {row['median_case_rss_mib_before']:.3f} | {row['measured_timed_gc_pauses']} / {row['measured_timed_gc_full_sweeps']} / {row['measured_timed_heap_limit_full_sweeps']} |")
+        lines += ["", "Pretrial memory values are medians of per-case medians. GC event counts sum all measured repeats and exclude warmups. RSS before a trial is not peak RSS. Allocator trim return values are retained in `summary.json` and the receipts; zero means no memory was released by that call.", ""]
     lines += [f"Confidence intervals use {summary['bootstrap']['samples']:,} paired channel-block resamples (seed {summary['bootstrap']['seed']}). The displayed intervals are nominal 95%; winner selection uses conservative family-wise 95% intervals across all six pairs.", ""]
     if summary["invalid_or_incomplete_receipts"] or summary["analysis_errors"]:
         lines += ["## Pending or failed checks", ""]
@@ -409,6 +454,9 @@ def synthetic_test():
                 payload_errors=2, payload_bits=BITS[pilot], syndrome=0, crc_valid=False,
                 known_bits_valid=True, numerically_valid=True, budget_complete=True,
                 iterations_run=50, requested_iterations=50, early_stop_on_accepted=False,
+                outside_timer_gc_reset_seconds=.02, allocator_trim_result=1,
+                gc_live_bytes_before=1000000, jit_bytes_before=2000000, rss_mib_before=100.0,
+                timed_gc_pauses=2, timed_gc_full_sweeps=1, timed_heap_limit_full_sweeps=0,
                 equivalence_passed=True, bitwise_equal=True, max_abs_difference=0.0,
                 input_sha256="a"*64, source_sha256=str(VARIANTS.index(variant))*64,
                 source_path=variant + ".jl", source_closure={variant + ".jl":str(VARIANTS.index(variant))*64},
@@ -416,9 +464,13 @@ def synthetic_test():
         warmups = [dict(row, repetition=0) for row in rows[:4]]
         records.append((identity + ".toml", dict(schema_version=1,run_id="synthetic",case_id=identity,
             status="complete",hydrophone=h,capture=capture,pilot=pilot,snr_db=snr,frame=1,
-            iterations=50,early_stop_on_accepted=False,rows=rows,warmups=warmups)))
+            iterations=50,early_stop_on_accepted=False,rows=rows,warmups=warmups,
+            gc_policy=GC_POLICY,julia_heap_size_hint="1600M",retained_pilot_contexts=1,
+            julia_threads=1,blas_threads=1,fftw_threads=1)))
     plan = {"run_id":"synthetic", "iterations":50, "repetitions":4, "target_cases":36,
             "variants":list(VARIANTS), "early_stop_on_accepted":False,
+            "gc_policy":GC_POLICY, "heap_size_hint":"1600M",
+            "julia_threads":1,"blas_threads":1,"fftw_threads":1,
             "variant_source_hashes":{v:str(i)*64 for i,v in enumerate(VARIANTS)},
             "cases":[{key:record[key] for key in ("case_id","hydrophone","capture","pilot","snr_db","frame")} for _,record in records]}
     result = analyze(plan, records, samples=300)
@@ -426,14 +478,27 @@ def synthetic_test():
     assert result["variants"]["speed_s1"]["payload_bits"] == 63_744
     assert result["variants"]["speed_s1"]["payload_errors"] == 72
     assert result["measured_rows_used"] == 576
+    assert result["variants"]["speed_s1"]["measured_timed_gc_pauses"] == 288
+    assert result["variants"]["speed_s1"]["median_case_outside_timer_gc_reset_seconds"] == .02
     assert "63,744 payload bits" in markdown(result)
     assert "speed_s6" in markdown(result)
+    assert "not continuous campaign throughput" in markdown(result)
     assert not analyze(plan, records[:-1], samples=100)["winner_eligible"]
     assert not analyze(plan, records + records[:1], samples=100)["winner_eligible"]
     assert not analyze({}, records, samples=100)["winner_eligible"]
     broken = json.loads(json.dumps(records))
     broken[0][1]["rows"][0]["equivalence_passed"] = False
     assert not analyze(plan, broken, samples=100)["winner_eligible"]
+    for field, value in (("gc_policy", "legacy_natural_gc"), ("julia_heap_size_hint", "1000M"),
+                         ("julia_threads", 2), ("retained_pilot_contexts", 2)):
+        broken = json.loads(json.dumps(records))
+        broken[0][1][field] = value
+        assert not analyze(plan, broken, samples=100)["winner_eligible"], field
+    for field, value in (("outside_timer_gc_reset_seconds", -1), ("allocator_trim_result", -1),
+                         ("gc_live_bytes_before", None), ("timed_gc_full_sweeps", 1.5)):
+        broken = json.loads(json.dumps(records))
+        broken[0][1]["rows"][0][field] = value
+        assert not analyze(plan, broken, samples=100)["winner_eligible"], field
     altered = json.loads(json.dumps(records))
     for row in altered[0][1]["rows"] + altered[0][1]["warmups"]:
         if row["variant_id"] == "speed_s6":
@@ -447,7 +512,7 @@ def synthetic_test():
                 row[metric] /= scale
     tie_result = analyze(plan, tied, samples=100)
     assert tie_result["unique_winner"] is None and len(tie_result["joint_best"]) == 4
-    print("SPEED_ANALYSIS_TEST_PASS: balanced coverage, repeat deduplication, paired winner, ties, missing/duplicate/failed cases, plan and source-closure validation")
+    print("SPEED_ANALYSIS_TEST_PASS: paired statistics, repeat deduplication, coverage/gates/source validation, isolated GC policy and memory diagnostics")
 
 
 def main():

@@ -1,0 +1,70 @@
+{
+  "verified_at_utc": "2026-12-10T07:16:38.563724+00:00",
+  "julia_version": "1.12.6",
+  "total_assertions_passed": 12361,
+  "tests": {
+    "single_carrier": {
+      "assertions_passed": 9095,
+      "test_groups": 52,
+      "log": "experiments/single-carrier/results/publication_tests.log",
+      "sha256": "528d8ebf1fbefb6412ba23a4109c9503fe74cd3250f05bca035693554c17e092"
+    },
+    "iris_kernels": {
+      "assertions_passed": 2079,
+      "test_groups": 5,
+      "log": "experiments/ofdm-julia-speed/iris/results/tests.log",
+      "sha256": "81f3c579fc84ed1a07cac02550e73b99ad20586bdb437235522d6f8078051d15"
+    },
+    "iris_candidate": {
+      "assertions_passed": 293,
+      "test_groups": 1,
+      "log": "experiments/ofdm-julia-speed/iris/results/receiver_tests.log",
+      "sha256": "e5c23c290b4722a7ab7d2c5384380ebeaf8a4497c120546e19ef3b18fa78d3e1"
+    },
+    "daria_ofdm": {
+      "assertions_passed": 750,
+      "test_groups": 8,
+      "log": "experiments/ofdm-julia-speed/daria/validation/test.log",
+      "sha256": "7273b0e4cd962c0ca3c9255d560a01cc7a95cece0db8433157c482fdc4a10558"
+    },
+    "rebecca_ofdm": {
+      "assertions_passed": 111,
+      "test_groups": 1,
+      "log": "experiments/ofdm-julia-speed/rebecca/results/test_shared.log",
+      "sha256": "d748f503b94b9e3b0f5ca4a12a8252880a4944901ff5870cccf132ddcc2a47ae"
+    },
+    "archived_rebecca_source_closures": {
+      "assertions_passed": 33,
+      "test_groups": 1,
+      "log": "experiments/ofdm-julia-speed/validation/rebecca_source_closures.log",
+      "sha256": "48b71e1ff8e3fd8871411549379fbc1ebefb6c42b5afe3414daafc50144e6340"
+    }
+  },
+  "source_inventories": {
+    "experiments/single-carrier/SHA256SUMS": {
+      "sha256": "2fe5a773c1463d5e363cba591e4dca6384e08d76feba5339b81e82f2f347e19e",
+      "entries": 190
+    },
+    "experiments/ofdm-julia-speed/iris/SHA256SUMS": {
+      "sha256": "04c93250b134207883c9c4157d451c47dce551bfbc9fac36de70d971c2dc627f",
+      "entries": 17
+    },
+    "experiments/ofdm-julia-speed/daria/SHA256SUMS": {
+      "sha256": "1723b5f2a81cf025b01db6ae06468834b02fe586d5052a7dc8ce55850621cfcb",
+      "entries": 19
+    },
+    "experiments/ofdm-julia-speed/rebecca/CHECKSUMS.sha256": {
+      "sha256": "613afffaa16bca7f85a10d576c674ce3a47c75aaa68db65bb1a24ce1bcdf162d",
+      "entries": 8
+    }
+  },
+  "reproduce": "bash experiments/test_receiver_speed.sh",
+  "scope": "Synthetic single-carrier and OFDM implementation equivalence, native schedules/defaults, and bounded paired warmed latency/allocation measurements. No new BER population or cross-receiver speed ranking.",
+  "timing_boundaries": {
+    "single_carrier": "Fresh complete decodes after code/observation preparation; full traces included.",
+    "iris": "Complete synchronized carrier-domain candidate; acquisition and waveform replay excluded. Separate kernel timings reuse prepared workspaces.",
+    "daria": "Fresh solves from fixed synthetic OFDM model; frontend and immutable plan preparation excluded.",
+    "rebecca": "Complete prepared waveform-to-result decode, including frontend/scrubbing; static plan/incidence and compilation excluded; default5s deadline verified."
+  },
+  "unchanged_receiver_variants": "Other REBECCA SP/Bethe/CCCP/exact variants retain existing code and no new speed claim; supplemental closure checks establish source loading only."
+}

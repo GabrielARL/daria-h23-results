@@ -1,0 +1,28 @@
+Precompiling packages...
+   4191.9 ms  ✓ SingleCarrierReceivers
+  1 dependency successfully precompiled in 5 seconds. 42 already precompiled.
+ERROR: LoadError: Some tests did not pass: 137 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /home/gabiel/Documents/GitHub/single carrier/test/allocation_regressions.jl:1
+Test Summary:                                                        | Pass  Total   Time
+Flat persistent messages preserve every native update and diagnostic |  119    119  11.0s
+Test Summary:                                                         | Pass  Total   Time
+Reused likelihood products preserve causal boundaries and uncertainty |  292    292  14.9s
+Allocation-specialized objectives preserve exact arithmetic: Test Failed at /home/gabiel/Documents/GitHub/single carrier/test/allocation_regressions.jl:64
+  Expression: warm_bytes((()->begin
+                #= /home/gabiel/Documents/GitHub/single carrier/test/allocation_regressions.jl:64 =#
+                SC._channel_llrs!(workspace, p, state)
+            end)) == 0
+   Evaluated: 272 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Documents/GitHub/single carrier/test/allocation_regressions.jl:19
+ [2] macro expansion
+   @ ~/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/share/julia/stdlib/v1.12/Test/src/Test.jl:1777 [inlined]
+ [3] macro expansion
+   @ ~/Documents/GitHub/single carrier/test/allocation_regressions.jl:64 [inlined]
+ [4] macro expansion
+   @ ~/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                               | Pass  Fail  Total  Time
+Allocation-specialized objectives preserve exact arithmetic |  137     1    138  9.8s
+RNG of the outermost testset: Random.Xoshiro(0x86fa1ca202d0ed95, 0x35dbf80862e2547e, 0xd1843722b56ea14b, 0xb4e29b19f657bc0e, 0x3255561e730735e8)

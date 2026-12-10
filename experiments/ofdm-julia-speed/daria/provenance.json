@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "scope": "Opt-in Julia implementation optimization; unchanged fitted OFDM geometry, objective and schedule",
+  "native_sources": [
+    {
+      "role": "coordinate",
+      "revision": "7efd38f4fd11bc50f2d7118ca659f4320be6487a",
+      "source": "checkout_archive/CAJODE_simulations/added/vendor/CAJODE/src/current_routemap/joint_cbz_coordinate_admm.jl",
+      "sha256": "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84"
+    },
+    {
+      "role": "robust",
+      "revision": "7efd38f4fd11bc50f2d7118ca659f4320be6487a",
+      "source": "checkout_archive/CAJODE_simulations/added/vendor/CAJODE/src/current_routemap/joint_cbz_robust_admm.jl",
+      "sha256": "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0"
+    },
+    {
+      "role": "temporal",
+      "revision": "7efd38f4fd11bc50f2d7118ca659f4320be6487a",
+      "source": "checkout_archive/CAJODE_simulations/added/vendor/CAJODE/src/current_routemap/joint_cbz_temporal_admm.jl",
+      "sha256": "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8"
+    },
+    {
+      "role": "channel",
+      "revision": "7efd38f4fd11bc50f2d7118ca659f4320be6487a",
+      "source": "checkout_archive/CAJODE_simulations/added/vendor/CAJODE/src/current_routemap/joint_cbz_temporal_speed_s1.jl",
+      "sha256": "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+    },
+    {
+      "role": "solver",
+      "revision": "7efd38f4fd11bc50f2d7118ca659f4320be6487a",
+      "source": "rebecca/archive/consolidated/runs/ls-parity-admm-red-h1-curve-001/frozen/daria/runtime/src/current_routemap/joint_cbz_temporal_speed_s2.jl",
+      "sha256": "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+    }
+  ],
+  "shared_sources": [
+    {
+      "path": "experiments/single-carrier/src/bit_pattern_cache.jl",
+      "sha256": "0624b19fb0050bdd755dee01df5485481c7b6b9dc896e13af233e2716d284933"
+    }
+  ],
+  "adapted_sources": [
+    {
+      "file": "src/objectives.jl",
+      "adapted_from": "experiments/single-carrier/src/optimized_objectives.jl",
+      "adapted_from_sha256": "2ebf2403962a402264022f8a6dfef69346bfefbb700d1855d2031baa48e36874"
+    },
+    {
+      "file": "src/channel_numeric.jl",
+      "adapted_from": "experiments/single-carrier/src/decode_channel_speed.jl",
+      "adapted_from_sha256": "cffdb42e2d8b43f92925730acaea5d947a79542dc706fbe892caae77a5566ee7"
+    },
+    {
+      "file": "src/channel_assembly.jl",
+      "adapted_from": "experiments/single-carrier/src/optimized_assembly.jl",
+      "adapted_from_sha256": "d71de1b4739876264d58fe0517d1c332f467de5e4e4b9c24f823f94b57a76dc9"
+    },
+    {
+      "file": "src/channel_build.jl",
+      "adapted_from": "experiments/single-carrier/src/optimized_channel_build.jl",
+      "adapted_from_sha256": "40c13fa384990ae48883bae750489b554a813ff5015e868be3affee32b82ebdc"
+    },
+    {
+      "file": "src/channel.jl",
+      "adapted_from": "experiments/single-carrier/src/optimized_channel.jl",
+      "adapted_from_sha256": "bc993606186c295ccc25a9825be8a17f67b23ec1f135f80dd92be897c0c3e829"
+    },
+    {
+      "file": "src/bits.jl",
+      "adapted_from": "experiments/single-carrier/src/optimized_bits.jl",
+      "adapted_from_sha256": "41bb9807125ccbf3faf932ac910e61cf5c7dc7e33bc18aab60271eeb761a0baf"
+    },
+    {
+      "file": "src/bit_update.jl",
+      "adapted_from": "experiments/single-carrier/src/decode_bit_speed.jl",
+      "adapted_from_sha256": "27c87b63e098b5f5b791d9080e5b86b788501ffc18fdb6d9433788634351eca1"
+    },
+    {
+      "file": "src/steps.jl",
+      "adapted_from": "experiments/single-carrier/src/optimized_steps.jl",
+      "adapted_from_sha256": "6902610dea8bee023b1f9d9684c846757c3d9a5a8e0a784382375b7998b2ba34"
+    }
+  ],
+  "native_namedtuple_dispatch_unchanged": true,
+  "single_carrier_causal_geometry_used": false,
+  "floating_point_type": "Float64 and ComplexF64",
+  "channel_index_type": "Int"
+}

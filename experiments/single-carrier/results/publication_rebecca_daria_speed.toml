@@ -1,0 +1,126 @@
+blas_threads = 1
+code_n = 10200
+cpu = "haswell"
+host_scope = "shared workstation; unrelated user processes may affect absolute timings"
+julia_threads = 1
+julia_version = "1.12.6"
+machine = "x86_64-linux-gnu"
+payload_bits = 2024
+protocol = "12 alternating paired warmed fresh decodes; preparation and compilation excluded; full traces included"
+received_sha256 = "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de"
+reference = "provenance/baseline_before_rebecca_daria_julia_speed/src/"
+repetitions = 12
+scope = "one fixed synthetic 10200-bit frame; no BER curve"
+snr_db = 25
+
+[daria_50_updates]
+accepted = true
+after_seconds = [1.595911532, 1.700428854, 2.209533731, 4.196386954, 2.395261843, 1.879406039, 1.602656847, 1.773563984, 1.538955776, 2.033272829, 1.641407148, 2.077053977]
+before_seconds = [1.867051188, 1.81920967, 2.354941846, 1.668858401, 3.15487094, 2.101405244, 1.59876578, 1.972800135, 1.750602336, 1.819990675, 1.906341806, 2.555515203]
+bitwise_equivalent = true
+channel_solves = 50
+iterations = 50
+message_initializations = 0
+message_replacements = 0
+parity_projections = 390150
+parity_updates = 50
+payload_errors = 0
+speedup = 1.0329657703845876
+
+    [daria_50_updates.after]
+    allocations = 31985
+    bytes = 249631648
+    gc_seconds = 0.0050652955
+    minimum_seconds = 1.538955776
+    seconds = 1.8264850115
+
+    [daria_50_updates.before]
+    allocations = 66230
+    bytes = 271448712
+    gc_seconds = 0.008334378
+    minimum_seconds = 1.59876578
+    seconds = 1.886696497
+
+[daria_default]
+accepted = true
+after_seconds = [0.105511453, 0.087632737, 0.128617434, 0.074242606, 0.076158821, 0.073604773, 0.078702653, 0.079083492, 0.078297784, 0.082869631, 0.075876233, 0.075872118]
+before_seconds = [0.085332776, 0.087291403, 0.08591622, 0.094243445, 0.079783607, 0.077807649, 0.095179083, 0.079395702, 0.080449526, 0.075464813, 0.100742557, 0.085850932]
+bitwise_equivalent = true
+channel_solves = 1
+iterations = 1
+message_initializations = 0
+message_replacements = 0
+parity_projections = 15300
+parity_updates = 1
+payload_errors = 0
+speedup = 1.0903390542791929
+
+    [daria_default.after]
+    allocations = 29337
+    bytes = 42201280
+    gc_seconds = 0.0
+    minimum_seconds = 0.073604773
+    seconds = 0.0785002185
+
+    [daria_default.before]
+    allocations = 62063
+    bytes = 43894576
+    gc_seconds = 0.0
+    minimum_seconds = 0.075464813
+    seconds = 0.085591854
+
+[rebecca_3_plus_3]
+accepted = true
+after_seconds = [0.093723712, 0.090702374, 0.087279573, 0.084144018, 0.086649475, 0.082368366, 0.108757009, 0.087876908, 0.082112445, 0.080485808, 0.082561167, 0.079947009]
+before_seconds = [0.096537632, 0.095760504, 0.09610482, 0.119936029, 0.102700045, 0.088579677, 0.09452872, 0.086415335, 0.086173935, 0.095153136, 0.094560999, 0.087208009]
+bitwise_equivalent = true
+channel_solves = 2
+iterations = 6
+message_initializations = 1
+message_replacements = 1
+parity_projections = 0
+parity_updates = 0
+payload_errors = 0
+speedup = 1.1107808129435
+
+    [rebecca_3_plus_3.after]
+    allocations = 8796
+    bytes = 34907336
+    gc_seconds = 0.0
+    minimum_seconds = 0.079947009
+    seconds = 0.08539674650000001
+
+    [rebecca_3_plus_3.before]
+    allocations = 41520
+    bytes = 36845232
+    gc_seconds = 0.0
+    minimum_seconds = 0.086173935
+    seconds = 0.0948570675
+
+[rebecca_default]
+accepted = true
+after_seconds = [0.097627544, 0.09120988, 0.100225446, 0.15839462, 0.098749163, 0.116231385, 0.209764789, 0.158945012, 0.114490654, 0.141968941, 0.159021166, 0.155014256]
+before_seconds = [0.104016471, 0.199598517, 0.212357615, 0.284447581, 0.153851488, 0.077459512, 0.190790443, 0.117123115, 0.140031123, 0.119019948, 0.185500896, 0.135455935]
+bitwise_equivalent = true
+channel_solves = 2
+iterations = 1
+message_initializations = 1
+message_replacements = 1
+parity_projections = 0
+parity_updates = 0
+payload_errors = 0
+speedup = 1.138196126832156
+
+    [rebecca_default.after]
+    allocations = 8790
+    bytes = 34907176
+    gc_seconds = 0.0
+    minimum_seconds = 0.09120988
+    seconds = 0.129100163
+
+    [rebecca_default.before]
+    allocations = 41514
+    bytes = 36845120
+    gc_seconds = 0.0
+    minimum_seconds = 0.077459512
+    seconds = 0.1469413055

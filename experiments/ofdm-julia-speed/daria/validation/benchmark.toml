@@ -1,0 +1,140 @@
+blas_threads = 1
+cpu = "haswell"
+julia_threads = 1
+julia_version = "1.12.6"
+protocol = "six alternating warmed fresh solve pairs; immutable plan/configuration and frontend excluded; full states and traces included"
+scope = "fixed synthetic OFDM observations; computational benchmark, no BER or recorded-data claim"
+shared_host = true
+
+[n1024_five_symbols]
+after_allocations = 62554
+after_bytes = 89171264
+after_seconds = 0.2654792455
+after_seconds_samples = [0.265105514, 0.257463483, 0.321468261, 0.320431359, 0.265852977, 0.234886584]
+before_allocations = 238053
+before_bytes = 188634632
+before_seconds = 0.420140583
+before_seconds_samples = [0.585938834, 0.405284729, 0.57626544, 0.390844515, 0.434996437, 0.403704248]
+bitwise_equivalent = true
+code_n = 10200
+decoder_inputs_sha256 = "2aebb358bbf7859f75c0cf74bcf333fbc89576e784ba2efb4ab5a3f10edb042f"
+fft_size = 1024
+iterations = 5
+ldpc_column_degree = 14
+ldpc_seed = 169616412
+ofdm_symbols = 5
+partial_fft_parts = 2
+prior_gain_imag = [0.07978340260339511, 0.0800177846143262, 0.08001971777133372, 0.07983276459306643]
+prior_gain_real = [0.9968245110591275, 0.9967788488980954, 0.9967786423180359, 0.9968245739957259]
+prior_precision = [2.958966908564273e6, 2.958966908564273e6, 3.0153899817563803e6, 3.0153899817563803e6]
+response_slots = 3
+speedup = 1.5825741187741924
+
+    [n1024_five_symbols.channel_counters]
+    audit_assemblies = 0
+    cache_present = true
+    linear_solve_attempts = 5
+    linear_solve_successes = 5
+    linear_solves = 5
+    numeric_factorization_attempts = 5
+    numeric_factorization_successes = 5
+    numeric_factorizations = 5
+    numeric_refills = 4
+    pattern_builds = 1
+    pattern_fallbacks = 0
+    pattern_intact = true
+    pattern_mismatches = 0
+    poisoned = false
+    postbuild_findnz_calls = 0
+    postbuild_sparse_rebuilds = 0
+    postbuild_triplet_rebuilds = 0
+    solve_claimed = true
+    symbolic_analyses = 1
+    symbolic_analysis_attempts = 1
+    symbolic_analysis_successes = 1
+    system_audits = 0
+    system_audits_passed = true
+
+    [n1024_five_symbols.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_kkt_tolerance = 1.0e-10
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    nonincrease_relative_tolerance = 1.0e-10
+    rho = 3.0
+
+    [n1024_five_symbols.workspace_counters]
+    bit_workspace_builds = 1
+    bit_workspace_refills = 5
+
+[n64_three_symbols]
+after_allocations = 2958
+after_bytes = 2473824
+after_seconds = 0.009634311
+after_seconds_samples = [0.00734446, 0.007391226, 0.01613308, 0.012863521, 0.010131455, 0.009137167]
+before_allocations = 10957
+before_bytes = 5809376
+before_seconds = 0.0148323185
+before_seconds_samples = [0.018294357, 0.012595356, 0.027472631, 0.015271695, 0.012947617, 0.014392942]
+bitwise_equivalent = true
+code_n = 252
+decoder_inputs_sha256 = "4db7b1ae47267d2d58119a035851902024164533438c9b9efef546d220960c2c"
+fft_size = 64
+iterations = 10
+ldpc_column_degree = 3
+ldpc_seed = 51001
+ofdm_symbols = 3
+partial_fft_parts = 2
+prior_gain_imag = [0.07984586311636724, 0.07936839136220816]
+prior_gain_real = [0.9968456977636451, 0.9967634029388589]
+prior_precision = [1.3923046544933417e6, 2.969314000139369e6]
+response_slots = 3
+speedup = 1.5395307977913524
+
+    [n64_three_symbols.channel_counters]
+    audit_assemblies = 0
+    cache_present = true
+    linear_solve_attempts = 10
+    linear_solve_successes = 10
+    linear_solves = 10
+    numeric_factorization_attempts = 10
+    numeric_factorization_successes = 10
+    numeric_factorizations = 10
+    numeric_refills = 9
+    pattern_builds = 1
+    pattern_fallbacks = 0
+    pattern_intact = true
+    pattern_mismatches = 0
+    poisoned = false
+    postbuild_findnz_calls = 0
+    postbuild_sparse_rebuilds = 0
+    postbuild_triplet_rebuilds = 0
+    solve_claimed = true
+    symbolic_analyses = 1
+    symbolic_analysis_attempts = 1
+    symbolic_analysis_successes = 1
+    system_audits = 0
+    system_audits_passed = true
+
+    [n64_three_symbols.objective]
+    beta = 0.8
+    channel_anchor_weight = 4.0
+    channel_kkt_tolerance = 1.0e-10
+    channel_smoothness_weight = 0.2
+    delta = 0.926
+    expected_variance_weight = 1.0
+    nonincrease_relative_tolerance = 1.0e-10
+    rho = 3.0
+
+    [n64_three_symbols.workspace_counters]
+    bit_workspace_builds = 1
+    bit_workspace_refills = 10
+
+[pinned_sources_sha256]
+channel = "eae91e2f745e8b443a90774d00566898b078a59c84576aac1a431a860b147caa"
+coordinate = "23115d0aef0ddb73a231e8428906f14c754e5790d04d1c1efcbd884b16d5ab84"
+robust = "14fa3762e0f124d998b5a268ee069948aa9dc2835695b04a5e84ff522d7590a0"
+solver = "f936ab65bffb2e6ad70f0713fbb61a3be72db9715a8c8965e0bcf0ffabd33cdd"
+temporal = "10b30829be4cc0673dfa3ac5a9ce98ab2ea863f545bed17658fd88547558bea8"

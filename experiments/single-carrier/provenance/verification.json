@@ -1,0 +1,1274 @@
+{
+  "verified_at_utc": "2026-12-10T06:30:41.349429+00:00",
+  "julia_version": "1.12.6",
+  "test_command": "julia --startup-file=no --threads=1 --project=. test/runtests.jl",
+  "test_exit_code": 0,
+  "test_groups": 52,
+  "assertions_passed": 9095,
+  "upstream_source_files_verified": 29,
+  "scope": "unit and integration checks plus one fixed synthetic noisy frame; no BER curve",
+  "demo_snr_db": 25.0,
+  "demo_payload_bits": 2024,
+  "demo_received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+  "tests_log_sha256": "ff3133efcd729ea644531006f1559e70a0ee4a277ec6822342689df7737cb986",
+  "demo_summary_sha256": "3a60f3f549067a83a21c70e951d93e3d3755a6c693010e03b0a3f60227314874",
+  "outcomes": {
+    "daria": {
+      "payload_errors": 0,
+      "payload_bits": 2024,
+      "syndrome": 0,
+      "crc_valid": true,
+      "accepted": true,
+      "numerical_valid": true,
+      "channel_solves": 1,
+      "csv_decode_payload_identical": true
+    },
+    "rebecca_fast_full": {
+      "payload_errors": 0,
+      "payload_bits": 2024,
+      "syndrome": 0,
+      "crc_valid": true,
+      "accepted": true,
+      "numerical_valid": true,
+      "channel_solves": 2,
+      "csv_decode_payload_identical": true
+    },
+    "iris_bp": {
+      "payload_errors": 0,
+      "payload_bits": 2024,
+      "syndrome": 0,
+      "crc_valid": true,
+      "accepted": true,
+      "numerical_valid": true,
+      "decoder_calls": 1,
+      "decoder_iterations": 1,
+      "channel_fits": 0,
+      "selected_round": 0,
+      "csv_decode_payload_identical": true
+    }
+  },
+  "allocation_optimization": {
+    "benchmark_exit_code": 0,
+    "benchmark_report": "results/allocations.toml",
+    "benchmark_sha256": "ad8b5ae977e40b2cee01f0652985d897cb79f0548e8e803cabf391707edaa2de",
+    "protocol": {
+      "julia_version": "1.12.6",
+      "julia_threads": 1,
+      "blas_threads": 1,
+      "repetitions": 6,
+      "code_n": 10200,
+      "payload_bits": 2024,
+      "snr_db": 25,
+      "input_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de"
+    },
+    "all_trajectories_bitwise_equal": true,
+    "cases": {
+      "daria_default": {
+        "accepted": true,
+        "bitwise_equivalent": true,
+        "channel_solves": 1,
+        "heap_bytes_reduction_fraction": 0.47205789306329815,
+        "payload_errors": 0,
+        "optimized": {
+          "allocations": 62395,
+          "bytes": 66692312,
+          "gc_seconds": 0.003162114,
+          "seconds": 0.1068118145
+        },
+        "reference": {
+          "allocations": 193183,
+          "bytes": 126325048,
+          "gc_seconds": 0.00950107,
+          "seconds": 0.215427485
+        },
+        "work": {
+          "outer_iterations": 1
+        }
+      },
+      "rebecca_default": {
+        "accepted": true,
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "heap_bytes_reduction_fraction": 0.45400546971777345,
+        "payload_errors": 0,
+        "optimized": {
+          "allocations": 41843,
+          "bytes": 62186296,
+          "gc_seconds": 0.0,
+          "seconds": 0.1113824535
+        },
+        "reference": {
+          "allocations": 153934,
+          "bytes": 113895456,
+          "gc_seconds": 0.0,
+          "seconds": 0.17097008549999998
+        },
+        "work": {
+          "message_iterations": 1
+        }
+      },
+      "daria_50_updates": {
+        "accepted": true,
+        "bitwise_equivalent": true,
+        "channel_solves": 50,
+        "heap_bytes_reduction_fraction": 0.3586417372282372,
+        "payload_errors": 0,
+        "optimized": {
+          "allocations": 68569,
+          "bytes": 643190336,
+          "gc_seconds": 0.190463529,
+          "seconds": 2.653688849
+        },
+        "reference": {
+          "allocations": 1713709,
+          "bytes": 1002856552,
+          "gc_seconds": 0.2432962885,
+          "seconds": 2.9980039544999997
+        },
+        "work": {
+          "outer_iterations": 50
+        }
+      },
+      "rebecca_3_plus_3": {
+        "accepted": true,
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "heap_bytes_reduction_fraction": 0.454047039346292,
+        "payload_errors": 0,
+        "optimized": {
+          "allocations": 41849,
+          "bytes": 62186392,
+          "gc_seconds": 0.0,
+          "seconds": 0.1227527135
+        },
+        "reference": {
+          "allocations": 154055,
+          "bytes": 113904304,
+          "gc_seconds": 0.0,
+          "seconds": 0.18404130600000002
+        },
+        "work": {
+          "message_iterations": 6
+        }
+      }
+    }
+  },
+  "algorithmic_speed_optimization": {
+    "benchmark_exit_code": 0,
+    "benchmark_report": "results/speed.toml",
+    "benchmark_sha256": "a6abe65e714ae8122334fa39048616ec07eadda0adc63e759617d17ff473fd6c",
+    "protocol": {
+      "julia_version": "1.12.6",
+      "julia_threads": 1,
+      "blas_threads": 1,
+      "repetitions": 8,
+      "code_n": 10200,
+      "payload_bits": 2024,
+      "snr_db": 25,
+      "received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+      "cpu": "haswell",
+      "machine": "x86_64-linux-gnu"
+    },
+    "all_trajectories_bitwise_equal": true,
+    "baseline_source_hashes": {
+      "src/SingleCarrierReceivers.jl": "fe0c0be79774e3e03e1e4eb36886150e95ffc16ea6ada6f5d4f6807e56425e70",
+      "src/io.jl": "bc57cfbfecd2cae5debd008ebe5301b165989af0925c9bbcb42faf2bea78c168",
+      "src/observation.jl": "e559212d09b76cafaaef0cf822e24f72e950e0059474dd5b75331afc24d60a03",
+      "src/optimized_assembly.jl": "d71de1b4739876264d58fe0517d1c332f467de5e4e4b9c24f823f94b57a76dc9",
+      "src/optimized_channel.jl": "01189380a5700a2a934bbfd3d022ebf888352e2476daffff9ee9c73ca4b536cf",
+      "src/optimized_channel_build.jl": "bd0628ec0bc3abc2593c2a8a32a7981b1dda57f382e05894e0e0987d4d094680",
+      "src/optimized_objectives.jl": "107c0803d4b00d9915f834e321962e6e61317a428321e96eeb1d7eaed60dc64b",
+      "src/receivers.jl": "c984e16ea04489a6c95e3abce4ce0dbf876a6f64dee2000e2ec931cc8e4e3753",
+      "src/waveform.jl": "4a5a30a34a0aff6c05ad3017d1b15caad4540dd18669d207b0ca498a27aa777c"
+    },
+    "cases": {
+      "daria_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.048205525,
+          0.043966283,
+          0.045537881,
+          0.045332383,
+          0.045069033,
+          0.046423957,
+          0.060254595,
+          0.047982382
+        ],
+        "before_seconds": [
+          0.055265729,
+          0.057574983,
+          0.052875528,
+          0.055596569,
+          0.057303071,
+          0.054486277,
+          0.054634856,
+          0.058135571
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 1,
+        "iterations": 1,
+        "payload_errors": 0,
+        "speedup": 1.2055250352869198,
+        "after": {
+          "allocations": 62075,
+          "bytes": 43993232,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.043966283,
+          "seconds": 0.045980919
+        },
+        "before": {
+          "allocations": 62393,
+          "bytes": 66692184,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.052875528,
+          "seconds": 0.055431149
+        }
+      },
+      "rebecca_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.055310047,
+          0.059984695,
+          0.054954267,
+          0.061237362,
+          0.055032668,
+          0.057862887,
+          0.052134088,
+          0.055995204
+        ],
+        "before_seconds": [
+          0.092043422,
+          0.066870443,
+          0.067391095,
+          0.066474284,
+          0.065901746,
+          0.067921392,
+          0.061643211,
+          0.060980229
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 1,
+        "payload_errors": 0,
+        "speedup": 1.198009310450232,
+        "after": {
+          "allocations": 41525,
+          "bytes": 39487176,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.052134088,
+          "seconds": 0.0556526255
+        },
+        "before": {
+          "allocations": 41843,
+          "bytes": 62186120,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.060980229,
+          "seconds": 0.0666723635
+        }
+      },
+      "daria_50_updates": {
+        "accepted": true,
+        "after_seconds": [
+          1.28226006,
+          1.412996553,
+          1.342487749,
+          1.326860463,
+          1.363877767,
+          1.255547723,
+          1.286699194,
+          1.284902133
+        ],
+        "before_seconds": [
+          1.501629091,
+          1.801450266,
+          1.488614924,
+          1.460044872,
+          1.549815374,
+          1.51611064,
+          1.58179144,
+          1.585656695
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 50,
+        "iterations": 50,
+        "payload_errors": 0,
+        "speedup": 1.1730843815974925,
+        "after": {
+          "allocations": 67122,
+          "bytes": 396238648,
+          "gc_seconds": 0.017372204,
+          "minimum_seconds": 1.255547723,
+          "seconds": 1.3067798285
+        },
+        "before": {
+          "allocations": 68573,
+          "bytes": 643189936,
+          "gc_seconds": 0.0280394915,
+          "minimum_seconds": 1.460044872,
+          "seconds": 1.532963007
+        }
+      },
+      "rebecca_3_plus_3": {
+        "accepted": true,
+        "after_seconds": [
+          0.068352179,
+          0.084688987,
+          0.068379804,
+          0.06806389,
+          0.067691278,
+          0.068364973,
+          0.07177635,
+          0.073213695
+        ],
+        "before_seconds": [
+          0.082340748,
+          0.077146408,
+          0.079956709,
+          0.077648871,
+          0.077429648,
+          0.08338833,
+          0.086157139,
+          0.084087455
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 6,
+        "payload_errors": 0,
+        "speedup": 1.1868640291833599,
+        "after": {
+          "allocations": 41531,
+          "bytes": 39487360,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.067691278,
+          "seconds": 0.06837238849999999
+        },
+        "before": {
+          "allocations": 41849,
+          "bytes": 62186248,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.077146408,
+          "seconds": 0.0811487285
+        }
+      }
+    }
+  },
+  "tests_log": "results/rebecca_daria_julia_tests.log",
+  "decode_speed_optimization": {
+    "benchmark_exit_code": 0,
+    "benchmark_report": "results/decode_speed.toml",
+    "benchmark_sha256": "4da989a7f4cf3df81493b28d87b357c6f479a7e540124fa37e15f88912a7a21b",
+    "report": "provenance/DECODE_SPEED_OPTIMIZATION.md",
+    "reference_source": "provenance/baseline_before_decode_speed/src/",
+    "reference_source_hashes": {
+      "provenance/baseline_before_decode_speed/src/SingleCarrierReceivers.jl": "ef0940d790c06694437452345a461b8da2d97d656b03b3a70c900b54c92d4438",
+      "provenance/baseline_before_decode_speed/src/bit_pattern_cache.jl": "0624b19fb0050bdd755dee01df5485481c7b6b9dc896e13af233e2716d284933",
+      "provenance/baseline_before_decode_speed/src/fast_channel_geometry.jl": "60ca546b0dfab326403c2e181493ae0e37c94888e4b2a620a5e906f1e71facf7",
+      "provenance/baseline_before_decode_speed/src/io.jl": "bc57cfbfecd2cae5debd008ebe5301b165989af0925c9bbcb42faf2bea78c168",
+      "provenance/baseline_before_decode_speed/src/observation.jl": "e559212d09b76cafaaef0cf822e24f72e950e0059474dd5b75331afc24d60a03",
+      "provenance/baseline_before_decode_speed/src/optimized_assembly.jl": "d71de1b4739876264d58fe0517d1c332f467de5e4e4b9c24f823f94b57a76dc9",
+      "provenance/baseline_before_decode_speed/src/optimized_bits.jl": "41bb9807125ccbf3faf932ac910e61cf5c7dc7e33bc18aab60271eeb761a0baf",
+      "provenance/baseline_before_decode_speed/src/optimized_channel.jl": "01189380a5700a2a934bbfd3d022ebf888352e2476daffff9ee9c73ca4b536cf",
+      "provenance/baseline_before_decode_speed/src/optimized_channel_build.jl": "2ffbd83aab6a32e486a4d3eb80f28a916ff58752a35b6b20f167d53478616d7c",
+      "provenance/baseline_before_decode_speed/src/optimized_objectives.jl": "3f94df79890b0af1fdff7a1f66a7d48f86be29e89bcf2d0601fc118a9ef8c66f",
+      "provenance/baseline_before_decode_speed/src/receivers.jl": "c984e16ea04489a6c95e3abce4ce0dbf876a6f64dee2000e2ec931cc8e4e3753",
+      "provenance/baseline_before_decode_speed/src/waveform.jl": "4a5a30a34a0aff6c05ad3017d1b15caad4540dd18669d207b0ca498a27aa777c"
+    },
+    "protocol": {
+      "blas_threads": 1,
+      "code_n": 10200,
+      "cpu": "haswell",
+      "julia_threads": 1,
+      "julia_version": "1.12.6",
+      "machine": "x86_64-linux-gnu",
+      "payload_bits": 2024,
+      "protocol": "median warmed fresh decode; fixed frame plan; alternating order; setup and compilation excluded",
+      "received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+      "reference": "source immediately before decode-speed work",
+      "repetitions": 8,
+      "snr_db": 25
+    },
+    "cases": {
+      "daria_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.060230656,
+          0.046675987,
+          0.050421267,
+          0.044707474,
+          0.0510947,
+          0.044129385,
+          0.052940065,
+          0.045199637
+        ],
+        "before_seconds": [
+          0.047808612,
+          0.056486694,
+          0.045836741,
+          0.056289729,
+          0.047709091,
+          0.056820986,
+          0.047430741,
+          0.053302721
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 1,
+        "iterations": 1,
+        "payload_errors": 0,
+        "speedup": 1.041340808670037,
+        "after": {
+          "allocations": 62063,
+          "bytes": 43894544,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.044129385,
+          "seconds": 0.048548627
+        },
+        "before": {
+          "allocations": 62066,
+          "bytes": 43772392,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.045836741,
+          "seconds": 0.0505556665
+        }
+      },
+      "rebecca_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.049704244,
+          0.050901387,
+          0.048713813,
+          0.048544664,
+          0.056217695,
+          0.056211453,
+          0.050136391,
+          0.047337811
+        ],
+        "before_seconds": [
+          0.056841189,
+          0.063983933,
+          0.053471815,
+          0.058013539,
+          0.058690645,
+          0.054336738,
+          0.051637859,
+          0.057164857
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 1,
+        "payload_errors": 0,
+        "speedup": 1.1418802174084728,
+        "after": {
+          "allocations": 41514,
+          "bytes": 36845008,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.047337811,
+          "seconds": 0.049920317500000005
+        },
+        "before": {
+          "allocations": 41516,
+          "bytes": 39266552,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.051637859,
+          "seconds": 0.057003023
+        }
+      },
+      "daria_50_updates": {
+        "accepted": true,
+        "after_seconds": [
+          1.117865245,
+          1.066159979,
+          1.096901344,
+          1.059680353,
+          1.059039422,
+          1.069593926,
+          1.295798284,
+          1.079412662
+        ],
+        "before_seconds": [
+          1.295413211,
+          1.375451774,
+          1.303831136,
+          1.386938309,
+          1.325710999,
+          1.351747335,
+          1.382789587,
+          1.289814307
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 50,
+        "iterations": 50,
+        "payload_errors": 0,
+        "speedup": 1.245905130747789,
+        "after": {
+          "allocations": 66230,
+          "bytes": 271449056,
+          "gc_seconds": 0.0091104315,
+          "minimum_seconds": 1.059039422,
+          "seconds": 1.0745032939999999
+        },
+        "before": {
+          "allocations": 67114,
+          "bytes": 396018008,
+          "gc_seconds": 0.0145902945,
+          "minimum_seconds": 1.289814307,
+          "seconds": 1.3387291669999999
+        }
+      },
+      "rebecca_3_plus_3": {
+        "accepted": true,
+        "after_seconds": [
+          0.058664391,
+          0.069088839,
+          0.053528237,
+          0.052758708,
+          0.054137752,
+          0.053338983,
+          0.054268464,
+          0.057432425
+        ],
+        "before_seconds": [
+          0.07290285,
+          0.072651505,
+          0.06674128,
+          0.066699732,
+          0.068949399,
+          0.06658592,
+          0.066857385,
+          0.076295998
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 6,
+        "payload_errors": 0,
+        "speedup": 1.252758273566158,
+        "after": {
+          "allocations": 41520,
+          "bytes": 36845264,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.052758708,
+          "seconds": 0.054203108
+        },
+        "before": {
+          "allocations": 41522,
+          "bytes": 39266824,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.06658592,
+          "seconds": 0.067903392
+        }
+      }
+    },
+    "test_groups": 24,
+    "assertions_passed": 2281
+  },
+  "demo_summary": "results/iris_demo/summary.toml",
+  "iris_single_carrier": {
+    "classification": "user-requested waveform transfer of retained IRIS-BP",
+    "implementation": [
+      "src/iris_bp.jl",
+      "src/iris_kernels.jl"
+    ],
+    "retained_mechanism": "CTRL-OFDM-BP-ICI-001-A1",
+    "source_freeze": "CTRL-OFDM-BP-ICI-H1-001-A1",
+    "copied_source_files": [
+      {
+        "original": "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/iris/runtime/JunaCore/src/juna/common.jl",
+        "local": "vendor/iris/reference/common.jl",
+        "sha256": "e19c242157070d88e1b64e841ac718a57f2b2759c40a97271244919780d19ba3"
+      },
+      {
+        "original": "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/iris/runtime/JunaCore/src/juna/ofdm_bp_feedback.jl",
+        "local": "vendor/iris/reference/ofdm_bp_feedback.jl",
+        "sha256": "bf3ea731116c2ceafb382a362ec6aff880876f0eac58085c5552d34004b27707"
+      },
+      {
+        "original": "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/iris/runtime/JunaCore/src/juna/ofdm_bp_feedback_conformance.jl",
+        "local": "vendor/iris/reference/ofdm_bp_feedback_conformance.jl",
+        "sha256": "627378de3428f3ef0a5890a3adb2cc39280a64985db0ab2823be1019832f1622"
+      },
+      {
+        "original": "/home/gabiel/Documents/GitHub/DARIA_REBECCA_IRIS/iris/runtime/JunaCore/src/juna/ofdm_bp_feedback_ici.jl",
+        "local": "vendor/iris/reference/ofdm_bp_feedback_ici.jl",
+        "sha256": "99cb502231d0203406f09c1b7abb10d28a9ee87cb2168afe93080e6c5dd5d51b"
+      }
+    ],
+    "source_before_addition": "provenance/baseline_before_iris/src/",
+    "mechanism": {
+      "message_initializations": 1,
+      "max_message_replacements": 3,
+      "bp_iterations_per_call": 8,
+      "max_decoder_calls": 4,
+      "max_decoder_iterations": 32,
+      "held_out_groups": 3,
+      "fit_information": "a posteriori LLR clipped to 20",
+      "cancellation_information": "extrinsic LLR clipped to 20",
+      "data_weight_caps": [
+        0.25,
+        0.5,
+        1.0
+      ],
+      "channel_steps": 8,
+      "initial_step": 0.2,
+      "maximum_backtracks": 16,
+      "channel_damping": 0.5,
+      "anchor_weight": 4.0,
+      "smoothness_weight": 0.2,
+      "robust_observation_weights": false,
+      "adjacent_block_temporal_prior": false,
+      "selection": "first strict round, otherwise earliest minimum syndrome"
+    },
+    "assertions_added": 2185,
+    "full_suite_assertions": 4466,
+    "full_suite_groups": 33,
+    "csv_roundtrip_payload_identical": {
+      "daria": true,
+      "rebecca_fast_full": true,
+      "iris_bp": true
+    },
+    "demo": {
+      "allocated_bytes": 1761103384,
+      "blocks": 5,
+      "channel_taps": 3,
+      "code_k": 2550,
+      "code_n": 10200,
+      "elapsed_seconds_including_first_call_compilation": 37.52434918,
+      "graph_sha256": "0cc00137e77c1ec49a0326128a0c1fa80ad711b5554c185f4ea0415c69ab69de",
+      "initial_tap_mse": 8.72527318545593e-05,
+      "julia_version": "1.12.6",
+      "noise_seed": 10004,
+      "noise_variance": 0.0030785860096951695,
+      "payload_bits": 2024,
+      "pilot_symbols_per_block": 51,
+      "received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+      "samples": 5110,
+      "scope": "one simulated frame; no BER curve",
+      "seed": 4,
+      "snr_db": 25.0,
+      "waveform": "single_carrier_symbol_rate_qpsk_zero_guard",
+      "daria": {
+        "accepted": true,
+        "channel_solves": 1,
+        "crc_valid": true,
+        "final_channel_mse_valid_coefficients": 5.8305043244880026e-05,
+        "known_bits_valid": true,
+        "numerical_valid": true,
+        "outer_iterations": 1,
+        "parity_updates": 1,
+        "payload_bits": 2024,
+        "payload_error_fraction": 0.0,
+        "payload_errors": 0,
+        "syndrome": 0
+      },
+      "iris_bp": {
+        "accepted": true,
+        "channel_fits": 0,
+        "channel_representation": "source_fold_coefficients",
+        "crc_valid": true,
+        "decoder_calls": 1,
+        "decoder_iterations": 1,
+        "final_channel_mse_valid_coefficients": 8.725273185455592e-05,
+        "known_bits_valid": true,
+        "numerical_valid": true,
+        "parity_updates": 0,
+        "payload_bits": 2024,
+        "payload_error_fraction": 0.0,
+        "payload_errors": 0,
+        "selected_round": 0,
+        "syndrome": 0
+      },
+      "rebecca_fast_full": {
+        "accepted": true,
+        "channel_solves": 2,
+        "crc_valid": true,
+        "final_channel_mse_valid_coefficients": 5.844534661823826e-05,
+        "known_bits_valid": true,
+        "message_initializations": 1,
+        "message_iterations": 1,
+        "message_replacements": 1,
+        "numerical_valid": true,
+        "parity_updates": 0,
+        "payload_bits": 2024,
+        "payload_error_fraction": 0.0,
+        "payload_errors": 0,
+        "syndrome": 0
+      }
+    },
+    "benchmark": {
+      "blas_threads": 1,
+      "code_n": 10200,
+      "cpu": "haswell",
+      "julia_threads": 1,
+      "julia_version": "1.12.6",
+      "payload_bits": 2024,
+      "protocol": "six warmed fresh decodes per case; preparation and compilation excluded; full traces included",
+      "received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+      "scope": "single fixed synthetic frame; no BER curve",
+      "snr_db": 25,
+      "iris_default": {
+        "accepted": true,
+        "allocations": 51085,
+        "bytes": 7600320,
+        "channel_fits": 0,
+        "channel_gradient_steps": 0,
+        "decoder_calls": 1,
+        "decoder_iterations": 1,
+        "feedback_updates": 0,
+        "message_initializations": 1,
+        "message_replacements": 0,
+        "payload_errors": 0,
+        "seconds": 0.00694578,
+        "seconds_samples": [
+          0.010609873,
+          0.006943488,
+          0.006905967,
+          0.006433605,
+          0.006948072,
+          0.007876188
+        ],
+        "selected_round": 0
+      },
+      "iris_three_refits": {
+        "accepted": true,
+        "allocations": 51927,
+        "bytes": 18184128,
+        "channel_fits": 45,
+        "channel_gradient_steps": 360,
+        "decoder_calls": 4,
+        "decoder_iterations": 4,
+        "feedback_updates": 3,
+        "message_initializations": 1,
+        "message_replacements": 3,
+        "payload_errors": 0,
+        "seconds": 0.094714312,
+        "seconds_samples": [
+          0.099322868,
+          0.093226664,
+          0.093927151,
+          0.095501473,
+          0.100518885,
+          0.090290183
+        ],
+        "selected_round": 0
+      }
+    },
+    "artifact_hashes": {
+      "results/iris_full_tests.log": "1c0fabe579e82fb6d50d4ac8c900acbd3e80111bf2eeb394029c608bc00872fb",
+      "results/iris_demo/summary.toml": "3a60f3f549067a83a21c70e951d93e3d3755a6c693010e03b0a3f60227314874",
+      "results/iris_decoded/summary.toml": "d2c5e4af4db6c51fccda31c918784b306522ef3a5a2f3faa3ce0f66219b5ea07",
+      "results/iris_benchmark.toml": "d344c0cb2e7df58a3c9bd59230e9ffae05fc4d1f4224d0fd368a4f52aa437a57",
+      "results/iris_terminology_check.log": "c0aa708d669ed48535f5340a312f22b6dae67585b17401c56e2b8b4def8e8d19"
+    },
+    "verification_stage": "initial waveform transfer before Julia speed optimization; retained historical evidence"
+  },
+  "demo_evidence_stage": "initial waveform transfer; current IRIS complete output equivalence verified against that implementation",
+  "iris_speed_optimization": {
+    "classification": "implementation optimization of the existing IRIS single-carrier receiver",
+    "report": "provenance/IRIS_SPEED_OPTIMIZATION.md",
+    "implementation": [
+      "src/iris_bp_speed.jl",
+      "src/iris_bp.jl",
+      "src/iris_kernels.jl",
+      "src/waveform.jl",
+      "src/SingleCarrierReceivers.jl"
+    ],
+    "reference_source": "provenance/baseline_before_iris_speed/src",
+    "reference_source_hashes": {
+      "provenance/baseline_before_iris_speed/src/SingleCarrierReceivers.jl": "5b5096bd087c142cc50dedb18a05bff769b51513d7f1ddf0180f08f3ca194218",
+      "provenance/baseline_before_iris_speed/src/bit_pattern_cache.jl": "0624b19fb0050bdd755dee01df5485481c7b6b9dc896e13af233e2716d284933",
+      "provenance/baseline_before_iris_speed/src/decode_bit_speed.jl": "105cdf859b274339ba03be6c7c25a796fe34b3b2144de496d2e6fd42414ea7da",
+      "provenance/baseline_before_iris_speed/src/decode_channel_speed.jl": "2487fe349ed2a96b0fbf79218e2f320fe97df38462f31b3c58b363587b22a421",
+      "provenance/baseline_before_iris_speed/src/fast_channel_geometry.jl": "81cc37fe6279bf7da0f77ffd498cb85b2e5be5772467dd5f4cc2f94cbd7b6459",
+      "provenance/baseline_before_iris_speed/src/io.jl": "bc57cfbfecd2cae5debd008ebe5301b165989af0925c9bbcb42faf2bea78c168",
+      "provenance/baseline_before_iris_speed/src/iris_bp.jl": "9d889c4a4236d1d161f7a007e1e402be0eceae3b1ee6ea1728f9d173f834a9b0",
+      "provenance/baseline_before_iris_speed/src/iris_kernels.jl": "79b96c74e2d8e9f105a76fab653ed3e3e05b09b2996aa88cecbdc84001861944",
+      "provenance/baseline_before_iris_speed/src/observation.jl": "e559212d09b76cafaaef0cf822e24f72e950e0059474dd5b75331afc24d60a03",
+      "provenance/baseline_before_iris_speed/src/optimized_assembly.jl": "d71de1b4739876264d58fe0517d1c332f467de5e4e4b9c24f823f94b57a76dc9",
+      "provenance/baseline_before_iris_speed/src/optimized_bits.jl": "41bb9807125ccbf3faf932ac910e61cf5c7dc7e33bc18aab60271eeb761a0baf",
+      "provenance/baseline_before_iris_speed/src/optimized_channel.jl": "9179fcef020645c58198332be8576521efc0da76f438447cb3ff7566586a6892",
+      "provenance/baseline_before_iris_speed/src/optimized_channel_build.jl": "40c13fa384990ae48883bae750489b554a813ff5015e868be3affee32b82ebdc",
+      "provenance/baseline_before_iris_speed/src/optimized_messages.jl": "f66e0045d1a51fcccf1d08a3967a6c647a94e23f2582623b6df38cae6eb93ff7",
+      "provenance/baseline_before_iris_speed/src/optimized_objectives.jl": "fd5a272ebf23d71fd4169cb2b5eda719faf4e08518e9f780b51c1e08f181aa70",
+      "provenance/baseline_before_iris_speed/src/optimized_steps.jl": "a98da281c394aa7cbe859845801d040cbba831d5c5088c7f66f85d77b4c56e0a",
+      "provenance/baseline_before_iris_speed/src/receivers.jl": "edffaebc261fc79ffdd4b68a5974d8edbf398c5ab9e81bdfc7b672d4f18afc4b",
+      "provenance/baseline_before_iris_speed/src/waveform.jl": "4a5a30a34a0aff6c05ad3017d1b15caad4540dd18669d207b0ca498a27aa777c"
+    },
+    "assertions_added": 2881,
+    "full_suite_assertions": 7347,
+    "full_suite_groups": 40,
+    "test_exit_code": 0,
+    "benchmark_exit_code": 0,
+    "kernel_benchmark_exit_code": 0,
+    "benchmark_report": "results/iris_speed.toml",
+    "kernel_benchmark_command": "julia --startup-file=no --threads=1 --project=. scripts/benchmark_iris_kernels.jl",
+    "floating_precision": "Float64/ComplexF64",
+    "index_fallbacks": [
+      "Int16/Int32",
+      "Int32/Int32",
+      "Int64/Int64"
+    ],
+    "protocol": {
+      "blas_threads": 1,
+      "code_n": 10200,
+      "cpu": "haswell",
+      "host_scope": "shared workstation; unrelated user processes may affect absolute timings",
+      "julia_threads": 1,
+      "julia_version": "1.12.6",
+      "machine": "x86_64-linux-gnu",
+      "payload_bits": 2024,
+      "protocol": "12 alternating paired warmed fresh decodes; preparation and compilation excluded; full traces included",
+      "received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+      "reference": "provenance/baseline_before_iris_speed/src/",
+      "repetitions": 12,
+      "scope": "one fixed synthetic 10200-bit frame; no BER curve",
+      "snr_db": 25
+    },
+    "prepared_graph": {
+      "bit_index_type": "Int16",
+      "bytes": 331700,
+      "edge_index_type": "Int32",
+      "edges": 43350,
+      "int64_flat_bytes": 836608,
+      "ownership": "additional shared read-only incidence in FramePlan; excluded from decode allocation measurements"
+    },
+    "cases": {
+      "iris_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.007594031,
+          0.004890078,
+          0.004828404,
+          0.005628684,
+          0.005114988,
+          0.005489988,
+          0.004823669,
+          0.004860338,
+          0.01339289,
+          0.004995289,
+          0.005818569,
+          0.004977188
+        ],
+        "before_seconds": [
+          0.01057153,
+          0.012015818,
+          0.013301362,
+          0.011546891,
+          0.01081277,
+          0.01053009,
+          0.0103742,
+          0.011661455,
+          0.021994109,
+          0.0107904,
+          0.011231883,
+          0.010774944
+        ],
+        "bitwise_equivalent": true,
+        "channel_fits": 0,
+        "channel_gradient_steps": 0,
+        "decoder_calls": 1,
+        "decoder_iterations": 1,
+        "feedback_updates": 0,
+        "message_initializations": 1,
+        "message_replacements": 0,
+        "payload_errors": 0,
+        "selected_round": 0,
+        "speedup": 2.1804202792861163,
+        "after": {
+          "allocations": 370,
+          "bytes": 4860624,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.004823669,
+          "seconds": 0.0050551385
+        },
+        "before": {
+          "allocations": 51085,
+          "bytes": 7600416,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.0103742,
+          "seconds": 0.011022326499999999
+        }
+      },
+      "iris_three_refits": {
+        "accepted": true,
+        "after_seconds": [
+          0.110758803,
+          0.107671386,
+          0.082385534,
+          0.108698471,
+          0.109056668,
+          0.098731289,
+          0.108431057,
+          0.128324558,
+          0.076810073,
+          0.080010486,
+          0.091365999,
+          0.100176997
+        ],
+        "before_seconds": [
+          0.154519741,
+          0.104090341,
+          0.105429835,
+          0.16053512,
+          0.164873906,
+          0.146572331,
+          0.156278061,
+          0.149445286,
+          0.156602413,
+          0.116013566,
+          0.116763787,
+          0.107884154
+        ],
+        "bitwise_equivalent": true,
+        "channel_fits": 45,
+        "channel_gradient_steps": 360,
+        "decoder_calls": 4,
+        "decoder_iterations": 4,
+        "feedback_updates": 3,
+        "message_initializations": 1,
+        "message_replacements": 3,
+        "payload_errors": 0,
+        "selected_round": 0,
+        "speedup": 1.4241997591099855,
+        "after": {
+          "allocations": 1435,
+          "bytes": 17131064,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.076810073,
+          "seconds": 0.1039241915
+        },
+        "before": {
+          "allocations": 51927,
+          "bytes": 18184384,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.104090341,
+          "seconds": 0.1480088085
+        }
+      }
+    },
+    "artifact_hashes": {
+      "results/iris_speed_tests.log": "9794b3c7498f4c24906b9155e42921d81b2d1d1c2635f761ef24e20c095e520c",
+      "results/iris_speed.toml": "0ca8035a255010537a3ec49889a99ae022866871b914f5d99efa0d94defa4b07",
+      "results/iris_speed_benchmark.log": "481cc0f76270d4494738cf4ea7f48f1b82840dc672d36f4326f2e703b364248e",
+      "results/iris_speed_kernels_benchmark.log": "eab97c51966e90b6765930866da7df2320a0f98766fec37c9d013a5bd43bf142",
+      "results/iris_speed_tests.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "results/iris_speed_benchmark.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "results/iris_speed_kernels_benchmark.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "provenance/IRIS_SPEED_OPTIMIZATION.md": "98fcac185e87ffdc4beef3a96960a6b0e501080d029c90ec291dcad0babb08dd",
+      "provenance/baseline_before_iris_speed/SHA256SUMS": "4faebd83362943a619b2c80689574f2aff80103c09b2df37203b04deb0e110d2"
+    },
+    "verification_stage": "preceding IRIS optimization; retained historical measurements"
+  },
+  "rebecca_daria_julia_optimization": {
+    "classification": "implementation optimization of existing Rebecca and DARIA single-carrier receivers",
+    "report": "provenance/REBECCA_DARIA_JULIA_SPEED.md",
+    "reference_source": "provenance/baseline_before_rebecca_daria_julia_speed/src",
+    "reference_source_hashes": {
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/SingleCarrierReceivers.jl": "18b02ea74a0c2c3f6f42381c410f5ddfa91bd965fd533463ec27ae371862131a",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/bit_pattern_cache.jl": "0624b19fb0050bdd755dee01df5485481c7b6b9dc896e13af233e2716d284933",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/decode_bit_speed.jl": "105cdf859b274339ba03be6c7c25a796fe34b3b2144de496d2e6fd42414ea7da",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/decode_channel_speed.jl": "2487fe349ed2a96b0fbf79218e2f320fe97df38462f31b3c58b363587b22a421",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/fast_channel_geometry.jl": "81cc37fe6279bf7da0f77ffd498cb85b2e5be5772467dd5f4cc2f94cbd7b6459",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/io.jl": "bc57cfbfecd2cae5debd008ebe5301b165989af0925c9bbcb42faf2bea78c168",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/iris_bp.jl": "e2961e1cd720950bbe676177a40064f0de971cb46d2841429039413a2d1d8fe5",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/iris_bp_speed.jl": "a0ac569c480f560960c7d109928dcac7fc0fb7b21418189bb71c3047b244c2f3",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/iris_kernels.jl": "3a138cf6fe27b998bc1582b4c9baa76adc273f7387f27ae6538073fbbcaf9c55",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/observation.jl": "e559212d09b76cafaaef0cf822e24f72e950e0059474dd5b75331afc24d60a03",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_assembly.jl": "d71de1b4739876264d58fe0517d1c332f467de5e4e4b9c24f823f94b57a76dc9",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_bits.jl": "41bb9807125ccbf3faf932ac910e61cf5c7dc7e33bc18aab60271eeb761a0baf",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_channel.jl": "9179fcef020645c58198332be8576521efc0da76f438447cb3ff7566586a6892",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_channel_build.jl": "40c13fa384990ae48883bae750489b554a813ff5015e868be3affee32b82ebdc",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_messages.jl": "f66e0045d1a51fcccf1d08a3967a6c647a94e23f2582623b6df38cae6eb93ff7",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_objectives.jl": "fd5a272ebf23d71fd4169cb2b5eda719faf4e08518e9f780b51c1e08f181aa70",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/optimized_steps.jl": "a98da281c394aa7cbe859845801d040cbba831d5c5088c7f66f85d77b4c56e0a",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/receivers.jl": "edffaebc261fc79ffdd4b68a5974d8edbf398c5ab9e81bdfc7b672d4f18afc4b",
+      "provenance/baseline_before_rebecca_daria_julia_speed/src/waveform.jl": "40a484ccf90600fa2bea74698c09f81538536534e28c12e016b4659e15c23f12"
+    },
+    "implementation": [
+      "src/SingleCarrierReceivers.jl",
+      "src/decode_bit_speed.jl",
+      "src/decode_channel_speed.jl",
+      "src/fast_channel_geometry.jl",
+      "src/optimized_channel.jl",
+      "src/optimized_objectives.jl",
+      "src/optimized_steps.jl",
+      "src/rebecca_julia_speed.jl",
+      "src/receivers.jl"
+    ],
+    "implementation_hashes": {
+      "src/SingleCarrierReceivers.jl": "141915a921f6c0a438cf0bb48b788b3696a1ea7e426b99a3296ccf5defc3f7bd",
+      "src/decode_bit_speed.jl": "27c87b63e098b5f5b791d9080e5b86b788501ffc18fdb6d9433788634351eca1",
+      "src/decode_channel_speed.jl": "cffdb42e2d8b43f92925730acaea5d947a79542dc706fbe892caae77a5566ee7",
+      "src/fast_channel_geometry.jl": "8961a79f03c63d99262b864981bbc5cd230fbb454cf6c39c6e11253323debbc0",
+      "src/optimized_channel.jl": "bc993606186c295ccc25a9825be8a17f67b23ec1f135f80dd92be897c0c3e829",
+      "src/optimized_objectives.jl": "2ebf2403962a402264022f8a6dfef69346bfefbb700d1855d2031baa48e36874",
+      "src/optimized_steps.jl": "6902610dea8bee023b1f9d9684c846757c3d9a5a8e0a784382375b7998b2ba34",
+      "src/rebecca_julia_speed.jl": "29db3965786bca9df7709fa623dd52156d6dba5288c24336094640b12fca8544",
+      "src/receivers.jl": "fd99381ad9419c8577545087753f83e2b853d37c72f3047f38742cdbe3c13b9b"
+    },
+    "assertions_added": 1748,
+    "full_suite_assertions": 9095,
+    "full_suite_groups": 52,
+    "test_exit_code": 0,
+    "benchmark_exit_code": 0,
+    "benchmark_report": "results/rebecca_daria_julia_speed.toml",
+    "floating_precision": "Float64/ComplexF64",
+    "compact_index_policy": [
+      "Int16/Int32",
+      "Int32/Int32",
+      "Int64/Int64"
+    ],
+    "sparse_factor_index_type": "native Int; Int32 experiment did not improve timings",
+    "protocol": {
+      "blas_threads": 1,
+      "code_n": 10200,
+      "cpu": "haswell",
+      "host_scope": "shared workstation; unrelated user processes may affect absolute timings",
+      "julia_threads": 1,
+      "julia_version": "1.12.6",
+      "machine": "x86_64-linux-gnu",
+      "payload_bits": 2024,
+      "protocol": "12 alternating paired warmed fresh decodes; preparation and compilation excluded; full traces included",
+      "received_sha256": "bd8ac101331502d1490fde178d9406394d00bf01365abf3e87c308311cb6f1de",
+      "reference": "provenance/baseline_before_rebecca_daria_julia_speed/src/",
+      "repetitions": 12,
+      "scope": "one fixed synthetic 10200-bit frame; no BER curve",
+      "snr_db": 25
+    },
+    "cases": {
+      "daria_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.04054482,
+          0.046481939,
+          0.040287928,
+          0.047246537,
+          0.043701099,
+          0.049943543,
+          0.047640431,
+          0.040274367,
+          0.043453724,
+          0.041308691,
+          0.041242501,
+          0.04098664
+        ],
+        "before_seconds": [
+          0.052634,
+          0.041200408,
+          0.043390316,
+          0.043777327,
+          0.044051331,
+          0.056079707,
+          0.043682974,
+          0.042472737,
+          0.046032767,
+          0.042226218,
+          0.042433896,
+          0.041512897
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 1,
+        "iterations": 1,
+        "message_initializations": 0,
+        "message_replacements": 0,
+        "parity_projections": 15300,
+        "parity_updates": 1,
+        "payload_errors": 0,
+        "speedup": 1.0272629679085947,
+        "after": {
+          "allocations": 29337,
+          "bytes": 42201256,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.040274367,
+          "seconds": 0.042381207500000004
+        },
+        "before": {
+          "allocations": 62063,
+          "bytes": 43894592,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.041200408,
+          "seconds": 0.043536645
+        }
+      },
+      "rebecca_default": {
+        "accepted": true,
+        "after_seconds": [
+          0.050905327,
+          0.04798367,
+          0.050381178,
+          0.068657443,
+          0.04697598,
+          0.0467792,
+          0.046039819,
+          0.058575753,
+          0.049519484,
+          0.04827051,
+          0.049225372,
+          0.045282078
+        ],
+        "before_seconds": [
+          0.050774418,
+          0.051651773,
+          0.05124437,
+          0.046153001,
+          0.049950495,
+          0.052282679,
+          0.058324289,
+          0.051340589,
+          0.048948778,
+          0.047427489,
+          0.050173388,
+          0.058824145
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 1,
+        "message_initializations": 1,
+        "message_replacements": 1,
+        "parity_projections": 0,
+        "parity_updates": 0,
+        "payload_errors": 0,
+        "speedup": 1.0463907388416671,
+        "after": {
+          "allocations": 8790,
+          "bytes": 34907448,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.045282078,
+          "seconds": 0.048747941
+        },
+        "before": {
+          "allocations": 41514,
+          "bytes": 36845344,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.046153001,
+          "seconds": 0.051009394
+        }
+      },
+      "daria_50_updates": {
+        "accepted": true,
+        "after_seconds": [
+          1.09189195,
+          1.045854996,
+          1.092816165,
+          1.052259272,
+          1.111740627,
+          1.100834836,
+          1.1743482,
+          1.08582701,
+          1.076587879,
+          1.073982313,
+          1.163491702,
+          1.098786856
+        ],
+        "before_seconds": [
+          1.044803926,
+          1.185506815,
+          1.069367497,
+          1.078990752,
+          1.074648862,
+          1.078343947,
+          1.107865019,
+          1.05513581,
+          1.145266253,
+          1.091012767,
+          1.104582882,
+          1.152415722
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 50,
+        "iterations": 50,
+        "message_initializations": 0,
+        "message_replacements": 0,
+        "parity_projections": 390150,
+        "parity_updates": 50,
+        "payload_errors": 0,
+        "speedup": 0.9932693086554494,
+        "after": {
+          "allocations": 31985,
+          "bytes": 249631560,
+          "gc_seconds": 0.0038480125,
+          "minimum_seconds": 1.045854996,
+          "seconds": 1.0923540575
+        },
+        "before": {
+          "allocations": 66230,
+          "bytes": 271448704,
+          "gc_seconds": 0.0059805425,
+          "minimum_seconds": 1.044803926,
+          "seconds": 1.0850017594999999
+        }
+      },
+      "rebecca_3_plus_3": {
+        "accepted": true,
+        "after_seconds": [
+          0.057926007,
+          0.053458289,
+          0.055750687,
+          0.075225962,
+          0.079835846,
+          0.072652937,
+          0.069294982,
+          0.054844949,
+          0.050647122,
+          0.052770358,
+          0.066358092,
+          0.050082478
+        ],
+        "before_seconds": [
+          0.057224647,
+          0.053866324,
+          0.070327018,
+          0.172935367,
+          0.070424316,
+          0.058147127,
+          0.067199381,
+          0.059460536,
+          0.058400073,
+          0.054817543,
+          0.053541591,
+          0.062602259
+        ],
+        "bitwise_equivalent": true,
+        "channel_solves": 2,
+        "iterations": 6,
+        "message_initializations": 1,
+        "message_replacements": 1,
+        "parity_projections": 0,
+        "parity_updates": 0,
+        "payload_errors": 0,
+        "speedup": 1.0368053895022669,
+        "after": {
+          "allocations": 8796,
+          "bytes": 34907328,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.050082478,
+          "seconds": 0.056838347
+        },
+        "before": {
+          "allocations": 41520,
+          "bytes": 36845248,
+          "gc_seconds": 0.0,
+          "minimum_seconds": 0.053541591,
+          "seconds": 0.0589303045
+        }
+      }
+    },
+    "timing_assessment": "small measured default latency reductions; no measured gain for full 50-update DARIA; lower allocation counts and bytes in all cases",
+    "artifact_hashes": {
+      "results/rebecca_daria_julia_tests.log": "ff3133efcd729ea644531006f1559e70a0ee4a277ec6822342689df7737cb986",
+      "results/rebecca_daria_julia_tests.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "results/rebecca_daria_julia_speed.toml": "d3396551603192b745a46ebd2899c0bd11532ce6983aa1544c2479397871bc55",
+      "results/rebecca_daria_julia_benchmark.log": "fa2b08140a2d86fb56aced33c603d1596ba8f7cc100133ed8e89dfe0f43d5797",
+      "results/rebecca_daria_julia_benchmark.exitcode": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "results/rebecca_julia_speed_kernels.log": "bd7ff2a106486e37e96137f27de78096e811975d730a36684de0d64a5356d7c2",
+      "results/daria_julia_speed_tests.log": "0aa33fd279657bbedc83e91e0366f90f83ae30e6f1364c82f5dd2bb1cfa92e64",
+      "results/rd_channel_julia_speed_tests.log": "2a011ffbca1e9a2f5405715c5c822de89d674768fd30d7b0203476320b854bd1",
+      "results/rd_channel_fallback_test.log": "cbd59dbac756eb764ce1384bc37cafe7f09b197fc19315106dac6fe29ca78191",
+      "results/rebecca_julia_micro.log": "52321e1da59e208a45b0c71602d4419d76c4c0c34bf5c6b5d9d665de22ae6e20",
+      "results/daria_julia_kernels_bench.log": "69eeff3c5a19b8e3438bcdcb3a510da2f9cda88c0e3f3f8854690dcd6a6a3008",
+      "results/rd_channel_reuse_check.log": "5ecfeb830d027cccc768f84aede8241124e5b6682360e75f5d3882dd41c805a6",
+      "results/rd_channel_int32_check.log": "067ffb0a12d067c0c9ad7a6dfdc8e375e4b6ea570f3253f1cf0f78411670a009",
+      "results/rebecca_retention_probe.log": "402d260dbb2174cc2789c1074d473e6e44cb8a0c519817c6eb5a8e9eb62dafbc",
+      "results/rebecca_daria_julia_profile_before.txt": "81061fda0d866794f41bff9633fb2a64d6c5f60f740dd4538e9ad51c116dae8b",
+      "provenance/REBECCA_DARIA_JULIA_SPEED.md": "e0d09fa1aa0864ada584b65f28bb646ecd83c931a1f851938f1eec9b48acadae",
+      "provenance/baseline_before_rebecca_daria_julia_speed/SHA256SUMS": "cd3d9590626959351dc44de5110f7b1f1ff218b2b53ab5be1c05df430cd30da2"
+    }
+  }
+}

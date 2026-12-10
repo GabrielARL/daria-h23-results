@@ -1,3 +1,12 @@
 # The additional archive and readable source mirrors preserve original bytes.
 run_archive/data/** -text -diff
 run_archive/source_versions/** -text
+# Keep release metadata byte-stable across Windows and Unix checkouts.
+README.md text eol=lf
+plots/** text=auto eol=lf
+variants/** text=auto eol=lf
+# variants/.gitattributes keeps its sealed archive files exempt from conversion.
+# Authenticated source and result hashes describe exact bytes on every platform.
+experiments/normalized-error-n2048/harness/** -text
+experiments/normalized-error-n2048/attempts/*/implementation/** -text
+experiments/normalized-error-n2048/attempts/*/results/** -text

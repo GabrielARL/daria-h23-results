@@ -44,28 +44,78 @@ def require(test, message):
         raise ValueError(message)
 
 
+def matches_original_hash(path, expected):
+    raw = path.read_bytes()
+    if sha(raw) == expected:
+        return True
+    # Git text conversion can change historical text exports in either
+    # direction. Accept only a reconstruction matching the recorded hash;
+    # binary artifacts and substantive edits still require exact bytes.
+    if path.suffix.lower() in ('.csv', '.json', '.toml', '.jl'):
+        lf = raw.replace(b'\r\n', b'\n')
+        return sha(lf) == expected or sha(lf.replace(b'\n', b'\r\n')) == expected
+    return False
+
+
 def native(root):
     completion = json.loads((root / 'completion.json').read_bytes())
     for name, expected in completion['artifact_sha256'].items():
-        raw = (root / name).read_bytes()
-        # The original H2/H3 publisher committed CSVs through Git's text
-        # conversion. Authenticate their recorded CRLF bytes explicitly.
-        exact = sha(raw) == expected
-        restored = name.endswith('.csv') and sha(raw.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')) == expected
-        require(exact or restored, f'Changed native artifact: {root/name}')
+        require(matches_original_hash(root / name, expected), f'Changed native artifact: {root/name}')
     return rows((root / 'frames.csv').read_bytes())
 
 
+def n2048_directories():
+    """Resolve published results for exactly the currently selected attempt."""
+    experiment = ROOT / 'experiments/normalized-error-n2048'
+    manifest = experiment / 'current.json'
+    raw = manifest.read_bytes()
+    active = json.loads(raw)['active_attempt']
+    require(isinstance(active, str) and active not in ('', '.', '..') and
+            '/' not in active and '\\' not in active and ':' not in active,
+            'Invalid active N=2048 attempt')
+    result_root = experiment / 'attempts' / active / 'results'
+    directories = {}
+    provenance = {manifest.relative_to(ROOT).as_posix(): sha(raw)}
+    for h in (1, 2, 3):
+        directory = result_root / f'h{h}'
+        # A final export takes precedence only after its completion receipt
+        # exists. Never fall back to results from a different attempt.
+        selected = next((directory / kind for kind in ('final', 'partial')
+                         if (directory / kind / 'completion.json').is_file()), None)
+        directories[h] = selected
+        if selected is None:
+            provenance[directory.relative_to(ROOT).as_posix()] = 'absent'
+    return directories, provenance
+
+
+def n2048_population(directory):
+    final = directory.name == 'final'
+    record_name = 'summary.json' if final else 'snapshot.json'
+    record = json.loads((directory / record_name).read_bytes())
+    completion = json.loads((directory / 'completion.json').read_bytes())
+    publication = json.loads((directory / 'publication.json').read_bytes())
+    require(record['attempt_id'] == completion['attempt_id'] == publication['attempt_id'],
+            'N=2048 attempt identity mismatch')
+    pin = 'aggregate_completion_sha256' if final else 'partial_completion_sha256'
+    require(matches_original_hash(directory / 'completion.json', publication[pin]),
+            'N=2048 completion pin mismatch')
+    return dict(returned=record['atomic_cases' if final else 'atomic_cases_in_snapshot'],
+                scored=record['scored_payloads' if final else 'scored_payloads_in_snapshot'],
+                expected=record['expected_cases'], final=final, record_name=record_name)
+
+
 def partial_records():
-    table, provenance = [], {}
-    for h in (1,2,3):
-        directory = ROOT/f'results/n2048/h{h}/partial'
-        if not directory.exists():
-            provenance[str(directory.relative_to(ROOT))] = 'absent'
+    """Keep the historical table filename; include current partial or final data."""
+    table = []
+    directories, provenance = n2048_directories()
+    for h, directory in directories.items():
+        if directory is None:
             continue
         frames = native(directory)
         source = rows((directory/'ber_vs_snr.csv').read_bytes())
-        require(len({r['case_id'] for r in frames}) == len(frames), 'Duplicate partial case')
+        require(len({r['case_id'] for r in frames}) == len(frames), 'Duplicate N=2048 case')
+        require(all(int(r['hydrophone']) == h for r in frames + source),
+                'N=2048 hydrophone identity mismatch')
         for r in source:
             eligible = [f for f in frames if f['pilot_id'] == r['pilot_id'] and
                         float(f['snr_db']) == float(r['snr_db']) and f['ber_eligible'].lower() == 'true']
@@ -77,13 +127,17 @@ def partial_records():
                 require(abs(float(r['payload_ber'])-errors/bits)<1e-15, 'Partial BER mismatch')
             else:
                 require(r['payload_ber']=='', 'Missing result represented as BER')
-        publication = json.loads((directory/'publication.json').read_bytes())
-        require(len(frames)==publication['atomic_cases_in_snapshot'], 'Partial population mismatch')
-        require(sum(f['ber_eligible'].lower()=='true' for f in frames)==publication['scored_payloads_in_snapshot'], 'Partial scored count mismatch')
-        require(sha((directory/'completion.json').read_bytes())==publication['partial_completion_sha256'], 'Partial completion pin mismatch')
-        for filename in ('frames.csv','ber_vs_snr.csv','completion.json','publication.json'):
+        population = n2048_population(directory)
+        require(len(frames) == population['returned'], 'N=2048 population mismatch')
+        require(sum(f['ber_eligible'].lower() == 'true' for f in frames) == population['scored'],
+                'N=2048 scored count mismatch')
+        if population['final']:
+            require(population['returned'] == population['scored'] == population['expected'],
+                    'Incomplete final N=2048 population')
+        for filename in ('frames.csv','ber_vs_snr.csv','completion.json','publication.json',
+                         population['record_name']):
             p=directory/filename
-            provenance[str(p.relative_to(ROOT))]=sha(p.read_bytes())
+            provenance[p.relative_to(ROOT).as_posix()]=sha(p.read_bytes())
         table.extend(source)
     return table,provenance
 
@@ -140,10 +194,10 @@ def collect():
             path = directory/filename
             provenance[str(path.relative_to(ROOT))] = sha(path.read_bytes())
         publication = json.loads((directory/'publication.json').read_bytes())
-        require(sha((directory/'completion.json').read_bytes())==publication['aggregate_completion_sha256'], 'Completion publication pin mismatch')
+        require(matches_original_hash(directory/'completion.json', publication['aggregate_completion_sha256']), 'Completion publication pin mismatch')
         code = ROOT/('code/app/harness/candidate.jl' if h == 1 else 'code/optimized/candidate.jl')
         expected = publication.get('candidate_sha256', publication.get('candidate_source_sha256'))
-        require(sha(code.read_bytes()) == expected, 'Candidate source hash mismatch')
+        require(matches_original_hash(code, expected), 'Candidate source hash mismatch')
 
     completion_key = FULL + '/aggregation/final/completion.json'
     completion = json.loads(archive.read(completion_key))
@@ -242,12 +296,13 @@ def figures(points, out):
         fig.subplots_adjust(bottom=.29,top=.84,wspace=.28)
         save(fig,f'h{h}_by_pilot')
 
+    directories, _ = n2048_directories()
     fig,axes = plt.subplots(2,3,figsize=(13,7),sharex='col')
     for h in (1,2,3):
-        directory = ROOT/f'results/n2048/h{h}/partial'
+        directory = directories[h]
         upper,lower = axes[:,h-1]
         upper.set_title(f'H{h} · N=2048')
-        if not directory.exists():
+        if directory is None:
             for ax in (upper,lower):
                 ax.text(.5,.5,'No published results',ha='center',va='center',transform=ax.transAxes)
                 ax.set_axis_off()
@@ -270,11 +325,12 @@ def figures(points, out):
         lower.set(xlabel='SNR (dB)',ylabel='Eligible frames per SNR',ylim=(0,195))
         lower.axhline(188,color='grey',linestyle=':',label='188 planned per pilot')
         lower.legend(frameon=False,fontsize=8)
-        publication = json.loads((directory/'publication.json').read_bytes())
-        upper.text(.03,.05,f"{publication['scored_payloads_in_snapshot']} scored / {publication['atomic_cases_in_snapshot']} returned\n9,024 planned; partial snapshot",transform=upper.transAxes,fontsize=9)
+        population = n2048_population(directory)
+        label = 'complete final' if population['final'] else 'partial snapshot'
+        upper.text(.03,.05,f"{population['scored']:,} scored / {population['returned']:,} returned\n{population['expected']:,} planned; {label}",transform=upper.transAxes,fontsize=9)
         for ax in (upper,lower):
             ax.grid(True,alpha=.2)
-    fig.suptitle('Normalized-error N=2048 campaign · published partial coverage',fontsize=15)
+    fig.suptitle('Normalized-error N=2048 campaign · current attempt coverage',fontsize=15)
     fig.tight_layout(rect=(0,0,1,.94))
     save(fig,'n2048_partial_coverage')
 

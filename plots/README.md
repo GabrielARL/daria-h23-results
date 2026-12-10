@@ -49,6 +49,20 @@ H2/H3 have no published results in this snapshot. Missing points remain empty;
 the second row shows scored coverage at each SNR. Partial observations are
 separate from the complete N=1024 comparisons and historical N=2048 curves.
 
+These checked-in images and tables are the historical snapshot dated above;
+they are not live campaign status. Their input hashes remain in
+[data/provenance.json](data/provenance.json). The repository reorganization did
+not regenerate or relabel these figures.
+
+New N=2048 figures follow the `active_attempt` in
+[current.json](../experiments/normalized-error-n2048/current.json). For each
+hydrophone the generator reads that attempt's `results/hN/final` when a
+completion receipt is present, otherwise `results/hN/partial`. Results from
+different attempts are never combined. The output filenames
+`n2048_partial.csv` and `n2048_partial_coverage.*` are retained for compatibility;
+their contents and plot labels distinguish partial coverage from a complete
+final result.
+
 ## Reproduce
 
 ```sh
@@ -58,11 +72,14 @@ python3 -B plots/build_plots.py --output /tmp/daria-plots-rebuilt
 
 Requirements: Python 3.10+, Matplotlib for figures, and `tomli` on Python 3.10.
 `--check` needs no Matplotlib. The output directory must be new.
+`--check` compares the current selected inputs with the saved plotting snapshot.
+After a new publication or an attempt change, a snapshot mismatch is expected;
+use `--output` to produce a separate, current set of figures and provenance.
 
 The verifier authenticates original aggregate records, checks every complete
 candidate's configuration grid and eligibility, cross-checks archived DARIA
 per-condition error totals, and verifies historical curve hashes. It compares
-regenerated tables byte for byte. CSV line-ending restoration is permitted
+regenerated tables byte for byte. Text line-ending restoration is permitted
 only when it produces the original recorded hash.
 
 BER is `sum(bit_errors) / sum(total_bits)`. Exact-payload counts use zero

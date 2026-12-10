@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "previous_revision": "5d96501cad5985c447ba94be4237745c2ce5c704",
+  "experiment_root": "experiments/normalized-error-n2048",
+  "path_mappings": {
+    "code/n2048/harness": "experiments/normalized-error-n2048/harness",
+    "code/n2048/candidate.jl": "experiments/normalized-error-n2048/attempts/active-set-005/implementation/candidate.jl",
+    "code/n2048/EXPERIMENT.json": "experiments/normalized-error-n2048/experiment.json",
+    "code/n2048/attempts/N2048-OPTGC-DEADLINE-SINGLE-003/candidate.jl": "experiments/normalized-error-n2048/attempts/optgc-003/implementation/candidate.jl",
+    "results/n2048/h1/partial": "experiments/normalized-error-n2048/attempts/active-set-005/results/h1/partial",
+    "results/n2048/h1": "experiments/normalized-error-n2048/attempts/optgc-003/results/h1/final",
+    "results/n2048/attempts/N2048-OPTGC-DEADLINE-SINGLE-003/h2/partial": "experiments/normalized-error-n2048/attempts/optgc-003/results/h2/partial",
+    "README.md (detailed comparisons)": "docs/RESULTS_GUIDE.md"
+  },
+  "operational_scripts": {
+    "old_directory": "code/n2048",
+    "new_directory": "experiments/normalized-error-n2048/scripts",
+    "files": ["N2048_CAMPAIGN.py", "PUBLISH_N2048_RESULTS.py", "SUPERVISE_N2048_CAMPAIGN.ps1", "SUPERVISE_N2048_PUBLISHER.ps1", "VALIDATE_N2048_ENDPOINT.jl", "WATCH_N2048_CAMPAIGN.sh"]
+  },
+  "retired": [
+    {"path": "code/n2048/attempts/N2048-OPTGC-DEADLINE-SINGLE-003", "files": ["campaign_aggregate.py", "cases.toml", "receiver_adapter.jl", "run_campaign_worker.jl"], "reason": "Byte-identical shared harness; each attempt manifest now pins the canonical copies."},
+    {"path": "results/n2048/attempts/N2048-OPTGC-DEADLINE-SINGLE-003/h1/partial", "cases": 8481, "reason": "Every case is present with identical bit errors, decoded bits, eligibility and status in the same-attempt 9024-case H1 final."},
+    {"path": "code/n2048/.gitignore", "reason": "Bytecode/cache exclusions consolidated in repository .gitignore."}
+  ],
+  "historical_packages": "Unmoved; frozen source/result bytes and native receipt paths retained.",
+  "export_checksums": "N2048 export inventories regenerated for their new directories; obsolete nested-partial entries removed. Native campaign/completion receipts and scientific result artifacts are unchanged.",
+  "recovery": "Retired files remain available at previous_revision in Git history. No history rewrite was performed."
+}

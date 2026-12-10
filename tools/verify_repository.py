@@ -82,7 +82,7 @@ def verify():
                 actual = {p.relative_to(directory).as_posix(): digest(p) for p in directory.rglob("*") if p.is_file() and p != checksums}
                 require(expected == actual, f"Export inventory changed: {directory}")
             hydrophone = int(directory.parent.name[1:])
-            expected_attempt = f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-{manifest['attempt_id_suffix']}"
+            expected_attempt = manifest.get("attempt_ids", {}).get(str(hydrophone), f"DARIA-SIMP-NORMALIZED-ERROR-RED-H{hydrophone}-{manifest['attempt_id_suffix']}")
             require(receipt["attempt_id"] == expected_attempt, f"Mixed attempt: {completion}")
             for name, sha in receipt["artifact_sha256"].items():
                 artifact = inside(directory, name)
@@ -92,6 +92,7 @@ def verify():
             require(record["attempt_id"] == expected_attempt, f"Summary attempt mismatch: {directory}")
             require(digest(directory / "campaign.toml") == record["campaign_manifest_sha256"], f"Campaign hash changed: {directory}")
             campaign = tomllib.loads((directory / "campaign.toml").read_text())
+            require(campaign["attempt_id"] == expected_attempt, "Campaign attempt mismatch")
             require(campaign["candidate"]["sha256"] == manifest["candidate_sha256"], "Campaign candidate mismatch")
             for filename, key in (("receiver_adapter.jl", "adapter"), ("run_campaign_worker.jl", "campaign_worker"), ("campaign_aggregate.py", "campaign_aggregate"), ("cases.toml", "cases")):
                 require(manifest["files"][filename]["sha256"] == campaign["harness"][key + "_sha256"], f"Campaign harness mismatch: {filename}")

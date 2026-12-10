@@ -2,12 +2,12 @@
 
 LDPC rate 1/4; H1–H3; nominal pilot ratios 2.5%, 5% and 15%; 9,024 cases
 per hydrophone. The [settings](experiment.json) and [active-attempt pointer](current.json)
-describe the current campaign. The cost function is unchanged between the two
-published implementations below.
+describe the current campaign. The cost function is unchanged for the implementations listed below; execution profiles and attempts remain separate.
 
 | Attempt | Implementation | Published results |
 | --- | --- | --- |
 | `active-set-005` — current optimized solver | [Candidate](attempts/active-set-005/implementation/candidate.jl) · [source manifest](attempts/active-set-005/manifest.json) | [H1 partial](attempts/active-set-005/results/h1/partial/); H2/H3 queued |
+| `windows-speed-v5-009` — native Windows, eight concurrent cases | [Candidate](attempts/windows-speed-v5-009/implementation/candidate.jl) · [source manifest](attempts/windows-speed-v5-009/manifest.json) | [H1 partial: 2,068 cases](attempts/windows-speed-v5-009/results/h1/partial/); H2/H3 queued |
 | `optgc-003` — earlier solver | [Candidate](attempts/optgc-003/implementation/candidate.jl) · [source manifest](attempts/optgc-003/manifest.json) | [H1 final: 9,024 cases](attempts/optgc-003/results/h1/final/) · [H2 partial: 3,110 cases](attempts/optgc-003/results/h2/partial/) |
 
 The shared [harness](harness/) is stored once. Attempt manifests map original

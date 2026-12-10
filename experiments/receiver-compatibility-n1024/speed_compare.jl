@@ -1,4 +1,4 @@
-"""Matched, resumable S1/S2/S5/S6 benchmark. No network operations."""
+# Matched, resumable S1/S2/S5/S6 benchmark. No network operations.
 include("benchmark.jl")
 include("daria_adapter.jl")
 using LinearAlgebra, FFTW

@@ -1,0 +1,76 @@
+"""Scheduling and resume safeguards; no Julia process is launched."""
+import collections
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import tomllib
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("speed_controller", ROOT / "run_speed_comparison.py")
+CONTROLLER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CONTROLLER)
+
+
+class ControllerTests(unittest.TestCase):
+    def test_balanced_recorded_case_schedule(self):
+        cases = CONTROLLER.comparison_cases()
+        self.assertEqual(len({case["case_id"] for case in cases}), 36)
+        self.assertEqual(cases[0]["case_id"], "p05-snr18-red1-h2-f01")
+        by_channel = collections.defaultdict(list)
+        pilot_snr = collections.Counter()
+        for case in cases:
+            by_channel[case["capture"], case["hydrophone"]].append(case)
+            pilot_snr[case["pilot"], case["snr_db"]] += 1
+        self.assertEqual(len(by_channel), 12)
+        for group in by_channel.values():
+            self.assertEqual({case["snr_db"] for case in group}, {0, 18, 30})
+            self.assertEqual({case["pilot"] for case in group}, {"p025", "p05", "p15"})
+        self.assertEqual(set(pilot_snr.values()), {4})
+
+    def test_resume_checks_source_pins_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "run"
+            with patch.object(CONTROLLER, "source_inventory", return_value={"runner": "a" * 64}):
+                first = CONTROLLER.prepare_plan(output)
+                initial_bytes = (output / "plan.toml").read_bytes()
+                self.assertEqual(CONTROLLER.prepare_plan(output), first)
+                parsed = tomllib.loads(initial_bytes.decode())
+                self.assertEqual(set(parsed["variant_source_hashes"]), set(CONTROLLER.VARIANTS))
+            with patch.object(CONTROLLER, "source_inventory", return_value={"runner": "b" * 64}):
+                with self.assertRaisesRegex(ValueError, "source_hashes"):
+                    CONTROLLER.prepare_plan(output)
+            self.assertEqual((output / "plan.toml").read_bytes(), initial_bytes)
+
+    def test_rejects_foreign_and_incomplete_completed_receipts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            (output / "cases").mkdir()
+            case_id = CONTROLLER.comparison_cases()[0]["case_id"]
+            path = output / "cases" / f"{case_id}.toml"
+            plan = {"run_id": "test", "expected_case_ids": [case_id]}
+            (output / "plan.toml").write_text('run_id = "test"\n', encoding="utf-8")
+            digest = hashlib.sha256((output / "plan.toml").read_bytes()).hexdigest()
+            path.write_text(f'case_id = "{case_id}"\nrun_id = "foreign"\nstatus = "complete"\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Foreign receipt"):
+                CONTROLLER.complete_cases(output, plan)
+            header = f'case_id = "{case_id}"\nrun_id = "test"\nstatus = "complete"\n'
+            path.write_text(header, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "different plan"):
+                CONTROLLER.complete_cases(output, plan)
+            path.write_text(header + f'plan_sha256 = "{digest}"\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "incomplete repetitions"):
+                CONTROLLER.complete_cases(output, plan)
+            body = path.read_text()
+            for variant in CONTROLLER.VARIANTS:
+                for repetition in range(1, 5):
+                    body += f'\n[[rows]]\nvariant_id = "{variant}"\nrepetition = {repetition}\n'
+            path.write_text(body, encoding="utf-8")
+            self.assertEqual(CONTROLLER.complete_cases(output, plan), [case_id])
+
+
+if __name__ == "__main__":
+    unittest.main()

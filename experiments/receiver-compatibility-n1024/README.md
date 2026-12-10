@@ -65,6 +65,13 @@ are one for reproducibility. Run heavy tests sequentially on this 8 GB machine.
 
 ## Validation
 
+The fixed-objective S1/S2/S5/S6 experiment has a dedicated
+[comparison protocol and offline controller](SPEED_COMPARISON.md). It uses all
+12 recorded channels, three pilot ratios, balanced repeated timings and full
+state-equivalence checks. S5/S6 reproduce the archived S4 projector in an
+isolated module stack; its source hashes and focused correctness receipt are
+retained with this experiment.
+
 This is an **experimental implementation checkpoint**, not a completed
 cross-variant benchmark. Validation receipts and their limitations are recorded
 in [validation/status.json](validation/status.json). The

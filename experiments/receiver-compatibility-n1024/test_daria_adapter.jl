@@ -101,8 +101,10 @@ function run_tests(rt)
     end
 end
 
-package_root=get(ENV,"DARIA_PACKAGE_ROOT","/mnt/c/DARIA_H23")
-holder=Module(gensym(:FrozenDARIATest))
-Base.include(holder,joinpath(package_root,"app","scaffolds","h2","frozen","daria","runtime","src","CAJODE.jl"))
-cajode=getfield(holder,:CAJODE)
-Base.invokelatest(run_tests,(;cajode,core=cajode.TemporalObjective.Core))
+if abspath(PROGRAM_FILE)==abspath(@__FILE__)
+    package_root=get(ENV,"DARIA_PACKAGE_ROOT","/mnt/c/DARIA_H23")
+    holder=Module(gensym(:FrozenDARIATest))
+    Base.include(holder,joinpath(package_root,"app","scaffolds","h2","frozen","daria","runtime","src","CAJODE.jl"))
+    cajode=getfield(holder,:CAJODE)
+    Base.invokelatest(run_tests,(;cajode,core=cajode.TemporalObjective.Core))
+end

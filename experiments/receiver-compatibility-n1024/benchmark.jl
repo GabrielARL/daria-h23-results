@@ -78,6 +78,7 @@ end
 
 function benchmark(options,runtime)
     family=options["family"];variant=options["variant"];cache=Dict{Symbol,Any}()
+    println("Reconstructing authenticated fixture for $family/$variant");flush(stdout)
     fixture=authenticated_fixture(runtime;pilot=options["pilot"],
         hydrophone=parse(Int,options["hydrophone"]),capture=parse(Int,options["capture"]),
         snr_db=parse(Int,options["snr"]),frame=parse(Int,options["frame"]))
@@ -92,6 +93,7 @@ function benchmark(options,runtime)
         "rows"=>Any[])
     atomic_receipt(options["output"],record)
     for optimized in (false,true)
+        println("Warming $family/$variant optimized=$optimized");flush(stdout)
         ctx=make_context(fixture,family,variant,cache)
         prepare(family,variant,ctx,optimized)
         before=input_digest(ctx)
@@ -149,17 +151,20 @@ function benchmark(options,runtime)
     println("Receipt: ",options["output"])
 end
 
-options=arguments(ARGS)
-include(options["family"]*"_adapter.jl")
-try
-    runtime=load_runtime()
-    Base.invokelatest(benchmark,options,runtime)
-catch err
-    if isfile(options["output"])
-        record=TOML.parsefile(options["output"])
-        record["status"]="failed"
-        record["error"]=sprint(showerror,err)
-        atomic_receipt(options["output"],record)
+if abspath(PROGRAM_FILE)==@__FILE__
+    options=arguments(ARGS)
+    include(options["family"]*"_adapter.jl")
+    try
+        println("Loading frozen offline runtime");flush(stdout)
+        runtime=load_runtime()
+        Base.invokelatest(benchmark,options,runtime)
+    catch err
+        if isfile(options["output"])
+            record=TOML.parsefile(options["output"])
+            record["status"]="failed"
+            record["error"]=sprint(showerror,err)
+            atomic_receipt(options["output"],record)
+        end
+        rethrow()
     end
-    rethrow()
 end

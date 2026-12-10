@@ -118,6 +118,11 @@ is commit `cbe9cca6e3b332db7c528a19857be54916d1987d`. The later S1/S2 OFDM works
 revisions from `bf3d036`, merged after measurement, are **not ranked by run006**.
 The archived implementations remain unchanged.
 
+The [run007 comparison](results/paper-speed-007/README.md) tests those newer
+S1/S2 workspace implementations against S5 and repaired S6 on the same 36
+inputs and protocol. Its report records completion status and validation gates
+separately; measurements from the two source revisions are not pooled.
+
 The ownership repair also passed [40 native regression assertions](validation/speed_s6_owned_native.toml),
 including 1,024 repeated solves with no native byte/block growth and cleanup on
 an injected error, and a [249-assertion focused decoder contract](validation/daria_speed_owned_contract.toml).

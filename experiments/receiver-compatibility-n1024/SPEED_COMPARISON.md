@@ -33,6 +33,19 @@ effective-source hashes are recorded separately. Reports label this revision
 `S6 / SPEED-02 (workspace ownership fix)`; timings from the earlier leaking
 implementation are diagnostic and are not mixed into its ranking.
 
+Run006 measured the archived S1/S2 implementations with immutable geometry
+reuse. Run007 repeats the same 36 inputs, fixed cost, update budget, balanced
+orders and timing boundary with the newer S1/S2 Julia workspace implementations.
+S5 and the repaired S6 remain in the comparison. Each report identifies the
+implementation revision and its complete source hashes; timings from separate
+runs are not pooled to decide the winner.
+
+Run007 executes from a local copy of its committed source files and prepared
+source cache. Its controller verifies that the registered workload and runtime
+settings match run006 before launch. Changes to the main checkout cannot alter
+the running comparison. The completion publisher runs separately and includes
+the measured ranking, validation counts and scope in its commit message.
+
 ## Ranking
 
 The analysis first takes each variant's median of four repetitions per case. It compares paired geometric time ratios, resampling the 12 channel blocks with all three pilot cases kept together. Fixed-seed bootstrap confidence intervals account for multiple pairwise comparisons. A unique winner is reported only after all 36 cases pass validation and it separates from every rival; otherwise the report says that no unique winner is established. Concurrent host load limits absolute-time interpretation even with balanced order.

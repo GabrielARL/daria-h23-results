@@ -13,6 +13,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -75,6 +76,45 @@ def git_changes(raw):
 
 def is_output_path(path, relative_output):
     return path == relative_output or path.startswith(relative_output + "/")
+
+
+def result_commit_message(summary, source_head):
+    """Describe actual validated results, including ties, in the result commit."""
+    variants = ("speed_s1", "speed_s2", "speed_s5", "speed_s6")
+    if (summary.get("winner_eligible") is not True or summary.get("valid_complete_cases") != 36
+            or summary.get("measured_rows_used") != 576):
+        raise NeedsReview("Result commit requires the complete validated 36-case summary")
+    ranking = []
+    for variant in variants:
+        values = summary.get("variants", {}).get(variant, {})
+        seconds = values.get("geometric_mean_case_median_seconds")
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds <= 0:
+            raise NeedsReview(f"Validated summary lacks a usable elapsed time for {variant}")
+        ranking.append((seconds, variant, values.get("display_name", variant)))
+    ranking.sort()
+    lines = ["Publish completed N1024 paper-DARIA speed comparison", "",
+             f"Run: {summary['run_id']}",
+             "36 validated cases; 576 measured decodes for S1, S2, S5 and S6.", "",
+             "Observed speed order (geometric mean of per-case median elapsed seconds):"]
+    for rank, (seconds, variant, label) in enumerate(ranking, 1):
+        display = variant if label == variant else f"{label} ({variant})"
+        lines.append(f"{rank}. {display}: {seconds:.6f} s")
+    winner = summary.get("unique_winner")
+    if winner is not None:
+        if winner not in variants:
+            raise NeedsReview("Validated summary names an unknown speed winner")
+        lines.append(f"Statistically separated winner on this screen: {winner}.")
+    else:
+        joint_best = summary.get("joint_best", [])
+        lines.append("No statistically separated unique winner; joint best: "
+                     + (", ".join(joint_best) if joint_best else "see paired confidence intervals") + ".")
+    lines += ["", "Scope: " + summary.get("scope", "N=1024, rate 1/4; fixed 50 updates; early exit disabled."),
+              "Objective: same paper-DARIA cost function for all four implementations.",
+              "Boundary: common post-acquisition per-frame frontend plus decoder; one Julia/BLAS/FFTW thread.",
+              "Explicit pre-arm GC/allocator trim is excluded; natural timed GC is included.",
+              "Include the immutable plan, complete analysis, compact raw receipts and artifact hashes.",
+              f"Source commit: {source_head}", ""]
+    return "\n".join(lines)
 
 
 class Watcher:
@@ -217,6 +257,11 @@ class Watcher:
                                "--source-git-head", source_head])
         if result.returncode:
             raise NeedsReview("Strict result packaging failed; see publication.log")
+        published_summary = read_json(self.output / "summary.json")
+        if (published_summary.get("plan_sha256") != self.plan_sha256
+                or published_summary.get("run_id") != self.state["run_id"]):
+            raise NeedsReview("Published summary differs from the validated run")
+        message = result_commit_message(published_summary, source_head)
         if not self.check_git_state():
             return False
         self.git("add", "--", self.relative_output)
@@ -224,11 +269,6 @@ class Watcher:
             return False
         changed = self.git("diff", "--cached", "--quiet", "--", self.relative_output, allowed=(0, 1))
         if changed.returncode == 1:
-            message = (f"Publish completed N1024 paper-DARIA speed comparison\n\n"
-                       f"Run: {self.state['run_id']}\n"
-                       "Publish 36 validated cases and 576 measured decodes for S1, S2, S5 and S6.\n"
-                       "Include the immutable plan, analysis, compact raw receipts and artifact hashes.\n"
-                       f"Source commit: {source_head}\n")
             # --only constrains the commit even if another process stages an
             # unrelated file after our status check. No broad git add is used.
             self.git("commit", "--only", "--file=-", "--", self.relative_output, input_text=message)

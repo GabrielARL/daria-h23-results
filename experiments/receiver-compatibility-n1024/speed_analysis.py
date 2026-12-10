@@ -34,6 +34,12 @@ BOOTSTRAP_SAMPLES = 10_000
 BOOTSTRAP_SEED = 20261210
 GC_POLICY = "full_gc_and_allocator_trim_before_each_arm"
 IMPLEMENTATION_REVISIONS = {variant: ("s6_owned_cholmod_workspaces" if variant == "speed_s6" else "archived") for variant in VARIANTS}
+WORKSPACE_REVISION = "decode_owned_julia_workspaces"
+HELPER_PREFIX = "experiments/receiver-compatibility-n1024/"
+ALLOWED_IMPLEMENTATION_REVISIONS = {
+    variant: ({"archived", WORKSPACE_REVISION} if variant in ("speed_s1", "speed_s2") else {revision})
+    for variant, revision in IMPLEMENTATION_REVISIONS.items()
+}
 IMPLEMENTATION_PINS = {
     "archive_source_sha256": "variant_source_hashes",
     "implementation_source_sha256": "variant_implementation_source_hashes",
@@ -42,8 +48,41 @@ IMPLEMENTATION_PINS = {
 }
 
 
-def variant_label(variant):
+def variant_label(variant, revision=None):
+    if revision == WORKSPACE_REVISION:
+        return f"{variant.replace('speed_', '').upper()} (Julia workspace reuse)"
     return "S6 / SPEED-02 (workspace ownership fix)" if variant == "speed_s6" else variant
+
+
+def workspace_helpers(inventory, *, plan_relative=False):
+    """Select the same top-level helper inventory used by controller and adapter."""
+    if not isinstance(inventory, dict):
+        return {}
+    prefix = "" if plan_relative else HELPER_PREFIX
+    result = {}
+    for name, value in inventory.items():
+        if not isinstance(name, str) or not name.startswith(prefix):
+            continue
+        basename = name[len(prefix):]
+        if "/" not in basename and "\\" not in basename and basename.startswith("daria_speed_") and basename.endswith(".jl"):
+            result[HELPER_PREFIX + basename] = value
+    return result
+
+
+def workspace_digest(archive_sha, helpers):
+    """Hash archival SHA followed by sorted helper path/SHA pairs, without separators."""
+    if not valid_sha256(archive_sha) or not helpers or any(not valid_sha256(value) for value in helpers.values()):
+        raise ValueError("invalid or empty workspace helper inventory")
+    digest = hashlib.sha256(archive_sha.encode())
+    for name, value in sorted(helpers.items()):
+        digest.update(name.encode())
+        digest.update(value.encode())
+    return digest.hexdigest()
+
+
+def report_variant_label(summary, variant):
+    revision = summary.get("implementation_pins_in_plan", {}).get("variant_implementation_revisions", {}).get(variant)
+    return variant_label(variant, revision)
 
 
 def quantile(values, probability):
@@ -97,14 +136,18 @@ def source_closure(row):
     if not valid_sha256(row.get("parity_source_sha256")) or not row.get("parity_backend"):
         raise ValueError("missing parity backend identity")
     for field in ("archive_source_sha256", "implementation_source_sha256", "effective_source_sha256"):
-        if not valid_sha256(row.get(field)) or row[field] not in closure.values():
-            raise ValueError(f"missing or invalid {field} in source_closure")
+        if not valid_sha256(row.get(field)):
+            raise ValueError(f"missing or invalid {field}")
     if row["archive_source_sha256"] != row["source_sha256"]:
         raise ValueError("archive provenance differs from primary source")
-    revision = IMPLEMENTATION_REVISIONS.get(row.get("variant_id"))
-    if revision is None or row.get("implementation_revision") != revision:
+    revision = row.get("implementation_revision")
+    if revision not in ALLOWED_IMPLEMENTATION_REVISIONS.get(row.get("variant_id"), set()):
         raise ValueError("unexpected implementation revision")
-    if row["variant_id"] == "speed_s6":
+    if revision == WORKSPACE_REVISION:
+        digest = workspace_digest(row["archive_source_sha256"], workspace_helpers(closure))
+        if row["implementation_source_sha256"] != digest or row["effective_source_sha256"] != digest:
+            raise ValueError("workspace implementation digest differs from archive/helper closure")
+    elif row["variant_id"] == "speed_s6":
         if closure.get("experiments/receiver-compatibility-n1024/speed_s6_owned.jl") != row["implementation_source_sha256"]:
             raise ValueError("S6 workspace ownership helper is absent from source_closure")
         if closure.get("derived:JointCBZTemporalSpeedS6Owned") != row["effective_source_sha256"]:
@@ -121,6 +164,11 @@ def validate_implementation_pins(row, plan):
         pins = plan.get(mapping)
         if not isinstance(pins, dict) or row.get(field) != pins.get(row.get("variant_id")):
             raise ValueError(f"{field} differs from plan")
+    if row.get("implementation_revision") == WORKSPACE_REVISION:
+        expected = workspace_helpers(plan.get("source_hashes"), plan_relative=True)
+        actual = workspace_helpers(row.get("source_closure"))
+        if not expected or actual != expected:
+            raise ValueError("workspace helper closure differs from complete plan helper inventory")
 
 
 def validate_memory_diagnostics(row):
@@ -307,10 +355,19 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
         if not isinstance(pins, dict) or set(pins) != set(VARIANTS):
             errors.append(f"plan does not pin all four variants in {mapping}")
         elif field == "implementation_revision":
-            if pins != IMPLEMENTATION_REVISIONS:
-                errors.append("plan implementation revisions differ from the workspace ownership protocol")
+            if any(revision not in ALLOWED_IMPLEMENTATION_REVISIONS[variant] for variant, revision in pins.items()):
+                errors.append("plan contains an unsupported implementation revision")
         elif any(not valid_sha256(value) for value in pins.values()):
             errors.append(f"plan contains an invalid SHA256 in {mapping}")
+    revision_pins = plan.get("variant_implementation_revisions", {})
+    for variant, revision in (revision_pins.items() if isinstance(revision_pins, dict) else ()):
+        if revision == WORKSPACE_REVISION:
+            try:
+                digest = workspace_digest(source_pins.get(variant), workspace_helpers(plan.get("source_hashes"), plan_relative=True))
+                if any(plan.get(mapping, {}).get(variant) != digest for mapping in ("variant_implementation_source_hashes", "variant_effective_source_hashes")):
+                    raise ValueError("composite digest differs from plan source inventory")
+            except ValueError as error:
+                errors.append(f"{variant}: {error}")
     run_ids = {case["record"]["run_id"] for case in valid}
     if len(run_ids) > 1 or (run_ids and plan.get("run_id") and run_ids != {plan["run_id"]}):
         errors.append("receipt run IDs differ or do not match plan")
@@ -361,7 +418,7 @@ def analyze(plan, records, *, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
         bits = sum(row["payload_bits"] for row in once)
         bit_errors = sum(row["payload_errors"] for row in once)
         statistics_by_variant[variant] = {
-            "display_name": variant_label(variant),
+            "display_name": variant_label(variant, once[0]["implementation_revision"]),
             "implementation_provenance": {field:once[0][field] for field in IMPLEMENTATION_PINS},
             "cases": len(valid), "measured_decodes": len(valid) * REPETITIONS,
             "geometric_mean_case_median_seconds": math.exp(statistics.fmean(math.log(x) for x in times)),
@@ -436,12 +493,16 @@ def markdown(summary):
     lines += ["**This measures isolated warm-decode latency, not continuous campaign throughput.** Full GC and Linux allocator trimming run before every warmup and measured arm, outside the timer. Their duration is recorded separately; natural GC inside the timed calls remains included.", "",
               f"The plan uses a `{summary['heap_size_hint']}` Julia heap hint and one Julia, BLAS, and FFTW thread. Each receipt must match these settings and the `{GC_POLICY}` policy.", ""]
     lines += ["**S6 / SPEED-02 (workspace ownership fix)** is registered as `speed_s6` in this run. It preserves the archived cost function and numerical equations while owning and releasing the CHOLMOD solve workspaces. The archive, ownership helper, and effective transformed source have separate pinned hashes. These timings do not describe the earlier implementation that lost native workspace handles.", ""]
+    workspace_variants = [variant for variant, revision in summary.get("implementation_pins_in_plan", {}).get("variant_implementation_revisions", {}).items() if revision == WORKSPACE_REVISION]
+    if workspace_variants:
+        names = ", ".join(report_variant_label(summary, variant) for variant in workspace_variants)
+        lines += [f"**{names}** use the plan's newer workspace implementations. Their implementation and effective-source hashes are composite digests of the archival source hash and the complete sorted helper path/hash inventory. Every helper must match the pinned plan. These results do not reuse the archived S1/S2 implementation timings from run006.", ""]
     if not summary["winner_eligible"]:
         lines += ["**No winner is declared:** coverage or validation is incomplete. The values below are descriptive results on the same valid cases for every variant.", ""]
     elif summary["unique_winner"]:
-        lines += [f"**Fastest with statistical separation on this screen: {variant_label(summary['unique_winner'])}.** Its paired elapsed-ratio upper confidence bound is below 1 against all three competitors.", ""]
+        lines += [f"**Fastest with statistical separation on this screen: {report_variant_label(summary, summary['unique_winner'])}.** Its paired elapsed-ratio upper confidence bound is below 1 against all three competitors.", ""]
     else:
-        names = ", ".join(variant_label(x) for x in summary["joint_best"])
+        names = ", ".join(report_variant_label(summary, x) for x in summary["joint_best"])
         lines += [f"**No unique speed winner.** The statistically unresolved leading set is {names}.", ""]
     if summary["variants"]:
         lines += ["| Variant | Geometric mean of case medians (ms) | Median (ms) | P90 (ms) | Speedup vs S1 [95% CI] | Allocated MiB | BER |",
@@ -451,20 +512,20 @@ def markdown(summary):
             row = summary["variants"][variant]
             ratio, interval, _ = oriented_ratio(summary["pairwise_elapsed_ratios"], "speed_s1", variant)
             speed = "pending" if ratio is None else f"{ratio:.3f}× [{interval[0]:.3f}, {interval[1]:.3f}]"
-            lines.append(f"| {variant_label(variant)} | {1000*row['geometric_mean_case_median_seconds']:.3f} | {1000*row['median_case_median_seconds']:.3f} | {1000*row['p90_case_median_seconds']:.3f} | {speed} | {row['median_case_allocated_bytes']/2**20:.3f} | {100*row['ber']:.6f}% |")
+            lines.append(f"| {row['display_name']} | {1000*row['geometric_mean_case_median_seconds']:.3f} | {1000*row['median_case_median_seconds']:.3f} | {1000*row['p90_case_median_seconds']:.3f} | {speed} | {row['median_case_allocated_bytes']/2**20:.3f} | {100*row['ber']:.6f}% |")
         one = next(iter(summary["variants"].values()))
         lines += ["", f"Each variant's BER uses **{one['unique_ber_frames']} unique frames and {one['payload_bits']:,} payload bits**. Timing repetitions are never counted as additional BER observations.", ""]
         lines += ["| Variant | Frontend median (ms) | Decoder median (ms) | Solver median (ms) | GC median (ms) |",
                   "|---|---:|---:|---:|---:|"]
         for variant in ranked:
             row = summary["variants"][variant]
-            lines.append(f"| {variant_label(variant)} | {1000*row['median_case_frontend_seconds']:.3f} | {1000*row['median_case_decode_seconds']:.3f} | {1000*row['median_case_solve_seconds']:.3f} | {1000*row['median_case_gc_seconds']:.3f} |")
+            lines.append(f"| {row['display_name']} | {1000*row['median_case_frontend_seconds']:.3f} | {1000*row['median_case_decode_seconds']:.3f} | {1000*row['median_case_solve_seconds']:.3f} | {1000*row['median_case_gc_seconds']:.3f} |")
         lines += ["", "Component medians are computed separately and need not sum to the median total. Solver time is contained within decoder time; GC time is contained within total time.", ""]
         lines += ["| Variant | Excluded pretrial GC/trim median (ms) | Live GC heap before (MiB) | JIT before (MiB) | RSS before (MiB) | Timed GC pauses / full sweeps / heap-limit full sweeps |",
                   "|---|---:|---:|---:|---:|---|"]
         for variant in ranked:
             row = summary["variants"][variant]
-            lines.append(f"| {variant_label(variant)} | {1000*row['median_case_outside_timer_gc_reset_seconds']:.3f} | {row['median_case_gc_live_bytes_before']/2**20:.3f} | {row['median_case_jit_bytes_before']/2**20:.3f} | {row['median_case_rss_mib_before']:.3f} | {row['measured_timed_gc_pauses']} / {row['measured_timed_gc_full_sweeps']} / {row['measured_timed_heap_limit_full_sweeps']} |")
+            lines.append(f"| {row['display_name']} | {1000*row['median_case_outside_timer_gc_reset_seconds']:.3f} | {row['median_case_gc_live_bytes_before']/2**20:.3f} | {row['median_case_jit_bytes_before']/2**20:.3f} | {row['median_case_rss_mib_before']:.3f} | {row['measured_timed_gc_pauses']} / {row['measured_timed_gc_full_sweeps']} / {row['measured_timed_heap_limit_full_sweeps']} |")
         lines += ["", "Pretrial memory values are medians of per-case medians. GC event counts sum all measured repeats and exclude warmups. RSS before a trial is not peak RSS. Allocator trim return values are retained in `summary.json` and the receipts; zero means no memory was released by that call.", ""]
     lines += [f"Confidence intervals use {summary['bootstrap']['samples']:,} paired channel-block resamples (seed {summary['bootstrap']['seed']}). The displayed intervals are nominal 95%; winner selection uses conservative family-wise 95% intervals across all six pairs.", ""]
     if summary["invalid_or_incomplete_receipts"] or summary["analysis_errors"]:
@@ -587,7 +648,72 @@ def synthetic_test():
                 row[metric] /= scale
     tie_result = analyze(plan, tied, samples=100)
     assert tie_result["unique_winner"] is None and len(tie_result["joint_best"]) == 4
-    print("SPEED_ANALYSIS_TEST_PASS: paired statistics, coverage/gates, isolated GC diagnostics, archival/implementation/effective source pins and S6 ownership label")
+    synthetic_workspace_test(plan, records)
+    print("SPEED_ANALYSIS_TEST_PASS: paired statistics, coverage/gates, GC diagnostics, historical revisions, S1/S2 composite workspace provenance and tamper rejection")
+
+
+def synthetic_workspace_test(historical_plan, historical_records):
+    plan = json.loads(json.dumps(historical_plan))
+    records = json.loads(json.dumps(historical_records))
+    plan["source_hashes"] = {"daria_speed_backend.jl":"4"*64,
+                             "daria_speed_workspace.jl":"5"*64,
+                             "daria_speed_channel_numeric.jl":"6"*64}
+    helpers = workspace_helpers(plan["source_hashes"], plan_relative=True)
+    for variant in ("speed_s1", "speed_s2"):
+        digest = workspace_digest(plan["variant_source_hashes"][variant], helpers)
+        plan["variant_implementation_revisions"][variant] = WORKSPACE_REVISION
+        for mapping in ("variant_implementation_source_hashes", "variant_effective_source_hashes"):
+            plan[mapping][variant] = digest
+        for _, case in records:
+            for row in case["rows"] + case["warmups"]:
+                if row["variant_id"] == variant:
+                    row["implementation_revision"] = WORKSPACE_REVISION
+                    row["implementation_source_sha256"] = digest
+                    row["effective_source_sha256"] = digest
+                    row["source_closure"].update(helpers)
+                    assert digest not in row["source_closure"].values()
+    result = analyze(plan, records, samples=100)
+    assert result["winner_eligible"] and result["unique_winner"] == "speed_s6"
+    assert result["variants"]["speed_s1"]["display_name"] == "S1 (Julia workspace reuse)"
+    assert "S2 (Julia workspace reuse)" in markdown(result)
+    assert "complete sorted helper path/hash inventory" in markdown(result)
+    assert not analyze(plan, records[:-1], samples=100)["winner_eligible"]
+
+    # A helper modification invalidates the aggregate, even though the plan's
+    # aggregate SHA was copied verbatim into the measured row.
+    broken = json.loads(json.dumps(records))
+    broken[0][1]["rows"][0]["source_closure"][HELPER_PREFIX+"daria_speed_workspace.jl"] = "7"*64
+    assert not analyze(plan, broken, samples=100)["winner_eligible"]
+
+    # Recomputing a consistent aggregate after omitting a helper is insufficient:
+    # the full plan source inventory still requires that omitted file.
+    omitted_records = json.loads(json.dumps(records))
+    omitted_plan = json.loads(json.dumps(plan))
+    omitted_helpers = dict(helpers)
+    omitted_helpers.pop(HELPER_PREFIX+"daria_speed_workspace.jl")
+    variant = "speed_s1"
+    digest = workspace_digest(plan["variant_source_hashes"][variant], omitted_helpers)
+    for mapping in ("variant_implementation_source_hashes", "variant_effective_source_hashes"):
+        omitted_plan[mapping][variant] = digest
+    for _, case in omitted_records:
+        for row in case["rows"] + case["warmups"]:
+            if row["variant_id"] == variant:
+                row["source_closure"].pop(HELPER_PREFIX+"daria_speed_workspace.jl")
+                row["implementation_source_sha256"] = digest
+                row["effective_source_sha256"] = digest
+    assert not analyze(omitted_plan, omitted_records, samples=100)["winner_eligible"]
+
+    # The same digest rules apply to excluded warmups and cannot be relaxed by
+    # inventing a revision label, changing helper names, or removing plan pins.
+    broken = json.loads(json.dumps(records))
+    broken[0][1]["warmups"][1]["effective_source_sha256"] = "e"*64
+    assert not analyze(plan, broken, samples=100)["winner_eligible"]
+    unsupported = json.loads(json.dumps(plan))
+    unsupported["variant_implementation_revisions"]["speed_s1"] = "unregistered_workspace"
+    assert not analyze(unsupported, records, samples=100)["winner_eligible"]
+    missing = json.loads(json.dumps(plan))
+    missing.pop("source_hashes")
+    assert not analyze(missing, records, samples=100)["winner_eligible"]
 
 
 def main():

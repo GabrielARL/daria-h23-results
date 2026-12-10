@@ -43,18 +43,23 @@ historical curves across attempts 003, 004 and 005.
 
 ![N=2048 coverage](n2048_partial_coverage.png)
 
-[PDF](n2048_partial_coverage.pdf). Published snapshot: 2026-12-08 06:04 UTC.
-H1 has 415 returned cases, 406 scored and nine ineligible, out of 9,024 planned.
-H2/H3 have no published results in this snapshot. Missing points remain empty;
+[PDF](n2048_partial_coverage.pdf). Latest published snapshot:
+**10 December 2026, 11:07 SGT (UTC+8)**, attempt **`active-set-005`**.
+The [snapshot receipt](../experiments/normalized-error-n2048/attempts/active-set-005/results/h1/partial/snapshot.json)
+was generated at 03:07:34 UTC. H1 has **97 returned and scored cases**, with
+zero ineligible cases, out of **9,024 planned**.
+H2/H3 have no published results for this attempt. Missing points remain empty;
 the second row shows scored coverage at each SNR. Partial observations are
 separate from the complete N=1024 comparisons and historical N=2048 curves.
 
-These checked-in images and tables are the historical snapshot dated above;
-they are not live campaign status. Their input hashes remain in
-[data/provenance.json](data/provenance.json). The repository reorganization did
-not regenerate or relabel these figures.
+These images and tables were regenerated from the published results identified
+above. They describe the saved snapshot rather than live campaign status.
+Their input hashes are recorded in [data/provenance.json](data/provenance.json).
+The earlier `optgc-003` attempt has its own
+[complete H1 and partial H2 results](../experiments/normalized-error-n2048/README.md);
+those populations are not included in this current-attempt plot.
 
-New N=2048 figures follow the `active_attempt` in
+N=2048 figures follow the `active_attempt` in
 [current.json](../experiments/normalized-error-n2048/current.json). For each
 hydrophone the generator reads that attempt's `results/hN/final` when a
 completion receipt is present, otherwise `results/hN/partial`. Results from

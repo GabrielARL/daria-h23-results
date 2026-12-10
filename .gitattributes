@@ -5,8 +5,11 @@ run_archive/source_versions/** -text
 README.md text eol=lf
 plots/** text=auto eol=lf
 variants/** text=auto eol=lf
+# Historical N=1024 exports must hash identically on every plotting host.
+results/h[123]/** -text
 # variants/.gitattributes keeps its sealed archive files exempt from conversion.
 # Authenticated source and result hashes describe exact bytes on every platform.
 experiments/normalized-error-n2048/harness/** -text
 experiments/normalized-error-n2048/attempts/*/implementation/** -text
 experiments/normalized-error-n2048/attempts/*/results/** -text
+experiments/normalized-error-n2048/current.json text eol=lf

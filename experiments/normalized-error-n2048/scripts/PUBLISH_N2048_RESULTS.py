@@ -212,7 +212,7 @@ def sync_code() -> None:
         "attempt_id_suffix": ATTEMPT_SUFFIX,
     }
     (root / "current.json").write_text(
-        json.dumps(current, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(current, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
     manifest = {
         "schema_version": 1,

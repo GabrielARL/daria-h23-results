@@ -148,7 +148,7 @@ def collect():
     paper = ROOT / 'paper_v4/reference/data/comparison_points.csv'
     sums = dict(line.split('  ', 1)[::-1] for line in (ROOT/'paper_v4/SHA256SUMS').read_text().splitlines())
     require(sha(paper.read_bytes()) == sums['reference/data/comparison_points.csv'], 'Changed paper table')
-    provenance[str(paper.relative_to(ROOT))] = sha(paper.read_bytes())
+    provenance[paper.relative_to(ROOT).as_posix()] = sha(paper.read_bytes())
     points = []
     old = {}
     for r in rows(paper.read_bytes()):
@@ -189,10 +189,10 @@ def collect():
         directory = ROOT / f'results/h{h}'
         candidate(native(directory), h, 'normalized')
         campaign = directory/'campaign.toml'
-        provenance[str(campaign.relative_to(ROOT))] = sha(campaign.read_bytes())
+        provenance[campaign.relative_to(ROOT).as_posix()] = sha(campaign.read_bytes())
         for filename in ('frames.csv', 'completion.json', 'publication.json'):
             path = directory/filename
-            provenance[str(path.relative_to(ROOT))] = sha(path.read_bytes())
+            provenance[path.relative_to(ROOT).as_posix()] = sha(path.read_bytes())
         publication = json.loads((directory/'publication.json').read_bytes())
         require(matches_original_hash(directory/'completion.json', publication['aggregate_completion_sha256']), 'Completion publication pin mismatch')
         code = ROOT/('code/app/harness/candidate.jl' if h == 1 else 'code/optimized/candidate.jl')
@@ -310,19 +310,29 @@ def figures(points, out):
         r = native(directory)
         table = rows((directory/'ber_vs_snr.csv').read_bytes())
         require(sum(x['ber_eligible'].lower() == 'true' for x in r) == sum(int(x['eligible_frames']) for x in table), 'Partial eligible count mismatch')
-        for pilot in BITS:
+        pilot_labels = {'p025': '2.5% pilots', 'p05': '5% pilots', 'p15': '15% pilots'}
+        pilot_colors = {'p025': '#1768ac', 'p05': '#bd342d', 'p15': '#15867d'}
+        for pilot_index, pilot in enumerate(BITS):
             sub = [x for x in table if x['pilot_id']==pilot]
             if not sub:
                 continue
             xs = [float(x['snr_db']) for x in sub]
             scored = [x for x in sub if int(x['eligible_frames']) > 0]
             if scored:
-                upper.scatter([float(x['snr_db']) for x in scored],
-                              [float(x['payload_ber']) for x in scored],label=pilot)
-            lower.bar(xs,[int(x['eligible_frames']) for x in sub],width=1.2,label=pilot)
-        upper.set(ylabel='Payload bit error rate',yscale='log')
+                positive = [x for x in scored if float(x['payload_ber']) > 0]
+                zeros = [x for x in scored if float(x['payload_ber']) == 0]
+                upper.scatter([float(x['snr_db']) for x in positive],
+                              [float(x['payload_ber']) for x in positive],
+                              label=pilot_labels[pilot], color=pilot_colors[pilot])
+                upper.scatter([float(x['snr_db']) for x in zeros],
+                              [5e-7] * len(zeros), marker='v', color=pilot_colors[pilot], clip_on=False)
+            lower.bar([x + (pilot_index - 1) * .5 for x in xs],
+                      [int(x['eligible_frames']) for x in sub], width=.45,
+                      label=pilot_labels[pilot], color=pilot_colors[pilot])
+        upper.set(ylabel='Payload bit error rate', yscale='log', ylim=(5e-7, .6))
         upper.legend(frameon=False)
-        lower.set(xlabel='SNR (dB)',ylabel='Eligible frames per SNR',ylim=(0,195))
+        lower.set(xlabel='SNR (dB)',ylabel='Eligible frames per SNR',ylim=(0,195), xlim=(-1,31))
+        lower.set_xticks(range(0,31,6))
         lower.axhline(188,color='grey',linestyle=':',label='188 planned per pilot')
         lower.legend(frameon=False,fontsize=8)
         population = n2048_population(directory)
@@ -330,8 +340,10 @@ def figures(points, out):
         upper.text(.03,.05,f"{population['scored']:,} scored / {population['returned']:,} returned\n{population['expected']:,} planned; {label}",transform=upper.transAxes,fontsize=9)
         for ax in (upper,lower):
             ax.grid(True,alpha=.2)
-    fig.suptitle('Normalized-error N=2048 campaign · current attempt coverage',fontsize=15)
-    fig.tight_layout(rect=(0,0,1,.94))
+    active = json.loads((ROOT / 'experiments/normalized-error-n2048/current.json').read_bytes())['active_attempt']
+    fig.suptitle(f'Normalized-error DARIA · N=2048, rate 1/4 · {active}',fontsize=15)
+    fig.text(.5,.015,'Latest published snapshots · pilot populations remain separate · zero errors: ▼',ha='center',fontsize=9)
+    fig.tight_layout(rect=(0,.035,1,.94))
     save(fig,'n2048_partial_coverage')
 
 

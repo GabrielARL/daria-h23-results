@@ -13,6 +13,27 @@ Receiver implementations, authenticated BER results, and historical research rec
 | REBECCA | [Implementation, results and figures](rebecca/README.md) |
 | Repository structure and publication rules | [Layout guide](docs/REPOSITORY_LAYOUT.md) · [machine-readable catalog](catalog.json) |
 
+## Published plots
+
+### Complete N=1024 comparisons
+
+![Complete H1–H3 N=1024 BER comparison](plots/h1_h2_h3_overview.png)
+
+Each plotted receiver has 9,024 frames per hydrophone. See the
+[pilot-ratio panels, PDFs and source tables](plots/README.md#complete-n1024-populations)
+for the full comparisons and their sampling qualifications.
+
+### Current normalized-error N=2048 attempt
+
+![Current normalized-error N=2048 BER and scored coverage](plots/n2048_partial_coverage.png)
+
+Latest published snapshot: **10 December 2026, 11:07 SGT (UTC+8)**,
+attempt `active-set-005`. H1 has **97 scored cases out of 9,024 planned**;
+H2/H3 have no published results for this attempt. This is published coverage,
+not live campaign status. [Snapshot, PDF and provenance](plots/README.md#normalized-error-n2048-progress)
+identify the exact inputs. Results from earlier attempts remain
+[separate](experiments/normalized-error-n2048/README.md).
+
 ## Repository structure
 
 ```text

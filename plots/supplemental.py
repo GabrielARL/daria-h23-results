@@ -1,7 +1,7 @@
 """Authenticate and display complete historical per-configuration curves."""
 import csv
 import io
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import sys
 try:
     import tomllib
@@ -20,7 +20,7 @@ def collect():
         if not ('/r3-cajode-paper-fill-001/' in key and '/jobs/' in key and record.get('status') == 'complete'):
             continue
         completion = tomllib.loads(a.read(key).decode())
-        base = str(Path(key).parent)
+        base = PurePosixPath(key).parent.as_posix()
         raw = a.read(base+'/frames.csv',completion['artifacts']['frames.csv'])
         rows = list(csv.DictReader(io.StringIO(raw.decode())))
         if len(rows) != 752 or len({(r['frame'],r['snr_db']) for r in rows}) != 752:

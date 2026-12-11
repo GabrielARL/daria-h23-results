@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Export a fixed authenticated prefix of a running s2-log campaign (Python 3.11)."""
+from __future__ import annotations
+
+import argparse
+import csv
+from datetime import datetime, timezone
+import gzip
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import subprocess
+import tarfile
+import tomllib
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def json_bytes(value):
+    return (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+
+
+def safe_file(root, relative):
+    path = (root / relative).resolve(strict=True)
+    require(path.is_relative_to(root.resolve()) and path.is_file(), "Unsafe artifact path")
+    return path
+
+
+def export(root, destination):
+    started = now()
+    require(not destination.exists(), "Destination already exists; never overwrite snapshots")
+    require(not (root / "failure.toml").exists(), "Execution has a failure receipt")
+    metadata_names = ("run.toml", "controller_plan.json", "controller_launch.json",
+                      "status.json", "progress.toml", "anchor.toml",
+                      "first_case_independent_audit.toml")
+    files = {name: (root / name).read_bytes() for name in metadata_names}
+    run = tomllib.loads(files["run.toml"].decode())
+    plan = json.loads(files["controller_plan.json"])
+    status = json.loads(files["status.json"])
+    progress = tomllib.loads(files["progress.toml"].decode())
+    run_hash = digest(files["run.toml"])
+    h, commit = run["hydrophone"], run["source_commit"]
+    population = [f"{p}-snr{s:02d}-red{c}-h{h}-f{f:02d}"
+                  for p in ("p025", "p05", "p15") for c in range(1, 5)
+                  for s in range(0, 31, 2) for f in range(1, 48)]
+    require(run["case_ids"] == population and run["total_cases"] == 9024,
+            "Registered population differs")
+    require(run["attempt_id"] == "DARIA-S2LOG-FULLCURVES-20261211-001", "Wrong attempt")
+    require(run["iterations"] == 50 and run["early_stop_on_accepted"] is False,
+            "Registered schedule differs")
+    for document in (plan, status, progress):
+        require(document["source_commit"] == commit and document["hydrophone"] == h
+                and document["total_cases"] == 9024, "Foreign controller/progress identity")
+    count = min(status["completed_cases"], progress["completed_cases"])
+    require(type(count) is int and 0 < count < 9024, "Expected a nonempty partial prefix")
+    source_root = Path(plan["runner_dir"]).parents[1]
+    head = subprocess.check_output(["git", "-C", str(source_root), "rev-parse", "HEAD"], text=True).strip()
+    require(head == commit, "Active source commit changed")
+    subprocess.run(["git", "-C", str(source_root), "diff", "--exit-code", "--quiet", "HEAD", "--"], check=True)
+    for label, entry in run["sources"].items():
+        require(file_digest(Path(entry["path"])) == entry["sha256"], f"Live source changed: {label}")
+        require(file_digest(safe_file(root, entry["snapshot"])) == entry["sha256"],
+                f"Frozen source changed: {label}")
+    for name, sha in plan["source_sha256"].items():
+        require(file_digest(Path(plan["runner_dir"]) / name) == sha, "Controller source changed")
+
+    archive = {}
+    rows = []
+    state_bytes = 0
+    imported = 0
+    coordinate = {"beta": 0.8, "rho": 3.0, "channel_anchor_weight": 4.0,
+                  "channel_smoothness_weight": 0.2, "expected_variance_weight": 1.0}
+    for index, identifier in enumerate(population[:count], 1):
+        receipt_name, marker_name = f"cases/{identifier}.toml", f"case_completion/{identifier}.toml"
+        receipt_bytes = safe_file(root, receipt_name).read_bytes()
+        marker_bytes = safe_file(root, marker_name).read_bytes()
+        r, marker = (tomllib.loads(data.decode()) for data in (receipt_bytes, marker_bytes))
+        require(r["case_id"] == marker["case_id"] == identifier, "Case ID mismatch")
+        require(r["source_commit"] == commit and r["run_sha256"] == marker["run_sha256"] == run_hash
+                and r["attempt_id"] == run["attempt_id"], "Case registration mismatch")
+        require(marker["receipt_sha256"] == digest(receipt_bytes)
+                and marker["state_sha256"] == r["state_sha256"], "Completion hash mismatch")
+        require(r["status"] == "complete" and r["numerical_status"] == "passed"
+                and r["iterations_run"] == 50 and r["state_persisted_before_payload_scoring"] is True,
+                "Incomplete/failed case")
+        config = r["configuration"]
+        require(config["formula"] == "2log1p(E/2)" and config["weight_formula"] == "2/(2+E)"
+                and config["iterations"] == 50 and config["early_stop_on_accepted"] is False
+                and config["coordinate"] == coordinate
+                and config["channel_kkt_tolerance"] == config["nonincrease_tolerance"] == 1e-10,
+                "Frozen configuration differs")
+        require(r["state_path"] == f"states/{identifier}.jls", "Unexpected state path")
+        state = safe_file(root, r["state_path"])
+        require(file_digest(state) == r["state_sha256"], "Saved state hash mismatch")
+        state_bytes += state.stat().st_size
+        identity = r["input_identity"]
+        p, snr, capture, hydrophone, frame = identifier.split("-")
+        require(identity["case_id"] == identifier and identity["pilot_id"] == p
+                and identity["snr_db"] == int(snr[3:]) and identity["capture"] == int(capture[3:])
+                and identity["hydrophone"] == h and identity["frame"] == int(frame[1:])
+                and identity["configuration"] == f"n1024-{p}" and identity["reference_match"] is True,
+                "Input axes mismatch")
+        require(0 <= r["payload_errors"] <= r["payload_bits"] == identity["payload_bits"],
+                "Invalid error/bit counts")
+        strict = r["crc_valid"] and r["syndrome"] == 0 and r["known_bits_valid"]
+        require(r["known_bits_valid"] is True and r["strict_accepted"] == strict
+                and r["false_accept"] == (strict and r["payload_errors"] > 0), "Acceptance mismatch")
+        is_import = r["origin"] == "authenticated_original_log_import"
+        require(is_import or r["origin"] == "new_frozen_s2log_solve", "Unexpected case origin")
+        require(r["timing_eligible"] == (not is_import), "Timing eligibility mismatch")
+        if is_import:
+            ref = run["reference"]["cases"][identifier]
+            require(r["original_receipt_sha256"] == ref["receipt_sha256"]
+                    and r["original_state_sha256"] == ref["state_sha256"], "Import lineage mismatch")
+            imported += 1
+        for key in ("complete_decode_seconds", "complete_allocated_bytes"):
+            require(math.isfinite(r[key]) and r[key] >= 0, "Invalid timing/allocation")
+        archive[receipt_name], archive[marker_name] = receipt_bytes, marker_bytes
+        rows.append({"case_id": identifier, "pilot_id": p, "capture": int(capture[3:]),
+                     "hydrophone": h, "snr_db": int(snr[3:]), "frame": int(frame[1:]),
+                     **{key: r[key] for key in ("origin", "payload_errors", "payload_bits",
+                         "strict_accepted", "false_accept", "crc_valid", "syndrome",
+                         "known_bits_valid", "numerical_status", "iterations_run", "timing_eligible",
+                         "complete_decode_seconds", "complete_allocated_bytes", "input_sha256",
+                         "word_sha256", "state_sha256")}, "receipt_sha256": digest(receipt_bytes)})
+        if index % 250 == 0:
+            print(f"Authenticated {index}/{count} case receipts, markers and state hashes", flush=True)
+
+    require(not (root / "failure.toml").exists(), "Failure appeared during export")
+    # Dynamic files are preserved exactly as read; the fixed prefix above is authoritative.
+    log_path = root / "worker.log"
+    with log_path.open("rb") as stream:
+        files["worker.log"] = stream.read(log_path.stat().st_size)
+    snapshot = {"schema_version": 1, "status": "partial", "receiver": "s2-log", "hydrophone": h,
+                "attempt_id": run["attempt_id"], "source_commit": commit, "run_sha256": run_hash,
+                "local_execution_root": str(root), "export_started_utc": started,
+                "export_verified_utc": now(), "completed_cases": count, "total_cases": 9024,
+                "new_solve_cases": count - imported, "imported_cases": imported,
+                "first_case": population[0], "last_case": population[count - 1],
+                "selection": "Registered case_ids prefix through min(captured status/progress completed counts)",
+                "payload_errors": sum(r["payload_errors"] for r in rows),
+                "payload_bits": sum(r["payload_bits"] for r in rows),
+                "exact_payloads": sum(r["payload_errors"] == 0 for r in rows),
+                "strict_successes": sum(r["strict_accepted"] for r in rows),
+                "false_accepts": sum(r["false_accept"] for r in rows),
+                "case_state_hashes_verified": count, "case_state_bytes_hashed": state_bytes,
+                "source_logical_entries_verified": len(run["sources"]),
+                "state_deserialization_or_rescoring_in_export": False,
+                "large_states_included": False, "failure_receipt_present_at_export": False,
+                "metadata_boundary": "Raw live metadata may have different timestamps/counts; this fixed prefix is authoritative",
+                "timing_scope": run["timing_boundary"],
+                "concurrent_io": "Read-only export hashes existing states while worker continues; no speed ranking"}
+    destination.mkdir(parents=True)
+    for name, data in files.items():
+        (destination / name).write_bytes(data)
+    with (destination / "receipts.tar.gz").open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed, mode="w") as tar:
+                for name, data in sorted(archive.items()):
+                    info = tarfile.TarInfo(name)
+                    info.size, info.mode, info.mtime = len(data), 0o644, 0
+                    tar.addfile(info, io.BytesIO(data))
+    with (destination / "frames.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    fields = ("pilot_id", "capture", "hydrophone", "snr_db", "completed_frames", "total_frames",
+              "status", "payload_errors", "payload_bits", "ber_observed", "strict_successes", "false_accepts")
+    with (destination / "cells.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for p in ("p025", "p05", "p15"):
+            for c in range(1, 5):
+                for s in range(0, 31, 2):
+                    cell = [r for r in rows if (r["pilot_id"], r["capture"], r["snr_db"]) == (p, c, s)]
+                    errors, bits = (sum(r[key] for r in cell) for key in ("payload_errors", "payload_bits"))
+                    writer.writerow(dict(zip(fields, (p, c, h, s, len(cell), 47,
+                        "complete" if len(cell) == 47 else "partial" if cell else "not_run",
+                        errors, bits, errors / bits if bits else "",
+                        sum(r["strict_accepted"] for r in cell), sum(r["false_accept"] for r in cell)))))
+    (destination / "snapshot.json").write_bytes(json_bytes(snapshot))
+    readme = f"""# s2-log H{h} partial result snapshot
+
+This snapshot publishes **{count:,} of 9,024 cases** from the running H{h}
+campaign. It is a fixed prefix of the registered case list, not a finished
+BER curve. The worker continues independently of this publication.
+
+- Scope: N=1024, code rate 1/4; p025/p05/p15; Red captures 1--4;
+  SNR 0:2:30 dB; frames 1--47. There are 192 cells, with 47 frames per cell.
+- Source commit: `{commit}`.
+- Attempt: `{run['attempt_id']}`; host: `{run['hostname']}`.
+- Export started: `{started}`.
+- Last included case: `{population[count - 1]}`.
+- Origins: {count - imported:,} new solves and {imported} authenticated imports.
+- Included outcomes: {snapshot['payload_errors']:,} errors in {snapshot['payload_bits']:,}
+  payload bits, {snapshot['strict_successes']} strict successes,
+  {snapshot['false_accepts']} false accepts. Every included case is scored,
+  including wrong and rejected words. The totals describe only this prefix.
+
+`frames.csv` records each included case and its identities. `cells.csv` lists
+all 192 cells, including missing cells; `ber_observed` is errors/bits for the
+available frames only. Incomplete cells must not be presented as finished
+curves or pooled with missing captures to claim receiver performance.
+
+`receipts.tar.gz` contains exactly {count:,} case receipts and {count:,}
+completion markers. The exporter checked every receipt/marker/run binding,
+every included saved-state SHA-256, source hashes, configuration, input axes,
+import lineage, error counts and acceptance flags. It did not deserialize
+states or repeat scoring. The worker's existing validation and the historical
+`first_case_independent_audit.toml` have their own, narrower recorded scopes.
+
+Full `.jls` solver states remain in the local execution root in `snapshot.json`;
+they are not included in Git. `run.toml` records their source closure, and the
+receipts record their hashes. Raw status/progress/launch/log files retain their
+individual read boundaries; `snapshot.json` defines the authoritative fixed
+population for this export. No failure receipt was present in execution002
+at export. The earlier execution001 setup failure remains preserved locally.
+
+Imported cases are excluded from new timing measurements. This read-only
+export performs concurrent disk I/O; no speed comparison is claimed.
+`SHA256.json` authenticates all files in this snapshot except itself.
+"""
+    (destination / "README.md").write_text(readme)
+    manifest = {"schema_version": 1, "completed_cases": count, "total_cases": 9024,
+                "archive_members": len(archive),
+                "files": {p.name: file_digest(p) for p in sorted(destination.iterdir())}}
+    (destination / "SHA256.json").write_bytes(json_bytes(manifest))
+    print(json.dumps(snapshot, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--destination", type=Path, required=True)
+    args = parser.parse_args()
+    export(args.root.resolve(strict=True), args.destination.absolute())

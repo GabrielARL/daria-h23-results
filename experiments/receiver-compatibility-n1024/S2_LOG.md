@@ -172,6 +172,29 @@ There is no need to run both original and tuned s2-log. Larger N and other
 code rates require separate validation and are not covered by this package's
 current numerical evidence.
 
+## Published campaign snapshots
+
+The running campaigns publish fixed, explicitly partial snapshots:
+
+- [H1: completed-case records, cell coverage and state checksums](results/s2-log-h1-20261211-partial-001/README.md).
+- [H2: the 233-case snapshot from DESKTOP-BIIAJA2](results/s2-log-h2-20261211-partial-0226/README.md).
+
+Each snapshot records its own time and case count; it is not live remote
+status or a complete BER curve. Full solver states remain on the execution
+hosts. Do not combine incomplete cells into a finished performance comparison.
+
+The H1 export is reproducible with Python 3.11 from the repository root:
+
+```sh
+python3.11 tools/export_s2_log_partial.py \
+  --root /absolute/path/to/existing-s2log-run \
+  --destination /absolute/path/to/new-partial-snapshot
+```
+
+The exporter reads a fixed registered prefix, verifies all included local
+state hashes, and writes only to a new destination. It does not alter the
+running source or execution root, deserialize solver states, or repeat scoring.
+
 ## Verified evidence and its scope
 
 The completed development screen contains 36 cases: 12 per hydrophone,

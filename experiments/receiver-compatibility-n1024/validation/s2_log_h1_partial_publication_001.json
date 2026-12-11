@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Authenticated partial H1 publication, not a complete BER curve or receiver ranking",
+  "snapshot": "results/s2-log-h1-20261211-partial-001",
+  "source_commit": "d6a6858588a32c48cd00f7139af1e37de1f62a5c",
+  "run_sha256": "e55f724bbfeb34f77bab5716c1e4a1ef5bb5b49596cb2a7e7c3ae57597e4cf12",
+  "snapshot_manifest_sha256": "3a79dfc2e6839c92de8a82885227bd80dcfd3ce14279681d2e6afab97a8a70d5",
+  "completed_cases": 1342,
+  "total_cases": 9024,
+  "new_solve_cases": 1340,
+  "imported_cases": 2,
+  "payload_errors": 394049,
+  "payload_bits": 3065128,
+  "exact_payloads": 84,
+  "strict_successes": 30,
+  "false_accepts": 0,
+  "complete_cells": 28,
+  "partial_cells": 1,
+  "unrun_cells": 163,
+  "total_cells": 192,
+  "exporter_regression": {
+    "command": "python3.11 -m unittest discover -s tools -p test_export_s2_log_partial.py -v",
+    "passed_tests": 12,
+    "failed_tests": 0,
+    "scope": "Generated fixtures and fake state bytes only; Git subprocess calls mocked; no numerical solver",
+    "exporter_sha256": "7cae3172a5f91f00e85b4960eca38218065f39bc882bd340810f10039667c737",
+    "test_sha256": "23894e14aedd244afa376a41d3df294617c6a1b18b3c02fa312efec8b6c972e1"
+  },
+  "local_export_verification": {
+    "case_state_hashes": 1342,
+    "case_state_bytes_hashed": 3372179608,
+    "source_logical_entries": 545,
+    "full_state_deserialization_or_rescoring": false
+  },
+  "independent_package_verification": {
+    "manifest_file_hashes": 13,
+    "snapshot_files_in_git_index": 14,
+    "archive_regular_safe_members": 2684,
+    "receipt_marker_pairs": 1342,
+    "registered_prefix_and_configuration_bindings": true,
+    "input_axes_import_lineage_and_acceptance_flags": true,
+    "frame_rows_and_all_cell_aggregates": true,
+    "git_index_bytes_equal_audited_files": true,
+    "large_states_in_git_index": false,
+    "rehashed_local_states_or_repeated_scoring": false
+  },
+  "measurement_boundary": "The exact fixed prefix and raw metadata timestamps are recorded in snapshot.json; imports are timing-ineligible and export I/O is disclosed. No speed comparison is claimed.",
+  "terminology_check": {
+    "corpus_manifest_sha256": "255f4aece68bd073d16381e9832403ca826ac536d91e5984516e2e4478ac5b6f",
+    "reviewed_expressions": ["bit error rate", "code rate", "SNR"],
+    "evidence": [
+      "01_underwater_acoustic_communications/03_ofdm_receivers/Adaptive_modulation_and_coding_for_UWA_OFDM__Wan_2015.pdf, pages 1-2",
+      "01_underwater_acoustic_communications/02_channel_data_and_replay/Reusing_recorded_sea-trial_data_for_UWA_modem_development__Yang_2019.pdf, pages 3 and 6"
+    ],
+    "project_name": "s2-log: explicitly approved by the user; not claimed as a literature term",
+    "unsupported_new_expressions": [],
+    "extraction_warning": "Four PDFs unavailable to text search; the listed positive evidence is readable"
+  }
+}

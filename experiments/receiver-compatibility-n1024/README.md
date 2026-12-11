@@ -77,6 +77,10 @@ tests and timings sequentially.
 
 ## Validation
 
+The separate [s2-log implementation and handoff](S2_LOG.md) documents its
+focused regression and the full H1/H2/H3 evaluation still required. It does
+not change the adapters' defaults or add a full-curve campaign command.
+
 The current changes to the existing runners are described in
 [validation/EXISTING_OFDM_SPEED.md](validation/EXISTING_OFDM_SPEED.md), including
 the bounded timing receipts and exact numerical comparisons. These changes

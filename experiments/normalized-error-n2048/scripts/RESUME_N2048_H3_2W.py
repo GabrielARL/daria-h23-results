@@ -252,7 +252,34 @@ def main() -> int:
     if remaining:
         atomic_json(metadata, {"status": "error", "remaining_chunks": remaining, "finished_utc": utc_now()})
         raise RuntimeError(f"chunks remain after controller exit: {remaining}")
-    atomic_json(metadata, {"status": "complete", "workers": 2, "cpus": [0, 2], "finished_utc": utc_now()})
+    final = campaign / "aggregation" / "final"
+    if not (final / "completion.json").is_file():
+        final.mkdir(parents=True, exist_ok=True)
+        aggregate = subprocess.run(
+            [
+                sys.executable,
+                str(campaign / "source-snapshot" / "campaign_aggregate.py"),
+                "--campaign",
+                str(campaign),
+                "--out",
+                str(final),
+            ],
+            env=environment(),
+            check=False,
+        )
+        if aggregate.returncode != 0:
+            atomic_json(metadata, {"status": "aggregate_error", "finished_utc": utc_now()})
+            raise RuntimeError("campaign aggregation failed")
+    atomic_json(
+        metadata,
+        {
+            "status": "complete",
+            "workers": 2,
+            "cpus": [0, 2],
+            "aggregate_completion": str(final / "completion.json"),
+            "finished_utc": utc_now(),
+        },
+    )
     print("status=complete", flush=True)
     return 0
 

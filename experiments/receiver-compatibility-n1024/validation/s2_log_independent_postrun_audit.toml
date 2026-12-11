@@ -1,0 +1,133 @@
+audit_id = "DARIA-S2LOG-SPEED-20261211-EXECUTION-002-POSTRUN"
+attempt_id = "DARIA-S2LOG-SPEED-20261211-001"
+execution_id = "DARIA-S2LOG-SPEED-20261211-EXECUTION-002"
+status = "passed"
+classification = "Performance-only implementation cleanup of existing s2-log; not a new receiver or loss"
+source_base = "80ee1ee6e0abec35f3300b568f48406e05e5b805"
+scope = "Fixed 36-case N1024 rate1/4 development comparison, three measured repetitions per arm; separate one-anchor process-memory diagnostics"
+loss = "g(E)=2log1p(E/2), w(E)=2/(2+E); unchanged normalization, coefficients, update rules, tolerances and stopping"
+changes = ["Allocation-free successful active-energy validation; complete original bad-row reporting on failure", "Private owned weight-only reduction avoids unused log-fit calculations and temporary validation arrays", "All existing S2 buffer, sparse-pattern, channel-solve and objective-sharing mechanisms retained"]
+claim_boundary = "Observed modest engineering gain on this fixed development set, not a universal speedup or peak-memory guarantee"
+native_sources_changed = false
+legacy_defaults_changed = false
+loss_or_ber_parameters_changed = false
+git_commit_or_push_performed = false
+paper_memory_or_skill_files_changed = false
+other_campaigns_restarted = false
+
+[pins]
+card_sha256 = "ae41586e7c73d42bb410428df8f328309b3d04eb0285b230b6cd4e50369d8cbd"
+execution_record_sha256 = "9f97d79211ed423464e42d795008c578329c58a33c8d63c78691b1fe23d5b06d"
+tuned_backend_sha256 = "dca9b427a39305f676a5fa4c327fef0cd3412d9fe9bc18208b58eb2d28527a83"
+tuned_test_sha256 = "45a702045565079714c697e403965493baf6576e21c9bbdfaae17f65bcbcaf98"
+tuned_runner_sha256 = "02546445c86a60f38812c7348e3d2dd52cb10ac13fe2195991ab9c466945568b"
+original_log_backend_sha256 = "d8b6b63e7d09aa232f884a7fdf1f11b38f825be601dc449a84fbeaabc5e2cedc"
+paired_run_sha256 = "5a7ded9fbb4e18605e52c03946456cedd5906f7748eb80b715c2ec11ac0efaa1"
+paired_summary_sha256 = "497136f4f53c84396e8393da490f5e781bc1f3f6caefad89c28a167cec39249f"
+baseline_memory_run_sha256 = "80ea62c3f4e9c1ed1de0c0c6fd895671e19e55310abc4b3978e863dfa20f9309"
+baseline_memory_summary_sha256 = "f86896e26bd95add3738aa1eb5cb7173a6fd3c871de5ac95baf489e7df738c11"
+tuned_memory_run_sha256 = "9f76276d54a7cc537ec9ef4ee4dff1ff7350e5798a891778d051bab436f26895"
+tuned_memory_summary_sha256 = "c286efcb1551c157c0ed590283a2b884d0babc14e1971b6bc8abfc92bb5674a7"
+archived_log_run_sha256 = "f4db68294bdb823eaabfc4b715d4349524dde066cb36df345c6668b36a3f4929"
+archived_log_summary_sha256 = "5e22b98f339006ec461439d084071922bf9f84dc8e5e773b06523840b507823b"
+archived_log_audit_sha256 = "9b5b135771ca1b06c671595ddd446b77c184415c193a34b5606f53541df70f88"
+
+[verification]
+generated_tests_passed = 355
+runner_helper_and_compact_snapshot_regressions_passed = true
+paired_measured_solves = 216
+paired_warmup_solves = 2
+baseline_memory_measured_solves = 3
+baseline_memory_warmup_solves = 1
+tuned_memory_measured_solves = 3
+tuned_memory_warmup_solves = 1
+total_saved_states = 226
+total_measured_solves = 222
+total_warmup_solves = 4
+updates_per_solve = 50
+total_updates = 11300
+early_exit = false
+numerical_tolerance_unchanged = 1e-10
+numerical_or_integrity_failures_in_successful_execution = 0
+excluded_cases = 0
+complete_scientific_state_trace_word_and_configuration_exactly_equal_archive = true
+paired_arms_complete_scientific_raw_exactly_equal = true
+all_scientific_fields_and_numeric_types_retained = true
+main_portable_readback = "PASS: independently deserialized all226 states and11300 update records; checked finite/bounded/fixed state, native certificates, full scientific equality, configurations/input/word pins and16 embedded derived-source strings"
+independent_python_provenance_and_arithmetic = "PASS exit0: authenticated3388 live/frozen source entries,16 derived byte pins, all36 receipt/input/prior/config/word/state bindings and226 raw hashes; recomputed108 paired/36 per-case/pooled statistics and all registered guards"
+paired_source_logical_entries = 1145
+baseline_memory_source_logical_entries = 1120
+tuned_memory_source_logical_entries = 1123
+source_entries_are_not_unique_physical_file_count = true
+derived_artifacts_authenticated = 16
+all_measured_compile_and_recompile_counters_available_and_zero = true
+compilation_scope = "Measured setup+solve rows only; warmups include expected JIT compilation"
+new_payload_scoring_calls = 0
+
+[paired_performance]
+registered_performance_guard_passed = true
+baseline_first_starts = 54
+tuned_first_starts = 54
+baseline_mean_seconds = 1.5112532118888895
+tuned_mean_seconds = 1.4885245521018518
+mean_time_reduction_percent = 1.5039610575
+baseline_median_seconds = 1.4850527439999999
+tuned_median_seconds = 1.4673564255
+median_time_reduction_percent = 1.1916289554
+baseline_mean_allocated_bytes = 272687543.8518519
+tuned_mean_allocated_bytes = 272679536.8888889
+mean_allocated_bytes_saved = 8006.962962985
+baseline_median_allocated_bytes = 272622064
+tuned_median_allocated_bytes = 272614064
+median_allocated_bytes_saved = 8000
+allocation_boundary = "Cumulative allocation traffic per fresh-cache decode, not resident memory or heap peak"
+baseline_mean_gc_seconds = 0.00019188945370370372
+tuned_mean_gc_seconds = 0.00017235612037037036
+baseline_median_gc_seconds = 0.0
+tuned_median_gc_seconds = 0.0
+paired_elapsed_ratio_mean = 0.9907992147653645
+paired_elapsed_ratio_median = 0.9903927137468878
+paired_elapsed_ratio_geometric_mean = 0.9865570322032378
+ratio_of_arm_mean_elapsed = 0.9849603894249928
+ratio_of_arm_median_elapsed = 0.988083710446314
+case_mean_time_faster = 23
+case_mean_time_slower = 13
+individual_pairs_faster = 68
+individual_pairs_slower = 40
+guard = "Mean and median allocation strictly lower; all registered elapsed ratio summaries <=1.05; no posthoc variant sweep"
+
+[inherited_quality]
+provenance = "Inherited from archived s2-log only after full scientific state/trace/word equality; no new truth scoring"
+cases = 36
+payload_errors = 5452
+payload_bits = 63744
+ber = 0.08552961847389558
+exact_payloads = 19
+strict_correct_payloads = 18
+false_accepts = 0
+
+[isolated_memory]
+case_id = "p15-snr30-red1-h2-f01"
+separate_processes_each_load_only_selected_loss_stack = true
+baseline_process_vmhwm_bytes = 1531994112
+tuned_process_vmhwm_bytes = 1470201856
+baseline_measured_immediately_after_solve_rss_bytes = [1235841024, 1235685376, 1235935232]
+tuned_measured_immediately_after_solve_rss_bytes = [1232351232, 1232359424, 1232637952]
+boundary = "One anchor only. VmHWM is process-lifetime high-water including runtime/frontend/JIT/startup/warmup and previous checkpoints; high-water was already reached before solves. Not isolated decoder heap, not a general or causal RAM-saving claim."
+
+[preserved_setup_failures]
+execution001_root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-speed-20261211-001"
+execution001_failure = "Pre-receiver source snapshot basename ENAMETOOLONG; replaced generated harness snapshot basenames with hash-only names while retaining complete original label/path/SHA mapping; execution002 uses a fresh root and new execution record"
+execution001_receiver_calls = 0
+execution001_cases_or_raw_states_or_timings = 0
+execution001_source_snapshots_authenticated = 616
+execution001_failed_runner_sha256 = "132c6d35fe8eed1cd62092c4f90145f5f2917b2ad2b05d39e8a9ca277dd8ec7b"
+earlier_generated_helper_repair = "Before any receiver launch: corrected Julia regex-string dollar escaping to raw-string syntax; no receiver, loss or gate change"
+failed_artifacts_and_failure_receipt_preserved = true
+
+[terminal_health]
+paired_service = "inactive/dead; MainPID0; Resultsuccess; ExecMainStatus0"
+baseline_memory_service = "inactive/dead; MainPID0; Resultsuccess; ExecMainStatus0"
+tuned_memory_service = "inactive/dead; MainPID0; Resultsuccess; ExecMainStatus0"
+exclusive_lock_acquired_nonblocking_after_completion = true
+source_and_six_run_summary_hashes_rechecked_at_handoff = true

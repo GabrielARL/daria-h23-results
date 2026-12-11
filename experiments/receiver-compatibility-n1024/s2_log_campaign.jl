@@ -19,6 +19,8 @@ const ORIGINAL_PINS = Dict(
 sha_file(path) = bytes2hex(open(sha256, path))
 word_sha(word) = bytes2hex(sha256(UInt8.(word)))
 utc() = string(now(UTC))
+source_check_command(python="python3.11") =
+    Cmd(Cmd([python,joinpath(DIRECTORY,"prepare_sources.py"),"--check"]);dir=DIRECTORY)
 
 portable(x::Union{Number,Symbol,AbstractString,Nothing}) = x
 portable(x::AbstractArray{<:Number}) = copy(x)
@@ -505,6 +507,8 @@ function self_test()
             Dict("type"=>"new","fields"=>Dict("x"=>[1.0])))
         @test_throws ErrorException arguments(["--hydrophone","4"])
         @test_throws Exception arguments(["--output","relative"])
+        @test source_check_command().dir==DIRECTORY
+        @test source_check_command().exec==["python3.11",joinpath(DIRECTORY,"prepare_sources.py"),"--check"]
         mktempdir() do folder
             path=joinpath(folder,"test.toml")
             write_toml(path,Dict("status"=>"passed"))
@@ -531,7 +535,7 @@ function main(args)
     try
         # Authenticate every prepared native/runtime asset, including LDPC tools.
         python=get(ENV,"DARIA_PYTHON","python3.11")
-        Base.run(Cmd([python,joinpath(DIRECTORY,"prepare_sources.py"),"--check"];dir=DIRECTORY))
+        Base.run(source_check_command(python))
         runtime=F.load_runtime()
         Base.invokelatest(campaign,options,runtime)
     catch error

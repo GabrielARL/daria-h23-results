@@ -35,15 +35,61 @@ authenticate the original files as well as the tuned files. The cards are
 frozen historical records; their absolute output/control paths describe the
 development experiments and are not new campaign destinations.
 
-## Integrate before launching a full campaign
+## Full-curve campaign runner
 
-This commit supplies the verified backend API and tests. It does not register
-a `s2-log` option in `daria_adapter.jl` or provide a full-curve campaign CLI.
+The separate `s2_log_campaign.jl` now connects the authenticated fixtures to
+the frozen backend without changing `daria_adapter.jl` or its defaults.
+`s2_log_controller.py` supervises one worker, saves launch and progress records,
+and stops without automatic retries if the worker fails. It requires Python
+3.11 or later. Both the Julia runner and Python controller have focused tests:
+
+```sh
+bash run_julia.sh s2_log_campaign.jl --self-test
+python3.11 -m unittest test_s2_log_controller.py
+```
+
+After preparing the offline environment and checking which hydrophone is
+claimed, run from this directory, replacing the output path with a new absolute
+path. H2/H3 hosts must substitute their own assigned hydrophone:
+
+```sh
+s2log_source_commit=$(git rev-parse HEAD)
+python3.11 s2_log_controller.py --hydrophone 1 \
+  --output /absolute/path/to/new-s2log-h1-run \
+  --source-commit "$s2log_source_commit" --runner-dir "$PWD"
+```
+
+The current host is authorized for H1 only. H1 also requires the frozen
+`DARIA_N1024_H1_SCAFFOLD` described in the offline setup. Use one numerical
+worker and the registered memory limits; do not launch other campaigns in
+parallel here. A retained `STOP` file in the output directory requests a stop.
+The controller authenticates completion and summary hashes rather than
+treating a progress count or process exit alone as completion.
+
+When the authenticated original s2-log screen is available locally, set
+`DARIA_S2LOG_REFERENCE_ROOT` to that preserved run root before launching.
+The runner binds its run, summary, audit, and twelve assigned-hydrophone
+states; performs one unscored full-state equality check against a saved anchor;
+and imports those completed cases after checking their reconstructed inputs,
+configuration, state, word, and scores. Imported cases are not recomputed and
+are excluded from new timing measurements. The remaining cases use fresh
+solver state. This local H1 launch uses that reference check and reuse path.
+The reference root is frozen into the run registration and cannot change on
+resume.
+
+All new returned states and traces are saved before scoring. Each completed
+case has a receipt, state hash, and completion marker. Resume authenticates
+these artifacts and the immutable source registration; incomplete or foreign
+artifacts stop the run rather than being overwritten. Keep all full states
+local while incomplete. The approximately 19 GB state-storage estimate is for
+one complete hydrophone population, with an additional 10 GiB free-space guard.
+
 The local `log_error_tuned_compare.jl` diagnostic is intentionally not packaged:
 it repeats exactly 36 archived cases and requires machine-local historical
 states and receipts. It cannot produce the full curves below.
 
-A campaign adapter must load the pinned native SPEED-S2 module and use:
+The new runner loads the pinned native SPEED-S2 module and uses this backend
+API:
 
 ```julia
 include("log_error_tuned_backend.jl")
@@ -59,9 +105,10 @@ raw = Base.invokelatest(LogErrorTunedBackend.solve,
 The variables in this example are the existing adapter's native problem,
 initialization, plan, and configuration; it is not a standalone run command.
 `make_config` preserves the original coordinate configuration and prior objects.
-Freeze the integrated adapter, source hashes, configuration, case list, and
-output root under a new, explicitly identified s2-log campaign. Do not modify
-or relabel the existing plain normalized-error campaign.
+The campaign card is `s2_log_campaign_card.toml`. The source commit, full source
+snapshot (including native LDPC tools), configuration, case list, and output
+root are frozen into a new s2-log run. Do not modify or relabel the existing
+plain normalized-error campaign.
 
 ## What should be run
 
@@ -95,8 +142,9 @@ already owned by an active compatible run. Work independently; no hydrophone
 lane needs to wait for another lane's results.
 
 These are a local ownership claim and remote work requests, not evidence of
-remote acknowledgement or running jobs. The campaign integration described
-above is still required. No full-curve job has been launched by this handoff.
+remote acknowledgement or running jobs. Inspect the live controller, worker,
+locks, and case receipts before reporting a launch or completion. Repository
+publication does not start a job on another machine.
 
 Keep 50 forced outer updates with early stopping disabled, one native S2 bit
 update per outer iteration, and channel/nonincrease tolerances `1e-10`.
@@ -122,7 +170,7 @@ the loss. Existing baseline and alternative-receiver results can be reused
 when their received samples, code, configuration, and identity hashes agree.
 There is no need to run both original and tuned s2-log. Larger N and other
 code rates require separate validation and are not covered by this package's
-current numerical evidence. This handoff does not itself launch any campaign.
+current numerical evidence.
 
 ## Verified evidence and its scope
 

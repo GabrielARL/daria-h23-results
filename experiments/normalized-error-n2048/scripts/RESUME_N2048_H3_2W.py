@@ -230,17 +230,22 @@ def main() -> int:
     )
     print(f"pending_chunks={len(pending)}", flush=True)
     assignments = [pending[lane::2] for lane in range(2)]
+    lane_cpus = (0, 2)
     with ThreadPoolExecutor(max_workers=2) as executor:
-        futures = {
-            executor.submit(run_chunk, campaign, scaffold, index, (0 if lane == 0 else 2)): (lane, index)
-            for lane, indices in enumerate(assignments)
-            for index in indices
-        }
+        futures = {}
+        for lane, indices in enumerate(assignments):
+            cpu = lane_cpus[lane]
+            for index in indices:
+                futures[executor.submit(run_chunk, campaign, scaffold, index, cpu)] = (
+                    lane,
+                    index,
+                    cpu,
+                )
         for future in as_completed(futures):
-            lane, index = futures[future]
+            lane, index, cpu = futures[future]
             future.result()
             _, _, label = bounds(index)
-            print(f"lane={lane + 1} cpu={0 if lane == 0 else 2} complete {label}", flush=True)
+            print(f"lane={lane + 1} cpu={cpu} complete {label}", flush=True)
 
     remaining = [index for index in range(EXPECTED_CHUNKS) if not chunk_done(campaign, index)]
     if remaining:

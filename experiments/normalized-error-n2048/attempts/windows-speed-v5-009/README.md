@@ -12,7 +12,7 @@ The [source manifest](manifest.json) maps canonical files to their original runt
 The [partial H1 results](results/h1/partial/) contain verified case metrics and exact text receipts.
 These are incomplete results and must not be combined with other attempts.
 The campaign is paused with all 2,256 completed cases preserved.
-The separately validated [v6 frontend profile](../windows-speed-v6-010/) has not launched a full campaign. Raw recordings, Julia/Python executables,
+The separate [v6 frontend campaign](../windows-speed-v6-010/) subsequently completed all 27,072 H1-H3 cases. Raw recordings, Julia/Python executables,
 depots and receiver-state binaries are intentionally outside this source/results export.
 
 Restore `runtime_files` under the existing offline bundle and `workspace_files` under its parent workspace

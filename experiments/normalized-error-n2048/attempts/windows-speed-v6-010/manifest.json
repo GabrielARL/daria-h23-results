@@ -5,7 +5,9 @@
     "2": "DARIA-N2048-H2-WINDOWS-SPEED-010",
     "3": "DARIA-N2048-H3-WINDOWS-SPEED-010"
   },
+  "campaign_finished_utc": "2026-12-10T23:56:59.895974+00:00",
   "candidate_sha256": "8ad7f9b3587808b93caa1bbd283a03da29c481fab5914dea7af669cea073d1d6",
+  "completed_cases": 27072,
   "files": {
     "CASE-PARALLEL-VALIDATION.toml": {
       "path": "attempts/windows-speed-v5-009/validation/CASE-PARALLEL-VALIDATION.toml",
@@ -31,9 +33,25 @@
       "path": "attempts/windows-speed-v6-010/validation/OPTIMIZATION-V6.txt",
       "sha256": "75e0e164f4be3fef869884cca0c1f1febea9d35aea044692eb0142bddddee8d5"
     },
+    "background_fast_frontend.py": {
+      "path": "scripts/windows-speed-v6/background_fast_frontend.py",
+      "sha256": "a62ba7832338be09585e856693d47782928c399a895d629d5551506f46c5ef73"
+    },
     "campaign_aggregate.py": {
       "path": "harness/campaign_aggregate.py",
       "sha256": "a1fb2db69bfae6fc156b5e6106cfdb7c82170d15a886b298cba1e99dbc8b3b8a"
+    },
+    "campaign_completion": {
+      "path": "attempts/windows-speed-v6-010/provenance/run-completion.json",
+      "sha256": "397fe8ac63b70b4006815a4ee54d1873b5c594ec1bdcf70972fe85fbd4b79a05"
+    },
+    "campaign_configuration": {
+      "path": "attempts/windows-speed-v6-010/provenance/run-configuration.json",
+      "sha256": "6b9502334ed434be714ed5f1954e843df0d741296080af7218bc7809374de671"
+    },
+    "campaign_cpu_sample": {
+      "path": "attempts/windows-speed-v6-010/provenance/campaign-cpu-sample.json",
+      "sha256": "cff789da5e97afe8d2e2643d58248140470c987e7f60d877c859fe9eb6c50544"
     },
     "candidate.jl": {
       "path": "attempts/windows-speed-v5-009/implementation/candidate.jl",
@@ -42,6 +60,10 @@
     "cases.toml": {
       "path": "harness/cases.toml",
       "sha256": "40979893761d35fbecb01ea2a85be4754f14dc6831cd1947ac30f8d6c6b847b9"
+    },
+    "final_verification": {
+      "path": "attempts/windows-speed-v6-010/validation/final-verification.json",
+      "sha256": "14cb4e0f3b3f7e78b360c1e5157e34fd1bfad260e13dbba013b568873a558b1f"
     },
     "frontend_fast.jl": {
       "path": "attempts/windows-speed-v6-010/implementation/frontend_fast.jl",
@@ -99,6 +121,14 @@
       "path": "scripts/windows-speed-v6/settings-fast-frontend.json",
       "sha256": "ca8cc1a8e8c7b23ef291421da0f9bb29c47916e7afaf44fe8d65edc5319448f4"
     },
+    "smoke_import": {
+      "path": "attempts/windows-speed-v6-010/provenance/imported-smoke.json",
+      "sha256": "f9e5a5d4f57e11d5715c6e503f2085258e3e30aa8f3570753f7d5c7f2dac8fd1"
+    },
+    "smoke_import_campaign": {
+      "path": "attempts/windows-speed-v6-010/provenance/imported-smoke-campaign.toml",
+      "sha256": "23c7a4890ecbade5bfd56806e3d0fa329ad09d71d67b0b439e11f5cf56d0ee3f"
+    },
     "validation/capture_fast_smoke_cpu.ps1": {
       "path": "scripts/windows-speed-v6/validation/capture_fast_smoke_cpu.ps1",
       "sha256": "160371545f125a484053e4fbc6d31b1923ec126f7be6356955f2869d6bc5ed5a"
@@ -110,6 +140,14 @@
     "validation/compare_fast_smoke_values.jl": {
       "path": "scripts/windows-speed-v6/validation/compare_fast_smoke_values.jl",
       "sha256": "70044516d07a5d7ed4bb52157a0832a22d425ea2f764ebafc05895678287e62b"
+    },
+    "validation/export_v6_final.py": {
+      "path": "scripts/windows-speed-v6/validation/export_v6_final.py",
+      "sha256": "663b9558f77af42111bb31a3225dd5966c3ed98142f7a788bd66807986b16f95"
+    },
+    "validation/prepare_fast_campaign.py": {
+      "path": "scripts/windows-speed-v6/validation/prepare_fast_campaign.py",
+      "sha256": "ed6b6b976f9a112d594f00100a5e563945ec2e3bd5ce3b7cf7405f310578a972"
     },
     "validation/run_fast_smoke.py": {
       "path": "scripts/windows-speed-v6/validation/run_fast_smoke.py",
@@ -127,6 +165,7 @@
     "FAST-FRONTEND-SMOKE-EQUIVALENCE.json": "FAST-FRONTEND-SMOKE-EQUIVALENCE.json",
     "FAST-FRONTEND-VALIDATION.json": "FAST-FRONTEND-VALIDATION.json",
     "OPTIMIZATION-V6.txt": "OPTIMIZATION-V6.txt",
+    "background_fast_frontend.py": "background_fast_frontend.py",
     "candidate.jl": "original_candidate.jl",
     "candidate_case_parallel.jl": "candidate.jl",
     "frontend_fast.jl": "frontend_fast.jl",
@@ -147,11 +186,13 @@
     "validation-fast-frontend/replay-backends-validation.toml": "measurements/replay-backends-validation.toml"
   },
   "schema_version": 1,
-  "status": "validated_campaign_not_launched",
+  "status": "complete_integrity_passed",
   "workspace_files": {
     "work/capture_fast_smoke_cpu.ps1": "validation/capture_fast_smoke_cpu.ps1",
     "work/compare_fast_smoke.py": "validation/compare_fast_smoke.py",
     "work/compare_fast_smoke_values.jl": "validation/compare_fast_smoke_values.jl",
+    "work/export_v6_final.py": "validation/export_v6_final.py",
+    "work/prepare_fast_campaign.py": "validation/prepare_fast_campaign.py",
     "work/run_fast_smoke.py": "validation/run_fast_smoke.py"
   }
 }

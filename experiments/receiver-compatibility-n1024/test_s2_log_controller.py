@@ -101,6 +101,24 @@ class ControllerTests(unittest.TestCase):
         path.write_text('completed_cases = 7\ntotal_cases = 9024\ncurrent_case = "test"\n')
         self.assertEqual(CONTROLLER.read_progress(self.config)["completed_cases"], 7)
 
+    def test_progress_retries_transient_replacement_window(self):
+        self.config.output.mkdir()
+        path = self.config.output / "progress.toml"
+        path.write_text('completed_cases = 7\ntotal_cases = 9024\n')
+        real_open = Path.open
+        calls = {"count": 0}
+
+        def flaky_open(candidate, *args, **kwargs):
+            if candidate == path and calls["count"] == 0:
+                calls["count"] += 1
+                raise FileNotFoundError(path)
+            return real_open(candidate, *args, **kwargs)
+
+        with patch.object(CONTROLLER.Path, "open", new=flaky_open):
+            progress = CONTROLLER.read_progress(self.config)
+        self.assertEqual(progress["completed_cases"], 7)
+        self.assertEqual(calls["count"], 1)
+
     def test_completion_checks_identity_count_and_run_hash(self):
         self.completion()
         self.assertEqual(CONTROLLER.verify_completion(self.config)["completed_cases"], 9024)

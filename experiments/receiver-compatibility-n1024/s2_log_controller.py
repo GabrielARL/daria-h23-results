@@ -27,6 +27,8 @@ import uuid
 
 TOTAL_CASES = 3 * 4 * 16 * 47
 NUMERICAL_LOCK = Path("/tmp/jadejcade-r3-exclusive.lock")
+PROGRESS_READ_ATTEMPTS = 8
+PROGRESS_READ_DELAY_SECONDS = 0.01
 
 
 def timestamp():
@@ -127,8 +129,26 @@ def read_progress(config):
     path = config.output / "progress.toml"
     if not path.exists():
         return None
-    with path.open("rb") as stream:
-        document = tomllib.load(stream)
+    document = None
+    for attempt in range(PROGRESS_READ_ATTEMPTS):
+        try:
+            with path.open("rb") as stream:
+                document = tomllib.load(stream)
+            break
+        except FileNotFoundError:
+            # The Julia worker replaces progress.toml through a temporary
+            # pathname.  A reader can observe the tiny rename window; that
+            # is transient and must not be treated as worker corruption.
+            if attempt + 1 == PROGRESS_READ_ATTEMPTS:
+                return None
+        except tomllib.TOMLDecodeError:
+            # Likewise, retry if the reader caught the temporary file between
+            # flush and rename.  Persistent malformed TOML still propagates.
+            if attempt + 1 == PROGRESS_READ_ATTEMPTS:
+                raise
+        time.sleep(PROGRESS_READ_DELAY_SECONDS)
+    if document is None:
+        return None
     completed = document.get("completed_cases")
     total = document.get("total_cases")
     if (type(completed) is not int or type(total) is not int

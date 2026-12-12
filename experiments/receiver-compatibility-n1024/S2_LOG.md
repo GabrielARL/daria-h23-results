@@ -59,7 +59,9 @@ python3.11 s2_log_controller.py --hydrophone 1 \
   --source-commit "$s2log_source_commit" --runner-dir "$PWD"
 ```
 
-The current host is authorized for H1 only. H1 also requires the frozen
+The original allocation assigned this host H1. On 12 December, the user also
+authorized only H3 cases 6001–9024 here; see the [H3 work split](S2_LOG_H3_SPLIT.md).
+This does not authorize other H3 cases or a new campaign. H1 also requires the frozen
 `DARIA_N1024_H1_SCAFFOLD` described in the offline setup. Use one numerical
 worker and the registered memory limits; do not launch other campaigns in
 parallel here. A retained `STOP` file in the output directory requests a stop.
@@ -146,6 +148,10 @@ remote acknowledgement or running jobs. Inspect the live controller, worker,
 locks, and case receipts before reporting a launch or completion. Repository
 publication does not start a job on another machine.
 
+The user-approved [12 December H3 split](S2_LOG_H3_SPLIT.md) supersedes the
+original H3 allocation: Acer owns cases 1–6000 and this host owns 6001–9024.
+Use the explicit range arguments and a new output root for the latter.
+
 Keep 50 forced outer updates with early stopping disabled, one native S2 bit
 update per outer iteration, and channel/nonincrease tolerances `1e-10`.
 There is no separate bit tolerance or inner-sweep count in this S2 update;
@@ -182,6 +188,24 @@ commit `d6a6858`. The export includes per-case records, cell totals, and
 and SNR. It contains 9,012 new solves and 12 authenticated imports; the new
 solve count includes the one completed preflight case.
 
+The [completed H3 range 6001–9024](results/s2-log-h3-tail-6001-9024-20261212-001/README.md)
+contains all 3,024 cases assigned to the ThinkPad. It finished on 12 December
+2026 at 14:00:47 China time, using source commit `4867be4e`. It contains 3,020
+new solves, including the preflight case, and four authenticated imports.
+The export includes the terminal receipts, per-case records, all 192 cell
+positions, and the frozen source files other than binary solver states.
+Every local saved-state hash was checked; the states themselves remain local.
+
+This completes the assigned range, not H3. Its coverage is 64 complete p15
+cells and 16 frames of the last p05 cell. Acer's
+[5,284-case snapshot](results/s2-log-h3-snapshots/20261212T074446494870Z.json),
+published at `6b21471`, records a stop at case 5285 after a replayed-sample
+identity check failed. That snapshot and this range have no overlapping case
+IDs, but cases 5285–6000 are absent from their combined published coverage.
+Neither the failed case nor those missing cases were rerun for this export.
+The records remain separate; no complete H3 curve or cross-host speed
+comparison is claimed.
+
 Historical partial snapshots remain available:
 
 - [H1: the earlier 1,342-case snapshot](results/s2-log-h1-20261211-partial-001/README.md).
@@ -207,6 +231,21 @@ destination. Neither alters the source or execution root, deserializes solver
 states, or repeats scoring. The
 [independent release audit](validation/s2_log_h1_final_publication_001.json)
 separately checks the exported records and three prespecified saved states.
+
+The completed-range export uses a separate command:
+
+```sh
+python3.11 tools/export_s2_log_range.py \
+  --root /absolute/path/to/existing-completed-range \
+  --destination /absolute/path/to/new-range-snapshot
+```
+
+It requires authenticated terminal completion of the registered range and
+keeps `population_complete=false`. It does not emit a full-H3 BER table,
+modify the run registration, or repeat receiver computation or scoring.
+The [range publication audit](validation/s2_log_h3_tail_publication_001.json)
+records the independent archive checks, state-hash coverage, tests, and the
+remaining gap in the separately published Acer snapshot.
 
 ## Verified evidence and its scope
 

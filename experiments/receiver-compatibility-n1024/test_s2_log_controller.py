@@ -87,7 +87,10 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(command[:5], ["/usr/bin/flock", "-n", "--no-fork",
                                       str(self.config.numerical_lock), "bash"])
         self.assertEqual(command[-2:], ["--source-commit", "a" * 40])
-        self.assertEqual(command[-6:-2], ["--case-start", "1", "--case-end", "9024"])
+        # The frozen d6 worker uses its full-population defaults and rejects
+        # the newer explicit range flags.
+        self.assertNotIn("--case-start", command)
+        self.assertNotIn("--case-end", command)
         partial = dataclasses.replace(self.config, max_new_cases=2)
         self.assertEqual(CONTROLLER.worker_command(partial)[-2:], ["--max-new-cases", "2"])
 

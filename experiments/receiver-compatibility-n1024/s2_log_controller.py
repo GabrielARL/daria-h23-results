@@ -160,9 +160,13 @@ def prepare_plan(config):
 def worker_command(config):
     command = ["/usr/bin/flock", "-n", "--no-fork", str(config.numerical_lock), "bash",
                str(config.runner_dir / "run_julia.sh"), "s2_log_campaign.jl",
-               "--hydrophone", str(config.hydrophone), "--output", str(config.output),
-               "--case-start", str(config.case_start), "--case-end", str(config.case_end),
-               "--source-commit", config.source_commit]
+               "--hydrophone", str(config.hydrophone), "--output", str(config.output)]
+    # The d6 frozen worker accepts only the full-population invocation.  Its
+    # defaults are exactly case 1 through 9024; bounded workers use the
+    # explicit range flags added in the newer worker interface.
+    if (config.case_start, config.case_end) != (1, TOTAL_CASES):
+        command += ["--case-start", str(config.case_start), "--case-end", str(config.case_end)]
+    command += ["--source-commit", config.source_commit]
     if config.max_new_cases is not None:
         command += ["--max-new-cases", str(config.max_new_cases)]
     return command
@@ -197,14 +201,25 @@ def read_progress(config):
     if (type(completed) is not int or type(total) is not int
             or total != config.total_cases or not 0 <= completed <= total):
         raise ValueError("worker progress has invalid case counts")
-    check_values(document, {"hydrophone": config.hydrophone,
-                           "source_commit": config.source_commit,
-                           **range_identity(config)}, "worker progress")
+    # The frozen d6 worker predates explicit case-range fields in
+    # progress.toml.  Preserve compatibility for a full-population resume
+    # while still requiring the newer identity fields for bounded ranges.
+    legacy_population_progress = (
+        config.scope == "population"
+        and "case_start" not in document
+        and "case_end" not in document
+    )
+    identity = {"hydrophone": config.hydrophone,
+                "source_commit": config.source_commit}
+    if not legacy_population_progress:
+        identity.update(range_identity(config))
+    check_values(document, identity, "worker progress")
     if document.get("status") == "complete" and completed != total:
         raise ValueError("worker progress claims completion before its selected range is complete")
-    check_values(document, {"population_complete": config.scope == "population"
-                           and document.get("status") == "complete" and completed == total},
-                 "worker progress")
+    if not legacy_population_progress:
+        check_values(document, {"population_complete": config.scope == "population"
+                               and document.get("status") == "complete" and completed == total},
+                     "worker progress")
     current_case = document.get("current_case", "")
     selected_ids = canonical_population(config.hydrophone)[config.case_start - 1:config.case_end]
     if type(current_case) is not str or (current_case and current_case not in selected_ids):

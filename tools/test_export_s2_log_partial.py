@@ -178,10 +178,19 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.export()
 
-    def test_failed_execution_rejected(self):
-        (self.root / "failure.toml").write_text('status = "failed"\n')
-        with self.assertRaisesRegex(ValueError, "failure receipt"):
-            self.export()
+    def test_failed_execution_partial_is_published_with_failure_receipt(self):
+        (self.root / "failure.toml").write_text(
+            f'status = "failed"\nhydrophone = 1\nsource_commit = "{self.commit}"\n'
+            'error = "synthetic worker failure"\n')
+        result = self.export()
+        self.assertTrue(result["failure_receipt_present_at_export"])
+        self.assertTrue((self.destination / "failure.toml").exists())
+
+    def test_failed_execution_cannot_be_published_as_complete(self):
+        (self.root / "failure.toml").write_text(
+            f'status = "failed"\nhydrophone = 1\nsource_commit = "{self.commit}"\n')
+        with self.assertRaisesRegex(ValueError, "cannot be published as complete"):
+            EXPORT.export(self.root, self.destination, complete=True)
 
     def test_existing_destination_never_overwritten(self):
         self.destination.mkdir()

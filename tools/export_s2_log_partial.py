@@ -110,22 +110,34 @@ def write_full_ber(destination, rows, hydrophone):
 def export(root, destination, complete=False):
     started = now()
     require(not destination.exists(), "Destination already exists; never overwrite snapshots")
-    require(not (root / "failure.toml").exists(), "Execution has a failure receipt")
+    failure_path = root / "failure.toml"
+    failure_present = failure_path.is_file()
+    require(not failure_present or not complete,
+            "A failed execution cannot be published as complete")
     required_metadata_names = ("run.toml", "controller_plan.json", "controller_launch.json",
                                "status.json", "progress.toml")
     optional_metadata_names = ("anchor.toml", "first_case_independent_audit.toml")
     metadata_names = list(required_metadata_names)
     metadata_names += [name for name in optional_metadata_names if (root / name).is_file()]
+    if failure_present:
+        metadata_names.append("failure.toml")
     if complete:
         metadata_names += ["completion.toml", "summary.toml"]
     files = {name: (root / name).read_bytes() for name in metadata_names}
     files["worker.log"] = (root / "worker.log").read_bytes()
     run = tomllib.loads(files["run.toml"].decode())
+    failure = (tomllib.loads(files["failure.toml"].decode())
+               if failure_present else None)
     plan = json.loads(files["controller_plan.json"])
     status = json.loads(files["status.json"])
     progress = tomllib.loads(files["progress.toml"].decode())
     run_hash = digest(files["run.toml"])
     h, commit = run["hydrophone"], run["source_commit"]
+    if failure is not None:
+        require(failure.get("status") == "failed"
+                and failure.get("source_commit") == commit
+                and failure.get("hydrophone") == h,
+                "Foreign failure receipt")
     population = [f"{p}-snr{s:02d}-red{c}-h{h}-f{f:02d}"
                   for p in ("p025", "p05", "p15") for c in range(1, 5)
                   for s in range(0, 31, 2) for f in range(1, 48)]
@@ -224,7 +236,16 @@ def export(root, destination, complete=False):
 
     if complete:
         verify_full_receipt_totals(rows, summary, population)
-    require(not (root / "failure.toml").exists(), "Failure appeared during export")
+    failure_appeared = failure_path.is_file()
+    require(not complete or not failure_appeared, "Failure appeared during export")
+    if failure_appeared and not failure_present:
+        files["failure.toml"] = failure_path.read_bytes()
+        failure = tomllib.loads(files["failure.toml"].decode())
+        require(failure.get("status") == "failed"
+                and failure.get("source_commit") == commit
+                and failure.get("hydrophone") == h,
+                "Foreign failure receipt")
+    failure_present = failure_appeared
     # Dynamic files are preserved exactly as read; the fixed prefix above is authoritative.
     log_path = root / "worker.log"
     with log_path.open("rb") as stream:
@@ -244,10 +265,12 @@ def export(root, destination, complete=False):
                 "case_state_hashes_verified": count, "case_state_bytes_hashed": state_bytes,
                 "source_logical_entries_verified": len(run["sources"]),
                 "state_deserialization_or_rescoring_in_export": False,
-                "large_states_included": False, "failure_receipt_present_at_export": False,
+                "large_states_included": False, "failure_receipt_present_at_export": failure_present,
                 "metadata_boundary": "Raw live metadata may have different timestamps/counts; this fixed prefix is authoritative",
                 "timing_scope": run["timing_boundary"],
-                "concurrent_io": "Read-only export hashes existing states while worker continues; no speed ranking"}
+                "concurrent_io": ("Read-only export hashes the preserved prefix after worker failure; no speed ranking"
+                                   if failure_present else
+                                   "Read-only export hashes existing states while worker continues; no speed ranking")}
     if complete:
         snapshot.update(completed_utc=completion["completed_utc"],
                         completion_sha256=digest(files["completion.toml"]),
@@ -286,11 +309,17 @@ def export(root, destination, complete=False):
     if complete:
         write_full_ber(destination, rows, h)
     (destination / "snapshot.json").write_bytes(json_bytes(snapshot))
+    worker_note = ("The execution stopped before completion; `failure.toml` is included below."
+                   if failure_present else
+                   "The worker continues independently of this publication.")
+    failure_note = (f"The preserved failure receipt records: `{failure.get('error', 'unspecified')}`."
+                    if failure_present else
+                    "No failure receipt was present at export. Any earlier failed execution roots remain preserved locally.")
     readme = f"""# s2-log H{h} partial result snapshot
 
 This snapshot publishes **{count:,} of 9,024 cases** from the running H{h}
 campaign. It is a fixed prefix of the registered case list, not a finished
-BER curve. The worker continues independently of this publication.
+BER curve. {worker_note}
 
 - Scope: N=1024, code rate 1/4; p025/p05/p15; Red captures 1--4;
   SNR 0:2:30 dB; frames 1--47. There are 192 cells, with 47 frames per cell.
@@ -320,8 +349,7 @@ Full `.jls` solver states remain in the local execution root in `snapshot.json`;
 they are not included in Git. `run.toml` records their source closure, and the
 receipts record their hashes. Raw status/progress/launch/log files retain their
 individual read boundaries; `snapshot.json` defines the authoritative fixed
-population for this export. No failure receipt was present at export. Any
-earlier failed execution roots remain preserved locally.
+population for this export. {failure_note}
 
 Imported cases are excluded from new timing measurements. This read-only
 export performs concurrent disk I/O; no speed comparison is claimed.

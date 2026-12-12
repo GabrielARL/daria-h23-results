@@ -14,6 +14,7 @@ const ATTEMPT_R12 = "DARIA-S2LOG-R12-FULLCURVES-20261212-001"
 const TOTAL = 9024
 const CARD = joinpath(DIRECTORY, "s2_log_campaign_card.toml")
 const CARD_R12 = joinpath(DIRECTORY, "s2_log_rate12_campaign_card.toml")
+const GIT = get(ENV, "DARIA_GIT", "git")
 const ORIGINAL_PINS = Dict(
     "run.toml" => "f4db68294bdb823eaabfc4b715d4349524dde066cb36df345c6668b36a3f4929",
     "summary.toml" => "5e22b98f339006ec461439d084071922bf9f84dc8e5e773b06523840b507823b",
@@ -352,8 +353,8 @@ function campaign(options, runtime)
     rate = options["rate"]
     attempt = rate == "1/2" ? ATTEMPT_R12 : ATTEMPT
     card_path = rate == "1/2" ? CARD_R12 : CARD
-    readchomp(`git -C $ROOT rev-parse HEAD`) == commit || error("Source HEAD changed")
-    success(`git -C $ROOT diff --quiet $commit --`) || error("Tracked source differs from commit")
+    readchomp(`$GIT -C $ROOT rev-parse HEAD`) == commit || error("Source HEAD changed")
+    success(`$GIT -C $ROOT diff --quiet $commit --`) || error("Tracked source differs from commit")
     Threads.nthreads() == BLAS.get_num_threads() == 1 || error("Numerical thread count changed")
     card = TOML.parsefile(card_path)
     card["attempt_id"] == attempt && card["registered_before_campaign_implementation_and_launch"] || error("Registration missing")

@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Completed H3 canonical range 6001-9024 only; no full H3 population or cross-host performance claim",
+  "snapshot": "results/s2-log-h3-tail-6001-9024-20261212-001",
+  "attempt_id": "DARIA-S2LOG-FULLCURVES-20261211-001",
+  "source_commit": "4867be4e222543df385a754991873d30fcca891b",
+  "run_sha256": "f3ae8db7165d5d05a8a11ade2ec244b0170bd994a86f72bc5d7ec4ee85733b4e",
+  "completion_sha256": "98d35eb12ff8ea4d490cc715d71f5a245c18e61bbd6f8e67277baddd93cfa0cb",
+  "summary_sha256": "917474ecb826dbdf54998965a0fe247c33f3d538f88242f734c78d2843e2b511",
+  "completed_utc": "2026-12-12T06:00:47.041",
+  "completed_china_time": "2026-12-12T14:00:47.041+08:00",
+  "case_start": 6001,
+  "case_end": 9024,
+  "completed_cases": 3024,
+  "total_cases": 3024,
+  "population_total_cases": 9024,
+  "population_complete": false,
+  "new_solve_cases": 3020,
+  "imported_cases": 4,
+  "preflight_new_case_included": 1,
+  "totals": {
+    "cases": 3024,
+    "payload_errors": 4136,
+    "payload_bits": 3052416,
+    "exact_payloads": 2620,
+    "strict_successes": 2587,
+    "false_accepts": 0
+  },
+  "snapshot_manifest_sha256": "f49bbff13b45b78484dcf7ab84e6448dd51837befa47b326c0029f20cccf9993",
+  "snapshot_sha256": "32d2160dec974dc32ca1f751b052a2210e64baa8002e0444aae8117cb4ab1aa6",
+  "full_binary_hash_verification": {
+    "case_state_hashes_verified": 3024,
+    "case_state_bytes_hashed": 7598057633,
+    "live_and_frozen_source_logical_entries_verified": 530,
+    "source_logical_entries_archived": 526,
+    "unique_nonstate_source_blobs_archived": 295,
+    "raw_reference_states_excluded": 4,
+    "export_verified_utc": "2026-12-12T08:02:39.860037+00:00"
+  },
+  "independent_package_verification": {
+    "status": "passed",
+    "integrity_errors": 0,
+    "manifest_file_hashes_verified": 17,
+    "snapshot_file_count": 18,
+    "snapshot_files_in_git_index": 18,
+    "git_index_bytes_equal_audited_files": true,
+    "receipt_archive_safe_regular_unique_members": 6052,
+    "receipt_marker_pairs": 3024,
+    "original_import_receipts": 4,
+    "source_archive_safe_regular_unique_members": 295,
+    "archived_source_logical_entries": 526,
+    "declared_raw_reference_state_omissions": 4,
+    "original_reference_pins_authenticated_and_archived": 3,
+    "all_frame_rows_match_archived_receipts_and_local_root_bytes": true,
+    "frame_rows": 3024,
+    "cell_rows": 192,
+    "complete_cells_with_47_frames": 64,
+    "partial_cells": 1,
+    "not_in_range_cells": 127,
+    "partial_cell": {
+      "pilot_id": "p05",
+      "capture": 4,
+      "hydrophone": 3,
+      "snr_db": 30,
+      "first_frame": 32,
+      "last_frame": 47,
+      "completed_frames": 16
+    },
+    "runtime_commit_ancestor_of_publication": true,
+    "existing_failed_prefix_snapshot_preserved": true,
+    "frozen_root_metadata_byte_identical": true,
+    "receipt_import_lineage_and_outcome_totals": true,
+    "large_solver_states_in_snapshot": false,
+    "raw_state_deserializations": 0,
+    "new_receiver_calls": 0,
+    "new_scoring_calls": 0,
+    "scope": "Independent package audit; raw-state hashes were checked separately by the exporter and prior full local audit."
+  },
+  "hashes": {
+    "receipts_archive_sha256": "0f63bd391414c9659c9a6b1f08f36290fb1bc83232f08f3d51d279e1a54a832f",
+    "sources_archive_sha256": "9369e368ba99831352b9787f9725882aa97dedb37a6e7eb6b4d80b7ee58fb032",
+    "exporter_sha256": "ee5bc0cefbdf0db568e1ba3df4bfc5b2c7822994159095eb03cba2b68d9f3723",
+    "exporter_tests_sha256": "5d6a41c80937598af2fad4fbba8b27afa70a569cf0852ebe4d3ce9a35d278fc4",
+    "selected_case_ids_sha256": "d5083e581825e8c048dae07b196a6ad628ceb949b335f35de109bcd6ebdbd944",
+    "canonical_population_sha256": "a7186a94bb45a775e377fc863125764347b42accdd218ffb520d638b99dded21"
+  },
+  "terminal_process_check": {
+    "service": "daria-s2log-h3-tail-6001-9024-20261212.service",
+    "active_state": "inactive",
+    "sub_state": "dead",
+    "result": "success",
+    "worker_exit_code": 0,
+    "campaign_worker_and_controller_absent": true,
+    "experiment_and_controller_locks_released": true,
+    "failure_receipt_present": false,
+    "frozen_source_commit_and_tracked_bytes_unchanged": true
+  },
+  "regression": {
+    "passed_tests": 71,
+    "failed_tests": 0,
+    "controller_tests": 31,
+    "existing_partial_full_export_tests": 16,
+    "new_range_export_tests": 24,
+    "scope": "Generated test fixtures; no campaign computation",
+    "changed_document_local_links_checked": 34,
+    "diff_check": "passed"
+  },
+  "repository_wide_check": {
+    "status": "failed_preexisting",
+    "command": "python3.11 -B tools/verify_repository.py",
+    "error": "Broken link in experiments/normalized-error-n2048/README.md: attempts/active-set-005/results/h3/partial/",
+    "baseline_commit": "6b21471a963ce818480ca6f843bb72b68a804229",
+    "readme_verifier_catalog_and_related_guides_unchanged_from_baseline": true,
+    "unrelated_files_modified": false
+  },
+  "existing_acer_snapshot": {
+    "path": "results/s2-log-h3-snapshots/20261212T074446494870Z.json",
+    "publication_commit": "6b21471a963ce818480ca6f843bb72b68a804229",
+    "case_start": 1,
+    "case_end": 5284,
+    "reported_campaign_status": "failed",
+    "reported_failure_case": "p05-snr00-red4-h3-f21",
+    "reported_failure_reason": "Replayed-sample SHA mismatch",
+    "snapshot_coverage_overlap_with_tail": 0,
+    "missing_published_ordinals": [
+      5285,
+      6000
+    ],
+    "missing_published_cases": 716,
+    "full_source_and_state_closure_not_reestablished_for_acer": true,
+    "cross_host_results_aggregated": false,
+    "remote_jobs_relaunched": false
+  },
+  "measurement_boundary": "All returned words contribute to range outcomes, including wrong/rejected words. Imports are timing-ineligible. No full-H3 BER or speed ranking. Raw solver states remain local.",
+  "terminology_check": {
+    "corpus_manifest_sha256": "255f4aece68bd073d16381e9832403ca826ac536d91e5984516e2e4478ac5b6f",
+    "reviewed_expressions": [
+      "bit error rate",
+      "code rate",
+      "SNR"
+    ],
+    "evidence": [
+      "01_underwater_acoustic_communications/03_ofdm_receivers/Adaptive_modulation_and_coding_for_UWA_OFDM__Wan_2015.pdf, pages 1-2",
+      "01_underwater_acoustic_communications/02_channel_data_and_replay/Reusing_recorded_sea-trial_data_for_UWA_modem_development__Yang_2019.pdf, pages 3 and 6"
+    ],
+    "project_name": "s2-log: explicitly approved by the user; not a literature term",
+    "unsupported_new_expressions": [],
+    "extraction_warning": "Four corpus PDFs unavailable to text search; positive evidence used here is readable"
+  }
+}

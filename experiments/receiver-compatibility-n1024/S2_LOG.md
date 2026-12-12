@@ -172,28 +172,41 @@ There is no need to run both original and tuned s2-log. Larger N and other
 code rates require separate validation and are not covered by this package's
 current numerical evidence.
 
-## Published campaign snapshots
+## Published campaign results
 
-The running campaigns publish fixed, explicitly partial snapshots:
+The [complete H1 results](results/s2-log-h1-20261212-final-001/README.md)
+contain all 9,024 registered cases: 192 cells with 47 frames each. The run
+finished on 12 December 2026 at 04:19 China time, using the unchanged source
+commit `d6a6858`. The export includes per-case records, cell totals, and
+48 BER-versus-SNR rows, each combining all four captures at one pilot ratio
+and SNR. It contains 9,012 new solves and 12 authenticated imports; the new
+solve count includes the one completed preflight case.
 
-- [H1: completed-case records, cell coverage and state checksums](results/s2-log-h1-20261211-partial-001/README.md).
+Historical partial snapshots remain available:
+
+- [H1: the earlier 1,342-case snapshot](results/s2-log-h1-20261211-partial-001/README.md).
 - [H2: the 233-case snapshot from DESKTOP-BIIAJA2](results/s2-log-h2-20261211-partial-0226/README.md).
 
-Each snapshot records its own time and case count; it is not live remote
-status or a complete BER curve. Full solver states remain on the execution
-hosts. Do not combine incomplete cells into a finished performance comparison.
+Each partial snapshot records its own time and case count; it is not live
+remote status or a complete BER curve. H1 completion does not establish H2
+or H3 completion. Full solver states remain on the execution hosts. Do not
+combine incomplete cells into a finished performance comparison.
 
 The H1 export is reproducible with Python 3.11 from the repository root:
 
 ```sh
-python3.11 tools/export_s2_log_partial.py \
+python3.11 tools/export_s2_log_partial.py --complete \
   --root /absolute/path/to/existing-s2log-run \
-  --destination /absolute/path/to/new-partial-snapshot
+  --destination /absolute/path/to/new-final-snapshot
 ```
 
-The exporter reads a fixed registered prefix, verifies all included local
-state hashes, and writes only to a new destination. It does not alter the
-running source or execution root, deserialize solver states, or repeat scoring.
+Complete mode requires authenticated completion and summary records for the
+entire population. Omit `--complete` when exporting a partial prefix. Both
+modes verify all included local state hashes and write only to a new
+destination. Neither alters the source or execution root, deserializes solver
+states, or repeats scoring. The
+[independent release audit](validation/s2_log_h1_final_publication_001.json)
+separately checks the exported records and three prespecified saved states.
 
 ## Verified evidence and its scope
 
@@ -215,5 +228,5 @@ JIT and do not establish a general decoder-memory reduction.
 [The preserved independent audit](validation/s2_log_independent_postrun_audit.toml)
 records source/result hashes, all 226 saved states and 11,300 updates across
 timing and memory checks, the preserved pre-solver setup failure, and the
-measurement boundaries. Its raw result roots remain local; this commit does
-not publish those raw states or full h1/h2/h3 results.
+measurement boundaries. Its raw development-result roots remain local;
+campaign exports are listed separately above.

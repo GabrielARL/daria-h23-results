@@ -1,0 +1,29 @@
+attempt_id = "DARIA-S2LOG-R12-FULLCURVES-20261212-001"
+registered_before_campaign_implementation_and_launch = true
+authorization = "User requested the same H2 S2-log campaign at code rate 1/2."
+classification = "Fixed frozen S2-log rate-1/2 population evaluation; separate from archived CAJODE/SPEED-S3 runs."
+source_base = "dc78c8a43922c2dc88fa118167cb62a19c384506"
+protocol = "Same N=1024 H2 population, S2 objective, 50 forced updates, no early exit, p025/p05/p15, Red1:4, SNR0:2:30dB, frames1:47; only code rate changes from 1/4 to 1/2."
+population = "Per H: p025/p05/p15 x Red1:4 x SNR0:2:30dB x frames1:47 = 9024 cases."
+code_rate = "1/2"
+fft_length = 1024
+expected_cases_per_hydrophone = 9024
+local_owner = "gabiel-ThinkPad-L440"
+local_hydrophone = 2
+iterations = 50
+early_stop_on_accepted = false
+channel_kkt_tolerance = 1e-10
+nonincrease_tolerance = 1e-10
+beta = 0.8
+rho = 3.0
+channel_anchor_weight = 4.0
+channel_smoothness_weight = 0.2
+expected_variance_weight = 1.0
+pilot_payload_lengths = "p025=4834, p05=4574, p15=3554"
+reference = "No authenticated rate-1/2 original-log root is used; all cases are new frozen S2-log solves."
+persistence = "Persist initial arrays, full portable returned raw state/trace, configuration and source bindings before truth scoring; SHA-only source snapshot names."
+resume = "Immutable run registration and source closure; authenticate all completed receipt/state hashes; stop on foreign/incomplete artifacts."
+stop_rule = "First numerical, integrity, resource or source-pin failure stops and preserves artifacts; max-new-cases=6000 is an explicit partial-run boundary."
+resources = "One numerical worker, Julia/BLAS/OMP/FFTW1, offline package mode, memory guard, exclusive route lock."
+disk_guard = "Require at least 10GiB free before each new case."
+publication = "Separate rate-1/2 result snapshot; do not relabel rate-1/4 artifacts."

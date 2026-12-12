@@ -81,6 +81,7 @@ class Configuration:
     output: Path
     source_commit: str
     runner_dir: Path
+    rate: str = "1/4"
     max_new_cases: int | None = None
     poll_seconds: float = 5.0
     stop_grace_seconds: float = 30.0
@@ -99,6 +100,8 @@ class Configuration:
     def validate(self):
         if type(self.hydrophone) is not int or self.hydrophone not in (1, 2, 3):
             raise ValueError("hydrophone must be 1, 2, or 3")
+        if self.rate not in ("1/4", "1/2"):
+            raise ValueError("rate must be 1/4 or 1/2")
         if (type(self.case_start) is not int or type(self.case_end) is not int
                 or not 1 <= self.case_start <= self.case_end <= TOTAL_CASES):
             raise ValueError("case range must satisfy 1 <= case-start <= case-end <= 9024")
@@ -117,6 +120,7 @@ class Configuration:
 
 def range_identity(config):
     return {"case_start": config.case_start, "case_end": config.case_end,
+            "rate": config.rate,
             "population_total_cases": TOTAL_CASES,
             "canonical_population_sha256": canonical_population_sha256(config.hydrophone),
             "scope": config.scope}
@@ -135,6 +139,7 @@ def prepare_plan(config):
         "schema_version": 1,
         "receiver": "s2-log",
         "hydrophone": config.hydrophone,
+        "rate": config.rate,
         "source_commit": config.source_commit,
         "runner_dir": str(config.runner_dir),
         "output": str(config.output),
@@ -160,7 +165,8 @@ def prepare_plan(config):
 def worker_command(config):
     command = ["/usr/bin/flock", "-n", "--no-fork", str(config.numerical_lock), "bash",
                str(config.runner_dir / "run_julia.sh"), "s2_log_campaign.jl",
-               "--hydrophone", str(config.hydrophone), "--output", str(config.output)]
+               "--hydrophone", str(config.hydrophone), "--output", str(config.output),
+               "--rate", config.rate]
     # The d6 frozen worker accepts only the full-population invocation.  Its
     # defaults are exactly case 1 through 9024; bounded workers use the
     # explicit range flags added in the newer worker interface.
@@ -273,7 +279,7 @@ def supervise(config):
         launch_id = str(uuid.uuid4())
         state = {"schema_version": 1, "launch_id": launch_id,
                  "hostname": socket.gethostname(), "controller_pid": os.getpid(),
-                 "worker_pid": None, "hydrophone": config.hydrophone,
+                 "worker_pid": None, "hydrophone": config.hydrophone, "rate": config.rate,
                  "source_commit": config.source_commit, "total_cases": config.total_cases,
                  **range_identity(config), "population_complete": False,
                  "completed_cases": 0, "current_case": "", "status": "starting",
@@ -405,6 +411,7 @@ def main(argv=None):
     parser.add_argument("--hydrophone", type=int, choices=(1, 2, 3), required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--rate", choices=("1/4", "1/2"), default="1/4")
     parser.add_argument("--runner-dir", "--repo", dest="runner_dir", type=Path,
                         default=Path(__file__).resolve().parent,
                         help="absolute path containing run_julia.sh and s2_log_campaign.jl")

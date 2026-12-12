@@ -1,15 +1,126 @@
 module CompatibleN1024Fixtures
 
-using LinearAlgebra, SHA, TOML
+using LinearAlgebra, Random, SHA, Statistics, TOML
 
 export load_runtime, authenticated_fixture, decoder_context, receiver_context, input_digest, score_word
 
-const PILOTS = Dict("p025" => 2284, "p05" => 2024, "p15" => 1004)
+const PILOTS = Dict("1/4" => Dict("p025" => 2284, "p05" => 2024, "p15" => 1004),
+                    "1/2" => Dict("p025" => 4834, "p05" => 4574, "p15" => 3554))
 const REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const SOURCE_CACHE = joinpath(@__DIR__, "sources", "runtime", "cache")
 default_package_root() = isdir("/mnt/c/DARIA_H23") ? "/mnt/c/DARIA_H23" : joinpath(REPOSITORY_ROOT,"code")
 sha_file(path) = bytes2hex(open(SHA.sha256, path))
 include("runtime_compatibility.jl")
+
+"""Register the frozen rate-1/2 configs in the compatible replay catalog.
+
+The archived worker predates this lane and only enumerates the rate-1/4
+entries.  The rate-1/2 TOMLs and their hashes are already part of the frozen
+offline source closure; extending the in-memory dictionaries keeps the worker
+logic and integrity checks unchanged while making the new lane explicit.
+"""
+function register_rate12_catalog!(worker, replay, sonique)
+    specs = (("p025", 4834, 250, 25), ("p05", 4574, 510, 51),
+             ("p15", 3554, 1530, 153))
+    registry = Base.invokelatest(getfield, worker, :REGISTERED)
+    config_hashes = Base.invokelatest(getfield, replay, :FOUR_CONFIG_SHA256)
+    payload_bits = Base.invokelatest(getfield, replay, :FOUR_PAYLOAD_BITS)
+    config_root = joinpath(sonique, "research", "jade", "experiments", "two_lfm", "configs")
+    for (pilot, bits, fixed, pilots) in specs
+        configuration = "n1024-r05-$pilot"
+        registry["r05-$pilot"] = (configuration=configuration,
+            payload_bits=bits, pilots_per_symbol=pilots, fixed_bits=fixed)
+        filename = configuration * ".toml"
+        path = joinpath(config_root, filename)
+        isfile(path) || throw(ArgumentError("missing frozen rate-1/2 config: $path"))
+        config_hashes[filename] = sha_file(path)
+        payload_bits[filename] = bits
+    end
+    nothing
+end
+
+function rate12_configuration_context(runtime, pilot)
+    replay = runtime.modules.replay
+    support, lfm = runtime.paper.support, runtime.paper.lfm
+    sonique = runtime.record["paths"]["frozen_sonique"]
+    configuration = "n1024-r05-$pilot"
+    config_path = joinpath(sonique, "research", "jade", "experiments", "two_lfm",
+                           "configs", configuration * ".toml")
+    settings = Base.invokelatest(support.read_configuration, config_path)
+    Base.invokelatest(replay.check_geometry, settings)
+    receivers = Base.invokelatest(replay.build_paper_receivers, settings)
+    code = receivers.code
+    graph = Base.invokelatest(replay.paper_graph_evidence, code)
+    layouts = Base.invokelatest(runtime.core._frame_layouts, receivers.jade, settings.fs)
+    plan = (; modem=receivers.jade, code, layouts, payload_length=settings.nbits,
+            fc=settings.fc, fs=settings.fs)
+    lfm_config = settings.config["lfm"]
+    geometry = lfm.Geometry(fs=settings.fs,
+        chirp_samples=Int(lfm_config["chirp_samples"]),
+        guard_samples=Int(lfm_config["guard_samples"]),
+        bandwidth=Float64(lfm_config["bandwidth_fraction"]))
+    pilot_guard = Base.invokelatest(replay.acquisition_guard, receivers.jade, settings, lfm)
+    (; configuration, pilot, settings, receivers, code, graph, plan, geometry, pilot_guard)
+end
+
+function reconstruct_rate12(runtime, context, capture, snr, frame, hydrophone)
+    replay = runtime.modules.replay
+    support, lfm = runtime.paper.support, runtime.paper.lfm
+    settings = context.settings
+    payload_seed = Base.invokelatest(replay.gate_payload_seed, settings.seed,
+                                     capture.capture_id, frame)
+    noise_seed = Base.invokelatest(replay.gate_noise_seed, settings.seed,
+                                   capture.capture_id, hydrophone, frame)
+    bits = rand(MersenneTwister(payload_seed), Bool, settings.nbits)
+    payload = Base.invokelatest(replay.JadeJcade.modulate, context.receivers.jade, bits,
+                                settings.fc, settings.fs)
+    transmitted = lfm.wrap(payload, context.geometry)
+    channel_input = Base.invokelatest(support.channel_input, transmitted,
+                                      capture.capture.fs, settings.fs)
+    guarded = Base.invokelatest(support.apply_capture, capture.capture, channel_input;
+                                snapshot=capture.schedule.starts[frame])
+    replayed = Base.invokelatest(support.modem_output, guarded,
+                                 capture.capture.fs, settings.fs)
+    reference_power = mean(abs2, replayed)
+    isfinite(reference_power) && reference_power > 0 || error("invalid replay power")
+    unit_noise = randn(MersenneTwister(noise_seed), ComplexF64, length(replayed))
+    noise_power = reference_power / 10.0^(Float64(snr) / 10.0)
+    noise = sqrt(noise_power) .* unit_noise
+    received = replayed + noise
+    acquired = Base.invokelatest(lfm.acquire, received, context.geometry;
+                                  fc=settings.fc, pilot_guard=context.pilot_guard)
+    acquired.diagnostics.acquired || error("two-arrival acquisition failed before decoder")
+    case_id = Base.invokelatest(runtime.generic.case_identifier, context.pilot,
+                                capture.capture_id, snr, frame, hydrophone)
+    actual = (
+        snapshot=capture.schedule.starts[frame], payload_seed, noise_seed,
+        payload_bits=settings.nbits,
+        payload_sha256=Base.invokelatest(support.sha_payload, bits),
+        transmitted_sha256=Base.invokelatest(support.sha_signal, transmitted),
+        replayed_sha256=Base.invokelatest(support.sha_signal, replayed),
+        noise_sha256=Base.invokelatest(support.sha_signal, noise),
+        received_sha256=Base.invokelatest(support.sha_signal, received),
+        corrected_sha256=Base.invokelatest(support.sha_signal, acquired.waveform))
+    input_record = Dict{String,Any}(
+        "case_id" => case_id, "configuration" => context.configuration,
+        "pilot_id" => context.pilot, "capture" => capture.capture_id,
+        "hydrophone" => hydrophone, "snr_db" => Float64(snr), "frame" => frame,
+        "snapshot" => actual.snapshot, "payload_seed" => payload_seed,
+        "noise_seed" => noise_seed, "payload_bits" => settings.nbits,
+        "capture_sha256" => capture.capture_entry.sha256,
+        "payload_sha256" => actual.payload_sha256,
+        "transmitted_sha256" => actual.transmitted_sha256,
+        "replayed_sha256" => actual.replayed_sha256,
+        "noise_sha256" => actual.noise_sha256,
+        "received_sha256" => actual.received_sha256,
+        "corrected_sha256" => actual.corrected_sha256,
+        "reference_power" => reference_power, "noise_power" => noise_power,
+        "graph_sha256" => context.graph.parity_sha256,
+        "reference_match" => false,
+        "reference_source" => "rate12_deterministic_reconstruction")
+    (; case_id, bits, waveform=acquired.waveform,
+       diagnostics=acquired.diagnostics, input_record, noise_power)
+end
 
 """Load the installed, offline frozen type universe once, without changing a campaign."""
 function load_runtime(; package_root=get(ENV,"DARIA_PACKAGE_ROOT",default_package_root()))
@@ -32,10 +143,11 @@ function load_runtime(; package_root=get(ENV,"DARIA_PACKAGE_ROOT",default_packag
     record["paths"]["frozen_runtime"]=runtime
     record["paths"]["frozen_sonique"]=sonique
     paper=Base.invokelatest(Base.invokelatest(getfield,generic,:load_support_latest),sonique)
+    register_rate12_catalog!(worker,modules.replay,sonique)
     cajode=Base.invokelatest(getfield,modules.candidate,:CAJODE)
     core=Base.invokelatest(getfield,modules.candidate,:RC)
     (; package_root,scaffold,record,runtime,worker,generic,modules,paper,cajode,core,
-       contexts=Dict{String,Any}(),captures=Dict{Tuple{String,Int,Int},Any}(),references=Dict{Int,Any}())
+       contexts=Dict{String,Any}(),captures=Dict{Tuple{String,String,Int,Int},Any}(),references=Dict{Int,Any}())
 end
 
 function reference_scaffold(runtime,h)
@@ -47,8 +159,9 @@ function reference_scaffold(runtime,h)
 end
 
 """Reconstruct the canonical waveform and check all original sample-identity hashes."""
-function authenticated_fixture(runtime; pilot="p05",hydrophone=2,capture=1,snr_db=18,frame=1)
-    haskey(PILOTS,pilot) || throw(ArgumentError("unregistered pilot ratio"))
+function authenticated_fixture(runtime; rate="1/4",pilot="p05",hydrophone=2,capture=1,snr_db=18,frame=1)
+    haskey(PILOTS,rate) || throw(ArgumentError("unsupported code rate"))
+    haskey(PILOTS[rate],pilot) || throw(ArgumentError("unregistered pilot ratio for code rate"))
     capture in 1:4 && frame in 1:47 && snr_db in 0:2:30 ||
         throw(ArgumentError("case lies outside the canonical comparison grid"))
     record=deepcopy(runtime.record)
@@ -56,24 +169,31 @@ function authenticated_fixture(runtime; pilot="p05",hydrophone=2,capture=1,snr_d
     packaged_data=joinpath(runtime.package_root,"inputs","data")
     default_data=isdir(packaged_data) ? packaged_data : record["paths"]["data_root"]
     record["paths"]["data_root"]=realpath(get(ENV,"DARIA_DATA_ROOT",default_data))
-    context=get!(runtime.contexts,pilot) do
-        Base.invokelatest(runtime.worker.configuration_context,runtime.scaffold,record,
-                         runtime.modules,runtime.paper,"n1024-$pilot")
+    configuration = rate == "1/4" ? "n1024-$pilot" : "n1024-r05-$pilot"
+    context=get!(runtime.contexts,"$rate:$pilot") do
+        rate == "1/4" ?
+            Base.invokelatest(runtime.worker.configuration_context,runtime.scaffold,record,
+                              runtime.modules,runtime.paper,configuration) :
+            rate12_configuration_context(runtime,pilot)
     end
-    capture_context=get!(runtime.captures,(pilot,hydrophone,capture)) do
+    capture_context=get!(runtime.captures,(rate,pilot,hydrophone,capture)) do
         Base.invokelatest(runtime.worker.capture_context,record,runtime.modules,runtime.paper,context,capture)
     end
-    reference=get!(runtime.references,hydrophone) do
-        scaffold=reference_scaffold(runtime,hydrophone)
-        original=TOML.parsefile(joinpath(scaffold,"campaign.toml"))
-        path=joinpath(scaffold,original["paths"]["reference_index"])
-        sha_file(path)==original["provenance"]["reference_index_sha256"] || error("reference index hash changed")
-        Base.invokelatest(runtime.generic.load_reference,path)
+    if rate == "1/4"
+        reference=get!(runtime.references,hydrophone) do
+            scaffold=reference_scaffold(runtime,hydrophone)
+            original=TOML.parsefile(joinpath(scaffold,"campaign.toml"))
+            path=joinpath(scaffold,original["paths"]["reference_index"])
+            sha_file(path)==original["provenance"]["reference_index_sha256"] || error("reference index hash changed")
+            Base.invokelatest(runtime.generic.load_reference,path)
+        end
+        case=Base.invokelatest(runtime.worker.reconstruct_frame,runtime.modules,runtime.paper,
+                              context,capture_context,reference,snr_db,frame)
+    else
+        case=reconstruct_rate12(runtime,context,capture_context,snr_db,frame,hydrophone)
     end
-    case=Base.invokelatest(runtime.worker.reconstruct_frame,runtime.modules,runtime.paper,
-                          context,capture_context,reference,snr_db,frame)
-    length(case.bits)==PILOTS[pilot] || error("payload geometry changed")
-    (; runtime,context,case,identity=copy(case.input_record),truth=copy(case.bits))
+    length(case.bits)==PILOTS[rate][pilot] || error("payload geometry changed")
+    (; runtime,context,case,identity=copy(case.input_record),truth=copy(case.bits),rate)
 end
 
 """Digest only decoder inputs; payload truth is deliberately absent from decoder contexts."""
@@ -128,7 +248,8 @@ function decoder_context(fixture; cache=Dict{Symbol,Any}(), iterations=50,
     # retains its original raw likelihood initialization and objective.
     llr=clamp.(raw_llr,-20.0,20.0)
     initial_b[problem.fixed].=Float64.(problem.fixed_bits[problem.fixed])
-    problem.nbits==10200 && plan.code.k==2550 || error("common LDPC geometry is not 10200/2550")
+    expected_k = fixture.rate == "1/4" ? 2550 : 5100
+    problem.nbits==10200 && plan.code.k==expected_k || error("common LDPC geometry changed")
     accept_word=word -> Bool(core._frame_crc_valid_from_metrics(plan.modem,plan.code,
                                              ifelse.(word,1.0,-1.0),plan.payload_length))
     extract=word -> payload_from_word(core,plan,word)

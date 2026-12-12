@@ -10,8 +10,10 @@ const LG = LogErrorTunedBackend
 const DIRECTORY = @__DIR__
 const ROOT = normpath(joinpath(DIRECTORY, "..", ".."))
 const ATTEMPT = "DARIA-S2LOG-FULLCURVES-20261211-001"
+const ATTEMPT_R12 = "DARIA-S2LOG-R12-FULLCURVES-20261212-001"
 const TOTAL = 9024
 const CARD = joinpath(DIRECTORY, "s2_log_campaign_card.toml")
+const CARD_R12 = joinpath(DIRECTORY, "s2_log_rate12_campaign_card.toml")
 const ORIGINAL_PINS = Dict(
     "run.toml" => "f4db68294bdb823eaabfc4b715d4349524dde066cb36df345c6668b36a3f4929",
     "summary.toml" => "5e22b98f339006ec461439d084071922bf9f84dc8e5e773b06523840b507823b",
@@ -119,6 +121,7 @@ end
 function arguments(args)
     args == ["--self-test"] && return Dict("self-test" => "true")
     d = Dict("hydrophone" => "", "output" => "", "source-commit" => "",
+        "rate" => "1/4",
         "max-new-cases" => "0", "reference-root" => get(ENV, "DARIA_S2LOG_REFERENCE_ROOT", ""),
         "case-start" => "1", "case-end" => string(TOTAL))
     iseven(length(args)) || error("Options require --name value pairs")
@@ -129,6 +132,7 @@ function arguments(args)
         d[key] = args[i+1]
     end
     parse(Int, d["hydrophone"]) in 1:3 || error("Hydrophone must be 1,2,3")
+    d["rate"] in ("1/4", "1/2") || error("Code rate must be 1/4 or 1/2")
     isabspath(d["output"]) || error("Output must be absolute")
     occursin(r"^[0-9a-f]{40}$", d["source-commit"]) || error("Exact source commit required")
     parse(Int, d["max-new-cases"]) >= 0 || error("Negative case limit")
@@ -192,7 +196,7 @@ end
 
 function source_paths(runtime, h)
     paths = Dict{String,String}()
-    own = ("s2_log_campaign.jl", "s2_log_campaign_card.toml", "s2_log_h3_tail_card.toml", "s2_log_controller.py",
+    own = ("s2_log_campaign.jl", "s2_log_campaign_card.toml", "s2_log_rate12_campaign_card.toml", "s2_log_h3_tail_card.toml", "s2_log_controller.py",
         "test_s2_log_controller.py", "fixtures.jl", "runtime_compatibility.jl", "daria_adapter.jl",
         "speed_s6_owned.jl", "run_julia.sh", "Project.toml", "Manifest.toml", "prepare_sources.py",
         "log_error_backend.jl", "log_error_test.jl", "log_error_card.toml",
@@ -274,9 +278,9 @@ function prepare_context(fixture, cache)
     (; fixture, ctx, prepared, plan, config, record)
 end
 
-function materialize(runtime, id, cache)
+function materialize(runtime, id, cache, rate="1/4")
     spec = case_spec(id)
-    fixture = F.authenticated_fixture(runtime; pilot=spec.pilot, hydrophone=spec.hydrophone,
+    fixture = F.authenticated_fixture(runtime; rate, pilot=spec.pilot, hydrophone=spec.hydrophone,
         capture=spec.capture, snr_db=spec.snr, frame=spec.frame)
     prepare_context(fixture,cache)
 end
@@ -288,11 +292,12 @@ function solve_case(context)
         accept_word=c.ctx.accept_word, channel_kkt_tolerance=1e-10, nonincrease_tolerance=1e-10)
 end
 
-function progress(output, h, commit, count, id, status, selected; new_cases=0, imported_cases=0)
+function progress(output, h, commit, count, id, status, selected; new_cases=0, imported_cases=0,
+                  attempt=ATTEMPT, rate="1/4")
     0 <= count <= length(selected.ids) || error("Progress exceeds the registered case range")
     isempty(id) || id in selected.ids || error("Progress case lies outside the registered case range")
     status=="complete" && count!=length(selected.ids) && error("Incomplete case range cannot be marked complete")
-    record = Dict("attempt_id"=>ATTEMPT,
+    record = Dict("attempt_id"=>attempt,"rate"=>rate,
         "hydrophone"=>h,"source_commit"=>commit,"completed_cases"=>count,
         "current_case"=>id,"status"=>status,"updated_utc"=>utc(),
         "new_cases_this_execution"=>new_cases,"imported_cases"=>imported_cases)
@@ -344,15 +349,19 @@ end
 function campaign(options, runtime)
     h = parse(Int, options["hydrophone"]); output = options["output"]
     commit = options["source-commit"]; limit = parse(Int, options["max-new-cases"])
+    rate = options["rate"]
+    attempt = rate == "1/2" ? ATTEMPT_R12 : ATTEMPT
+    card_path = rate == "1/2" ? CARD_R12 : CARD
     readchomp(`git -C $ROOT rev-parse HEAD`) == commit || error("Source HEAD changed")
     success(`git -C $ROOT diff --quiet $commit --`) || error("Tracked source differs from commit")
     Threads.nthreads() == BLAS.get_num_threads() == 1 || error("Numerical thread count changed")
-    card = TOML.parsefile(CARD)
-    card["attempt_id"] == ATTEMPT && card["registered_before_campaign_implementation_and_launch"] || error("Registration missing")
+    card = TOML.parsefile(card_path)
+    card["attempt_id"] == attempt && card["registered_before_campaign_implementation_and_launch"] || error("Registration missing")
     selected = selection(h,parse(Int,options["case-start"]),parse(Int,options["case-end"]))
     ids = selected.ids
     selected_total = length(ids)
-    reference = reference_records(options["reference-root"], h)
+    reference = rate == "1/2" ? (isempty(options["reference-root"]) ? nothing :
+        error("No authenticated rate-1/2 reference root is registered")) : reference_records(options["reference-root"], h)
     reference === nothing || anchor_case(h,ids)
     ref_binding = reference === nothing ? Dict{String,Any}() : Dict(
         "root"=>reference.root, "pins"=>copy(ORIGINAL_PINS),
@@ -364,7 +373,7 @@ function campaign(options, runtime)
     run_path = joinpath(output, "run.toml")
     if isfile(run_path)
         run = TOML.parsefile(run_path)
-        run["attempt_id"] == ATTEMPT && run["source_commit"] == commit && run["hydrophone"] == h &&
+        run["attempt_id"] == attempt && run["rate"] == rate && run["source_commit"] == commit && run["hydrophone"] == h &&
             run["case_ids"] == ids && isequal(run["reference"], ref_binding) || error("Run registration changed")
         check_selection(run,selected)
         !run["population_complete"] || error("Registered run cannot claim population completion")
@@ -382,15 +391,16 @@ function campaign(options, runtime)
                 paths["reference/state/"*id] = r.state_path
             end
         end
-        run = Dict("schema_version"=>1,"attempt_id"=>ATTEMPT,"status"=>"registered",
+        run = Dict("schema_version"=>1,"attempt_id"=>attempt,"rate"=>rate,"status"=>"registered",
             "source_commit"=>commit,"hydrophone"=>h,"hostname"=>gethostname(),
             "created_utc"=>utc(),"case_ids"=>ids,
-            "card_sha256"=>sha_file(CARD),"reference"=>ref_binding,
+            "card_sha256"=>sha_file(card_path),"reference"=>ref_binding,
             "julia_version"=>string(VERSION),"numerical_threads"=>1,
             "iterations"=>50,"early_stop_on_accepted"=>false,
             "sources"=>snapshot(paths, output),
             "timing_boundary"=>"Per-case decoder frontend+plan/prior/backend preparation (including preparation guards)+fresh setup+50 updates; waveform replay/authentication, runtime loading, group source-snapshot checks, state persistence and scoring excluded. First live validation includes JIT outside population timing; subsequent cases may still compile additional paths. No paired speed ranking.",
-            "classification"=>"Fixed frozen s2-log population evaluation, not a new method or tuning sweep")
+            "classification"=>"Fixed frozen s2-log population evaluation, not a new method or tuning sweep",
+            "code_rate"=>rate)
         merge!(run,selection_metadata(selected))
         write_toml(run_path, run)
     end
@@ -413,7 +423,7 @@ function campaign(options, runtime)
         for id in ids
             summary["case_receipt_sha256"][id]==sha_file(joinpath(output,"cases",id*".toml")) || error("Completed receipt changed")
         end
-        progress(output,h,commit,selected_total,"","complete",selected; imported_cases=imported)
+        progress(output,h,commit,selected_total,"","complete",selected; imported_cases=imported,attempt,rate)
         return
     end
     cache = Dict{Symbol,Any}()
@@ -422,8 +432,8 @@ function campaign(options, runtime)
     anchor_path = joinpath(output,"anchor.toml")
     if reference !== nothing && !isfile(anchor_path)
         anchor_id = anchor_case(h,ids)
-        progress(output,h,commit,length(records),anchor_id,"validating_anchor",selected; imported_cases=imported)
-        context = materialize(runtime,anchor_id,cache); old = reference.records[anchor_id]
+        progress(output,h,commit,length(records),anchor_id,"validating_anchor",selected; imported_cases=imported,attempt,rate)
+        context = materialize(runtime,anchor_id,cache,rate); old = reference.records[anchor_id]
         before = F.input_digest(context.ctx)
         before == old.receipt["input_sha256"] && isequal(context.fixture.identity,old.receipt["input_identity"]) || error("Anchor input changed")
         scientific_equal(context.record,old.saved.configuration) || error("Anchor config changed")
@@ -449,7 +459,7 @@ function campaign(options, runtime)
     for id in ids
         haskey(records,id) && continue
         if isfile(joinpath(output,"STOP")) || (limit>0 && new_cases>=limit)
-            progress(output,h,commit,length(records),id,"paused",selected; new_cases,imported_cases=imported)
+            progress(output,h,commit,length(records),id,"paused",selected; new_cases,imported_cases=imported,attempt,rate)
             return
         end
         spec = case_spec(id); group = (spec.pilot,spec.capture)
@@ -460,8 +470,8 @@ function campaign(options, runtime)
         end
         disk = split(readchomp(`df -Pk $output`),'\n')
         parse(Int,split(last(disk))[4])*1024 >= 10*1024^3 || error("Less than10GiB disk safety reserve")
-        progress(output,h,commit,length(records),id,"running",selected; new_cases,imported_cases=imported)
-        fixture=F.authenticated_fixture(runtime;pilot=spec.pilot,hydrophone=h,
+        progress(output,h,commit,length(records),id,"running",selected; new_cases,imported_cases=imported,attempt,rate)
+        fixture=F.authenticated_fixture(runtime;rate,pilot=spec.pilot,hydrophone=h,
             capture=spec.capture,snr_db=spec.snr,frame=spec.frame)
         context_timed = @timed prepare_context(fixture,cache)
         context = context_timed.value; before = F.input_digest(context.ctx)
@@ -479,7 +489,7 @@ function campaign(options, runtime)
             seconds,bytes,gc = 0.0,0,0.0
         end
         state_path = joinpath(output,"states",id*".jls")
-        digest = write_state(state_path,(; schema_version=1,attempt_id=ATTEMPT,case_id=id,
+        digest = write_state(state_path,(; schema_version=1,attempt_id=attempt,rate,case_id=id,
             population_case_index=selected.indices[id],
             source_commit=commit,run_sha256=run_hash,input_sha256=before,
             configuration=context.record,input_identity=copy(context.fixture.identity),
@@ -495,7 +505,7 @@ function campaign(options, runtime)
             end
         end
         strict = score.crc_valid && score.syndrome==0 && score.known_bits_valid
-        r = Dict{String,Any}("status"=>"complete","attempt_id"=>ATTEMPT,"case_id"=>id,
+        r = Dict{String,Any}("status"=>"complete","attempt_id"=>attempt,"rate"=>rate,"case_id"=>id,
             "population_case_index"=>selected.indices[id],
             "source_commit"=>commit,"run_sha256"=>run_hash,"input_sha256"=>before,
             "configuration"=>context.record,"input_identity"=>context.fixture.identity,
@@ -525,25 +535,27 @@ function campaign(options, runtime)
             "state_sha256"=>digest,"completed_utc"=>utc()))
         records[id] = r
         if old===nothing; new_cases+=1; else; imported+=1; end
-        progress(output,h,commit,length(records),id,"running",selected; new_cases,imported_cases=imported)
+            progress(output,h,commit,length(records),id,"running",selected; new_cases,imported_cases=imported,attempt,rate)
         println("S2LOG h$h $(length(records))/$selected_total $id population_case=$(selected.indices[id]) origin=$origin errors=$(score.payload_errors)"); flush(stdout)
         context = nothing; context_timed = nothing; raw = nothing; GC.gc(true)
     end
     check_sources(run["sources"],output)
     length(records)==selected_total || error("Incomplete registered case range")
     hashes = Dict(id=>sha_file(joinpath(output,"cases",id*".toml")) for id in ids)
-    summary = Dict("status"=>"complete","source_commit"=>commit,"hydrophone"=>h,
+    summary = Dict("status"=>"complete","attempt_id"=>attempt,"rate"=>rate,
+        "source_commit"=>commit,"hydrophone"=>h,
         "completed_cases"=>selected_total,"run_sha256"=>run_hash,
         "totals"=>totals(records),"imported_cases"=>imported,
         "case_receipt_sha256"=>hashes,"completed_utc"=>utc())
     merge!(summary,selection_metadata(selected; complete=true))
     summary_hash = write_toml(joinpath(output,"summary.toml"),summary)
-    completion = Dict("status"=>"complete", "source_commit"=>commit,"hydrophone"=>h,
+    completion = Dict("status"=>"complete", "attempt_id"=>attempt,"rate"=>rate,
+        "source_commit"=>commit,"hydrophone"=>h,
         "completed_cases"=>selected_total,"run_sha256"=>run_hash,"summary_sha256"=>summary_hash,
         "completed_utc"=>utc())
     merge!(completion,selection_metadata(selected; complete=true))
     write_toml(joinpath(output,"completion.toml"),completion)
-    progress(output,h,commit,selected_total,"","complete",selected; new_cases,imported_cases=imported)
+    progress(output,h,commit,selected_total,"","complete",selected; new_cases,imported_cases=imported,attempt,rate)
 end
 
 function self_test()

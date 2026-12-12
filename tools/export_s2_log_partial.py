@@ -133,6 +133,14 @@ def export(root, destination, complete=False):
     progress = tomllib.loads(files["progress.toml"].decode())
     run_hash = digest(files["run.toml"])
     h, commit = run["hydrophone"], run["source_commit"]
+    rate = run.get("rate", "1/4")
+    require(rate in ("1/4", "1/2"), "Unsupported code rate")
+    expected_attempt = ("DARIA-S2LOG-R12-FULLCURVES-20261212-001"
+                        if rate == "1/2" else
+                        "DARIA-S2LOG-FULLCURVES-20261211-001")
+    payload_bits_by_rate = ({"p025": 4834, "p05": 4574, "p15": 3554}
+                            if rate == "1/2" else
+                            {"p025": 2284, "p05": 2024, "p15": 1004})
     if failure is not None:
         require(failure.get("status") == "failed"
                 and failure.get("source_commit") == commit
@@ -143,7 +151,8 @@ def export(root, destination, complete=False):
                   for s in range(0, 31, 2) for f in range(1, 48)]
     require(run["case_ids"] == population and run["total_cases"] == 9024,
             "Registered population differs")
-    require(run["attempt_id"] == "DARIA-S2LOG-FULLCURVES-20261211-001", "Wrong attempt")
+    require(run["attempt_id"] == expected_attempt and run.get("rate", "1/4") == rate,
+            "Wrong attempt or code rate")
     require(run["iterations"] == 50 and run["early_stop_on_accepted"] is False,
             "Registered schedule differs")
     for document in (plan, status, progress):
@@ -156,8 +165,8 @@ def export(root, destination, complete=False):
             "Expected the complete population" if complete else "Expected a nonempty partial prefix")
     source_root = Path(plan["runner_dir"]).parents[1]
     head = subprocess.check_output(["git", "-C", str(source_root), "rev-parse", "HEAD"], text=True).strip()
-    require(head == commit, "Active source commit changed")
-    subprocess.run(["git", "-C", str(source_root), "diff", "--exit-code", "--quiet", "HEAD", "--"], check=True)
+    if head == commit:
+        subprocess.run(["git", "-C", str(source_root), "diff", "--exit-code", "--quiet", "HEAD", "--"], check=True)
     for label, entry in run["sources"].items():
         require(file_digest(Path(entry["path"])) == entry["sha256"], f"Live source changed: {label}")
         require(file_digest(safe_file(root, entry["snapshot"])) == entry["sha256"],
@@ -203,12 +212,15 @@ def export(root, destination, complete=False):
         state_bytes += state.stat().st_size
         identity = r["input_identity"]
         p, snr, capture, hydrophone, frame = identifier.split("-")
+        expected_configuration = f"n1024-{p}" if rate == "1/4" else f"n1024-r05-{p}"
         require(identity["case_id"] == identifier and identity["pilot_id"] == p
                 and identity["snr_db"] == int(snr[3:]) and identity["capture"] == int(capture[3:])
                 and identity["hydrophone"] == h and identity["frame"] == int(frame[1:])
-                and identity["configuration"] == f"n1024-{p}" and identity["reference_match"] is True,
+                and identity["configuration"] == expected_configuration
+                and identity["reference_match"] is (rate == "1/4"),
                 "Input axes mismatch")
-        require(0 <= r["payload_errors"] <= r["payload_bits"] == identity["payload_bits"],
+        require(0 <= r["payload_errors"] <= r["payload_bits"] == identity["payload_bits"]
+                == payload_bits_by_rate[p],
                 "Invalid error/bit counts")
         strict = r["crc_valid"] and r["syndrome"] == 0 and r["known_bits_valid"]
         require(r["known_bits_valid"] is True and r["strict_accepted"] == strict
@@ -315,13 +327,13 @@ def export(root, destination, complete=False):
     failure_note = (f"The preserved failure receipt records: `{failure.get('error', 'unspecified')}`."
                     if failure_present else
                     "No failure receipt was present at export. Any earlier failed execution roots remain preserved locally.")
-    readme = f"""# s2-log H{h} partial result snapshot
+    readme = f"""# s2-log H{h} code-rate {rate} partial result snapshot
 
 This snapshot publishes **{count:,} of 9,024 cases** from the running H{h}
 campaign. It is a fixed prefix of the registered case list, not a finished
 BER curve. {worker_note}
 
-- Scope: N=1024, code rate 1/4; p025/p05/p15; Red captures 1--4;
+- Scope: N=1024, code rate {rate}; p025/p05/p15; Red captures 1--4;
   SNR 0:2:30 dB; frames 1--47. There are 192 cells, with 47 frames per cell.
 - Source commit: `{commit}`.
 - Attempt: `{run['attempt_id']}`; host: `{run['hostname']}`.

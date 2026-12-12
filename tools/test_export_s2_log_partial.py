@@ -135,6 +135,14 @@ class ExportTests(unittest.TestCase):
         for name, sha in manifest["files"].items():
             self.assertEqual(EXPORT.file_digest(self.destination / name), sha)
 
+    def test_h2_export_allows_missing_h1_only_metadata(self):
+        (self.root / "anchor.toml").unlink()
+        (self.root / "first_case_independent_audit.toml").unlink()
+        result = self.export()
+        self.assertEqual(result["completed_cases"], 1)
+        self.assertFalse((self.destination / "anchor.toml").exists())
+        self.assertFalse((self.destination / "first_case_independent_audit.toml").exists())
+
     def test_corrupt_marker_rejected(self):
         (self.root / f"case_completion/{self.ids[0]}.toml").write_bytes(toml(dict(
             case_id=self.ids[0], run_sha256=self.receipt["run_sha256"], receipt_sha256="0" * 64,

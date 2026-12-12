@@ -48,10 +48,13 @@ def export(root, destination):
     started = now()
     require(not destination.exists(), "Destination already exists; never overwrite snapshots")
     require(not (root / "failure.toml").exists(), "Execution has a failure receipt")
-    metadata_names = ("run.toml", "controller_plan.json", "controller_launch.json",
-                      "status.json", "progress.toml", "anchor.toml",
-                      "first_case_independent_audit.toml")
-    files = {name: (root / name).read_bytes() for name in metadata_names}
+    required_metadata_names = ("run.toml", "controller_plan.json", "controller_launch.json",
+                               "status.json", "progress.toml")
+    optional_metadata_names = ("anchor.toml", "first_case_independent_audit.toml")
+    files = {name: (root / name).read_bytes() for name in required_metadata_names}
+    files.update({name: (root / name).read_bytes() for name in optional_metadata_names
+                  if (root / name).is_file()})
+    files["worker.log"] = (root / "worker.log").read_bytes()
     run = tomllib.loads(files["run.toml"].decode())
     plan = json.loads(files["controller_plan.json"])
     status = json.loads(files["status.json"])
@@ -80,7 +83,14 @@ def export(root, destination):
         require(file_digest(safe_file(root, entry["snapshot"])) == entry["sha256"],
                 f"Frozen source changed: {label}")
     for name, sha in plan["source_sha256"].items():
-        require(file_digest(Path(plan["runner_dir"]) / name) == sha, "Controller source changed")
+        # The Julia runner sources live in plan["runner_dir"].  The
+        # controller is intentionally launched from the publishing checkout,
+        # so its hash must be checked there rather than in the frozen runner
+        # worktree (which remains pinned to the worker source commit).
+        source_path = (Path(__file__).parents[1]
+                       / "experiments/receiver-compatibility-n1024/s2_log_controller.py"
+                       if name == "s2_log_controller.py" else Path(plan["runner_dir"]) / name)
+        require(file_digest(source_path) == sha, "Controller source changed")
 
     archive = {}
     rows = []
@@ -224,15 +234,15 @@ curves or pooled with missing captures to claim receiver performance.
 completion markers. The exporter checked every receipt/marker/run binding,
 every included saved-state SHA-256, source hashes, configuration, input axes,
 import lineage, error counts and acceptance flags. It did not deserialize
-states or repeat scoring. The worker's existing validation and the historical
-`first_case_independent_audit.toml` have their own, narrower recorded scopes.
+states or repeat scoring. The worker's existing validation and any included
+independent audit have their own, narrower recorded scopes.
 
 Full `.jls` solver states remain in the local execution root in `snapshot.json`;
 they are not included in Git. `run.toml` records their source closure, and the
 receipts record their hashes. Raw status/progress/launch/log files retain their
 individual read boundaries; `snapshot.json` defines the authoritative fixed
-population for this export. No failure receipt was present in execution002
-at export. The earlier execution001 setup failure remains preserved locally.
+population for this export. No failure receipt was present at export. Any
+earlier failed execution roots remain preserved locally.
 
 Imported cases are excluded from new timing measurements. This read-only
 export performs concurrent disk I/O; no speed comparison is claimed.

@@ -199,6 +199,7 @@ end
 function source_paths(runtime, h)
     paths = Dict{String,String}()
     own = ("s2_log_campaign.jl", "s2_log_campaign_card.toml", "s2_log_rate12_campaign_card.toml", "s2_log_h3_tail_card.toml", "s2_log_controller.py",
+        "independent_s2_log_tail_audit.jl",
         "test_s2_log_controller.py", "fixtures.jl", "runtime_compatibility.jl", "daria_adapter.jl",
         "speed_s6_owned.jl", "run_julia.sh", "Project.toml", "Manifest.toml", "prepare_sources.py",
         "log_error_backend.jl", "log_error_test.jl", "log_error_card.toml",
@@ -206,6 +207,9 @@ function source_paths(runtime, h)
         "results/paper-speed-007/plan.toml")
     for name in own
         paths["runner/"*name] = joinpath(DIRECTORY, name)
+    end
+    if h == 2
+        paths["runner/s2_log_h2_tail_card.toml"] = joinpath(DIRECTORY, "s2_log_h2_tail_card.toml")
     end
     for (name, _) in LG.DariaSpeedBackend.source_inventory()
         paths[name] = joinpath(ROOT, name)
@@ -594,6 +598,22 @@ function self_test()
         end
         @test anchor_case(3,tail.ids)==population(3)[6017]
         @test_throws ErrorException anchor_case(3,selection(3,1,6000).ids)
+        h2tail=selection(2,6001,9024)
+        @test length(h2tail.ids)==length(Set(h2tail.ids))==3024
+        @test first(h2tail.ids)=="p05-snr30-red4-h2-f32"
+        @test last(h2tail.ids)=="p15-snr30-red4-h2-f47"
+        @test h2tail.metadata["canonical_population_sha256"]=="321068d382bb9e4cf73deb54d39bd770fb65a7f5e96d4055e1598c15dd2083d9"
+        @test bytes2hex(sha256(join(h2tail.ids,"\n")*"\n"))=="78e7c8d98676d95b530fff06ba5b1e4cd8eb8ffa0313ca07e802d515637492fd"
+        @test anchor_case(2,h2tail.ids)==population(2)[6722]
+        @test !haskey(h2tail.indices,population(2)[6000])
+        @test h2tail.indices[first(h2tail.ids)]==6001 && h2tail.indices[last(h2tail.ids)]==9024
+        @test !selection_metadata(h2tail;complete=true)["population_complete"]
+        h2card=TOML.parsefile(joinpath(DIRECTORY,"s2_log_h2_tail_card.toml"))
+        @test h2card["case_start"]==6001 && h2card["case_end"]==9024 && h2card["hydrophone"]==2
+        @test h2card["first_case_id"]==first(h2tail.ids) && h2card["last_case_id"]==last(h2tail.ids)
+        @test h2card["canonical_population_sha256"]==h2tail.metadata["canonical_population_sha256"]
+        @test h2card["selected_case_ids_sha256"]==bytes2hex(sha256(join(h2tail.ids,"\n")*"\n"))
+        @test h2card["anchor_case_id"]==anchor_case(2,h2tail.ids) && h2card["anchor_population_case_index"]==6722
         valid_args=["--hydrophone","3","--output","/tmp/s2-log-generated-test","--source-commit",repeat("0",40)]
         defaults=arguments(valid_args)
         @test defaults["case-start"]=="1" && defaults["case-end"]=="9024"

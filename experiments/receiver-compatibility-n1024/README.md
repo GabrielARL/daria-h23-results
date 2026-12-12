@@ -81,6 +81,12 @@ The separate [s2-log implementation and handoff](S2_LOG.md) documents its
 focused regression and source-pinned full H1/H2/H3 campaign runner. It does
 not change the existing adapters' defaults.
 
+The [H3 selective-rerun decision](H3_CANONICAL_RERUN_20261212.md) explains why
+the paper retains 3,033 canonical results and computes only the 5,991 missing
+cases. It distinguishes failure of the exact received-sample comparison from
+a claim that Acer's BER measurements are incorrect; original artifacts remain
+preserved, and full H3 admission is still conditional on validation.
+
 The current changes to the existing runners are described in
 [validation/EXISTING_OFDM_SPEED.md](validation/EXISTING_OFDM_SPEED.md), including
 the bounded timing receipts and exact numerical comparisons. These changes

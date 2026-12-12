@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from collections import Counter
 from datetime import datetime, timezone
 import gzip
 import hashlib
@@ -44,16 +45,80 @@ def safe_file(root, relative):
     return path
 
 
-def export(root, destination):
+def verify_complete_metadata(files, run, status, progress):
+    """Authenticate terminal metadata before reading the full registered population."""
+    completion = tomllib.loads(files["completion.toml"].decode())
+    summary = tomllib.loads(files["summary.toml"].decode())
+    require(status["status"] == progress["status"] == "complete"
+            and type(status.get("worker_exit_code")) is int
+            and status["worker_exit_code"] == 0, "Worker is not successfully terminal")
+    require(status.get("completion_sha256") == digest(files["completion.toml"]),
+            "Terminal completion hash mismatch")
+    require(completion.get("summary_sha256") == digest(files["summary.toml"]),
+            "Terminal summary hash mismatch")
+    expected = {"status": "complete", "completed_cases": 9024, "total_cases": 9024,
+                "source_commit": run["source_commit"], "hydrophone": run["hydrophone"],
+                "run_sha256": digest(files["run.toml"])}
+    for name, document in (("completion", completion), ("summary", summary)):
+        require(all(document.get(key) == value for key, value in expected.items()),
+                f"Foreign or incomplete terminal {name}")
+    for document in (status, progress):
+        require(type(document["completed_cases"]) is int and document["completed_cases"] == 9024,
+                "Terminal population is incomplete")
+    if "worker_completion" in status:
+        require(status["worker_completion"] == completion, "Recorded worker completion differs")
+    require(isinstance(completion.get("completed_utc"), str) and completion["completed_utc"],
+            "Missing completed timestamp")
+    return completion, summary
+
+
+def verify_full_receipt_totals(rows, summary, population):
+    """Recompute full coverage, totals, origins and receipt bindings independently."""
+    require(len(rows) == 9024 and [row["case_id"] for row in rows] == population,
+            "Full receipt population differs")
+    cells = Counter((row["pilot_id"], row["capture"], row["snr_db"]) for row in rows)
+    require(len(cells) == 192 and set(cells.values()) == {47}, "Full cell coverage differs")
+    totals = {"cases": len(rows),
+              "payload_errors": sum(row["payload_errors"] for row in rows),
+              "payload_bits": sum(row["payload_bits"] for row in rows),
+              "exact_payloads": sum(row["payload_errors"] == 0 for row in rows),
+              "strict_successes": sum(row["strict_accepted"] for row in rows),
+              "false_accepts": sum(row["false_accept"] for row in rows)}
+    require(summary.get("totals") == totals, "Summary totals differ from authenticated receipts")
+    imported = sum(row["origin"] == "authenticated_original_log_import" for row in rows)
+    require(summary.get("imported_cases") == imported, "Summary imported count differs")
+    require(summary.get("case_receipt_sha256") == {
+        row["case_id"]: row["receipt_sha256"] for row in rows}, "Summary receipt hash map differs")
+
+
+def write_full_ber(destination, rows, hydrophone):
+    with (destination / "ber_vs_snr.csv").open("w", newline="") as stream:
+        fields = ("pilot_id", "hydrophone", "snr_db", "captures", "frames_per_capture",
+                  "completed_frames", "payload_errors", "payload_bits", "ber_observed",
+                  "strict_successes", "false_accepts")
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for p in ("p025", "p05", "p15"):
+            for s in range(0, 31, 2):
+                group = [r for r in rows if (r["pilot_id"], r["snr_db"]) == (p, s)]
+                errors, bits = (sum(r[key] for r in group) for key in ("payload_errors", "payload_bits"))
+                writer.writerow(dict(zip(fields, (p, hydrophone, s, 4, 47, len(group), errors, bits,
+                    errors / bits, sum(r["strict_accepted"] for r in group),
+                    sum(r["false_accept"] for r in group)))))
+
+
+def export(root, destination, complete=False):
     started = now()
     require(not destination.exists(), "Destination already exists; never overwrite snapshots")
     require(not (root / "failure.toml").exists(), "Execution has a failure receipt")
     required_metadata_names = ("run.toml", "controller_plan.json", "controller_launch.json",
                                "status.json", "progress.toml")
     optional_metadata_names = ("anchor.toml", "first_case_independent_audit.toml")
-    files = {name: (root / name).read_bytes() for name in required_metadata_names}
-    files.update({name: (root / name).read_bytes() for name in optional_metadata_names
-                  if (root / name).is_file()})
+    metadata_names = list(required_metadata_names)
+    metadata_names += [name for name in optional_metadata_names if (root / name).is_file()]
+    if complete:
+        metadata_names += ["completion.toml", "summary.toml"]
+    files = {name: (root / name).read_bytes() for name in metadata_names}
     files["worker.log"] = (root / "worker.log").read_bytes()
     run = tomllib.loads(files["run.toml"].decode())
     plan = json.loads(files["controller_plan.json"])
@@ -73,7 +138,10 @@ def export(root, destination):
         require(document["source_commit"] == commit and document["hydrophone"] == h
                 and document["total_cases"] == 9024, "Foreign controller/progress identity")
     count = min(status["completed_cases"], progress["completed_cases"])
-    require(type(count) is int and 0 < count < 9024, "Expected a nonempty partial prefix")
+    completion, summary = (verify_complete_metadata(files, run, status, progress)
+                           if complete else (None, None))
+    require(type(count) is int and (count == 9024 if complete else 0 < count < 9024),
+            "Expected the complete population" if complete else "Expected a nonempty partial prefix")
     source_root = Path(plan["runner_dir"]).parents[1]
     head = subprocess.check_output(["git", "-C", str(source_root), "rev-parse", "HEAD"], text=True).strip()
     require(head == commit, "Active source commit changed")
@@ -154,12 +222,14 @@ def export(root, destination):
         if index % 250 == 0:
             print(f"Authenticated {index}/{count} case receipts, markers and state hashes", flush=True)
 
+    if complete:
+        verify_full_receipt_totals(rows, summary, population)
     require(not (root / "failure.toml").exists(), "Failure appeared during export")
     # Dynamic files are preserved exactly as read; the fixed prefix above is authoritative.
     log_path = root / "worker.log"
     with log_path.open("rb") as stream:
         files["worker.log"] = stream.read(log_path.stat().st_size)
-    snapshot = {"schema_version": 1, "status": "partial", "receiver": "s2-log", "hydrophone": h,
+    snapshot = {"schema_version": 1, "status": "complete" if complete else "partial", "receiver": "s2-log", "hydrophone": h,
                 "attempt_id": run["attempt_id"], "source_commit": commit, "run_sha256": run_hash,
                 "local_execution_root": str(root), "export_started_utc": started,
                 "export_verified_utc": now(), "completed_cases": count, "total_cases": 9024,
@@ -178,6 +248,13 @@ def export(root, destination):
                 "metadata_boundary": "Raw live metadata may have different timestamps/counts; this fixed prefix is authoritative",
                 "timing_scope": run["timing_boundary"],
                 "concurrent_io": "Read-only export hashes existing states while worker continues; no speed ranking"}
+    if complete:
+        snapshot.update(completed_utc=completion["completed_utc"],
+                        completion_sha256=digest(files["completion.toml"]),
+                        summary_sha256=digest(files["summary.toml"]),
+                        selection="All registered case_ids after authenticated terminal completion",
+                        metadata_boundary="Terminal completion and summary bound to the controller status and archived run",
+                        concurrent_io="Read-only export after terminal completion; no speed ranking")
     destination.mkdir(parents=True)
     for name, data in files.items():
         (destination / name).write_bytes(data)
@@ -206,6 +283,8 @@ def export(root, destination):
                         "complete" if len(cell) == 47 else "partial" if cell else "not_run",
                         errors, bits, errors / bits if bits else "",
                         sum(r["strict_accepted"] for r in cell), sum(r["false_accept"] for r in cell)))))
+    if complete:
+        write_full_ber(destination, rows, h)
     (destination / "snapshot.json").write_bytes(json_bytes(snapshot))
     readme = f"""# s2-log H{h} partial result snapshot
 
@@ -248,6 +327,45 @@ Imported cases are excluded from new timing measurements. This read-only
 export performs concurrent disk I/O; no speed comparison is claimed.
 `SHA256.json` authenticates all files in this snapshot except itself.
 """
+    if complete:
+        readme = f"""# s2-log H{h} complete results
+
+This snapshot publishes **all 9,024 registered H{h} cases**. The worker completed
+at `{completion['completed_utc']}` UTC and exited successfully.
+
+- Scope: N=1024, code rate 1/4; p025/p05/p15; Red captures 1--4;
+  SNR 0:2:30 dB; frames 1--47. All 192 cells contain exactly 47 frames.
+- Source commit: `{commit}`.
+- Attempt: `{run['attempt_id']}`; host: `{run['hostname']}`.
+- Origins: {count - imported:,} new solves and {imported} authenticated imports.
+- Outcomes: {snapshot['payload_errors']:,} errors in {snapshot['payload_bits']:,}
+  payload bits, {snapshot['strict_successes']} strict successes, and
+  {snapshot['false_accepts']} false accepts. Every registered case contributes,
+  including wrong and rejected words.
+
+`frames.csv` records all cases and their identities. `cells.csv` records the
+192 complete pilot/capture/SNR cells. `ber_vs_snr.csv` contains 48 rows: for each
+pilot ratio and SNR, it sums errors and payload bits across all four captures
+and 47 frames per capture, then computes BER as total errors / total bits.
+These are H{h} results only; no speed comparison is claimed.
+
+`completion.toml` and `summary.toml` retain the worker's terminal receipts.
+The exporter checked their run/source identity and hash bindings, independently
+recomputed all summary totals and imported-case counts from the 9,024 receipts,
+and checked the summary's complete case-receipt hash map. It also checked every
+receipt/marker/run binding, saved-state SHA-256, source hash, frozen configuration,
+input axis, import lineage, error count and acceptance flag. `receipts.tar.gz`
+contains all 9,024 receipts and 9,024 completion markers. The exporter did not
+deserialize states or repeat scoring; the historical first-case audit retains
+its own narrower scope.
+
+Full `.jls` solver states remain in the local execution root named in
+`snapshot.json`; they are not included in Git. Their hashes are retained in the
+case receipts. Imported cases are excluded from new timing measurements.
+No failure receipt was present in this execution at export; the earlier setup
+failure remains preserved locally. `SHA256.json` authenticates every published
+snapshot file except itself.
+"""
     (destination / "README.md").write_text(readme)
     manifest = {"schema_version": 1, "completed_cases": count, "total_cases": 9024,
                 "archive_members": len(archive),
@@ -260,5 +378,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--complete", action="store_true", help="require and publish the entire authenticated terminal population")
     args = parser.parse_args()
-    export(args.root.resolve(strict=True), args.destination.absolute())
+    export(args.root.resolve(strict=True), args.destination.absolute(), complete=args.complete)

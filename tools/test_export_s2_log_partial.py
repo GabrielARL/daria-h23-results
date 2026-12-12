@@ -221,6 +221,96 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(result["last_case"], self.ids[0])
         self.assertEqual(json.loads((self.destination / "status.json").read_text())["completed_cases"], 2)
 
+    def terminal_fixture(self):
+        identity = self.identity | dict(status="complete", completed_cases=9024,
+                                       run_sha256=EXPORT.file_digest(self.root / "run.toml"))
+        summary = identity | dict(imported_cases=12)
+        summary_bytes = toml(summary)
+        completion = identity | dict(completed_utc="2026-12-11T20:19:35.744",
+                                     summary_sha256=hashlib.sha256(summary_bytes).hexdigest())
+        completion_bytes = toml(completion)
+        files = {"run.toml": (self.root / "run.toml").read_bytes(),
+                 "summary.toml": summary_bytes, "completion.toml": completion_bytes}
+        status = self.identity | dict(status="complete", completed_cases=9024, worker_exit_code=0,
+                                     completion_sha256=hashlib.sha256(completion_bytes).hexdigest(),
+                                     worker_completion=completion)
+        progress = self.identity | dict(status="complete", completed_cases=9024)
+        return files, status, progress
+
+    def test_complete_metadata_hash_bindings_and_terminal_identity(self):
+        files, status, progress = self.terminal_fixture()
+        completion, summary = EXPORT.verify_complete_metadata(files, self.run, status, progress)
+        self.assertEqual(completion["completed_utc"], "2026-12-11T20:19:35.744")
+        self.assertEqual(summary["imported_cases"], 12)
+        for field, value in (("status", "running"), ("worker_exit_code", 1),
+                             ("completion_sha256", "0" * 64), ("completed_cases", 9023)):
+            invalid = status | {field: value}
+            with self.assertRaises(ValueError):
+                EXPORT.verify_complete_metadata(files, self.run, invalid, progress)
+        with self.assertRaisesRegex(ValueError, "summary hash mismatch"):
+            EXPORT.verify_complete_metadata(files | {"summary.toml": b'status = "changed"\n'}, self.run, status, progress)
+        changed = copy.deepcopy(completion)
+        changed["source_commit"] = "b" * 40
+        changed_bytes = toml(changed)
+        changed_files = files | {"completion.toml": changed_bytes}
+        changed_status = status | dict(completion_sha256=hashlib.sha256(changed_bytes).hexdigest(), worker_completion=changed)
+        with self.assertRaisesRegex(ValueError, "Foreign or incomplete"):
+            EXPORT.verify_complete_metadata(changed_files, self.run, changed_status, progress)
+        with self.assertRaises(ValueError):
+            EXPORT.verify_complete_metadata(files, self.run, status, progress | {"status": "running"})
+
+    def full_rows(self):
+        rows = []
+        for index, identifier in enumerate(self.ids):
+            pilot, snr, capture, hydrophone, frame = identifier.split("-")
+            rows.append(dict(case_id=identifier, pilot_id=pilot, capture=int(capture[3:]),
+                             snr_db=int(snr[3:]), payload_errors=2, payload_bits=100,
+                             strict_accepted=False, false_accept=False,
+                             origin="authenticated_original_log_import" if index < 12 else "new_frozen_s2log_solve",
+                             receipt_sha256=hashlib.sha256(identifier.encode()).hexdigest()))
+        summary = dict(imported_cases=12,
+                       totals=dict(cases=9024, payload_errors=18048, payload_bits=902400,
+                                   exact_payloads=0, strict_successes=0, false_accepts=0),
+                       case_receipt_sha256={row["case_id"]: row["receipt_sha256"] for row in rows})
+        return rows, summary
+
+    def test_complete_totals_origins_and_192_cell_coverage(self):
+        rows, summary = self.full_rows()
+        EXPORT.verify_full_receipt_totals(rows, summary, self.ids)
+        self.assertEqual(len(rows) - summary["imported_cases"], 9012)
+        for key in summary["totals"]:
+            changed = copy.deepcopy(summary)
+            changed["totals"][key] += 1
+            with self.assertRaisesRegex(ValueError, "Summary totals differ"):
+                EXPORT.verify_full_receipt_totals(rows, changed, self.ids)
+        with self.assertRaisesRegex(ValueError, "imported count"):
+            EXPORT.verify_full_receipt_totals(rows, summary | {"imported_cases": 13}, self.ids)
+        changed = copy.deepcopy(summary)
+        changed["case_receipt_sha256"][self.ids[0]] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "receipt hash map"):
+            EXPORT.verify_full_receipt_totals(rows, changed, self.ids)
+        with self.assertRaisesRegex(ValueError, "population differs"):
+            EXPORT.verify_full_receipt_totals(rows[:-1], summary, self.ids)
+        changed_rows = copy.deepcopy(rows)
+        changed_rows[0]["capture"] = 99
+        with self.assertRaisesRegex(ValueError, "cell coverage"):
+            EXPORT.verify_full_receipt_totals(changed_rows, summary, self.ids)
+
+    def test_complete_ber_has_48_rows_and_all_four_captures(self):
+        rows, _ = self.full_rows()
+        self.destination.mkdir()
+        EXPORT.write_full_ber(self.destination, rows, 1)
+        with (self.destination / "ber_vs_snr.csv").open() as stream:
+            curve = list(csv.DictReader(stream))
+        self.assertEqual(len(curve), 48)
+        self.assertEqual({row["completed_frames"] for row in curve}, {"188"})
+        self.assertEqual({row["captures"] for row in curve}, {"4"})
+        self.assertEqual({row["frames_per_capture"] for row in curve}, {"47"})
+        self.assertEqual({row["payload_errors"] for row in curve}, {"376"})
+        self.assertEqual({row["payload_bits"] for row in curve}, {"18800"})
+        self.assertEqual({row["ber_observed"] for row in curve}, {"0.02"})
+        self.assertEqual(sum(int(row["payload_errors"]) for row in curve), 18048)
+
 
 if __name__ == "__main__":
     unittest.main()

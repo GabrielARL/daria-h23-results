@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Complete H1 publication only; no H2/H3 completion or receiver-ranking claim",
+  "snapshot": "results/s2-log-h1-20261212-final-001",
+  "attempt_id": "DARIA-S2LOG-FULLCURVES-20261211-001",
+  "source_commit": "d6a6858588a32c48cd00f7139af1e37de1f62a5c",
+  "run_sha256": "e55f724bbfeb34f77bab5716c1e4a1ef5bb5b49596cb2a7e7c3ae57597e4cf12",
+  "completion_sha256": "d8121ea3fe377de29ae9172e4a228fb8b2cc56277ce596ee9aba62d126d99907",
+  "summary_sha256": "19a10c6e28b1b1d6c09f8bb2341d48337d790e94169ee6e9ee40598b63c67a13",
+  "completed_utc": "2026-12-11T20:19:35.744",
+  "completed_china_time": "2026-12-12T04:19:35.744+08:00",
+  "completed_cases": 9024,
+  "total_cases": 9024,
+  "new_solve_cases": 9012,
+  "imported_cases": 12,
+  "preflight_new_case_included": 1,
+  "payload_errors": 880009,
+  "payload_bits": 15978496,
+  "exact_payloads": 4718,
+  "strict_successes": 4012,
+  "false_accepts": 0,
+  "complete_cells": 192,
+  "frames_per_cell": 47,
+  "ber_rows": 48,
+  "frames_per_ber_row": 188,
+  "case_state_bytes": 22674559749,
+  "snapshot_manifest_sha256": "1f13900356960010a351cf2d1ea993b7c7b568da07cf8b16bae761191bc2b964",
+  "full_binary_hash_verification": {
+    "case_state_hashes_verified": 9024,
+    "case_state_bytes_hashed": 22674559749,
+    "live_and_frozen_source_logical_entries_verified": 545,
+    "export_verified_utc": "2026-12-12T00:03:06.724500+00:00"
+  },
+  "independent_package_verification": {
+    "manifest_file_hashes_verified": 16,
+    "snapshot_file_count": 17,
+    "snapshot_files_in_git_index": 17,
+    "git_index_bytes_equal_audited_files": true,
+    "archive_safe_regular_members": 18048,
+    "receipt_marker_pairs": 9024,
+    "frame_rows": 9024,
+    "complete_cells_with_47_frames": 192,
+    "ber_rows_with_188_frames": 48,
+    "all_48_ber_error_counts_equal_independent_local_audit": true,
+    "terminal_source_run_configuration_and_acceptance_bindings": true,
+    "receipt_import_lineage_and_outcome_totals": true,
+    "large_solver_states_in_snapshot": false,
+    "new_scoring_calls": 0
+  },
+  "terminal_process_check": {
+    "service": "daria-s2log-h1-20261211-001.service",
+    "active_state": "inactive",
+    "sub_state": "dead",
+    "result": "success",
+    "worker_exit_code": 0,
+    "old_worker_and_controller_absent": true,
+    "experiment_and_controller_locks_released": true,
+    "failure_receipt_present": false,
+    "source_commit_and_tracked_bytes_unchanged": true
+  },
+  "independent_metadata_audit": {
+    "authenticated_receipt_marker_summary_bindings": 9024,
+    "configuration_and_native_pass_flags_checked": 9024,
+    "complete_directory_membership_checked": ["cases", "case_completion", "states"],
+    "extra_missing_or_temporary_case_files": 0,
+    "live_and_frozen_small_source_entries_verified": 533,
+    "original_reference_state_entries_deferred_to_export_hash_sweep": 12,
+    "all_outcome_totals_and_cell_groups_recomputed": true,
+    "large_states_rehashed_in_this_independent_metadata_audit": false
+  },
+  "independent_sample_readback": {
+    "selection": "Three prespecified cases: two new solves and one authenticated import, spanning the three pilot ratios",
+    "states_deserialized": 3,
+    "native_updates_checked": 150,
+    "state_receipt_marker_summary_run_and_source_bindings": true,
+    "input_configuration_prior_and_word_bindings": true,
+    "native_gates_finite_states_and_bounded_soft_values": true,
+    "experiment_modules_loaded": false,
+    "new_solver_calls": 0,
+    "new_scoring_calls": 0,
+    "case_state_sha256": {
+      "p025-snr30-red4-h1-f47": "d8d02f17564884929f76307b9cb8e957d62f430ee127efbebe840c9b3d0f08ea",
+      "p05-snr18-red2-h1-f01": "55b486126c06a01243fcbcb14672b6e5327a37e76d9bdb505e29f7dfe915492d",
+      "p15-snr30-red4-h1-f47": "4811704fb038db3ad8f0df7f8ce84e35c168206afd5e55c7f8706b42d434cc99"
+    },
+    "scope": "Three-state sample, separate from all-population metadata and binary hashes"
+  },
+  "exporter_regression": {
+    "command": "python3.11 -m unittest discover -s tools -p test_export_s2_log_partial.py -v",
+    "passed_tests": 15,
+    "failed_tests": 0,
+    "scope": "Generated fixtures only; no numerical solver",
+    "exporter_sha256": "47a2b4c996d64005539a51f08585582c3d95844a1f6e2cf1453f3f88f8839834",
+    "test_sha256": "b965b8593875639cd1f14a158b562bbfcbf2c338919460323bb0760fffca6a89"
+  },
+  "measurement_boundary": "All outcomes include rejected and wrong words. Imported cases are timing-ineligible. Solver states remain local; no speed comparison or new scoring is claimed.",
+  "terminology_check": {
+    "corpus_manifest_sha256": "255f4aece68bd073d16381e9832403ca826ac536d91e5984516e2e4478ac5b6f",
+    "reviewed_expressions": ["bit error rate", "code rate", "SNR"],
+    "evidence": [
+      "01_underwater_acoustic_communications/03_ofdm_receivers/Adaptive_modulation_and_coding_for_UWA_OFDM__Wan_2015.pdf, pages 1-2",
+      "01_underwater_acoustic_communications/02_channel_data_and_replay/Reusing_recorded_sea-trial_data_for_UWA_modem_development__Yang_2019.pdf, pages 3 and 6"
+    ],
+    "project_name": "s2-log: explicitly approved by the user; not claimed as a literature term",
+    "unsupported_new_expressions": [],
+    "extraction_warning": "Four PDFs unavailable to text search; listed positive evidence is readable"
+  }
+}

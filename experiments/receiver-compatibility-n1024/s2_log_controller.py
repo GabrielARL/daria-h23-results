@@ -40,6 +40,19 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def canonical_population(hydrophone):
+    if type(hydrophone) is not int or hydrophone not in (1, 2, 3):
+        raise ValueError("hydrophone must be 1, 2, or 3")
+    return [f"{pilot}-snr{snr:02d}-red{capture}-h{hydrophone}-f{frame:02d}"
+            for pilot in ("p025", "p05", "p15") for capture in range(1, 5)
+            for snr in range(0, 31, 2) for frame in range(1, 48)]
+
+
+def canonical_population_sha256(hydrophone):
+    serialized = "\n".join(canonical_population(hydrophone)) + "\n"
+    return hashlib.sha256(serialized.encode("ascii")).hexdigest()
+
+
 def atomic_json(path, document):
     """Replace one JSON receipt durably, without truncating its predecessor."""
     path = Path(path)
@@ -72,10 +85,23 @@ class Configuration:
     poll_seconds: float = 5.0
     stop_grace_seconds: float = 30.0
     numerical_lock: Path = NUMERICAL_LOCK
+    case_start: int = 1
+    case_end: int = TOTAL_CASES
+
+    @property
+    def total_cases(self):
+        return self.case_end - self.case_start + 1
+
+    @property
+    def scope(self):
+        return "population" if (self.case_start, self.case_end) == (1, TOTAL_CASES) else "case_range"
 
     def validate(self):
-        if self.hydrophone not in (1, 2, 3):
+        if type(self.hydrophone) is not int or self.hydrophone not in (1, 2, 3):
             raise ValueError("hydrophone must be 1, 2, or 3")
+        if (type(self.case_start) is not int or type(self.case_end) is not int
+                or not 1 <= self.case_start <= self.case_end <= TOTAL_CASES):
+            raise ValueError("case range must satisfy 1 <= case-start <= case-end <= 9024")
         if not re.fullmatch(r"[0-9a-f]{40}", self.source_commit):
             raise ValueError("source commit must be a full lowercase 40-character SHA")
         if not self.output.is_absolute() or not self.runner_dir.is_absolute():
@@ -89,6 +115,20 @@ class Configuration:
                 raise ValueError(f"missing worker source: {name}")
 
 
+def range_identity(config):
+    return {"case_start": config.case_start, "case_end": config.case_end,
+            "population_total_cases": TOTAL_CASES,
+            "canonical_population_sha256": canonical_population_sha256(config.hydrophone),
+            "scope": config.scope}
+
+
+def check_values(document, expected, context):
+    for key, value in expected.items():
+        actual = document.get(key)
+        if type(actual) is not type(value) or actual != value:
+            raise ValueError(f"{context} has wrong {key}")
+
+
 def prepare_plan(config):
     """Reject source or assignment drift when explicitly resuming this root."""
     document = {
@@ -98,7 +138,9 @@ def prepare_plan(config):
         "source_commit": config.source_commit,
         "runner_dir": str(config.runner_dir),
         "output": str(config.output),
-        "total_cases": TOTAL_CASES,
+        "total_cases": config.total_cases,
+        **range_identity(config),
+        "population_complete": False,
         "max_new_cases": config.max_new_cases,
         "numerical_lock": str(config.numerical_lock),
         "source_sha256": {
@@ -119,6 +161,7 @@ def worker_command(config):
     command = ["/usr/bin/flock", "-n", "--no-fork", str(config.numerical_lock), "bash",
                str(config.runner_dir / "run_julia.sh"), "s2_log_campaign.jl",
                "--hydrophone", str(config.hydrophone), "--output", str(config.output),
+               "--case-start", str(config.case_start), "--case-end", str(config.case_end),
                "--source-commit", config.source_commit]
     if config.max_new_cases is not None:
         command += ["--max-new-cases", str(config.max_new_cases)]
@@ -152,12 +195,20 @@ def read_progress(config):
     completed = document.get("completed_cases")
     total = document.get("total_cases")
     if (type(completed) is not int or type(total) is not int
-            or total != TOTAL_CASES or not 0 <= completed <= total):
+            or total != config.total_cases or not 0 <= completed <= total):
         raise ValueError("worker progress has invalid case counts")
-    for key, expected in (("hydrophone", config.hydrophone),
-                          ("source_commit", config.source_commit)):
-        if key in document and document[key] != expected:
-            raise ValueError(f"worker progress has foreign {key}")
+    check_values(document, {"hydrophone": config.hydrophone,
+                           "source_commit": config.source_commit,
+                           **range_identity(config)}, "worker progress")
+    if document.get("status") == "complete" and completed != total:
+        raise ValueError("worker progress claims completion before its selected range is complete")
+    check_values(document, {"population_complete": config.scope == "population"
+                           and document.get("status") == "complete" and completed == total},
+                 "worker progress")
+    current_case = document.get("current_case", "")
+    selected_ids = canonical_population(config.hydrophone)[config.case_start - 1:config.case_end]
+    if type(current_case) is not str or (current_case and current_case not in selected_ids):
+        raise ValueError("worker progress has current_case outside selected range")
     return document
 
 
@@ -166,22 +217,29 @@ def verify_completion(config):
     path = config.output / "completion.toml"
     with path.open("rb") as stream:
         document = tomllib.load(stream)
-    expected = {"status": "complete", "completed_cases": TOTAL_CASES,
-                "total_cases": TOTAL_CASES, "hydrophone": config.hydrophone,
-                "source_commit": config.source_commit}
-    for key, value in expected.items():
-        if document.get(key) != value:
-            raise ValueError(f"completion has wrong {key}")
-    if document.get("run_sha256") != sha256(config.output / "run.toml"):
+    expected = {"status": "complete", "completed_cases": config.total_cases,
+                "total_cases": config.total_cases, "hydrophone": config.hydrophone,
+                "source_commit": config.source_commit, **range_identity(config),
+                "population_complete": config.scope == "population"}
+    check_values(document, expected, "completion")
+    run_path = config.output / "run.toml"
+    if document.get("run_sha256") != sha256(run_path):
         raise ValueError("completion run hash mismatch")
+    with run_path.open("rb") as stream:
+        registered = tomllib.load(stream)
+    check_values(registered, {"source_commit": config.source_commit,
+                             "hydrophone": config.hydrophone,
+                             "total_cases": config.total_cases, **range_identity(config),
+                             "population_complete": False}, "registered run")
+    selected_ids = canonical_population(config.hydrophone)[config.case_start - 1:config.case_end]
+    if registered.get("case_ids") != selected_ids:
+        raise ValueError("registered run has wrong selected case_ids")
     summary_path = config.output / "summary.toml"
     if document.get("summary_sha256") != sha256(summary_path):
         raise ValueError("completion summary hash mismatch")
     with summary_path.open("rb") as stream:
         summary = tomllib.load(stream)
-    for key, value in expected.items():
-        if summary.get(key) != value:
-            raise ValueError(f"summary has wrong {key}")
+    check_values(summary, expected, "summary")
     if summary.get("run_sha256") != document["run_sha256"]:
         raise ValueError("summary has wrong run_sha256")
     return document
@@ -201,7 +259,8 @@ def supervise(config):
         state = {"schema_version": 1, "launch_id": launch_id,
                  "hostname": socket.gethostname(), "controller_pid": os.getpid(),
                  "worker_pid": None, "hydrophone": config.hydrophone,
-                 "source_commit": config.source_commit, "total_cases": TOTAL_CASES,
+                 "source_commit": config.source_commit, "total_cases": config.total_cases,
+                 **range_identity(config), "population_complete": False,
                  "completed_cases": 0, "current_case": "", "status": "starting",
                  "started_at": timestamp(), "updated_at": timestamp(),
                  "command": worker_command(config), "automatic_retries": 0}
@@ -291,7 +350,7 @@ def supervise(config):
                 except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
                     if (config.max_new_cases is not None
                             and not (config.output / "completion.toml").exists()
-                            and state["completed_cases"] < TOTAL_CASES
+                            and state["completed_cases"] < config.total_cases
                             and state.get("worker_progress", {}).get("status") == "paused"):
                         state.update(status="paused", reason="explicit max-new-cases limit",
                                      completion_note=str(error))
@@ -300,7 +359,8 @@ def supervise(config):
                         state.update(status="failed", reason=f"completion validation failed: {error}")
                         result = 1
                 else:
-                    state.update(status="complete", completed_cases=TOTAL_CASES,
+                    state.update(status="complete", completed_cases=config.total_cases,
+                                 population_complete=completion["population_complete"],
                                  completion_sha256=sha256(config.output / "completion.toml"),
                                  worker_completion=completion)
                     result = 0
@@ -334,6 +394,8 @@ def main(argv=None):
                         default=Path(__file__).resolve().parent,
                         help="absolute path containing run_julia.sh and s2_log_campaign.jl")
     parser.add_argument("--max-new-cases", type=int)
+    parser.add_argument("--case-start", type=int, default=1)
+    parser.add_argument("--case-end", type=int, default=TOTAL_CASES)
     args = parser.parse_args(argv)
     try:
         return supervise(Configuration(**vars(args)))

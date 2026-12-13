@@ -34,6 +34,8 @@ let C = nameof(@__MODULE__)==:IRISCampaign ? (@__MODULE__) : IRISCampaign
         @test_throws ErrorException C.arguments(vcat(args,["--hydrophone","2"]))
         @test_throws ErrorException C.arguments(vcat(args,["--case-end","9025"]))
         @test C.arguments(["--self-test"])["self-test"]=="true"
+        @test C.source_check_command("python-test").dir==C.DIRECTORY
+        @test C.source_check_command("python-test").exec==["python-test",joinpath(C.DIRECTORY,"prepare_sources.py"),"--check"]
         @test TOML.parsefile(C.CARD)["native_parameters"]==C.PARAMETER_VALUES
     end
     @testset "Receiver context maps message pilots without a physical problem" begin

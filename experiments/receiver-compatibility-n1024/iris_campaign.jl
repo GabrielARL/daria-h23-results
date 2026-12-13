@@ -21,6 +21,8 @@ const PARAMETER_VALUES = Dict{String,Any}("ici_half_width"=>1, "feedback_updates
 sha_file(path) = bytes2hex(open(sha256, path))
 bits_sha(bits) = bytes2hex(sha256(UInt8.(bits)))
 utc() = string(now(UTC))
+source_check_command(python=get(ENV,"DARIA_PYTHON","python3.11")) =
+    Cmd(Cmd([python,joinpath(DIRECTORY,"prepare_sources.py"),"--check"]);dir=DIRECTORY)
 
 portable(x::Union{Number,Symbol,AbstractString,Nothing}) = x
 portable(x::AbstractArray{<:Number}) = copy(x)
@@ -603,7 +605,7 @@ function main(args)
     try
         isfile(joinpath(output,"failure.toml")) && error("Prior failure preserved; explicit recovery required")
         python=get(ENV,"DARIA_PYTHON","python3.11")
-        Base.run(Cmd([python,joinpath(DIRECTORY,"prepare_sources.py"),"--check"];dir=DIRECTORY))
+        Base.run(source_check_command(python))
         runtime=F.load_runtime()
         Base.invokelatest(campaign,options,runtime)
     catch exception

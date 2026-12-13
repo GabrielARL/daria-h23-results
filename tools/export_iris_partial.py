@@ -66,6 +66,15 @@ def export(root: Path, destination: Path, reference: Path) -> None:
     status = json.loads(status_bytes)
     progress_bytes = safe_file(root, "progress.toml").read_bytes()
     progress = tomllib.loads(progress_bytes.decode())
+    failure_bytes = None
+    failure = None
+    if (root / "failure.toml").exists():
+        failure_bytes = safe_file(root, "failure.toml").read_bytes()
+        failure = tomllib.loads(failure_bytes.decode())
+        require(failure.get("status") == "failed", "Malformed IRIS failure receipt")
+    controller_failure_bytes = None
+    if (root / "controller_failure.json").exists():
+        controller_failure_bytes = safe_file(root, "controller_failure.json").read_bytes()
     plan_bytes = safe_file(root, "controller_plan.json").read_bytes()
     plan = json.loads(plan_bytes)
     require(run["attempt_id"] == ATTEMPT and run["hydrophone"] == 2 and run["rate"] == "1/2",
@@ -163,7 +172,8 @@ def export(root: Path, destination: Path, reference: Path) -> None:
                "full_serialized_states_included": False,
                "production_status_at_export": progress["status"],
                "concurrent_read_only_export": progress["status"] == "running",
-               "bounded_batch_reason": progress.get("reason", "")}
+               "bounded_batch_reason": progress.get("reason", ""),
+               **({"worker_failure": failure} if failure else {})}
     fields = list(rows[0])
     csv_buffer = io.StringIO(newline="")
     writer = csv.DictWriter(csv_buffer, fieldnames=fields)
@@ -177,7 +187,9 @@ def export(root: Path, destination: Path, reference: Path) -> None:
                        f"- Reference export: `{run['reference_sha256']}`\\n"
                        f"- Payload errors: {totals['payload_errors']:,} / {totals['payload_bits']:,} bits\\n"
                        "- Full serialized states remain on the local runner; `state-manifest.json` records their hashes.\\n"
-                       "- This is not a complete H2 curve.\\n").encode(),
+                       "- This is not a complete H2 curve.\\n" +
+                       ("- The worker terminated after this prefix; preserved failure receipts are included.\\n"
+                        if failure else "")).encode(),
         "run.toml": run_bytes, "controller_plan.json": plan_bytes,
         "controller_launch.json": safe_file(root, "controller_launch.json").read_bytes(),
         "status.json": status_bytes, "progress.toml": progress_bytes,
@@ -187,6 +199,10 @@ def export(root: Path, destination: Path, reference: Path) -> None:
         "cases.csv": csv_buffer.getvalue().encode(),
         "receipts-and-markers.tar.gz": None, "source-snapshot.tar.gz": None,
     }
+    if failure_bytes is not None:
+        payload["failure.toml"] = failure_bytes
+    if controller_failure_bytes is not None:
+        payload["controller_failure.json"] = controller_failure_bytes
     destination.mkdir(parents=True)
     write_archive(destination / "receipts-and-markers.tar.gz", receipt_members)
     write_archive(destination / "source-snapshot.tar.gz", source_members)

@@ -58,7 +58,7 @@ function prepare_variant!(variant_id, context; optimized::Bool=true)
         geometry = validate_geometry(runtime, modem, context)
         parameters = Base.invokelatest(Base.invokelatest(getfield, runtime, :_ofdm_bp_feedback_ici_parameters))
         helper_sha256 = Dict(name => bytes2hex(sha256(read(joinpath(@__DIR__, name))))
-            for name in ("iris_adapter.jl", "iris_speed_adapter.jl", "iris_speed_kernels.jl"))
+            for name in ("iris_adapter.jl", "iris_speed_adapter.jl", "iris_speed_kernels.jl", "iris_speed_geometry.jl"))
         source_pin_inventory = (; helper_sha256,
             native_sha256=Dict(CompatibleIRIS.SOURCE_HASHES))
         (; runtime, modem, code=geometry.code, layouts=geometry.layouts, parameters, call_lock=ReentrantLock(),
@@ -88,7 +88,7 @@ function decode_variant(variant_id, context; optimized::Bool=true)
     numerical_valid = all(isfinite, raw.selected_lpost_metric) &&
         all(record -> all(isfinite, record.metrics), raw.rounds)
     config = (; variant=Symbol(variant_id), optimized,
-        optimization=optimized ? "cached ordered likelihood incidence and fit buffers; fixed-soft curvature reuse" :
+        optimization=optimized ? "linear fold construction; typed per-symbol kernels; reusable initial/fit buffers and fixed-soft curvature; final loss-only evaluation" :
             "native IRIS reference",
         iteration_policy="native eight BP iterations per call; at most four calls and three feedback updates",
         boundary="corrected waveform through native OFDM front end, ICI feedback and BP; immutable code/layout preparation excluded",

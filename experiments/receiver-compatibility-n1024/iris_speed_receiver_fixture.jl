@@ -4,13 +4,19 @@ using Random, SHA
 
 The code, CRC and carrier maps come from the existing ReceiverCore. The native
 IRIS runtime must reproduce them before either timing arm is allowed to run.
+The generated channel and noise are synthetic, not a canonical Red replay.
+The default rate-1/4 fixture retains its original bitwise construction.
 """
-function iris_receiver_fixture(core; full=false, inner_pilot_ratio=full ? .2 : .25,
+function iris_receiver_fixture(core; full=false, code_rate=1//4,
+                               inner_pilot_ratio=full ? (code_rate==1//2 ? .1 : .2) : .25,
                                noise=.03, seed=1211)
+    code_rate in (1//4,1//2) || throw(ArgumentError("fixture code_rate must be 1//4 or 1//2"))
     nc = full ? 1024 : 256
+    code_n = full ? 10200 : 512
+    code_k = code_rate==1//2 ? code_n÷2 : code_n÷4
     receiver = core.Modulation(;nc=nc, np=nc÷4, ldpc_scope=:frame,
         frame_ofdm_symbols=full ? 5 : 2, frame_duration_s=1., frame_crc_bits=16,
-        ldpc_n=full ? 10200 : 512, ldpc_k=full ? 2550 : 128,
+        ldpc_n=code_n, ldpc_k=code_k,
         ldpc_npc=full ? 14 : 4, ldpc_method=:frame_sparse,
         ldpc_seed=full ? 169616412 : 1211, ldpc_no4cycle=false,
         pilot_placement=:before_encoding, pilot_ratio=0., inner_pilot_ratio,

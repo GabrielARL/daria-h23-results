@@ -1,0 +1,1719 @@
+benchmark_sha256 = "c5c13f731f4af4100b701e00ba5334384d5d1f3f454a3e97a57db2962526263e"
+blas_threads = 1
+boundary = "existing IRIS adapter corrected waveform through native OFDM frontend, feedback, BP, returned traces, word and payload extraction; immutable code/layout/module/JIT preparation excluded"
+bp = "native cold-start, continuation, budgets, acceptance and selected-round rules unchanged"
+cpu = "haswell"
+fixture_sha256 = "231d6435f70e26a052b065f2d7d6469428c49fe55ba749c913f39cdd9247098e"
+julia_threads = 1
+julia_version = "1.12.6"
+protocol = "two warm calls per arm; six or eight rotating triplets; GC once before each triplet; independent arm modems, context caches and BP scratch"
+schema = "iris-three-arm-revision-benchmark-1"
+scope = "synthetic implementation speed and allocation measurements only; no BER, replay-throughput or peak-memory claim"
+
+[before_sources]
+root = "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-julia-opt-20261213-TcJEeQ/before"
+
+    [before_sources.helpers]
+    "iris_adapter.jl" = "7a62441622aacba4b97b8cce4b5768226c1eb8b2020888625f2d08ad26f09bb9"
+    "iris_speed_adapter.jl" = "86f83ddd7c29c404086621fd5e5bb93effc745bea79377a831a958ffa228b6d0"
+    "iris_speed_kernels.jl" = "19fed6830d6ba7e80d5df73ba0a09a83bb3278a6f24c651e885d052c79b7d80c"
+
+    [before_sources.native]
+    "baseline_likelihood.jl" = "920c8ce007e744e4538fbf11af60dfc1724b4af90fedaa5e3ca94c9ee6ad1b0f"
+    "common.jl" = "e19c242157070d88e1b64e841ac718a57f2b2759c40a97271244919780d19ba3"
+    "ofdm_bp_feedback.jl" = "bf3ea731116c2ceafb382a362ec6aff880876f0eac58085c5552d34004b27707"
+    "ofdm_bp_feedback_conformance.jl" = "627378de3428f3ef0a5890a3adb2cc39280a64985db0ab2823be1019832f1622"
+    "ofdm_bp_feedback_ici.jl" = "99cb502231d0203406f09c1b7abb10d28a9ee87cb2168afe93080e6c5dd5d51b"
+
+[conditions.rate_1_2_round0_accept_legacy]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 5100
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.9999012325142563
+current_vs_before_speedup = 1.2369428261715392
+current_vs_native_speedup = 1.2496402596982723
+known_message_pilot_bits = 510
+likelihood = "legacy"
+noise_standard_deviation = 0.03
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 4574
+triplets = 6
+waveform_sha256 = "1a6a8b95a329e498bee32f1af6a63b9856d843e2aaa433a60f38cf5977e5afeb"
+
+    [conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized]
+    median_allocated_bytes = 3.077936e6
+    median_allocation_count = 670.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.008321437000000001
+
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3077936
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008290311
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3078000
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007772871
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3077904
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007940197
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3077904
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008352563
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3077936
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008682641
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3078000
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.01009209
+
+    [conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized]
+    median_allocated_bytes = 3.077632e6
+    median_allocation_count = 668.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0067274225
+
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3077584
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006002101
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3077616
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.005968934
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3077680
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007574374
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3077616
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006636692
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3077680
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006818153
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3077648
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007905686
+
+    [conditions.rate_1_2_round0_accept_legacy.measurements.native_reference]
+    median_allocated_bytes = 3.077616e6
+    median_allocation_count = 668.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.008406858
+
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3077680
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008172084
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3077616
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.00839634
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3077616
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008494943
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3077680
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008417376
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3077584
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007950377
+        [[conditions.rate_1_2_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3077616
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009304764
+
+    [conditions.rate_1_2_round0_accept_legacy.schedule]
+    accepted_gradient_steps = 0
+    channel_fits = 0
+    decoder_calls = 1
+    decoder_iterations = 1
+    feedback_updates = 0
+    payload_errors = 0
+    selected_round = 0
+    selected_syndrome = 0
+    strict = true
+
+[conditions.rate_1_2_round0_accept_pilot_variance]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 5100
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.9999247792527503
+current_vs_before_speedup = 1.2179035385537038
+current_vs_native_speedup = 1.1579659365959774
+known_message_pilot_bits = 510
+likelihood = "pilot_variance"
+noise_standard_deviation = 0.03
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 4574
+triplets = 6
+waveform_sha256 = "1a6a8b95a329e498bee32f1af6a63b9856d843e2aaa433a60f38cf5977e5afeb"
+
+    [conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized]
+    median_allocated_bytes = 4.67956e6
+    median_allocation_count = 5316.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0123330265
+
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4679480
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.013575074
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4679704
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.016867382
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4679544
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008624952
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4679576
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.013899373
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4679480
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.011090979
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4679704
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.010238996
+
+    [conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized]
+    median_allocated_bytes = 4.679208e6
+    median_allocation_count = 5314.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0101264395
+
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4679224
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.010357413
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4679160
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006581058
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4679384
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.01046627
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4679160
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.01147626
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4679384
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009783215
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4679192
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009895466
+
+    [conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference]
+    median_allocated_bytes = 4.679224e6
+    median_allocation_count = 5314.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.011726072
+
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4679384
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.014201548
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4679224
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008456554
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4679160
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.011109978
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4679384
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.015030236
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4679224
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.011373852
+        [[conditions.rate_1_2_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4679160
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.012078292
+
+    [conditions.rate_1_2_round0_accept_pilot_variance.schedule]
+    accepted_gradient_steps = 0
+    channel_fits = 0
+    decoder_calls = 1
+    decoder_iterations = 1
+    feedback_updates = 0
+    payload_errors = 0
+    selected_round = 0
+    selected_syndrome = 0
+    strict = true
+
+[conditions.rate_1_2_three_updates_legacy]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 5100
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.8369456378844193
+current_vs_before_speedup = 1.099837645002846
+current_vs_native_speedup = 2.141217307119809
+known_message_pilot_bits = 510
+likelihood = "legacy"
+noise_standard_deviation = 1.0
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 4574
+triplets = 6
+waveform_sha256 = "acc3159a6f0cb5883fa38c219f4c720e506c1b3a6cb30b7704baa23d17801089"
+
+    [conditions.rate_1_2_three_updates_legacy.measurements.before_optimized]
+    median_allocated_bytes = 1.2255888e7
+    median_allocation_count = 2508.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.28311564499999997
+
+        [[conditions.rate_1_2_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12255680
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.296022721
+        [[conditions.rate_1_2_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12256096
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.270208569
+        [[conditions.rate_1_2_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12255680
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.26613185
+        [[conditions.rate_1_2_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12255680
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.296206773
+        [[conditions.rate_1_2_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12256224
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.306630598
+        [[conditions.rate_1_2_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12256096
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.224245402
+
+    [conditions.rate_1_2_three_updates_legacy.measurements.current_optimized]
+    median_allocated_bytes = 1.0257512e7
+    median_allocation_count = 2222.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.2574158525
+
+        [[conditions.rate_1_2_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10257368
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.292825791
+        [[conditions.rate_1_2_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10257848
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.215004882
+        [[conditions.rate_1_2_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10257656
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.225298412
+        [[conditions.rate_1_2_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10257368
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.237938557
+        [[conditions.rate_1_2_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10257688
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.276893148
+        [[conditions.rate_1_2_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10257368
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.286798098
+
+    [conditions.rate_1_2_three_updates_legacy.measurements.native_reference]
+    median_allocated_bytes = 1.17264224e8
+    median_allocation_count = 14039.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.5511832784999999
+
+        [[conditions.rate_1_2_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117264608
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.781749816
+        [[conditions.rate_1_2_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117263520
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.540880291
+        [[conditions.rate_1_2_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117264224
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.515083401
+        [[conditions.rate_1_2_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117264608
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.609559851
+        [[conditions.rate_1_2_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117263552
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.561486266
+        [[conditions.rate_1_2_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117264224
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.538922641
+
+    [conditions.rate_1_2_three_updates_legacy.schedule]
+    accepted_gradient_steps = 360
+    channel_fits = 45
+    decoder_calls = 4
+    decoder_iterations = 32
+    feedback_updates = 3
+    payload_errors = 1252
+    selected_round = 0
+    selected_syndrome = 2396
+    strict = false
+
+[conditions.rate_1_2_three_updates_pilot_variance]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 5100
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.8557944378984486
+current_vs_before_speedup = 1.155348205163962
+current_vs_native_speedup = 2.614778595373096
+known_message_pilot_bits = 510
+likelihood = "pilot_variance"
+noise_standard_deviation = 1.0
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 4574
+triplets = 6
+waveform_sha256 = "acc3159a6f0cb5883fa38c219f4c720e506c1b3a6cb30b7704baa23d17801089"
+
+    [conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized]
+    median_allocated_bytes = 1.3857496e7
+    median_allocation_count = 7154.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.219517416
+
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13857320
+        allocation_count = 7154
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.212154884
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13857672
+        allocation_count = 7154
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.205200984
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13857320
+        allocation_count = 7154
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.264155348
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13857320
+        allocation_count = 7154
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.224830751
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13857960
+        allocation_count = 7154
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.236485517
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13857672
+        allocation_count = 7154
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.214204081
+
+    [conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized]
+    median_allocated_bytes = 1.1859168e7
+    median_allocation_count = 6868.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.19000108799999998
+
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11859008
+        allocation_count = 6868
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.17223129
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11859552
+        allocation_count = 6868
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.191003666
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11859328
+        allocation_count = 6868
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.208352745
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11859008
+        allocation_count = 6868
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.185884396
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11859328
+        allocation_count = 6868
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.21533826
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11859008
+        allocation_count = 6868
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.18899851
+
+    [conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference]
+    median_allocated_bytes = 1.188662e8
+    median_allocation_count = 18685.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.49681077799999995
+
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118866504
+        allocation_count = 18685
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.504621385
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118865544
+        allocation_count = 18685
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.407596897
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118866216
+        allocation_count = 18685
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.606033913
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118866504
+        allocation_count = 18685
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.489000171
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118865704
+        allocation_count = 18685
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.47091195
+        [[conditions.rate_1_2_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118866184
+        allocation_count = 18685
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.518132741
+
+    [conditions.rate_1_2_three_updates_pilot_variance.schedule]
+    accepted_gradient_steps = 360
+    channel_fits = 45
+    decoder_calls = 4
+    decoder_iterations = 32
+    feedback_updates = 3
+    payload_errors = 1209
+    selected_round = 0
+    selected_syndrome = 2364
+    strict = false
+
+[conditions.rate_1_4_round0_accept_legacy]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 2550
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.9998893233970338
+current_vs_before_speedup = 1.1418792368141306
+current_vs_native_speedup = 1.2378756647129237
+known_message_pilot_bits = 510
+likelihood = "legacy"
+noise_standard_deviation = 0.03
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 2024
+triplets = 6
+waveform_sha256 = "bf438b2e30c8c6ae3e4e96819515dea0ac1271d3bf568a1e45b387135b9356e4"
+
+    [conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized]
+    median_allocated_bytes = 3.035872e6
+    median_allocation_count = 670.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0072270085
+
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3036048
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.012014446
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3035888
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006675031
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3035856
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006364581
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3035760
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006634001
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3035920
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007778986
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 3035856
+        allocation_count = 670
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.010146352
+
+    [conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized]
+    median_allocated_bytes = 3.035536e6
+    median_allocation_count = 668.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.006329048
+
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3035472
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009901174
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3035600
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007308201
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3035536
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.00538733
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3035632
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.004915721
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3035536
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.004309597
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 3035440
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007270766
+
+    [conditions.rate_1_4_round0_accept_legacy.measurements.native_reference]
+    median_allocated_bytes = 3.035552e6
+    median_allocation_count = 668.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0078345745
+
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3035568
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.014182809
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3035504
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007226526
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3035600
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007958275
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3035536
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007710874
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3035440
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.0060069
+        [[conditions.rate_1_4_round0_accept_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 3035600
+        allocation_count = 668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.010497339
+
+    [conditions.rate_1_4_round0_accept_legacy.schedule]
+    accepted_gradient_steps = 0
+    channel_fits = 0
+    decoder_calls = 1
+    decoder_iterations = 1
+    feedback_updates = 0
+    payload_errors = 0
+    selected_round = 0
+    selected_syndrome = 0
+    strict = true
+
+[conditions.rate_1_4_round0_accept_pilot_variance]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 2550
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.9999344462519645
+current_vs_before_speedup = 1.452847575324948
+current_vs_native_speedup = 1.3392650246964553
+known_message_pilot_bits = 510
+likelihood = "pilot_variance"
+noise_standard_deviation = 0.03
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 2024
+triplets = 6
+waveform_sha256 = "bf438b2e30c8c6ae3e4e96819515dea0ac1271d3bf568a1e45b387135b9356e4"
+
+    [conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized]
+    median_allocated_bytes = 4.637416e6
+    median_allocation_count = 5316.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0100328525
+
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4637400
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006529131
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4637528
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.010830222
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4637432
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.011430807
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4637400
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009553245
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4637368
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008281957
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 4637560
+        allocation_count = 5316
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.01051246
+
+    [conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized]
+    median_allocated_bytes = 4.637112e6
+    median_allocation_count = 5314.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.006905646999999999
+
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4637080
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.005654531
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4637048
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.008156763
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4637240
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009360363
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4637080
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.005378665
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4637208
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.009181851
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 4637144
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.005400088
+
+    [conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference]
+    median_allocated_bytes = 4.63708e6
+    median_allocation_count = 5314.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.0092484915
+
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4637176
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.006933875
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4637080
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.012260091
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4636984
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.010820987
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4637176
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.007675996
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4637080
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.00702974
+        [[conditions.rate_1_4_round0_accept_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 4637016
+        allocation_count = 5314
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.011023292
+
+    [conditions.rate_1_4_round0_accept_pilot_variance.schedule]
+    accepted_gradient_steps = 0
+    channel_fits = 0
+    decoder_calls = 1
+    decoder_iterations = 1
+    feedback_updates = 0
+    payload_errors = 0
+    selected_round = 0
+    selected_syndrome = 0
+    strict = true
+
+[conditions.rate_1_4_three_updates_legacy]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 2550
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.8355293219122614
+current_vs_before_speedup = 0.887821963304263
+current_vs_native_speedup = 2.394653665515441
+known_message_pilot_bits = 510
+likelihood = "legacy"
+noise_standard_deviation = 1.0
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 2024
+triplets = 6
+waveform_sha256 = "fdd81654e0e8a74e380d3c30efd7dc7fa8593c6219909d5759020d33de9e1a3c"
+
+    [conditions.rate_1_4_three_updates_legacy.measurements.before_optimized]
+    median_allocated_bytes = 1.215064e7
+    median_allocation_count = 2508.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.159646756
+
+        [[conditions.rate_1_4_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12150336
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.258473566
+        [[conditions.rate_1_4_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12150624
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.246911815
+        [[conditions.rate_1_4_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12158816
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.158855647
+        [[conditions.rate_1_4_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12150240
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.142181462
+        [[conditions.rate_1_4_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12150752
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.148897525
+        [[conditions.rate_1_4_three_updates_legacy.measurements.before_optimized.samples]]
+        allocated_bytes = 12150656
+        allocation_count = 2508
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.160437865
+
+    [conditions.rate_1_4_three_updates_legacy.measurements.current_optimized]
+    median_allocated_bytes = 1.0152216e7
+    median_allocation_count = 2222.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.179818435
+
+        [[conditions.rate_1_4_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10152120
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.003669793
+        recompile_seconds = 0.0
+        seconds = 0.366987887
+        [[conditions.rate_1_4_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10152472
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.474017748
+        [[conditions.rate_1_4_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10152248
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.132397712
+        [[conditions.rate_1_4_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10151960
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.138379804
+        [[conditions.rate_1_4_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10152184
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.139196178
+        [[conditions.rate_1_4_three_updates_legacy.measurements.current_optimized.samples]]
+        allocated_bytes = 10157112
+        allocation_count = 2222
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.220440692
+
+    [conditions.rate_1_4_three_updates_legacy.measurements.native_reference]
+    median_allocated_bytes = 1.17173824e8
+    median_allocation_count = 14039.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.4306028745
+
+        [[conditions.rate_1_4_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117174848
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.940799204
+        [[conditions.rate_1_4_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117174592
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.759992269
+        [[conditions.rate_1_4_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117166592
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.374006458
+        [[conditions.rate_1_4_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117173056
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.344606311
+        [[conditions.rate_1_4_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117175072
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.401069845
+        [[conditions.rate_1_4_three_updates_legacy.measurements.native_reference.samples]]
+        allocated_bytes = 117170912
+        allocation_count = 14039
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.460135904
+
+    [conditions.rate_1_4_three_updates_legacy.schedule]
+    accepted_gradient_steps = 360
+    channel_fits = 45
+    decoder_calls = 4
+    decoder_iterations = 32
+    feedback_updates = 3
+    payload_errors = 528
+    selected_round = 3
+    selected_syndrome = 3344
+    strict = false
+
+[conditions.rate_1_4_three_updates_pilot_variance]
+all_bp_scratch_fields_exact = true
+all_candidate_fields_words_payloads_exact = true
+code_k = 2550
+code_n = 10200
+current_vs_before_allocated_byte_ratio = 0.854688235359136
+current_vs_before_speedup = 1.08238224879582
+current_vs_native_speedup = 2.8827638642667823
+known_message_pilot_bits = 510
+likelihood = "pilot_variance"
+noise_standard_deviation = 1.0
+orders = [["native_reference", "before_optimized", "current_optimized"], ["before_optimized", "current_optimized", "native_reference"], ["current_optimized", "native_reference", "before_optimized"], ["native_reference", "current_optimized", "before_optimized"], ["current_optimized", "before_optimized", "native_reference"], ["before_optimized", "native_reference", "current_optimized"]]
+payload_bits = 2024
+triplets = 6
+waveform_sha256 = "fdd81654e0e8a74e380d3c30efd7dc7fa8593c6219909d5759020d33de9e1a3c"
+
+    [conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized]
+    median_allocated_bytes = 1.3751784e7
+    median_allocation_count = 7137.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.1688470545
+
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13751608
+        allocation_count = 7137
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.19391691
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13751960
+        allocation_count = 7137
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.17077405
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13751608
+        allocation_count = 7137
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.160747102
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13751608
+        allocation_count = 7137
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.160906443
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13752152
+        allocation_count = 7137
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.178157188
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.before_optimized.samples]]
+        allocated_bytes = 13751992
+        allocation_count = 7137
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.166920059
+
+    [conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized]
+    median_allocated_bytes = 1.1753488e7
+    median_allocation_count = 6851.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.155995772
+
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11753296
+        allocation_count = 6851
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.187873026
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11753776
+        allocation_count = 6851
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.143955316
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11753680
+        allocation_count = 6851
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.133252196
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11753296
+        allocation_count = 6851
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.128395305
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11753680
+        allocation_count = 6851
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.223119204
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.current_optimized.samples]]
+        allocated_bytes = 11753296
+        allocation_count = 6851
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.168036228
+
+    [conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference]
+    median_allocated_bytes = 1.1876228e8
+    median_allocation_count = 18668.0
+    median_gc_seconds = 0.0
+    median_seconds = 0.44969897449999996
+
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118762680
+        allocation_count = 18668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.464146769
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118761752
+        allocation_count = 18668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.454094833
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118762136
+        allocation_count = 18668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.59737265
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118762648
+        allocation_count = 18668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.359866356
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118761752
+        allocation_count = 18668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.340900623
+        [[conditions.rate_1_4_three_updates_pilot_variance.measurements.native_reference.samples]]
+        allocated_bytes = 118762424
+        allocation_count = 18668
+        compile_seconds = 0.0
+        gc_seconds = 0.0
+        recompile_seconds = 0.0
+        seconds = 0.445303116
+
+    [conditions.rate_1_4_three_updates_pilot_variance.schedule]
+    accepted_gradient_steps = 360
+    channel_fits = 45
+    decoder_calls = 4
+    decoder_iterations = 32
+    feedback_updates = 3
+    payload_errors = 5
+    selected_round = 3
+    selected_syndrome = 20
+    strict = false
+
+[current_sources]
+root = "/home/gabiel/Documents/GitHub/daria-h23-results-ofdm-runners/experiments/receiver-compatibility-n1024"
+
+    [current_sources.helpers]
+    "iris_adapter.jl" = "4ccc15f5c4a711c850ea7c34c9783fd391908dc1be32974545e0cac9be660834"
+    "iris_speed_adapter.jl" = "6acd75f29b710e71240c7ae95bb35c453ee491afb2a229568666c3fb2c87d7d2"
+    "iris_speed_geometry.jl" = "a98c5c028c597aa123b8d138f6d69fa23b395254b5a4669fa6c0ff025e12db67"
+    "iris_speed_kernels.jl" = "00e0e63e89097eac771dc16b8769075c072b293eb1385babe6db22f886302a2d"
+
+    [current_sources.native]
+    "baseline_likelihood.jl" = "920c8ce007e744e4538fbf11af60dfc1724b4af90fedaa5e3ca94c9ee6ad1b0f"
+    "common.jl" = "e19c242157070d88e1b64e841ac718a57f2b2759c40a97271244919780d19ba3"
+    "ofdm_bp_feedback.jl" = "bf3ea731116c2ceafb382a362ec6aff880876f0eac58085c5552d34004b27707"
+    "ofdm_bp_feedback_conformance.jl" = "627378de3428f3ef0a5890a3adb2cc39280a64985db0ab2823be1019832f1622"
+    "ofdm_bp_feedback_ici.jl" = "99cb502231d0203406f09c1b7abb10d28a9ee87cb2168afe93080e6c5dd5d51b"
+
+[fold_grid_microbenchmark.1024]
+all_values_exact = true
+coded_tones = 1020
+fft_size = 1024
+native_median_seconds = 0.000565669
+one_pass_median_seconds = 2.0243e-5
+pilot_tones = 102
+speedup = 27.94393123548881
+
+    [[fold_grid_microbenchmark.1024.samples.native]]
+    allocated_bytes = 8408
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000661993
+    [[fold_grid_microbenchmark.1024.samples.native]]
+    allocated_bytes = 8376
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000563947
+    [[fold_grid_microbenchmark.1024.samples.native]]
+    allocated_bytes = 8408
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000567391
+    [[fold_grid_microbenchmark.1024.samples.native]]
+    allocated_bytes = 8376
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000560415
+    [[fold_grid_microbenchmark.1024.samples.native]]
+    allocated_bytes = 8408
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000573839
+    [[fold_grid_microbenchmark.1024.samples.native]]
+    allocated_bytes = 8376
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000437503
+
+    [[fold_grid_microbenchmark.1024.samples.one_pass]]
+    allocated_bytes = 8376
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 1.7177e-5
+    [[fold_grid_microbenchmark.1024.samples.one_pass]]
+    allocated_bytes = 8408
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 6.5054e-5
+    [[fold_grid_microbenchmark.1024.samples.one_pass]]
+    allocated_bytes = 8376
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 1.7783e-5
+    [[fold_grid_microbenchmark.1024.samples.one_pass]]
+    allocated_bytes = 8408
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 2.3544e-5
+    [[fold_grid_microbenchmark.1024.samples.one_pass]]
+    allocated_bytes = 8376
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 1.8106e-5
+    [[fold_grid_microbenchmark.1024.samples.one_pass]]
+    allocated_bytes = 8408
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 2.238e-5
+
+[fold_grid_microbenchmark.2048]
+all_values_exact = true
+coded_tones = 2044
+fft_size = 2048
+native_median_seconds = 0.0020286095
+one_pass_median_seconds = 4.96585e-5
+pilot_tones = 205
+speedup = 40.85120372141728
+
+    [[fold_grid_microbenchmark.2048.samples.native]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.001817945
+    [[fold_grid_microbenchmark.2048.samples.native]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.00502938
+    [[fold_grid_microbenchmark.2048.samples.native]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.001133963
+    [[fold_grid_microbenchmark.2048.samples.native]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.001872853
+    [[fold_grid_microbenchmark.2048.samples.native]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.002286285
+    [[fold_grid_microbenchmark.2048.samples.native]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.002184366
+
+    [[fold_grid_microbenchmark.2048.samples.one_pass]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 3.4582e-5
+    [[fold_grid_microbenchmark.2048.samples.one_pass]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 5.3528e-5
+    [[fold_grid_microbenchmark.2048.samples.one_pass]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 1.9812e-5
+    [[fold_grid_microbenchmark.2048.samples.one_pass]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 5.067e-5
+    [[fold_grid_microbenchmark.2048.samples.one_pass]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.000424483
+    [[fold_grid_microbenchmark.2048.samples.one_pass]]
+    allocated_bytes = 16568
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 4.8647e-5
+
+[fold_grid_microbenchmark.4096]
+all_values_exact = true
+coded_tones = 4092
+fft_size = 4096
+native_median_seconds = 0.0072543495
+one_pass_median_seconds = 7.1647e-5
+pilot_tones = 410
+speedup = 101.25126662665569
+
+    [[fold_grid_microbenchmark.4096.samples.native]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.004337038
+    [[fold_grid_microbenchmark.4096.samples.native]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.00682433
+    [[fold_grid_microbenchmark.4096.samples.native]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.00426334
+    [[fold_grid_microbenchmark.4096.samples.native]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.007684369
+    [[fold_grid_microbenchmark.4096.samples.native]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.008267769
+    [[fold_grid_microbenchmark.4096.samples.native]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 0.008488221
+
+    [[fold_grid_microbenchmark.4096.samples.one_pass]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 3.7858e-5
+    [[fold_grid_microbenchmark.4096.samples.one_pass]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 7.2007e-5
+    [[fold_grid_microbenchmark.4096.samples.one_pass]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 3.8055e-5
+    [[fold_grid_microbenchmark.4096.samples.one_pass]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 7.3131e-5
+    [[fold_grid_microbenchmark.4096.samples.one_pass]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 7.3992e-5
+    [[fold_grid_microbenchmark.4096.samples.one_pass]]
+    allocated_bytes = 32952
+    allocation_count = 5
+    compile_seconds = 0.0
+    gc_seconds = 0.0
+    recompile_seconds = 0.0
+    seconds = 7.1287e-5

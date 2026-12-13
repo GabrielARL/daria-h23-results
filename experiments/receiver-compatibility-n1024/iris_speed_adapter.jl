@@ -1,9 +1,11 @@
 isdefined(@__MODULE__, :CompatibleIRISKernels) || include("iris_speed_kernels.jl")
+isdefined(@__MODULE__, :CompatibleIRISGeometry) || include("iris_speed_geometry.jl")
 
 module CompatibleIRIS
 
 using SHA
 using ..CompatibleIRISKernels
+using ..CompatibleIRISGeometry
 
 export candidate, decode_waveform, install!, load_runtime, verify_sources,
        SOURCE_ROOT, SOURCE_HASHES
@@ -59,7 +61,7 @@ end
 
 """Install an opt-in candidate beside the existing native function.
 
-Only the native candidate's two channel-kernel calls are replaced. The
+Only fold construction and the native candidate's channel-kernel calls are replaced. The
 controller, persistent BP, stopping, budgets, selection and traces stay in the
 hash-checked native AST. The cache belongs to a single decode invocation.
 """
@@ -76,45 +78,97 @@ function install!(runtime::Module; source_path=joinpath(SOURCE_ROOT, "ofdm_bp_fe
             Base.invokelatest(isdefined, runtime, name) || error("existing runtime lacks $name")
         end
         Core.eval(runtime, :(const _IRIS_SPEED_KERNELS = $CompatibleIRISKernels))
+        Core.eval(runtime, :(const _IRIS_SPEED_GEOMETRY = $CompatibleIRISGeometry))
         Core.eval(runtime, quote
-            _iris_speed_kernel!(cache, problem) = get!(cache, problem) do
-                _IRIS_SPEED_KERNELS.Kernel(problem, _validate_ofdm_bp_feedback_ici_parameters)
-            end
-            function _iris_speed_crossfit(cache, problem, initial_responses, soft;
+            function _iris_speed_crossfit(kernel, initial_responses, soft;
                                           data_weight_cap, parameters)
-                _IRIS_SPEED_KERNELS.crossfit!(_iris_speed_kernel!(cache, problem),
-                    initial_responses, soft; data_weight_cap, parameters)
+                _IRIS_SPEED_KERNELS.crossfit!(kernel, initial_responses, soft; data_weight_cap, parameters)
             end
-            function _iris_speed_metrics(cache, m, code, problems, responses, softs; folds=3)
-                kernels = [_iris_speed_kernel!(cache, problem) for problem in problems]
+            function _iris_speed_metrics(m, code, kernels, responses, softs; folds=3)
                 _IRIS_SPEED_KERNELS.channel_metrics!(zeros(code.n), falses(code.n),
                     m, code, kernels, responses, softs; folds)
             end
         end)
         parsed = Meta.parseall(read(source_path, String))
-        original = only(filter(parsed.args) do node
-            node isa Expr && node.head == :function && node.args[1] isa Expr &&
-                node.args[1].head == :call && node.args[1].args[1] == :_ofdm_bp_feedback_ici_candidate
-        end)
-        clone = deepcopy(original)
+        function native_function(name)
+            only(filter(parsed.args) do node
+                node isa Expr && node.head == :function && node.args[1] isa Expr &&
+                    node.args[1].head == :call && node.args[1].args[1] == name
+            end)
+        end
+        function contains_call(node, name)
+            node isa Expr || return false
+            (node.head == :call && first(node.args) == name) ||
+                any(child -> contains_call(child, name), node.args)
+        end
+        problem_clone = deepcopy(native_function(:_ofdm_bp_feedback_ici_problem))
+        problem_clone.args[1].args[1] = :_iris_speed_problem
+        fold_assignments = Ref(0)
+        fold_loops = Ref(0)
+        function rewrite_folds(node)
+            node isa Expr || return node
+            if node.head == :(=) && first(node.args) == :data_fold
+                node.args[2] == :(zeros(Int, N)) || error("IRIS native fold allocation changed")
+                fold_assignments[] += 1
+                return :(data_fold = _IRIS_SPEED_GEOMETRY.data_folds(layout, N))
+            elseif node.head == :for && contains_call(node, :_ofdm_bp_feedback_ici_fold)
+                fold_loops[] += 1
+                return nothing
+            end
+            Expr(node.head, map(rewrite_folds, node.args)...)
+        end
+        problem_clone = rewrite_folds(problem_clone)
+        fold_assignments[] == fold_loops[] == 1 || error("IRIS native fold construction changed")
+        Core.eval(runtime, problem_clone)
+        problems_clone = deepcopy(native_function(:_ofdm_bp_feedback_ici_problems))
+        problems_clone.args[1].args[1] = :_iris_speed_problems
+        problem_calls = Ref(0)
+        function rewrite_problem_calls!(node)
+            node isa Expr || return
+            if node.head == :call && first(node.args) == :_ofdm_bp_feedback_ici_problem
+                node.args[1] = :_iris_speed_problem
+                problem_calls[] += 1
+            end
+            foreach(rewrite_problem_calls!, node.args)
+        end
+        rewrite_problem_calls!(problems_clone.args[2])
+        problem_calls[] == 1 || error("IRIS native per-symbol problem construction changed")
+        Core.eval(runtime, problems_clone)
+        clone = deepcopy(native_function(:_ofdm_bp_feedback_ici_candidate))
         clone.args[1].args[1] = :_ofdm_bp_feedback_ici_candidate_speed
         substitutions = Dict(:_ofdm_bp_feedback_ici_crossfit => :_iris_speed_crossfit,
-            :_ofdm_bp_feedback_ici_channel_metrics => :_iris_speed_metrics)
+            :_ofdm_bp_feedback_ici_channel_metrics => :_iris_speed_metrics,
+            :_ofdm_bp_feedback_ici_problems => :_iris_speed_problems)
         changed = Ref(0)
+        kernel_blocks = Ref(0)
         function rewrite!(node)
             node isa Expr || return
+            if node.head == :if && node.args[1] == :(!rounds[1].strict)
+                pushfirst!(node.args[2].args, quote
+                    iris_speed_kernels = map(problems) do problem
+                        _IRIS_SPEED_KERNELS.Kernel(problem, _validate_ofdm_bp_feedback_ici_parameters)
+                    end
+                end)
+                kernel_blocks[] += 1
+            end
             if node.head == :call && node.args[1] isa Symbol && haskey(substitutions, node.args[1])
-                node.args[1] = substitutions[node.args[1]]
+                original_name = node.args[1]
+                node.args[1] = substitutions[original_name]
                 position = length(node.args) >= 2 && node.args[2] isa Expr &&
                     node.args[2].head == :parameters ? 3 : 2
-                insert!(node.args, position, :iris_speed_cache)
+                if original_name == :_ofdm_bp_feedback_ici_crossfit
+                    node.args[position] == :(problems[symbol]) || error("IRIS native crossfit input changed")
+                    node.args[position] = :(iris_speed_kernels[symbol])
+                elseif original_name == :_ofdm_bp_feedback_ici_channel_metrics
+                    node.args[position+2] == :problems || error("IRIS native likelihood input changed")
+                    node.args[position+2] = :iris_speed_kernels
+                end
                 changed[] += 1
             end
             foreach(rewrite!, node.args)
         end
         rewrite!(clone.args[2])
-        changed[] == 2 || error("IRIS native channel-kernel call structure changed")
-        pushfirst!(clone.args[2].args, :(iris_speed_cache = IdDict{Any,Any}()))
+        changed[] == 3 && kernel_blocks[] == 1 || error("IRIS native channel-kernel call structure changed")
         Core.eval(runtime, clone)
         INSTALLED[runtime] = expected
         runtime

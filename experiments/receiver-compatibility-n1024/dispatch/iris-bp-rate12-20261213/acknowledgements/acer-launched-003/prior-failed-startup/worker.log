@@ -1,0 +1,20 @@
+{"verified_sources": 293, "bytes": 9723025, "network_used": false}
+ERROR: LoadError: UndefVarError: `CompatibleIRISInputBundle` not defined in `Main.IRISCampaign`
+Suggestion: define the const at top-level before running function that uses it (stricter Julia v1.12+ rule).
+Note: the binding state changed since the error occurred (was: 11, now: 0).
+Stacktrace:
+ [1] bundle_module
+   @ C:\Users\Admin\.codex\worktrees\iris-r12-h3-4605\daria-h23-results\experiments\receiver-compatibility-n1024\iris_campaign.jl:236 [inlined]
+ [2] campaign(options::Dict{String, String}, runtime::@NamedTuple{package_root::String, scaffold::String, record::Dict{String, Any}, runtime::String, worker::Module, generic::Module, modules::@NamedTuple{replay::Module, candidate::Module, decode::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.decode_prepared), warmup::Nothing, prepare::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.PhysicalPointNMS2PassRedCurve.prepare_registered_plan), scrub::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.PhysicalPointNMS2PassRedCurve.dynamic_scrub_issues)}, paper::@NamedTuple{campaign::Module, support::Module, lfm::Module}, cajode::Module, core::Module, contexts::Dict{String, Any}, captures::Dict{Tuple{String, String, Int64, Int64}, Any}, references::Dict{Int64, Any}})
+   @ Main.IRISCampaign C:\Users\Admin\.codex\worktrees\iris-r12-h3-4605\daria-h23-results\experiments\receiver-compatibility-n1024\iris_campaign.jl:442
+ [3] main(args::Vector{String})
+   @ Main.IRISCampaign C:\Users\Admin\.codex\worktrees\iris-r12-h3-4605\daria-h23-results\experiments\receiver-compatibility-n1024\iris_campaign.jl:610
+ [4] top-level scope
+   @ C:\Users\Admin\.codex\worktrees\iris-r12-h3-4605\daria-h23-results\experiments\receiver-compatibility-n1024\iris_campaign.jl:626
+ [5] include(mod::Module, _path::String)
+   @ Base .\Base.jl:306
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base .\client.jl:317
+ [7] _start()
+   @ Base .\client.jl:550
+in expression starting at C:\Users\Admin\.codex\worktrees\iris-r12-h3-4605\daria-h23-results\experiments\receiver-compatibility-n1024\iris_campaign.jl:625

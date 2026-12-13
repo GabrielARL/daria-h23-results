@@ -23,7 +23,7 @@ end
         @test kernel.fit[]===nothing
         parameters=Native._ofdm_bp_feedback_ici_parameters(ici_half_width=width)
         before_problem=deepcopy(p);before_soft=deepcopy(soft)
-        retained=nothing;retained_copy=nothing
+        retained=nothing;retained_copy=nothing;initial_workspace=nothing
         for held_fold in (nothing,1,2,3),cap in (0.,.25,1.)
             initial=f.responses[1][1]
             expected=Native._ofdm_bp_feedback_ici_fit(p,initial,soft;data_weight_cap=cap,held_fold,parameters)
@@ -40,16 +40,40 @@ end
             native_evaluation=Native._ofdm_bp_feedback_ici_objective_gradient(p,initial,soft;
                 data_weight_cap=cap,held_fold)
             work=kernel.fit[]
+            if initial_workspace===nothing
+                initial_workspace=work.initial
+            end
+            @test work.initial===initial_workspace
+            @test actual.response!==work.initial
+            @test actual.response!==work.current
+            @test actual.response!==work.trial
             effective=CompatibleIRISKernels.effective_soft!(work,p,soft;data_weight_cap=cap,held_fold,folds=3)
             result=CompatibleIRISKernels.objective_gradient!(work.gradient,work.curvature,p,initial,effective,4.,.2,Val(true))
             @test isequal(result.loss,native_evaluation.loss)
             @test isequal(result.terms,native_evaluation.terms)
             @test isequal(work.gradient,native_evaluation.gradient)
             @test isequal(work.curvature,native_evaluation.curvature)
+            # The final damped fit needs its objective, but does not consume
+            # either derivative buffer. Retain exact native loss arithmetic.
+            native_final=Native._ofdm_bp_feedback_ici_objective_gradient(p,actual.response,soft;
+                data_weight_cap=cap,held_fold)
+            fill!(work.trial_gradient,-17.0+23.0im)
+            fill!(work.curvature,-31.0)
+            final_loss=CompatibleIRISKernels.objective_gradient!(work.trial_gradient,work.curvature,
+                p,actual.response,effective,4.,.2,Val(false),Val(false))
+            @test isequal(final_loss.loss,native_final.loss)
+            @test isequal(final_loss.terms,native_final.terms)
+            @test all(==(-17.0+23.0im),work.trial_gradient)
+            @test all(==(-31.0),work.curvature)
         end
         expected=Native._ofdm_bp_feedback_ici_crossfit(p,only(f.responses),soft;data_weight_cap=.5,parameters)
         actual=crossfit!(kernel,only(f.responses),soft;data_weight_cap=.5,parameters)
         @test isequal(actual,expected)
+        retained_crossfit=deepcopy(actual)
+        fit!(kernel,only(f.responses)[1],soft;data_weight_cap=.5,held_fold=1,parameters)
+        @test isequal(actual,retained_crossfit)
+        @test kernel.fit[].initial===initial_workspace
+        @test all(response->response!==initial_workspace,actual.responses)
         # Held-out data cannot influence its channel fit, including cap scale.
         altered=deepcopy(soft)
         for q in p.layout.coded_idx

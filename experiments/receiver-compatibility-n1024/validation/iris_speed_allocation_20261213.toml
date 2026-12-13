@@ -1,0 +1,949 @@
+allocation_scope = "Base.@allocated records heap bytes allocated by the warmed call, not stack use or retained memory"
+blas_threads = 1
+cpu = "haswell"
+julia_threads = 1
+julia_version = "1.12.6"
+native_final_loss_note = "native source has no loss-only API and computes effective soft arrays, gradient and curvature for its final loss"
+protocol = "compile and warm every closure twice; GC once before five allocated-byte samples; no elapsed-time collection"
+schema_version = 1
+scope = "deterministic synthetic kernel allocations and inferred return types; no BER or latency measurement"
+sum_note = "three Float64 loss terms retain native sum(values(terms)); no arithmetic reassociation"
+workspace_scope = "ordinary mutable Julia arrays retained and reused; zero per-call allocation does not claim stack allocation"
+
+[fixtures.n1024_legacy]
+active_carriers_per_block = 1020
+blocks = 5
+coded_bit_coordinates = 10200
+fft_n = 1024
+likelihood = "legacy"
+loss_only_derivative_buffers_untouched = true
+objective_and_metric_results_exact = true
+workspace_array_identities_reused = true
+workspace_summary_bytes = 344952
+
+    [fixtures.n1024_legacy.incidence]
+    all_Int64_array_payload_bytes = 57096
+    compact_array_payload_bytes = 13268
+    entry_count = 3056
+    offset_count = 1025
+    offset_type = "Int32"
+    payload_bytes_saved = 43828
+    received_index_type = "Int16"
+    slot_type = "Int8"
+
+    [fixtures.n1024_legacy.measurements.channel_metrics_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "a0564f49a044e5a713369cb6dffc8d310593bf106cb48085830e3b801f69a643"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.effective_soft_reusing_workspace]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    code_warntype_body = ["Body::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"]
+    code_warntype_sha256 = "e951ea4b063b2b12bb65d5dedcd20fb838885644f9e25548444e00e321031184"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.fit_workspace_reusing_existing]
+    actual_return_isbits = false
+    actual_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    code_warntype_body = ["Body::Main.CompatibleIRISKernels.FitWorkspace"]
+    code_warntype_sha256 = "17a46aa724868f97c40a56fd2065f72661e848104f27bf2635f8d8dc08ad62f4"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.metrics_block_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "83b309a3c10c40390bd99b83bc718e099f74ccb281d4200a7f4e6f1acc5f724c"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.native_channel_metrics_allocating]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "798ba49a7e337b4bec0a9ccc5d4d6845d5fc5fcb589798579e1b49445ce61432"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 83096.0
+    minimum_allocated_bytes = 83096
+    warmed_allocated_bytes_samples = [83096, 83096, 83096, 83096, 83096]
+
+    [fixtures.n1024_legacy.measurements.native_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "67ee7bf8a1fdfbd5ec2c0880b2aefd955288ea08a19e397b729a381936f9fa20"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 8264.0
+    minimum_allocated_bytes = 8264
+    warmed_allocated_bytes_samples = [8264, 8264, 8264, 8264, 8264]
+
+    [fixtures.n1024_legacy.measurements.native_objective_gradient_allocating]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"]
+    code_warntype_sha256 = "b0ddb7ecef080caa8d1828c69c864015b6b9d3cfbb4110683a48ee23a0449f6b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    median_allocated_bytes = 99072.0
+    minimum_allocated_bytes = 99072
+    warmed_allocated_bytes_samples = [99072, 99072, 99072, 99104, 99072]
+
+    [fixtures.n1024_legacy.measurements.native_three_term_tuple_sum]
+    actual_return_isbits = true
+    actual_return_type = "Float64"
+    code_warntype_body = ["Body::Float64"]
+    code_warntype_sha256 = "13f53551908f7873e0db12cf78f752caff04e0024ba90d3e087ab0457c77ec24"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Float64"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.objective_gradient_derivative_and_curvature]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "d024357e52b5a1d7c8a6679da753390024d95446fe1b73f020e92b019e4b4cae"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.objective_gradient_derivative_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "343c496edbb9ad4e5be3b94d893de6e3d0ac60f4a39868b32089280f2d2d365b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.objective_gradient_final_loss_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "0a62884fc50e9bdbc5b0879333047468d9999bbfe539019ef6006bf4736e476d"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_legacy.measurements.one_pass_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "d6cf11372ecf68b4f52ac9dd03c6a2247f8b6d30ac2482756c9a12927a51cfe6"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 8264.0
+    minimum_allocated_bytes = 8264
+    warmed_allocated_bytes_samples = [8264, 8264, 8264, 8264, 8264]
+
+    [fixtures.n1024_legacy.workspace_buffers.current]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.curvature]
+    length = 3072
+    payload_bytes = 24576
+    summary_bytes = 24624
+    type = "Matrix{Float64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.direction]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.gradient]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.initial]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.mean]
+    length = 1024
+    payload_bytes = 16384
+    summary_bytes = 16424
+    type = "Vector{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.pilot]
+    length = 1024
+    payload_bytes = 128
+    summary_bytes = 192
+    type = "BitVector"
+
+    [fixtures.n1024_legacy.workspace_buffers.source]
+    length = 1024
+    payload_bytes = 128
+    summary_bytes = 192
+    type = "BitVector"
+
+    [fixtures.n1024_legacy.workspace_buffers.trial]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.trial_gradient]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_legacy.workspace_buffers.uncertainty]
+    length = 1024
+    payload_bytes = 8192
+    summary_bytes = 8232
+    type = "Vector{Float64}"
+
+[fixtures.n1024_pilot_variance]
+active_carriers_per_block = 1020
+blocks = 5
+coded_bit_coordinates = 10200
+fft_n = 1024
+likelihood = "pilot_variance"
+loss_only_derivative_buffers_untouched = true
+objective_and_metric_results_exact = true
+workspace_array_identities_reused = true
+workspace_summary_bytes = 344952
+
+    [fixtures.n1024_pilot_variance.incidence]
+    all_Int64_array_payload_bytes = 57096
+    compact_array_payload_bytes = 13268
+    entry_count = 3056
+    offset_count = 1025
+    offset_type = "Int32"
+    payload_bytes_saved = 43828
+    received_index_type = "Int16"
+    slot_type = "Int8"
+
+    [fixtures.n1024_pilot_variance.measurements.channel_metrics_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "a0564f49a044e5a713369cb6dffc8d310593bf106cb48085830e3b801f69a643"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.effective_soft_reusing_workspace]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    code_warntype_body = ["Body::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"]
+    code_warntype_sha256 = "e951ea4b063b2b12bb65d5dedcd20fb838885644f9e25548444e00e321031184"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.fit_workspace_reusing_existing]
+    actual_return_isbits = false
+    actual_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    code_warntype_body = ["Body::Main.CompatibleIRISKernels.FitWorkspace"]
+    code_warntype_sha256 = "17a46aa724868f97c40a56fd2065f72661e848104f27bf2635f8d8dc08ad62f4"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.metrics_block_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "83b309a3c10c40390bd99b83bc718e099f74ccb281d4200a7f4e6f1acc5f724c"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.native_channel_metrics_allocating]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "798ba49a7e337b4bec0a9ccc5d4d6845d5fc5fcb589798579e1b49445ce61432"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 83096.0
+    minimum_allocated_bytes = 83096
+    warmed_allocated_bytes_samples = [83096, 83096, 83096, 83096, 83096]
+
+    [fixtures.n1024_pilot_variance.measurements.native_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "67ee7bf8a1fdfbd5ec2c0880b2aefd955288ea08a19e397b729a381936f9fa20"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 8264.0
+    minimum_allocated_bytes = 8264
+    warmed_allocated_bytes_samples = [8264, 8264, 8264, 8264, 8264]
+
+    [fixtures.n1024_pilot_variance.measurements.native_objective_gradient_allocating]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"]
+    code_warntype_sha256 = "b0ddb7ecef080caa8d1828c69c864015b6b9d3cfbb4110683a48ee23a0449f6b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    median_allocated_bytes = 99072.0
+    minimum_allocated_bytes = 99072
+    warmed_allocated_bytes_samples = [99072, 99072, 99072, 99104, 99072]
+
+    [fixtures.n1024_pilot_variance.measurements.native_three_term_tuple_sum]
+    actual_return_isbits = true
+    actual_return_type = "Float64"
+    code_warntype_body = ["Body::Float64"]
+    code_warntype_sha256 = "13f53551908f7873e0db12cf78f752caff04e0024ba90d3e087ab0457c77ec24"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Float64"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.objective_gradient_derivative_and_curvature]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "d024357e52b5a1d7c8a6679da753390024d95446fe1b73f020e92b019e4b4cae"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.objective_gradient_derivative_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "343c496edbb9ad4e5be3b94d893de6e3d0ac60f4a39868b32089280f2d2d365b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.objective_gradient_final_loss_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "0a62884fc50e9bdbc5b0879333047468d9999bbfe539019ef6006bf4736e476d"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n1024_pilot_variance.measurements.one_pass_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "d6cf11372ecf68b4f52ac9dd03c6a2247f8b6d30ac2482756c9a12927a51cfe6"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 8264.0
+    minimum_allocated_bytes = 8264
+    warmed_allocated_bytes_samples = [8264, 8264, 8264, 8264, 8264]
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.current]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.curvature]
+    length = 3072
+    payload_bytes = 24576
+    summary_bytes = 24624
+    type = "Matrix{Float64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.direction]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.gradient]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.initial]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.mean]
+    length = 1024
+    payload_bytes = 16384
+    summary_bytes = 16424
+    type = "Vector{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.pilot]
+    length = 1024
+    payload_bytes = 128
+    summary_bytes = 192
+    type = "BitVector"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.source]
+    length = 1024
+    payload_bytes = 128
+    summary_bytes = 192
+    type = "BitVector"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.trial]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.trial_gradient]
+    length = 3072
+    payload_bytes = 49152
+    summary_bytes = 49200
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n1024_pilot_variance.workspace_buffers.uncertainty]
+    length = 1024
+    payload_bytes = 8192
+    summary_bytes = 8232
+    type = "Vector{Float64}"
+
+[fixtures.n80_legacy]
+active_carriers_per_block = 76
+blocks = 5
+coded_bit_coordinates = 760
+fft_n = 80
+likelihood = "legacy"
+loss_only_derivative_buffers_untouched = true
+objective_and_metric_results_exact = true
+workspace_array_identities_reused = true
+workspace_summary_bytes = 27544
+
+    [fixtures.n80_legacy.incidence]
+    all_Int64_array_payload_bytes = 4232
+    compact_array_payload_bytes = 996
+    entry_count = 224
+    offset_count = 81
+    offset_type = "Int32"
+    payload_bytes_saved = 3236
+    received_index_type = "Int16"
+    slot_type = "Int8"
+
+    [fixtures.n80_legacy.measurements.channel_metrics_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "a0564f49a044e5a713369cb6dffc8d310593bf106cb48085830e3b801f69a643"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.effective_soft_reusing_workspace]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    code_warntype_body = ["Body::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"]
+    code_warntype_sha256 = "e951ea4b063b2b12bb65d5dedcd20fb838885644f9e25548444e00e321031184"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.fit_workspace_reusing_existing]
+    actual_return_isbits = false
+    actual_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    code_warntype_body = ["Body::Main.CompatibleIRISKernels.FitWorkspace"]
+    code_warntype_sha256 = "17a46aa724868f97c40a56fd2065f72661e848104f27bf2635f8d8dc08ad62f4"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.metrics_block_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "83b309a3c10c40390bd99b83bc718e099f74ccb281d4200a7f4e6f1acc5f724c"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.native_channel_metrics_allocating]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "798ba49a7e337b4bec0a9ccc5d4d6845d5fc5fcb589798579e1b49445ce61432"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 6344.0
+    minimum_allocated_bytes = 6344
+    warmed_allocated_bytes_samples = [6376, 6344, 6344, 6344, 6344]
+
+    [fixtures.n80_legacy.measurements.native_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "67ee7bf8a1fdfbd5ec2c0880b2aefd955288ea08a19e397b729a381936f9fa20"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 704.0
+    minimum_allocated_bytes = 704
+    warmed_allocated_bytes_samples = [704, 704, 704, 704, 704]
+
+    [fixtures.n80_legacy.measurements.native_objective_gradient_allocating]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"]
+    code_warntype_sha256 = "b0ddb7ecef080caa8d1828c69c864015b6b9d3cfbb4110683a48ee23a0449f6b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    median_allocated_bytes = 8328.0
+    minimum_allocated_bytes = 8328
+    warmed_allocated_bytes_samples = [8328, 8360, 8328, 8328, 8328]
+
+    [fixtures.n80_legacy.measurements.native_three_term_tuple_sum]
+    actual_return_isbits = true
+    actual_return_type = "Float64"
+    code_warntype_body = ["Body::Float64"]
+    code_warntype_sha256 = "13f53551908f7873e0db12cf78f752caff04e0024ba90d3e087ab0457c77ec24"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Float64"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.objective_gradient_derivative_and_curvature]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "d024357e52b5a1d7c8a6679da753390024d95446fe1b73f020e92b019e4b4cae"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.objective_gradient_derivative_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "343c496edbb9ad4e5be3b94d893de6e3d0ac60f4a39868b32089280f2d2d365b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.objective_gradient_final_loss_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "0a62884fc50e9bdbc5b0879333047468d9999bbfe539019ef6006bf4736e476d"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_legacy.measurements.one_pass_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "d6cf11372ecf68b4f52ac9dd03c6a2247f8b6d30ac2482756c9a12927a51cfe6"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 704.0
+    minimum_allocated_bytes = 704
+    warmed_allocated_bytes_samples = [704, 704, 704, 704, 704]
+
+    [fixtures.n80_legacy.workspace_buffers.current]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.curvature]
+    length = 240
+    payload_bytes = 1920
+    summary_bytes = 1968
+    type = "Matrix{Float64}"
+
+    [fixtures.n80_legacy.workspace_buffers.direction]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.gradient]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.initial]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.mean]
+    length = 80
+    payload_bytes = 1280
+    summary_bytes = 1320
+    type = "Vector{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.pilot]
+    length = 80
+    payload_bytes = 16
+    summary_bytes = 80
+    type = "BitVector"
+
+    [fixtures.n80_legacy.workspace_buffers.source]
+    length = 80
+    payload_bytes = 16
+    summary_bytes = 80
+    type = "BitVector"
+
+    [fixtures.n80_legacy.workspace_buffers.trial]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.trial_gradient]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_legacy.workspace_buffers.uncertainty]
+    length = 80
+    payload_bytes = 640
+    summary_bytes = 680
+    type = "Vector{Float64}"
+
+[fixtures.n80_pilot_variance]
+active_carriers_per_block = 76
+blocks = 5
+coded_bit_coordinates = 760
+fft_n = 80
+likelihood = "pilot_variance"
+loss_only_derivative_buffers_untouched = true
+objective_and_metric_results_exact = true
+workspace_array_identities_reused = true
+workspace_summary_bytes = 27544
+
+    [fixtures.n80_pilot_variance.incidence]
+    all_Int64_array_payload_bytes = 4232
+    compact_array_payload_bytes = 996
+    entry_count = 224
+    offset_count = 81
+    offset_type = "Int32"
+    payload_bytes_saved = 3236
+    received_index_type = "Int16"
+    slot_type = "Int8"
+
+    [fixtures.n80_pilot_variance.measurements.channel_metrics_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "a0564f49a044e5a713369cb6dffc8d310593bf106cb48085830e3b801f69a643"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.effective_soft_reusing_workspace]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    code_warntype_body = ["Body::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"]
+    code_warntype_sha256 = "e951ea4b063b2b12bb65d5dedcd20fb838885644f9e25548444e00e321031184"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.fit_workspace_reusing_existing]
+    actual_return_isbits = false
+    actual_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    code_warntype_body = ["Body::Main.CompatibleIRISKernels.FitWorkspace"]
+    code_warntype_sha256 = "17a46aa724868f97c40a56fd2065f72661e848104f27bf2635f8d8dc08ad62f4"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Main.CompatibleIRISKernels.FitWorkspace"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.metrics_block_reusing_output]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "83b309a3c10c40390bd99b83bc718e099f74ccb281d4200a7f4e6f1acc5f724c"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.native_channel_metrics_allocating]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Float64}"
+    code_warntype_body = ["Body::Vector{Float64}"]
+    code_warntype_sha256 = "798ba49a7e337b4bec0a9ccc5d4d6845d5fc5fcb589798579e1b49445ce61432"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Float64}"
+    median_allocated_bytes = 6344.0
+    minimum_allocated_bytes = 6344
+    warmed_allocated_bytes_samples = [6344, 6344, 6344, 6344, 6344]
+
+    [fixtures.n80_pilot_variance.measurements.native_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "67ee7bf8a1fdfbd5ec2c0880b2aefd955288ea08a19e397b729a381936f9fa20"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 704.0
+    minimum_allocated_bytes = 704
+    warmed_allocated_bytes_samples = [704, 704, 704, 704, 704]
+
+    [fixtures.n80_pilot_variance.measurements.native_objective_gradient_allocating]
+    actual_return_isbits = false
+    actual_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"]
+    code_warntype_sha256 = "b0ddb7ecef080caa8d1828c69c864015b6b9d3cfbb4110683a48ee23a0449f6b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, gradient::Matrix{ComplexF64}, curvature::Matrix{Float64}, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}, effective_soft::@NamedTuple{mean::Vector{ComplexF64}, uncertainty::Vector{Float64}, source::BitVector, pilot::BitVector, data_scale::Float64, useful_data::Int64, maximum_data_ratio::Float64, held_fold::Int64}}"
+    median_allocated_bytes = 8328.0
+    minimum_allocated_bytes = 8328
+    warmed_allocated_bytes_samples = [8328, 8328, 8328, 8328, 8328]
+
+    [fixtures.n80_pilot_variance.measurements.native_three_term_tuple_sum]
+    actual_return_isbits = true
+    actual_return_type = "Float64"
+    code_warntype_body = ["Body::Float64"]
+    code_warntype_sha256 = "13f53551908f7873e0db12cf78f752caff04e0024ba90d3e087ab0457c77ec24"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Float64"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.objective_gradient_derivative_and_curvature]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "d024357e52b5a1d7c8a6679da753390024d95446fe1b73f020e92b019e4b4cae"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.objective_gradient_derivative_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "343c496edbb9ad4e5be3b94d893de6e3d0ac60f4a39868b32089280f2d2d365b"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.objective_gradient_final_loss_only]
+    actual_return_isbits = true
+    actual_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    code_warntype_body = ["Body::@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"]
+    code_warntype_sha256 = "0a62884fc50e9bdbc5b0879333047468d9999bbfe539019ef6006bf4736e476d"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "@NamedTuple{loss::Float64, terms::@NamedTuple{physical::Float64, anchor::Float64, smoothness::Float64}}"
+    median_allocated_bytes = 0.0
+    minimum_allocated_bytes = 0
+    warmed_allocated_bytes_samples = [0, 0, 0, 0, 0]
+
+    [fixtures.n80_pilot_variance.measurements.one_pass_data_folds]
+    actual_return_isbits = false
+    actual_return_type = "Vector{Int64}"
+    code_warntype_body = ["Body::Vector{Int64}"]
+    code_warntype_sha256 = "d6cf11372ecf68b4f52ac9dd03c6a2247f8b6d30ac2482756c9a12927a51cfe6"
+    inferred_return_equals_actual_type = true
+    inferred_return_is_concrete = true
+    inferred_return_type = "Vector{Int64}"
+    median_allocated_bytes = 704.0
+    minimum_allocated_bytes = 704
+    warmed_allocated_bytes_samples = [704, 704, 704, 704, 704]
+
+    [fixtures.n80_pilot_variance.workspace_buffers.current]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.curvature]
+    length = 240
+    payload_bytes = 1920
+    summary_bytes = 1968
+    type = "Matrix{Float64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.direction]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.gradient]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.initial]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.mean]
+    length = 80
+    payload_bytes = 1280
+    summary_bytes = 1320
+    type = "Vector{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.pilot]
+    length = 80
+    payload_bytes = 16
+    summary_bytes = 80
+    type = "BitVector"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.source]
+    length = 80
+    payload_bytes = 16
+    summary_bytes = 80
+    type = "BitVector"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.trial]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.trial_gradient]
+    length = 240
+    payload_bytes = 3840
+    summary_bytes = 3888
+    type = "Matrix{ComplexF64}"
+
+    [fixtures.n80_pilot_variance.workspace_buffers.uncertainty]
+    length = 80
+    payload_bytes = 640
+    summary_bytes = 680
+    type = "Vector{Float64}"
+
+[source_pin_inventory.helpers]
+"iris_speed_adapter.jl" = "6acd75f29b710e71240c7ae95bb35c453ee491afb2a229568666c3fb2c87d7d2"
+"iris_speed_allocation_audit.jl" = "f6fc393d9b897cfab9e47f671972af4044329e4d4e4d3eb265affd088821a32f"
+"iris_speed_fixtures.jl" = "f562ab9566a518a936b8e3a67e693c8a760c42e9dd562839de84947179cff727"
+"iris_speed_geometry.jl" = "a98c5c028c597aa123b8d138f6d69fa23b395254b5a4669fa6c0ff025e12db67"
+"iris_speed_kernels.jl" = "00e0e63e89097eac771dc16b8769075c072b293eb1385babe6db22f886302a2d"
+
+[source_pin_inventory.native]
+"baseline_likelihood.jl" = "920c8ce007e744e4538fbf11af60dfc1724b4af90fedaa5e3ca94c9ee6ad1b0f"
+"common.jl" = "e19c242157070d88e1b64e841ac718a57f2b2759c40a97271244919780d19ba3"
+"ofdm_bp_feedback.jl" = "bf3ea731116c2ceafb382a362ec6aff880876f0eac58085c5552d34004b27707"
+"ofdm_bp_feedback_conformance.jl" = "627378de3428f3ef0a5890a3adb2cc39280a64985db0ab2823be1019832f1622"
+"ofdm_bp_feedback_ici.jl" = "99cb502231d0203406f09c1b7abb10d28a9ee87cb2168afe93080e6c5dd5d51b"

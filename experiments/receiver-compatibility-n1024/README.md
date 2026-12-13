@@ -77,6 +77,15 @@ tests and timings sequentially.
 
 ## Validation
 
+The [IRIS-BP rate-1/2 campaign](IRIS_CAMPAIGN.md) has separate source-pinned
+H1/H2/H3 assignments. Its population worker retains native IRIS-BP stopping,
+checks physical-input hashes against the archived half-rate references, and
+supports Acer's verified canonical-array bundle. A queued assignment is not
+reported as a remote launch.
+
+The [13 December Julia optimization report](validation/IRIS_JULIA_SPEED_20261213.md)
+separates implementation speed/allocation measurements from BER evidence.
+
 The separate [s2-log implementation and handoff](S2_LOG.md) documents its
 focused regression and source-pinned full H1/H2/H3 campaign runner. It does
 not change the existing adapters' defaults.

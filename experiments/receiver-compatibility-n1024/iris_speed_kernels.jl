@@ -30,7 +30,7 @@ function Incidence(problem)
     for q in 1:n
         offsets[q+1]=offsets[q]+counts[q]
     end
-    cursor=copy(offsets[1:end-1])
+    cursor=offsets[1:end-1]
     received=Vector{I}(undef,count);slots=Vector{Int8}(undef,count)
     # Append in the exact native active-carrier/response-slot order. This also
     # preserves unsorted active lists and gaps at inactive/DC/edge bins.
@@ -43,6 +43,7 @@ function Incidence(problem)
 end
 
 mutable struct FitWorkspace
+    initial::Matrix{ComplexF64}
     current::Matrix{ComplexF64}
     trial::Matrix{ComplexF64}
     gradient::Matrix{ComplexF64}
@@ -65,7 +66,7 @@ function fit_workspace!(kernel::Kernel)
     work=kernel.fit[]
     work===nothing || return work
     shape=size(kernel.problem.C0);n=length(kernel.problem.received)
-    work=FitWorkspace(zeros(ComplexF64,shape),zeros(ComplexF64,shape),
+    work=FitWorkspace(zeros(ComplexF64,shape),zeros(ComplexF64,shape),zeros(ComplexF64,shape),
         zeros(ComplexF64,shape),zeros(ComplexF64,shape),zeros(shape),
         zeros(ComplexF64,shape),zeros(ComplexF64,n),ones(n),falses(n),falses(n))
     kernel.fit[]=work
@@ -121,9 +122,10 @@ function effective_soft!(work::FitWorkspace,problem,soft;data_weight_cap,held_fo
 end
 
 function objective_gradient!(gradient,curvature,problem,C,effective,
-                             anchor_weight,smoothness_weight,::Val{Curvature}) where {Curvature}
+                             anchor_weight,smoothness_weight,::Val{Curvature},
+                             ::Val{Gradient}=Val(true)) where {Curvature,Gradient}
     all(isfinite,C) || throw(ArgumentError("the fitted response must be finite"))
-    fill!(gradient,0)
+    Gradient && fill!(gradient,0)
     Curvature && fill!(curvature,0)
     physical=0.0;anchor=0.0;smoothness=0.0
     @inbounds for k in problem.active
@@ -137,25 +139,29 @@ function objective_gradient!(gradient,curvature,problem,C,effective,
             q=problem.neighbor_idx[d,k];q==0 && continue
             coefficient=C[d,k];uncertainty=effective.uncertainty[q]
             expected_variance+=abs2(coefficient)*uncertainty
-            gradient[d,k]+=weight*(residual*conj(effective.mean[q])+coefficient*uncertainty)
+            Gradient && (gradient[d,k]+=weight*(residual*conj(effective.mean[q])+coefficient*uncertainty))
             Curvature && (curvature[d,k]+=weight*(abs2(effective.mean[q])+uncertainty))
             delta=coefficient-problem.C0[d,k]
             anchor+=weight*Float64(anchor_weight)*abs2(delta)
-            gradient[d,k]+=weight*Float64(anchor_weight)*delta
+            Gradient && (gradient[d,k]+=weight*Float64(anchor_weight)*delta)
             Curvature && (curvature[d,k]+=weight*Float64(anchor_weight))
         end
         physical+=weight*(abs2(residual)+expected_variance)
     end
-    @inbounds for (left,right) in problem.smooth_edges,d in axes(C,1)
-        problem.neighbor_idx[d,left]>0 && problem.neighbor_idx[d,right]>0 || continue
-        correction_left=C[d,left]-problem.C0[d,left]
-        correction_right=C[d,right]-problem.C0[d,right]
-        delta=correction_right-correction_left
+    @inbounds for (left,right) in problem.smooth_edges
         weight=Float64(smoothness_weight)*0.5*(inv(problem.raw_variance[left])+inv(problem.raw_variance[right]))
-        smoothness+=weight*abs2(delta)
-        gradient[d,right]+=weight*delta;gradient[d,left]-=weight*delta
-        if Curvature
-            curvature[d,right]+=weight;curvature[d,left]+=weight
+        for d in axes(C,1)
+            problem.neighbor_idx[d,left]>0 && problem.neighbor_idx[d,right]>0 || continue
+            correction_left=C[d,left]-problem.C0[d,left]
+            correction_right=C[d,right]-problem.C0[d,right]
+            delta=correction_right-correction_left
+            smoothness+=weight*abs2(delta)
+            if Gradient
+                gradient[d,right]+=weight*delta;gradient[d,left]-=weight*delta
+            end
+            if Curvature
+                curvature[d,right]+=weight;curvature[d,left]+=weight
+            end
         end
     end
     terms=(;physical,anchor,smoothness)
@@ -187,7 +193,8 @@ function _fit!(work::FitWorkspace,problem,initial_C,soft,cap,held_fold,parameter
     @inbounds for k in axes(work.current,2),d in axes(work.current,1)
         problem.neighbor_idx[d,k]==0 && (work.current[d,k]=0.0+0.0im)
     end
-    initial=copy(work.current)
+    initial=work.initial
+    copyto!(initial,work.current)
     effective=effective_soft!(work,problem,soft;data_weight_cap=cap,held_fold,folds=parameters.folds)
     current=objective_gradient!(work.gradient,work.curvature,problem,work.current,effective,
         parameters.anchor_weight,parameters.smoothness_weight,Val(true))
@@ -229,7 +236,7 @@ function _fit!(work::FitWorkspace,problem,initial_C,soft,cap,held_fold,parameter
         work.direction[i]=response[i]-initial[i]
     end
     final=objective_gradient!(work.trial_gradient,work.curvature,problem,response,effective,
-        parameters.anchor_weight,parameters.smoothness_weight,Val(false))
+        parameters.anchor_weight,parameters.smoothness_weight,Val(false),Val(false))
     change=isempty(problem.active) ? 0.0 : norm(work.direction)/sqrt(length(problem.active)*size(response,1))
     trace=(;held_fold=held_fold===nothing ? nothing : Int(held_fold),
         initial_objective=first(objective_history),fitted_objective=current.loss,final_objective=final.loss,
@@ -269,7 +276,7 @@ function metrics_block!(metrics,assigned,m,code,kernel::Kernel,responses,soft)
         1<=fold<=length(responses) || throw(BoundsError(responses,fold))
         C=responses[fold];sufficient=0.0+0.0im
         for position in Int(incidence.offsets[q]):Int(incidence.offsets[q+1])-1
-            k=incidence.received[position];target=incidence.slots[position]
+            k=Int(incidence.received[position]);target=Int(incidence.slots[position])
             coefficient=C[target,k];iszero(coefficient) && continue
             residual=problem.received[k];variance=problem.raw_variance[k]
             for d in axes(C,1)

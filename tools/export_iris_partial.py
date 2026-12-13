@@ -82,9 +82,11 @@ def export(root: Path, destination: Path, reference: Path) -> None:
         for key, value in expected_identity.items():
             if key in document:
                 require(document[key] == value, f"Foreign IRIS identity at {key}")
-    require(status["state"] == "paused" and progress["status"] == "paused",
-            "IRIS run is not a paused partial")
-    count = min(int(status["completed_cases"]), int(progress["completed_cases"]))
+    require(status["state"] in ("running", "paused") and progress["status"] in ("running", "paused"),
+            "IRIS run is not a live/paused partial")
+    status_count = status.get("completed_cases", (status.get("progress") or {}).get("completed_cases"))
+    require(status_count is not None, "IRIS status has no completed-case count")
+    count = min(int(status_count), int(progress["completed_cases"]))
     require(0 < count < len(selected), "Expected a nonempty incomplete IRIS prefix")
     run_hash = digest(run_bytes)
     require(file_digest(reference) == run["reference_sha256"], "Reference export hash changed")
@@ -160,6 +162,7 @@ def export(root: Path, destination: Path, reference: Path) -> None:
                "metadata_boundary": "Fixed canonical prefix through paused status/progress count",
                "full_serialized_states_included": False,
                "production_status_at_export": progress["status"],
+               "concurrent_read_only_export": progress["status"] == "running",
                "bounded_batch_reason": progress.get("reason", "")}
     fields = list(rows[0])
     csv_buffer = io.StringIO(newline="")

@@ -37,9 +37,15 @@ def write_archive(path, members):
 
 def export(root, destination):
     require(not destination.exists(), "Destination already exists; never overwrite snapshots")
-    require(not (root / "failure.toml").exists(), "Execution has a failure receipt")
     names = ("run.toml", "controller_plan.json", "controller_launch.json",
              "status.json", "progress.toml", "worker.log")
+    failure_path = root / "failure.toml"
+    failure = None
+    if failure_path.exists():
+        failure = tomllib.loads(safe_file(root, "failure.toml").read_text())
+        require(failure.get("error") == "Less than10GiB disk safety reserve",
+                "Execution has a non-exportable failure receipt")
+        names += ("failure.toml",)
     files = {name: safe_file(root, name).read_bytes() for name in names}
     run = tomllib.loads(files["run.toml"].decode())
     plan = json.loads(files["controller_plan.json"])
@@ -61,8 +67,12 @@ def export(root, destination):
     for doc in (plan, status, progress):
         require(all(doc.get(k) == v for k, v in expected_identity.items()),
                 "Foreign tail identity")
-    require(status["status"] in ("running", "paused") and progress["status"] in ("running", "paused"),
-            "Tail is not a live/paused partial run")
+    if failure is None:
+        require(status["status"] in ("running", "paused") and progress["status"] in ("running", "paused"),
+                "Tail is not a live/paused partial run")
+    else:
+        require(status["status"] == "failed" and progress["status"] == "running",
+                "Disk-reserve failure metadata is inconsistent")
     count = min(status["completed_cases"], progress["completed_cases"])
     require(type(count) is int and 0 < count < len(selected), "Expected a nonempty incomplete tail prefix")
     run_hash = digest(files["run.toml"])
@@ -153,7 +163,9 @@ def export(root, destination):
                 "large_states_included": False,
                 "metadata_boundary": "Fixed canonical tail prefix through the minimum captured status/progress count",
                 "state_deserialization_or_rescoring_in_export": False,
-                "concurrent_io": "Read-only export while tail worker continues; no speed ranking"}
+                "concurrent_io": "Read-only export of durable prefix after disk-reserve stop; no speed ranking" if failure
+                else "Read-only export while tail worker continues; no speed ranking",
+                **({"stop_reason": failure["error"]} if failure else {})}
     destination.mkdir(parents=True)
     for name, data in files.items():
         (destination / name).write_bytes(data)
@@ -189,6 +201,7 @@ This snapshot publishes **{count:,} of the 3,024 cases in canonical range
 `cells.csv` reports available frames per cell; incomplete cells must not be presented as finished curves.
 Full solver states remain in the local execution root named in `snapshot.json`.
 `SHA256.json` authenticates all snapshot files except itself.
+{"The controller stopped after reaching its 10 GiB disk-safety reserve; the exported prefix remains case-authenticated." if failure else "The worker was still live when this snapshot was exported."}
 """
     (destination / "README.md").write_text(readme)
     manifest = {"schema_version": 1, "completed_cases": count, "total_cases": len(selected),

@@ -111,6 +111,12 @@ def main():
     release = api(BASE + '/releases/' + str(release['id']), 'PATCH',
                   {'draft': False, 'make_latest': 'false'})
     bundle.require(not release['draft'], 'Release publication failed')
+    published_assets = {a['id']: a for a in release['assets']}
+    for saved in uploaded:
+        published = published_assets[saved['github_asset_id']]
+        bundle.require(published['size'] == saved['bytes'] and published['digest'] == saved['server_digest'],
+                       'Published asset changed after draft upload')
+        saved['download_url'] = published['browser_download_url']
     receipt = dict(status='published_server_sha256_verified', release_id=release['id'],
                    release_tag=tag, url=release['html_url'], target_commit=args.target,
                    published_utc=release['published_at'], assets=uploaded,

@@ -78,15 +78,18 @@ def main():
         asset, saved = remote_assets[name], receipt_assets[name]
         bundle.require(asset['state'] == 'uploaded' and asset['size'] == saved['bytes'] == size
                        and asset.get('digest') == saved['server_digest'] == 'sha256:' + digest
-                       and saved['sha256'] == digest and asset['id'] == saved['github_asset_id']
-                       and asset['browser_download_url'] == saved['download_url'],
+                       and saved['sha256'] == digest and asset['id'] == saved['github_asset_id'],
                        'Published asset differs: ' + name)
+        if saved['download_url'] != asset['browser_download_url']:
+            saved['upload_time_download_url'] = saved['download_url']
+            saved['download_url'] = asset['browser_download_url']
     source = subprocess.check_output(['git', '-C', str(repository), 'show',
                                       receipt['target_commit'] + ':experiments/receiver-compatibility-n2048/inputs/publish_delivery.py'])
     bundle.require(hashlib.sha256(source).hexdigest() == receipt['publisher_sha256'],
                    'Publisher source differs from release commit')
     bundle.require(not (registration / 'release.json').exists(), 'Release receipt already registered')
-    shutil.copyfile(local / 'release.json', registration / 'release.json')
+    receipt['public_asset_urls_verified'] = True
+    bundle.write_json(registration / 'release.json', receipt)
     record.update(status='published_server_sha256_verified', release_url=receipt['url'],
                   receiving_host_verified=False, receiving_host_verification_required=True,
                   release_receipt_sha256=bundle.sha(registration / 'release.json'))

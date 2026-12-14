@@ -4,6 +4,7 @@ import csv
 import ctypes
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -54,12 +55,26 @@ def prepare(args):
             verified['N']==2048 and verified['rate']=='1/2' and verified['population_complete'],
             'Incomplete or foreign input validation')
     commit=subprocess.check_output(['git','-C',str(REPO),'rev-parse','HEAD'],text=True).strip()
+    helper=HERE.parent/'receiver-compatibility-n1024/prepare_sources.py'
+    spec=importlib.util.spec_from_file_location('n2048_frozen_sources',helper)
+    cache_helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(cache_helper)
+    cache_pins={}
+    for revision,item,target in cache_helper.records():
+        digest=item['sha256'];cache_pins[str(target)]=digest
+        if not target.exists():
+            data=subprocess.check_output(['git','-C',str(REPO),'show',revision+':'+item['source']])
+            require(hashlib.sha256(data).hexdigest()==digest,'Frozen cache blob differs')
+            target.parent.mkdir(parents=True,exist_ok=True)
+            with target.open('xb') as f:f.write(data)
+        require(bundle.sha(target)==digest,'Frozen cache differs: '+str(target))
     files={}
     for directory in (HERE,HERE.parent/'receiver-compatibility-n1024'):
         paths=[p for p in directory.iterdir() if p.suffix in ('.jl','.py','.toml') and p.is_file()]
         for extra in ('configs','sources'):
             if (directory/extra).exists():paths.extend(p for p in (directory/extra).rglob('*') if p.is_file())
         for p in paths:
+            if str(p) in cache_pins:
+                files[str(p)]=cache_pins[str(p)];continue
             relative=p.relative_to(REPO).as_posix()
             tracked=subprocess.run(['git','-C',str(REPO),'cat-file','blob',commit+':'+relative],capture_output=True)
             require(tracked.returncode==0 and hashlib.sha256(tracked.stdout).hexdigest()==bundle.sha(p),'Uncommitted source: '+relative)

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "campaign_id": "DARIA-IRIS-R12-N1024-TAKEOVER-20261214-001",
+  "N": 1024,
+  "rate": "1/2",
+  "authorization_id": "TAKEOVER02",
+  "authorization": "User confirmed that H2 and Acer keep their unfinished N1024 jobs stopped while the ThinkPad takes over. Local H1 continues; cases lacking independent references remain pending.",
+  "state": "transfer_accepted_runner_preparation",
+  "new_owner": "gabiel-ThinkPad-L440",
+  "user_confirmed_remote_hold": true,
+  "remote_transfer_ack_received": false,
+  "remote_processes_inspected_live": false,
+  "remote_campaign_controls_modified": false,
+  "n2048_ownership_changed": false,
+  "predecessor_policy": "finish_current_local_h1_first",
+  "local_h1_action": "continue_existing_execution_unchanged",
+  "local_h1_service_modified": false,
+  "planned_transferred_cases": 4565,
+  "runnable_input_cases": 2272,
+  "queued_after_h1_cases": 2272,
+  "pending_input_reference_cases": 2293,
+  "takeover_execution_confirmed": false,
+  "runner_armed": false,
+  "runner_source_commit": null,
+  "worker_count_per_machine": 1,
+  "numerical_threads": 1,
+  "minimum_free_disk_bytes": 10737418240,
+  "preflight_new_cases": 2,
+  "preserve_original_outputs": true,
+  "rerun_completed_cases": false,
+  "scientific_source_commit": "6840bb2a8076d50f799940da3f5107b42b555b0c",
+  "input_loader_source_commit": "047ce5e2afce1acbc4822b0ef711ca55f68e41fb",
+  "scientific_settings": {
+    "daria_variant": "s2-log",
+    "forced_outer_updates": 50,
+    "precision": "Float64/ComplexF64",
+    "retune_receiver": false
+  },
+  "h3_input_bundle": {
+    "case_start": 6001,
+    "case_end": 8272,
+    "cases": 2272,
+    "local_bundle_root": "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-h3-r05-canonical-tail-6001-8272-20261214-001",
+    "completion_relative_path": "completion.toml",
+    "completion_sha256": "f2af95703d6cd471b414e0bc453ba28f8b0e184c72c44e2a22bf989e56ec6663",
+    "request_path": "/home/gabiel/Documents/GitHub/daria-h23-results-iris-r12-publish-20261213/experiments/receiver-compatibility-n1024/dispatch/iris-bp-rate12-20261213/acknowledgements/acer-tail-6001-9024-001/requests/cases-6001-8272/canonical-input-request.toml",
+    "request_sha256": "cdbe1d07eac170b4f2555f3aaff5392f372ae9f1ee79d22f1c95985f13fee94f",
+    "provenance_relative_path": "source-provenance.toml",
+    "provenance_sha256": "abfc5e2055ae96f854be5af72eeb777692c167d05bdc599c6ca11639bfcb3084",
+    "reference_path": "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-20261213-001/references/h3.toml",
+    "reference_sha256": "70d92c46d2ec004f6bcc0b50e9a10d42135c78aad81e95398da16be4b79ac45d",
+    "independent_reference_case_end": 8272,
+    "registration_git_path": "experiments/receiver-compatibility-n1024/requests/h3-r05-canonical-tail-6001-8272-20261214-001/delivery-registration.json",
+    "physical_inputs_are_existing_registered_inputs": true,
+    "metadata_pin_check_is_full_object_audit": false
+  },
+  "launch_gates": [
+    "Finish local H1 and authenticate its completion before taking the released numerical lock; do not interrupt its existing service.",
+    "Register and test the bounded DARIA H3 runner, binding the scientific core, input loader, exact interval and existing canonical bundle. The runner is not armed by this ownership manifest.",
+    "Authenticate every selected input metadata/object against the pinned completion, request, provenance and independent five-field reference. Do not generate replacement expected hashes.",
+    "Use a fresh range-specific output directory, preserve original run/source identities and never copy completed receipts under a new run hash.",
+    "Authenticate two preflight states, measure retained-state bytes and peak memory, and set a bounded execution budget preserving at least 10 GiB free.",
+    "Publish separate readiness, arming and launch evidence. Retain failures and require explicit review before retrying a failed execution."
+  ],
+  "jobs": [
+    {
+      "job_id": "TAKEOVER-DARIA-R12-H2-8988-9024",
+      "receiver": "DARIA s2-log", "hydrophone": 2,
+      "previous_owner": "DESKTOP-BIIAJA2", "owner": "gabiel-ThinkPad-L440",
+      "case_start": 8988, "case_end": 9024, "cases": 37,
+      "state": "pending_input_reference", "input_reference_ready": false,
+      "execution_confirmed": false,
+      "reason": "Canonical independent references stop at case 8272. In ten checked overlap cases, an alternative baseline agrees on payloads but differs in transmitted, replayed and received hashes. It therefore does not match the canonical five-field input identity and cannot supply the missing references."
+    },
+    {
+      "job_id": "TAKEOVER-DARIA-R12-H3-6001-8272",
+      "receiver": "DARIA s2-log", "hydrophone": 3,
+      "previous_owner": "DESKTOP-S3CP09N", "owner": "gabiel-ThinkPad-L440",
+      "case_start": 6001, "case_end": 8272, "cases": 2272,
+      "state": "preparing_bounded_runner_waiting_h1", "input_reference_ready": true,
+      "execution_confirmed": false,
+      "reason": "Existing independently registered canonical inputs cover this interval. Prepare and test the bounded runner and its waiting controller while H1 continues. Launch numerical preflight only after H1 completes and input/source identities pass; launch production only after authenticated preflight and a fresh resource check."
+    },
+    {
+      "job_id": "TAKEOVER-DARIA-R12-H3-8273-9024",
+      "receiver": "DARIA s2-log", "hydrophone": 3,
+      "previous_owner": "DESKTOP-S3CP09N", "owner": "gabiel-ThinkPad-L440",
+      "case_start": 8273, "case_end": 9024, "cases": 752,
+      "state": "pending_input_reference", "input_reference_ready": false,
+      "execution_confirmed": false,
+      "reason": "Independent p15/Red4 references and canonical physical arrays are unavailable; keep these cases pending."
+    },
+    {
+      "job_id": "TAKEOVER-IRIS-R12-H2-8273-9024",
+      "receiver": "IRIS-BP", "hydrophone": 2,
+      "previous_owner": "DESKTOP-BIIAJA2", "owner": "gabiel-ThinkPad-L440",
+      "case_start": 8273, "case_end": 9024, "cases": 752,
+      "state": "pending_input_reference", "input_reference_ready": false,
+      "execution_confirmed": false,
+      "reason": "Independent p15/Red4 canonical references are unavailable; preserve the previous instruction to keep these 752 cases pending."
+    },
+    {
+      "job_id": "TAKEOVER-IRIS-R12-H3-8273-9024",
+      "receiver": "IRIS-BP", "hydrophone": 3,
+      "previous_owner": "DESKTOP-S3CP09N", "owner": "gabiel-ThinkPad-L440",
+      "case_start": 8273, "case_end": 9024, "cases": 752,
+      "state": "pending_input_reference", "input_reference_ready": false,
+      "execution_confirmed": false,
+      "reason": "Independent p15/Red4 references and canonical physical arrays are unavailable; preserve the previous instruction to keep these 752 cases pending."
+    }
+  ],
+  "publication_rule": "This accepts ownership of unfinished N1024 work only. It neither reassigns completed cases for recomputation nor claims that takeover execution has started. Keep blocked cases in the planned population without inventing results or dropping executed failures from the BER denominator. N2048 assignments are unchanged."
+}

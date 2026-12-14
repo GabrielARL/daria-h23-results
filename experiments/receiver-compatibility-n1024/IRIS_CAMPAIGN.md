@@ -25,9 +25,14 @@ Publication of that plan queues work; it does not prove a remote launch.
 | DESKTOP-BIIAJA2 | H2, cases 1–8272 | Finish existing work; acknowledge and preflight the new source |
 | Acer | H3, cases 1–6000, using its verified input bundle | Finish existing work; acknowledge and preflight the new source |
 
-H3 cases 6001–8272 await additional canonical arrays on Acer. H2 and H3 cases
-8273–9024 lack independent archived input references; they remain pending
-instead of being certified from their own reconstruction. Existing quarter-rate
+H3 cases 6001–8272 now have a separate
+[verified input delivery](dispatch/iris-bp-rate12-20261213/deliveries/acer-tail-inputs-6001-8272-20261214-001/HANDOFF.md)
+and [public archive](https://github.com/GabrielARL/daria-h23-results/releases/tag/h3-r05-canonical-tail-6001-8272-20261214-001).
+This supplies 2,272 inputs, not receiver results: Acer must register the scoped
+loader and pass the receiver preflight before launching this range. H2 and H3
+cases 8273–9024 lack independent archived input references; they remain pending
+instead of being certified from their own reconstruction. The user explicitly
+confirmed that the final 752 H3 cases must stay pending. Existing quarter-rate
 IRIS-BP curves and S2-log checkpoints are not overwritten or rerun by this plan.
 
 ## Launch and resume

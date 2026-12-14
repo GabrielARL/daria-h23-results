@@ -34,22 +34,36 @@ let B=CompatibleIRISInputBundle
         end
     end
     if haskey(ENV,"IRIS_INPUT_BUNDLE_TEST_ROOT")
-        @testset "Previously registered canonical bundle metadata" begin
+        @testset "Registered canonical tail bundle metadata" begin
             root=ENV["IRIS_INPUT_BUNDLE_TEST_ROOT"]
             record=B.binding(root)
             @test record["completion_sha256"]==B.COMPLETION_SHA
             @test record["request_sha256"]==B.REQUEST_SHA
             @test record["provenance_sha256"]==B.PROVENANCE_SHA
-            @test record["case_start"]==1 && record["case_end"]==6000
-            @test length(B.source_paths(root))==6
+            @test record["case_start"]==6001 && record["case_end"]==8272
+            @test length(B.source_paths(root))==8
             bundle=B.load_bundle(root)
             id=first(bundle.done["case_ids"])
             expected=bundle.request["cases"][id]
             meta=B.pinned_toml(joinpath(bundle.root,"cases",id*".toml"),bundle.done["cases"][id])
             arrays=Dict(stage=>B.read_array(root,meta["arrays"][stage],stage,expected) for stage in B.FIVE)
-            @test length(arrays["payload"])==4834
+            @test length(arrays["payload"])==expected["payload_bits"]==4574
             @test length(arrays["received"])==length(arrays["replayed"])==length(arrays["noise"])
-            @test length(bundle.done["cases"])==6000
+            @test length(bundle.done["cases"])==2272
+            @test first(bundle.done["case_ids"])=="p05-snr30-red4-h3-f32"
+            @test last(bundle.done["case_ids"])=="p15-snr30-red3-h3-f47"
+            @test !haskey(expected,"corrected_sha256")
+            for case_id in ("p15-snr00-red1-h3-f01","p15-snr30-red3-h3-f47")
+                canonical=bundle.request["cases"][case_id]
+                metadata=B.pinned_toml(joinpath(root,"cases",case_id*".toml"),bundle.done["cases"][case_id])
+                loaded=Dict(stage=>B.read_array(root,metadata["arrays"][stage],stage,canonical) for stage in B.FIVE)
+                @test length(loaded["payload"])==canonical["payload_bits"]
+                @test length(loaded["received"])==length(loaded["replayed"])==length(loaded["noise"])
+                @test length(loaded["received"])==metadata["arrays"]["received"]["elements"]
+            end
+            if haskey(ENV,"IRIS_ORIGINAL_INPUT_BUNDLE_TEST_ROOT")
+                @test_throws ErrorException B.binding(ENV["IRIS_ORIGINAL_INPUT_BUNDLE_TEST_ROOT"])
+            end
         end
     end
 end

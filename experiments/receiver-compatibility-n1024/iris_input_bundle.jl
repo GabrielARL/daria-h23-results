@@ -7,10 +7,10 @@ export binding, source_paths, materialize
 
 # These are the already published canonical export pins, not hashes admitted
 # from whichever directory happens to be supplied on the command line.
-const COMPLETION_SHA="1753352b6f5b259d356c1bb80415d423ff66108515d3d9a0aeafdc1271721878"
-const REQUEST_SHA="33bcad915294f508c183ccd8b55001b8ac0a06da74dbf578fde0a76a8a0ccf33"
-const PROVENANCE_SHA="52866388f4c273d5beb1948dce4376a4b60901cac5678c8522ff9266209ce9f3"
-const REQUEST_DIRECTORY=joinpath(@__DIR__,"requests","h3-r05-canonical-inputs-6000-20261213-001")
+const COMPLETION_SHA="f2af95703d6cd471b414e0bc453ba28f8b0e184c72c44e2a22bf989e56ec6663"
+const REQUEST_SHA="cdbe1d07eac170b4f2555f3aaff5392f372ae9f1ee79d22f1c95985f13fee94f"
+const PROVENANCE_SHA="abfc5e2055ae96f854be5af72eeb777692c167d05bdc599c6ca11639bfcb3084"
+const REQUEST_DIRECTORY=joinpath(@__DIR__,"requests","h3-r05-canonical-tail-6001-8272-20261214-001")
 const REQUEST_PATH=joinpath(REQUEST_DIRECTORY,"canonical-input-request.toml")
 const GRAPH_SHA="a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34"
 const FIVE=("payload","transmitted","replayed","noise","received")
@@ -57,7 +57,7 @@ function load_bundle(bundle_root)
                 done["production_receiver_solves"]==0,"Unregistered canonical bundle geometry")
             require(request["hydrophone"]==3 && request["rate_numerator"]==1 &&
                 request["rate_denominator"]==2 && request["ofdm_n"]==1024 &&
-                request["case_ids"]==done["case_ids"] && length(done["case_ids"])==6000 &&
+                request["case_ids"]==done["case_ids"] && length(done["case_ids"])==2272 &&
                 Set(keys(done["cases"]))==Set(done["case_ids"]),"Canonical request population changed")
             require(provenance["request_sha256"]==REQUEST_SHA && provenance["production_receiver_solves"]==0 &&
                 provenance["julia_version"]=="1.12.6" && provenance["endianness"]=="little",
@@ -68,8 +68,8 @@ function load_bundle(bundle_root)
 end
 function binding(bundle_root)
     bundle=load_bundle(bundle_root)
-    Dict{String,Any}("format"=>"registered-h3-r05-canonical-inputs-6000-20261213-001",
-        "root"=>bundle.root,"hydrophone"=>3,"rate"=>"1/2","N"=>1024,"case_start"=>1,"case_end"=>6000,
+    Dict{String,Any}("format"=>"registered-h3-r05-canonical-tail-6001-8272-20261214-001",
+        "root"=>bundle.root,"hydrophone"=>3,"rate"=>"1/2","N"=>1024,"case_start"=>6001,"case_end"=>8272,
         "completion_sha256"=>COMPLETION_SHA,"request_sha256"=>REQUEST_SHA,
         "provenance_sha256"=>PROVENANCE_SHA,"request_path"=>REQUEST_PATH,
         "physical_arrays_regenerated"=>false,"corrected_waveform_reacquired"=>true)
@@ -83,6 +83,11 @@ function source_paths(bundle_root)
         require(sha_file(regular(path))==CONFIG_SHA[pilot],"Canonical configuration changed")
         paths["request-config/"*pilot]=path
     end
+    delivery=joinpath(REQUEST_DIRECTORY,"delivery-registration.json")
+    require(sha_file(regular(delivery))=="4dc66fdaef45d8a224ef7b2fba0eb1a22f83013bd1ca4ffe35e63f23a16c1fdc",
+        "Independent tail delivery registration changed")
+    paths["delivery-registration"]=delivery
+    paths["windows-startup"]=joinpath(@__DIR__,"iris_windows_startup.jl")
     paths
 end
 function read_array(bundle_root,info,stage,expected)
@@ -132,7 +137,7 @@ end
 """Use registered canonical physical arrays; acquire only the corrected waveform locally."""
 function materialize(runtime,id,bundle_root,reference_record)
     bundle=load_bundle(bundle_root);spec=case_spec(id)
-    require(spec.hydrophone==3 && haskey(bundle.done["cases"],id),"Case not present in the registered 6000-case H3 input bundle")
+    require(spec.hydrophone==3 && haskey(bundle.done["cases"],id),"Case not present in the registered 2272-case H3 tail input bundle")
     expected=bundle.request["cases"][id]
     for key in ((stage*"_sha256" for stage in FIVE)...,"payload_bits","snapshot","payload_seed","noise_seed")
         require(haskey(reference_record,key) && reference_record[key]==expected[key],"Independent reference disagrees with canonical bundle at $key")
@@ -174,8 +179,7 @@ function materialize(runtime,id,bundle_root,reference_record)
         "capture_sha256"=>meta["capture_sha256"],"graph_sha256"=>GRAPH_SHA,
         "noise_power"=>noise_power,"reference_power"=>reference_power,"reference_match"=>true,
         "reference_match_scope"=>"five upstream canonical physical-array hashes; corrected samples recorded separately",
-        "baseline_corrected_sha256"=>expected["corrected_sha256"],"corrected_sha256"=>corrected,
-        "baseline_corrected_match"=>corrected==expected["corrected_sha256"],
+        "corrected_sha256"=>corrected,"baseline_corrected_reference_available"=>false,
         "canonical_case_metadata_sha256"=>metadata_sha,"canonical_bundle_completion_sha256"=>COMPLETION_SHA,
         "canonical_bundle_request_sha256"=>REQUEST_SHA,"canonical_bundle_provenance_sha256"=>PROVENANCE_SHA,
         "reference_configuration_sha256"=>proof.reference_sha256,"runtime_configuration_sha256"=>proof.runtime_sha256,

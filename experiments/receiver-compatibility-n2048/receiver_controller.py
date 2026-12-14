@@ -68,6 +68,17 @@ def prepare(args):
             with target.open('xb') as f:f.write(data)
         require(bundle.sha(target)==digest,'Frozen cache differs: '+str(target))
     files={}
+    # The frozen logarithmic backend authenticates its owned kernels against
+    # the published run007 inventory, even when results are sparsely checked out.
+    relative='experiments/receiver-compatibility-n1024/results/paper-speed-007/plan.toml'
+    target=REPO/relative
+    data=subprocess.check_output(['git','-C',str(REPO),'show',commit+':'+relative])
+    digest=hashlib.sha256(data).hexdigest()
+    if not target.exists():
+        target.parent.mkdir(parents=True,exist_ok=True)
+        with target.open('xb') as f:f.write(data)
+    require(bundle.sha(target)==digest,'Frozen DARIA inventory differs')
+    files[str(target)]=digest
     for directory in (HERE,HERE.parent/'receiver-compatibility-n1024'):
         paths=[p for p in directory.iterdir() if p.suffix in ('.jl','.py','.toml') and p.is_file()]
         for extra in ('configs','sources'):

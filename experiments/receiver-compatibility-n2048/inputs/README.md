@@ -77,3 +77,10 @@ returned SHA256 and byte count match every local asset. An existing release or
 upload failure stops publication for inspection; it does not overwrite assets.
 The receiving host must independently verify the extracted inputs against the
 completion and provenance pins registered in Git before receiver use.
+
+`register_release.py DELIVERY GIT_REGISTRATION_DIRECTORY --wait-pid UPLOADER_PID`
+can wait for a Windows uploader and then publish the final receipt to main.
+It checks the public release against independently committed asset hashes and
+sizes, checks the publisher source, and commits only its three handoff files.
+It stops for failed uploads, unexpected staged work, conflicting edits or a
+divergent branch. Existing unrelated working-tree edits are preserved.

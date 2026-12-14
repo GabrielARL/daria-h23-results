@@ -91,8 +91,10 @@ def export(root: Path, destination: Path, reference: Path) -> None:
         for key, value in expected_identity.items():
             if key in document:
                 require(document[key] == value, f"Foreign IRIS identity at {key}")
-    require(status["state"] in ("running", "paused") and progress["status"] in ("running", "paused"),
-            "IRIS run is not a live/paused partial")
+    paused = status["state"] == "paused" and progress["status"] == "paused"
+    terminal_failure = failure is not None and status["state"] == "running" and progress["status"] == "running"
+    require(paused or terminal_failure,
+            "Pause the IRIS worker before exporting; live reads can race atomic progress replacement")
     status_count = status.get("completed_cases", (status.get("progress") or {}).get("completed_cases"))
     require(status_count is not None, "IRIS status has no completed-case count")
     count = min(int(status_count), int(progress["completed_cases"]))
@@ -171,7 +173,7 @@ def export(root: Path, destination: Path, reference: Path) -> None:
                "metadata_boundary": "Fixed canonical prefix through paused status/progress count",
                "full_serialized_states_included": False,
                "production_status_at_export": progress["status"],
-               "concurrent_read_only_export": progress["status"] == "running",
+               "concurrent_read_only_export": progress["status"] == "running" and failure is None,
                "bounded_batch_reason": progress.get("reason", ""),
                **({"worker_failure": failure} if failure else {})}
     fields = list(rows[0])

@@ -24,7 +24,13 @@ Before launch, register and verify all of the following:
    locks, offline Julia environment and one-worker/one-thread settings.
 5. A lossless two-case preflight recording peak RSS and retained-state bytes,
    with a bounded budget preserving at least 10 GiB free. Launch DARIA first;
-   launch IRIS only after the DARIA job completes on the same inputs.
+   launch IRIS only after the DARIA job completes, reading the registered
+   received-sample bytes specified in the frozen manifest.
 
 Current storage is sufficient for preflight, but these readiness artifacts are
 not yet registered. Do not launch by relabelling the N=1024 scripts.
+
+The [H2 input-generation instructions](../../../../../requests/h2-n2048-r12-001/GENERATION.md)
+describe the required new dataset and the existing construction functions.
+They are instructions only: no exporter, generated inputs or production
+preflight is supplied, and this launch hold remains in force.

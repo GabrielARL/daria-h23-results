@@ -1,0 +1,18 @@
+# /run/user/1000/systemd/transient/daria-s2log-r12-h3-takeover-20261214-001.service
+# This is a transient unit file, created programmatically via the systemd API. Do not edit.
+[Unit]
+Description=Queued H3 N1024 rate-1/2 takeover after authenticated H1 completion
+
+[Service]
+Type=exec
+Restart=no
+Nice=10
+CPUQuota=100%
+MemoryHigh=2936012800
+MemoryMax=3670016000
+MemorySwapMax=0
+KillMode=mixed
+TimeoutStopSec=5min
+WorkingDirectory=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-r12-h3-takeover-20261214-001
+ExecStart=
+ExecStart="/usr/bin/python3.11" "-B" "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-r12-h3-takeover-20261214-001/queue.py" "--wait-and-run" "--config" "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-r12-h3-takeover-20261214-001/config.json" "--config-sha256" "9e54de03119e3c253c8b5ae4b2e8c1682ea4dd27e9d2a2b7aff870a93329de2a"

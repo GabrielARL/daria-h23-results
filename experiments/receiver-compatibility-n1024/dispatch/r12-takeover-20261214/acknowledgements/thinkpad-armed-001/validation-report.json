@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "scope": "New H2 operational instructions and H3 arming archive; no receiver generation or decoding",
+  "tests": [
+    {
+      "command": "python3.11 -B -m unittest -q test_queue.py test_h3_tail_static.py",
+      "location": "Original unchanged H3 execution root",
+      "tests_passed": 30,
+      "receiver_solves": 0
+    },
+    {
+      "command": "python3.11 -B -m unittest -q test_queue.py",
+      "location": "Archived implementation directory",
+      "tests_passed": 19,
+      "receiver_solves": 0,
+      "overlaps_original_tests": true
+    },
+    {
+      "command": "python3.11 -B -m unittest -q test_validate_queue.py",
+      "location": "Existing N1024 takeover dispatch directory",
+      "tests_passed": 21,
+      "receiver_solves": 0
+    }
+  ],
+  "copied_execution_files_byte_identical": 8,
+  "immutable_support_blobs_verified": 7,
+  "support_total_bytes": 1502089,
+  "active_source_or_service_modified": false,
+  "new_input_arrays_generated": 0,
+  "new_receiver_jobs_launched": 0,
+  "terminology_review": {
+    "corpus_manifest_sha256": "255f4aece68bd073d16381e9832403ca826ac536d91e5984516e2e4478ac5b6f",
+    "new_selected_term": "cyclic prefix",
+    "status": "literature-attested",
+    "evidence": {
+      "pdf": "01_underwater_acoustic_communications/02_channel_data_and_replay/Reusing_recorded_sea-trial_data_for_UWA_modem_development__Yang_2019.pdf",
+      "page": 3
+    },
+    "unavailable_pdfs_for_text_search": 4,
+    "receiver_names": "DARIA s2-log and IRIS-BP preserved from user-approved project naming; not claimed literature-attested",
+    "unsupported_new_technical_expressions": [],
+    "comparison_wording": "Names the exact registered received-sample bytes rather than ambiguous input matching"
+  }
+}

@@ -57,7 +57,8 @@ def verify(out, completion_sha, provenance_sha):
     require(prov['runtime_revision']==REVISION and meta['provenance_sha256']==provenance_sha, 'Provenance binding')
     require(meta['case_indices']==prov['case_indices'] and meta['hydrophone']==prov['hydrophone'], 'Selection changed')
     require(meta['population_complete']==(meta['case_indices']==list(range(1,9025))), 'Incorrect completeness')
-    expected=[population(meta['hydrophone'])[i-1] for i in meta['case_indices']]
+    canonical=population(meta['hydrophone'])
+    expected=[canonical[i-1] for i in meta['case_indices']]
     require(meta['case_ids']==[r[0] for r in expected] and set(done['cases'])==set(meta['case_ids']), 'Coverage changed')
     require(sha(out/'reference.toml')==done['reference_sha256'], 'Reference pin differs')
     reference=read_toml(out/'reference.toml')

@@ -31,6 +31,7 @@ def main():
                         info.size=len(data);info.mode=0o644;info.mtime=0
                         tar.addfile(info,io.BytesIO(data))
     record=dict(verified,local_bundle_path=str(root),physical_arrays_location='local_only',
+        registration_verifier_sha256=bundle.sha(bundle.HERE/'bundle.py'),
         receiver_campaign_launched=False,archive_contains='case receipts and source snapshots; physical arrays retained locally',
         registration_files={p.name:bundle.sha(p) for p in dest.iterdir() if p.is_file()})
     bundle.write_json(dest/'registration.json',record)

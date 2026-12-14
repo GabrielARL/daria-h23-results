@@ -93,12 +93,13 @@ def export(root: Path, destination: Path, reference: Path) -> None:
                 require(document[key] == value, f"Foreign IRIS identity at {key}")
     paused = status["state"] == "paused" and progress["status"] == "paused"
     terminal_failure = failure is not None and status["state"] == "running" and progress["status"] == "running"
-    require(paused or terminal_failure,
+    complete = status["state"] == "complete" and progress["status"] == "complete"
+    require(paused or terminal_failure or complete,
             "Pause the IRIS worker before exporting; live reads can race atomic progress replacement")
     status_count = status.get("completed_cases", (status.get("progress") or {}).get("completed_cases"))
     require(status_count is not None, "IRIS status has no completed-case count")
     count = min(int(status_count), int(progress["completed_cases"]))
-    require(0 < count < len(selected), "Expected a nonempty incomplete IRIS prefix")
+    require(0 < count <= len(selected), "Expected a nonempty IRIS prefix")
     run_hash = digest(run_bytes)
     require(file_digest(reference) == run["reference_sha256"], "Reference export hash changed")
 
@@ -162,7 +163,7 @@ def export(root: Path, destination: Path, reference: Path) -> None:
               "exact_payloads": sum(row["payload_errors"] == 0 for row in rows),
               "strict_successes": sum(row["strict_accepted"] for row in rows),
               "false_accepts": sum(row["false_accept"] for row in rows)}
-    summary = {"schema_version": 1, "status": "partial", "receiver": "IRIS-BP",
+    summary = {"schema_version": 1, "status": "complete" if complete else "partial", "receiver": "IRIS-BP",
                "hydrophone": 2, "N": 1024, "rate": "1/2", "attempt_id": ATTEMPT,
                "source_commit": run["source_commit"], "run_sha256": run_hash,
                "reference_sha256": run["reference_sha256"], "completed_cases": count,
@@ -170,7 +171,8 @@ def export(root: Path, destination: Path, reference: Path) -> None:
                "first_case": selected[0], "last_case": selected[count - 1], **totals,
                "state_files_verified": count, "state_bytes_verified": state_bytes,
                "source_files_verified": len(source_members),
-               "metadata_boundary": "Fixed canonical prefix through paused status/progress count",
+               "metadata_boundary": "Complete registered H2 interval" if complete
+               else "Fixed canonical prefix through paused status/progress count",
                "full_serialized_states_included": False,
                "production_status_at_export": progress["status"],
                "concurrent_read_only_export": progress["status"] == "running" and failure is None,
@@ -180,18 +182,20 @@ def export(root: Path, destination: Path, reference: Path) -> None:
     csv_buffer = io.StringIO(newline="")
     writer = csv.DictWriter(csv_buffer, fieldnames=fields)
     writer.writeheader(); writer.writerows(rows)
+    readme = (f"# IRIS-BP H2 rate 1/2 {'complete interval' if complete else 'partial results'} — {count:,}/8,272\\n\\n"
+              f"This snapshot contains a fixed, authenticated prefix through `{selected[count - 1]}`. "
+              "Every included receipt, completion marker, serialized-state hash, source snapshot, "
+              "configuration and input identity was verified without rerunning Julia.\\n\\n"
+              f"- Source commit: `{run['source_commit']}`\\n"
+              f"- Reference export: `{run['reference_sha256']}`\\n"
+              f"- Payload errors: {totals['payload_errors']:,} / {totals['payload_bits']:,} bits\\n"
+              "- Full serialized states remain on the local runner; `state-manifest.json` records their hashes.\\n"
+              + ("- This is the complete registered H2 interval; cases 8,273–9,024 remain separately pending.\\n"
+                 if complete else "- This is not a complete H2 curve.\\n")
+              + ("- The worker terminated after this prefix; preserved failure receipts are included.\\n"
+                 if failure else ""))
     payload = {
-        "README.md": (f"# IRIS-BP H2 rate 1/2 partial results — {count:,}/8,272\\n\\n"
-                       f"This snapshot contains a fixed, authenticated prefix through `{selected[count - 1]}`. "
-                       "Every included receipt, completion marker, serialized-state hash, source snapshot, "
-                       "configuration and input identity was verified without rerunning Julia.\\n\\n"
-                       f"- Source commit: `{run['source_commit']}`\\n"
-                       f"- Reference export: `{run['reference_sha256']}`\\n"
-                       f"- Payload errors: {totals['payload_errors']:,} / {totals['payload_bits']:,} bits\\n"
-                       "- Full serialized states remain on the local runner; `state-manifest.json` records their hashes.\\n"
-                       "- This is not a complete H2 curve.\\n" +
-                       ("- The worker terminated after this prefix; preserved failure receipts are included.\\n"
-                        if failure else "")).encode(),
+        "README.md": readme.encode(),
         "run.toml": run_bytes, "controller_plan.json": plan_bytes,
         "controller_launch.json": safe_file(root, "controller_launch.json").read_bytes(),
         "status.json": status_bytes, "progress.toml": progress_bytes,
@@ -201,6 +205,9 @@ def export(root: Path, destination: Path, reference: Path) -> None:
         "cases.csv": csv_buffer.getvalue().encode(),
         "receipts-and-markers.tar.gz": None, "source-snapshot.tar.gz": None,
     }
+    for name in ("completion.toml", "summary.toml"):
+        if (root / name).exists():
+            payload[name] = safe_file(root, name).read_bytes()
     if failure_bytes is not None:
         payload["failure.toml"] = failure_bytes
     if controller_failure_bytes is not None:

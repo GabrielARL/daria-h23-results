@@ -156,7 +156,7 @@ function finite_tree(x)
     error("Unexpected numerical trace type: $(typeof(x))")
 end
 
-function validate_raw(raw)
+function validate_raw(raw; code_n=10200)
     finite_tree(raw) || error("Nonfinite native state/trace")
     parameter_record(raw.parameters)==PARAMETER_VALUES || error("Native IRIS parameters changed")
     raw.likelihood===:legacy || error("IRIS likelihood differs from archived baseline")
@@ -187,7 +187,7 @@ function validate_raw(raw)
         isequal(actual,expected) || error("Native round/guard array alias differs")
     end
     all(r->length(r.metrics)==length(r.lpost_metric)==length(r.applied)==
-        length(r.posterior)==length(r.extrinsic)==10200,rounds) || error("Native codeword trace geometry changed")
+        length(r.posterior)==length(r.extrinsic)==code_n,rounds) || error("Native codeword trace geometry changed")
     # CRC, syndrome and known-bit failures are measured outcomes, not numerical failures.
     true
 end

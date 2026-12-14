@@ -8,7 +8,7 @@ IRIS must later load the same externally pinned physical arrays.
 The generation path follows the frozen `reconstruct_frame` and prior canonical
 exporter. For each pilot, Red capture and frame it constructs the seeded payload,
 modulates it with the frozen Jade modem, wraps the two LFM chirps/guards, resamples
-to the capture rate, applies the measured H2 channel at the scheduled snapshot,
+to the capture rate, applies the selected hydrophone's measured channel at the scheduled snapshot,
 then resamples to the modem rate. A separately seeded ComplexF64 Gaussian noise
 vector is scaled to each SNR using the mean power of the full noiseless replay.
 No receiver acquisition, solve, BER scoring or cost-function adjustment occurs.
@@ -55,3 +55,25 @@ These are newly generated physical inputs, not a claim of matching absent
 archived results or bit-identical replay across operating systems. Cross-host
 comparisons use the saved bytes. Input-generation success does not replace the
 separate two-case receiver state/RSS preflight required before the campaign.
+
+For transfer to another host, register the completed bundle and package every
+physical array, receipt, source snapshot and metadata file:
+
+```powershell
+python -B register_inputs.py C:\DARIA_N2048_H3_INPUTS C:\DARIA_N2048_H3_REGISTRATION
+python -B package_delivery.py C:\DARIA_N2048_H3_INPUTS C:\DARIA_N2048_H3_REGISTRATION C:\DARIA_N2048_H3_DELIVERY_20261214_001 --tag n2048-r12-h3-inputs-20261214-001
+```
+
+The packager independently verifies the input registration, budgets disk space
+for the archive and parts above the 10 GiB reserve, reads back every archive
+member, and produces ordered parts of at most 1 GiB with SHA256 checksums.
+The small `receipts-and-source.tar.gz` from registration does not contain the
+physical signal objects; transfer every part of the full delivery archive.
+
+`publish_delivery.py DELIVERY --target COMMIT --notes NOTES.md` uploads the parts,
+archive manifest and checksums as a draft GitHub release using the existing
+noninteractive Git credential for GabrielARL. It publishes only after GitHub's
+returned SHA256 and byte count match every local asset. An existing release or
+upload failure stops publication for inspection; it does not overwrite assets.
+The receiving host must independently verify the extracted inputs against the
+completion and provenance pins registered in Git before receiver use.

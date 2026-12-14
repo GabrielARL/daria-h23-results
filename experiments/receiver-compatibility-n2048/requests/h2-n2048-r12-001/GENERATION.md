@@ -11,6 +11,36 @@ The user requested an explanation without generation. Publishing this guide
 does not authorize generation. This is a new experiment, not a reconstruction
 claimed to reproduce archived N2048 reference hashes.
 
+## Available producer and commands
+
+While this guide was being published, H2 added the
+[N2048 producer and verifier](../../inputs/README.md) at
+`97d36b24227e9c69e947edbeb8c0d5867ba9a624`. A new exporter therefore no longer
+needs to be written from the N1024 template. Use the published N2048 entry
+point below, after freezing its source and confirming generation authorization.
+These are instructions for H2's Windows installation, not commands executed
+by this publication. Run from `experiments/receiver-compatibility-n2048/inputs`:
+
+```powershell
+# Six physical input cases: two from each pilot, not receiver preflight.
+python -B bundle.py generate --hydrophone 2 --sample --output C:\DARIA_N2048_SAMPLE
+
+# The full 9,024-case H2 population, in a separate fresh directory.
+python -B bundle.py generate --hydrophone 2 --output C:\DARIA_N2048_INPUTS_H2
+```
+
+The default package directory is `C:\DARIA_H23`; use the wrapper's `--package`
+option if needed. Do not invoke the Julia file directly to bypass source and
+capture checks. After generation, publish the pins from `pins.json` separately
+from the bundle. Verify a delivered copy against those external pins:
+
+```powershell
+python -B bundle.py verify --output C:\DARIA_N2048_INPUTS_H2 --completion-sha HASH --provenance-sha HASH
+```
+
+Replace `HASH` with the externally registered completion and provenance
+values. The sections below explain what the producer must construct and save.
+
 ## 1. Register the source, configurations and case population
 
 Use frozen runtime source `d6f9d89390480658a077822fb8cd6b2b34f8322c` and the
@@ -90,6 +120,8 @@ The published N1024 H3 exporter is a storage/provenance template only. It
 hardcodes N1024 configurations, H3 selection and a +3000 noise-seed offset,
 plus historical expected hashes and case ranges. A new reviewed N2048/H2
 exporter must replace those bindings; changing a filename is insufficient.
+The newly published N2048 producer is the intended entry point, not that old
+H3 script.
 
 ## 4. Verify and freeze the delivery before decoding
 

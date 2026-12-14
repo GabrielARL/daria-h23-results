@@ -31,6 +31,7 @@ Current storage is sufficient for preflight, but these readiness artifacts are
 not yet registered. Do not launch by relabelling the N=1024 scripts.
 
 The [H2 input-generation instructions](../../../../../requests/h2-n2048-r12-001/GENERATION.md)
-describe the required new dataset and the existing construction functions.
-They are instructions only: no exporter, generated inputs or production
-preflight is supplied, and this launch hold remains in force.
+describe the required new dataset and point to the N2048 producer published
+at `97d36b24227e9c69e947edbeb8c0d5867ba9a624`. The guide is instructions only;
+it supplies no generated inputs or production preflight, and this launch hold
+remains in force.

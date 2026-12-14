@@ -11,6 +11,7 @@ end
 source_guard()
 include("input_bundle.jl")
 include("daria_adapter.jl")
+include("state_store.jl")
 include(joinpath(CompatibleN2048Fixtures.BASE,"iris_campaign.jl"))
 const F=CompatibleN2048Fixtures
 const B=N2048InputBundle
@@ -41,7 +42,7 @@ function authenticate_completed(index,id)
     S.sha_file(rpath)==c["receipt_sha256"] || error("Completed receipt changed")
     r=TOML.parsefile(rpath);path=joinpath(OUTPUT,r["state_path"])
     S.sha_file(path)==c["state_sha256"]==r["state_sha256"] || error("Completed state changed")
-    saved=IC.read_state(path)
+    saved=N2048StateStore.read_state(path)
     saved.run_sha256==RUN_SHA && saved.case_index==index && saved.receiver==RECEIVER || error("Resume registration differs")
     r["run_sha256"]==RUN_SHA && r["case_index"]==index && r["status"]=="complete" || error("Resume identity differs")
     b=B.bind(RUN["input_root"],RUN["hydrophone"])
@@ -80,13 +81,13 @@ function run_case(runtime,cache,index)
     saved=(;schema_version=1,N=2048,rate="1/2",receiver=RECEIVER,case_index=index,case_id=id,
       run_sha256=RUN_SHA,source_commit=RUN["source_commit"],input_identity=copy(fixture.identity),
       input_sha256=before,configuration,initial,word,raw)
-    state=joinpath(OUTPUT,"states",id*".jls.gz")
-    digest=IC.write_state(state,saved)
+    state=joinpath(OUTPUT,"states",id*".jls.xz")
+    digest=N2048StateStore.write_state(state,saved)
     # Full state has already been persisted and read back before any BER scoring.
     RECEIVER=="daria" ? S.validate_raw(raw) : IC.validate_raw(solved.value.raw_result;code_n=12240)
     native===nothing || S.scientific_equal(native,raw) || error("Native/optimized full state differs")
     if native!==nothing
-        IC.write_state(joinpath(OUTPUT,"equivalence",id*".jls.gz"),(;native_raw=native,optimized_raw=raw))
+        N2048StateStore.write_state(joinpath(OUTPUT,"equivalence",id*".jls.xz"),(;native_raw=native,optimized_raw=raw))
     end
     F.input_digest(ctx)==before || error("Receiver inputs mutated")
     RECEIVER=="daria" && S.LG.configuration_record(c.config)!=configuration && error("DARIA configuration mutated")

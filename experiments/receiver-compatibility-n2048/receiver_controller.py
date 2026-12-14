@@ -128,7 +128,7 @@ def run_process(root,run,label,script,arguments=(),extra_env=None):
     for file in run['files']:
         require(bundle.sha(file['path'])==file['sha256'] and bundle.sha(root/'source_snapshot'/file['sha256'])==file['sha256'],
                 'Registered source changed: '+file['path'])
-    env=dict(os.environ,DARIA_PACKAGE_ROOT=run['package'],DARIA_REPO_ROOT=str(REPO),
+    env=dict(os.environ,DARIA_PACKAGE_ROOT=run['package'],DARIA_REPO_ROOT=str(REPO),DARIA_PYTHON=sys.executable,
       JULIA_DEPOT_PATH=str(Path(run['package'])/'runtime/depot'),JULIA_PKG_OFFLINE='true',
       JULIA_PKG_PRECOMPILE_AUTO='0',JULIA_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',FFTW_NUM_THREADS='1')
     env.update(extra_env or {})
@@ -192,10 +192,11 @@ def preflight(root,run):
     run_process(root,run,'input-rejection','test_input_bundle.jl',extra_env={'N2048_INPUT_ROOT':run['input_root'],'N2048_HYDROPHONE':str(run['hydrophone'])})
     evidence={}
     for name in ('daria','iris'):
-        measured=receiver(root,run,name,[1,6017],'preflight',name+'-preflight')
+        measured=receiver(root,run,name,[1,706,6017,6722],'preflight',name+'-preflight')
         rows=completed(root/('preflight-'+name))
-        require(len(rows)==2 and all(r['native_optimized_exact'] for r in rows),'Two real receiver equivalence/readback cases required')
+        require(len(rows)==4 and all(r['native_optimized_exact'] for r in rows),'Four real low/high-SNR equivalence/readback cases required')
         evidence[name]=dict(**measured,case_indices=[r['case_index'] for r in rows],max_state_bytes=max(r['state_bytes'] for r in rows),
+                            mean_sample_state_bytes=sum(r['state_bytes'] for r in rows)/len(rows),
                             receipts={r['case_id']:bundle.sha(root/('preflight-'+name)/'cases'/(r['case_id']+'.toml')) for r in rows})
     available=shutil.disk_usage(root).free-RESERVE-run['case_reserve_bytes']
     require(available>0,'No production storage budget')
@@ -205,6 +206,9 @@ def preflight(root,run):
       retained_state_budget_bytes=available,per_case_budget_bytes=budgets,reserve_bytes=RESERVE,
       planned_cases_per_receiver=9024,max_initial_daria_cases=min(9024,available//budgets['daria']),
       two_receivers_full_population_estimated_bytes=9024*sum(budgets.values()),campaign_launched=False)
+    ready['state_encoding']='XZ level 3 over unchanged Julia serialization; full readback before scoring'
+    ready['sample_mean_full_population_bytes']=9024*sum(e['mean_sample_state_bytes'] for e in evidence.values())
+    ready['sample_max_full_population_bytes']=9024*sum(e['max_state_bytes'] for e in evidence.values())
     require(ready['max_initial_daria_cases']>=1,'No case fits storage budget')
     write(root/'readiness.json',ready,True);write(root/'progress.json',dict(status='preflight_passed',updated_utc=utc()))
     print(json.dumps(ready,indent=2),flush=True)

@@ -31,6 +31,14 @@ Use fresh output directories. The sample contains indices 1,2,3009,3010,6017,601
 refuses to overwrite evidence, stops on errors, and preserves a 10 GiB reserve.
 An output `STOP` file stops generation. No automatic retry is provided.
 
+For installations with a separate existing Julia/depot, supply `--julia` and
+`--depot` along with `--package`. The launcher validates those paths before
+creating output, snapshots the scaffold campaign metadata and records the actual
+runtime paths/binary hash. It uses one numerical thread with compiled modules
+disabled and never installs packages. Use `--hydrophone 3` for H3. On Acer, the
+user explicitly authorized local generation on 2026-12-14; use a new isolated
+package and restore exact missing frozen sources there, keeping old runs intact.
+
 The wrapper verifies all 196 installed frozen runtime files, exact configs and
 the four capture hashes, and snapshots source bytes before starting Julia.
 It checks those sources again after generation. `provenance.json` records the

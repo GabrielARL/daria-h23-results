@@ -1,0 +1,104 @@
+{
+  "status": "canonical_h3_delivery_requested_no_generation_or_receiver_launch",
+  "producer_commit": "97d36b24227e9c69e947edbeb8c0d5867ba9a624",
+  "reviewed_main_commit": "072222b82a5c1114e1f4fb32a9efedd8a3bfdc52",
+  "tested_adapter_commit": "819c32f2663f5580442fb45d23a98e51f22577be",
+  "runtime_revision": "d6f9d89390480658a077822fb8cd6b2b34f8322c",
+  "host": "DESKTOP-S3CP09N",
+  "alias": "Acer",
+  "hydrophone": 3,
+  "N": 2048,
+  "rate": "1/2",
+  "code_n": 12240,
+  "code_k": 6120,
+  "ofdm_symbols": 3,
+  "cases": 9024,
+  "payload_bits": {
+    "p025": 5804,
+    "p05": 5492,
+    "p15": 4268
+  },
+  "known_message_pilot_bits": {
+    "p025": 300,
+    "p05": 612,
+    "p15": 1836
+  },
+  "graph_sha256": "8207aabba0f06c1ad458f5e89b9bb7054866807bd329279774bb910d04b53d39",
+  "jobs": [
+    "DARIA-S2LOG-R12-N2048-H3-001",
+    "IRIS-BP-R12-N2048-H3-001"
+  ],
+  "generation_route": "Use the registered producer on a supported producer host with --hydrophone 3; publish pins and transfer its exact arrays to Acer",
+  "sample_indices": [
+    1,
+    2,
+    3009,
+    3010,
+    6017,
+    6018
+  ],
+  "case_order": [
+    "pilot p025,p05,p15",
+    "capture 1:4",
+    "SNR 0:2:30",
+    "frame 1:47"
+  ],
+  "payload_seed": "4 + 100000*capture + frame",
+  "noise_seed": "4 + 10000000 + 100000*capture + 3000 + frame",
+  "physical_arrays": [
+    "payload",
+    "transmitted",
+    "replayed",
+    "noise",
+    "received"
+  ],
+  "required_delivery": [
+    "objects/ and cases/ for all9024 H3 cases",
+    "reference.toml",
+    "completion.toml",
+    "provenance.json and source_snapshot/",
+    "verification.json and pins.json",
+    "sample and corruption-test evidence",
+    "independently published completion/provenance/reference/verification pins",
+    "archive checksum and download location"
+  ],
+  "local_package_audit_sha256": "ac15c61efe7d108ffd491d836f1ead0ea3d08dc6081de24ec726c805db26e3c4",
+  "missing_frozen_files": [
+    {
+      "path": "cache/sonique/research/jade/JadeCore/tools/ldpc/make-gen",
+      "source": "paper_v4/archive/BP/sonique-worktrees/jcade-paper-590347-20261004/research/jade/JadeCore/tools/ldpc/make-gen",
+      "sha256": "5af29a291985b334ac312a2b3314d02d3538e2de438b077ccf26858da4c78fa8",
+      "bytes": 43968
+    },
+    {
+      "path": "cache/sonique/research/jade/JadeCore/tools/ldpc/make-ldpc",
+      "source": "paper_v4/archive/BP/sonique-worktrees/jcade-paper-590347-20261004/research/jade/JadeCore/tools/ldpc/make-ldpc",
+      "sha256": "fa8b613a7297977858bdeaf44cc9c3fa9f49d90ed7c294b23330b36041716a23",
+      "bytes": 49392
+    },
+    {
+      "path": "cache/sonique/research/jade/JadeCore/tools/ldpc/print-pchk",
+      "source": "paper_v4/archive/BP/sonique-worktrees/jcade-paper-590347-20261004/research/jade/JadeCore/tools/ldpc/print-pchk",
+      "sha256": "1f573dab0d4de11ca77054700b32943ec389806929305836b223457620919d53",
+      "bytes": 44984
+    }
+  ],
+  "local_adapter_work_remaining": [
+    "Explicit Julia and depot paths for Acer if local generation is used",
+    "Restore exact missing files from the frozen Git revision into a separate package; keep previous packages frozen",
+    "Authenticated N2048 input consumer and bounded Windows worker/controller",
+    "Two real canonical preflight cases with full lossless saved-state readback",
+    "Measured N2048 peak RSS and retained-state budget with10GiB free"
+  ],
+  "implementation_assertions_passed": 366,
+  "implementation_tests_are_canonical_preflight": false,
+  "numerical_workers": 1,
+  "numerical_threads": 1,
+  "receiver_order": [
+    "DARIA s2-log",
+    "IRIS-BP"
+  ],
+  "user_launch_authorization_recorded": true,
+  "production_cases": 0,
+  "campaign_launched": false
+}

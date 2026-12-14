@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "campaign_id": "DARIA-IRIS-R12-N2048-20261214-001",
+  "created_utc": "2026-12-14T05:58:30Z",
+  "authorization": "User requested another N=2048, code rate 1/2 campaign for DARIA and IRIS on all three machines including this ThinkPad. Queue only; do not interrupt current N=1024 work or claim an unverified remote launch.",
+  "N": 2048,
+  "rate": "1/2",
+  "base_commit": "6becefb56c1e32165527c9457cbf863a706ac474",
+  "dispatch_transport": "published_git_handoff",
+  "automatic_consumer_installed": false,
+  "automatic_launch_authorized": false,
+  "predecessor_policy": "finish_runnable_n1024_work_first",
+  "blocked_prior_cases_do_not_count_as_complete": true,
+  "blocked_prior_cases_policy": "Keep N=1024 cases lacking independent references pending; they need not indefinitely block a separately validated N=2048 campaign after all runnable current work is complete.",
+  "planned_cases_per_job": 9024,
+  "planned_total_cases": 54144,
+  "min_free_disk_bytes": 10737418240,
+  "worker_count_per_machine": 1,
+  "threads": 1,
+  "preflight_new_cases": 2,
+  "storage_budget_rule": "Measure retained-state bytes and peak RSS in N=2048 preflight; set a bounded execution budget leaving at least 10 GiB free. Never reuse the N=1024 per-case storage estimate without measurement.",
+  "scientific_settings": {
+    "daria_variant": "s2-log",
+    "daria_transform": "2*log(1+E/2)",
+    "ber_tuned_loss_parameter": false,
+    "iris_variant": "IRIS-BP optimized with native-equivalence gate",
+    "native_bp_iterations_per_call": 8,
+    "native_maximum_bp_calls": 4,
+    "native_strict_early_stopping": true,
+    "likelihood": "legacy",
+    "julia_version": "1.12.6",
+    "retune_for_n2048": false
+  },
+  "population_order": {
+    "pilot": ["p025", "p05", "p15"],
+    "capture": [1, 2, 3, 4],
+    "snr_db": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30],
+    "frame": [1, 47],
+    "axis_order": "pilot, capture, snr_db, frame"
+  },
+  "configs": [
+    {
+      "pilot": "p025",
+      "config_id": "n2048-r05-p025",
+      "git_path": "paper_grid/plan/configs/n2048-r05-p025.toml",
+      "sha256": "b78f55e6c52405f5753ad8ec81f9504dc4a9356d73d6e486582fb443b6105569",
+      "geometry": {"nc": 2048, "ldpc_k": 6120, "ldpc_n": 12240, "frame_ofdm_symbols": 3, "payload_bits": 5804}
+    },
+    {
+      "pilot": "p05",
+      "config_id": "n2048-r05-p05",
+      "git_path": "paper_grid/plan/configs/n2048-r05-p05.toml",
+      "sha256": "0cf2a3f051025fb150ce0120478f5727aff0f377466e13e614c7e7ede160ed35",
+      "geometry": {"nc": 2048, "ldpc_k": 6120, "ldpc_n": 12240, "frame_ofdm_symbols": 3, "payload_bits": 5492}
+    },
+    {
+      "pilot": "p15",
+      "config_id": "n2048-r05-p15",
+      "git_path": "paper_grid/plan/configs/n2048-r05-p15.toml",
+      "sha256": "2acedd8615fd184f5925cc157b57081d34771a6f95f281af167a90c9514e3e39",
+      "geometry": {"nc": 2048, "ldpc_k": 6120, "ldpc_n": 12240, "frame_ofdm_symbols": 3, "payload_bits": 4268}
+    }
+  ],
+  "runtime_config_source_revision": "d6f9d89390480658a077822fb8cd6b2b34f8322c",
+  "runtime_config_rule": "Use these frozen schema-2 runtime configurations. The separate paper_grid config pins describe historical geometry and are not byte-identical runtime substitutes.",
+  "runtime_configs": [
+    {
+      "pilot": "p025",
+      "manifest_git_path": "experiments/receiver-compatibility-n1024/sources/runtime/manifest.json",
+      "cache_path": "cache/sonique/research/jade/experiments/two_lfm/configs/n2048-r05-p025.toml",
+      "source_git_path": "rebecca/archive/consolidated/runs/ls-parity-admm-red-h1-curve-001/frozen/sonique/research/jade/experiments/two_lfm/configs/n2048-r05-p025.toml",
+      "sha256": "2e35fc85c42a862bb01a188399259636170da0c1a91306b4be9d74a8a45f8153"
+    },
+    {
+      "pilot": "p05",
+      "manifest_git_path": "experiments/receiver-compatibility-n1024/sources/runtime/manifest.json",
+      "cache_path": "cache/sonique/research/jade/experiments/two_lfm/configs/n2048-r05-p05.toml",
+      "source_git_path": "rebecca/archive/consolidated/runs/ls-parity-admm-red-h1-curve-001/frozen/sonique/research/jade/experiments/two_lfm/configs/n2048-r05-p05.toml",
+      "sha256": "f1cda1796544e866a73bad486f31cd9e84fd2657ee48f857e6349a9ae5c6e948"
+    },
+    {
+      "pilot": "p15",
+      "manifest_git_path": "experiments/receiver-compatibility-n1024/sources/runtime/manifest.json",
+      "cache_path": "cache/sonique/research/jade/experiments/two_lfm/configs/n2048-r05-p15.toml",
+      "source_git_path": "rebecca/archive/consolidated/runs/ls-parity-admm-red-h1-curve-001/frozen/sonique/research/jade/experiments/two_lfm/configs/n2048-r05-p15.toml",
+      "sha256": "ad765479f4e22ce43ddd718b79568266de938046a69ca7fd824c34323023157b"
+    }
+  ],
+  "shared_launch_gates": [
+    "Finish and authenticate all runnable current N=1024 work on the assigned host. Preserve failed and pending intervals without relabelling them complete.",
+    "Publish a tested N=2048-aware fixture, controller and worker implementation at an exact 40-character source commit. Existing N=1024 campaign scripts cannot be launched unchanged.",
+    "Create a separately pinned receiver-independent N=2048 input manifest and canonical physical arrays before decoding. Both receivers must use the same exact inputs. The archived index has no N=2048 rate-1/2 reference rows; new input provenance must not be called archived equivalence.",
+    "Publish owner ACK, source/config/input hashes, a unique output directory, and confirmation that previous workers and locks are gone. Do not edit an active source checkout.",
+    "Pass N=2048 geometry checks and all three pilot mappings, reject N=1024 references/bundles, and pass complete native-versus-optimized IRIS equivalence tests.",
+    "Authenticate two N=2048 preflight cases and their saved states, measure RSS and retained-state bytes, and set an explicit bounded disk budget preserving at least 10 GiB free.",
+    "Publish a separate launch receipt only after all gates pass. Use one receiver worker and one numerical thread per machine, no overlapping jobs and no automatic failed-execution retries."
+  ],
+  "jobs": [
+    {
+      "job_id": "DARIA-S2LOG-R12-N2048-H1-001", "receiver": "DARIA s2-log",
+      "owner": "gabiel-ThinkPad-L440", "host_alias": "ThinkPad", "hydrophone": 1,
+      "case_start": 1, "case_end": 9024, "cases": 9024,
+      "state": "queued_pending_n2048_preflight", "source_commit": null, "source_ready": false,
+      "independent_reference_ready": false, "execution_confirmed": false, "host_ack_required": true,
+      "run_after_job_ids": [],
+      "gate_reasons": ["Current N=1024 H1 DARIA has unfinished runnable cases", "N=2048 campaign implementation and canonical input manifest are not yet registered", "N=2048 preflight and measured resource budget required"]
+    },
+    {
+      "job_id": "IRIS-BP-R12-N2048-H1-001", "receiver": "IRIS-BP",
+      "owner": "gabiel-ThinkPad-L440", "host_alias": "ThinkPad", "hydrophone": 1,
+      "case_start": 1, "case_end": 9024, "cases": 9024,
+      "state": "queued_pending_n2048_preflight", "source_commit": null, "source_ready": false,
+      "independent_reference_ready": false, "execution_confirmed": false, "host_ack_required": true,
+      "run_after_job_ids": ["DARIA-S2LOG-R12-N2048-H1-001"],
+      "gate_reasons": ["Run after this host's queued N=2048 DARIA job, on the same pre-registered physical inputs", "N=2048 campaign implementation and canonical input manifest are not yet registered", "N=2048 native/optimized equivalence, preflight and measured resource budget required"]
+    },
+    {
+      "job_id": "DARIA-S2LOG-R12-N2048-H2-001", "receiver": "DARIA s2-log",
+      "owner": "DESKTOP-BIIAJA2", "host_alias": "H2 machine", "hydrophone": 2,
+      "case_start": 1, "case_end": 9024, "cases": 9024,
+      "state": "queued_pending_n2048_preflight", "source_commit": null, "source_ready": false,
+      "independent_reference_ready": false, "execution_confirmed": false, "host_ack_required": true,
+      "run_after_job_ids": [],
+      "gate_reasons": ["Host must finish and authenticate all runnable N=1024 work and acknowledge this assignment", "N=2048 campaign implementation and canonical input manifest are not yet registered", "N=2048 preflight and measured resource budget required"]
+    },
+    {
+      "job_id": "IRIS-BP-R12-N2048-H2-001", "receiver": "IRIS-BP",
+      "owner": "DESKTOP-BIIAJA2", "host_alias": "H2 machine", "hydrophone": 2,
+      "case_start": 1, "case_end": 9024, "cases": 9024,
+      "state": "queued_pending_n2048_preflight", "source_commit": null, "source_ready": false,
+      "independent_reference_ready": false, "execution_confirmed": false, "host_ack_required": true,
+      "run_after_job_ids": ["DARIA-S2LOG-R12-N2048-H2-001"],
+      "gate_reasons": ["Run after this host's queued N=2048 DARIA job, on the same pre-registered physical inputs", "N=2048 campaign implementation and canonical input manifest are not yet registered", "N=2048 native/optimized equivalence, preflight and measured resource budget required"]
+    },
+    {
+      "job_id": "DARIA-S2LOG-R12-N2048-H3-001", "receiver": "DARIA s2-log",
+      "owner": "DESKTOP-S3CP09N", "host_alias": "Acer", "hydrophone": 3,
+      "case_start": 1, "case_end": 9024, "cases": 9024,
+      "state": "queued_pending_n2048_preflight", "source_commit": null, "source_ready": false,
+      "independent_reference_ready": false, "execution_confirmed": false, "host_ack_required": true,
+      "run_after_job_ids": [],
+      "gate_reasons": ["Host must finish and authenticate all runnable N=1024 work and acknowledge this assignment", "N=2048 campaign implementation and canonical Windows input bundle are not yet registered", "N=2048 preflight and measured resource budget required"]
+    },
+    {
+      "job_id": "IRIS-BP-R12-N2048-H3-001", "receiver": "IRIS-BP",
+      "owner": "DESKTOP-S3CP09N", "host_alias": "Acer", "hydrophone": 3,
+      "case_start": 1, "case_end": 9024, "cases": 9024,
+      "state": "queued_pending_n2048_preflight", "source_commit": null, "source_ready": false,
+      "independent_reference_ready": false, "execution_confirmed": false, "host_ack_required": true,
+      "run_after_job_ids": ["DARIA-S2LOG-R12-N2048-H3-001"],
+      "gate_reasons": ["Run after this host's queued N=2048 DARIA job, on the same pre-registered physical inputs", "N=2048 campaign implementation and canonical Windows input bundle are not yet registered", "N=2048 native/optimized equivalence, preflight and measured resource budget required"]
+    }
+  ],
+  "publication_rule": "This registers six future jobs, not completed or running results. All executed failures remain in the denominator. Never relabel N=1024 or quarter-rate results as N=2048 rate-1/2. Report any partial coverage explicitly."
+}

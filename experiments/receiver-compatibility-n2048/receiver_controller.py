@@ -43,8 +43,16 @@ def prepare(args):
     h=args.hydrophone
     registration=HERE/'dispatch/rate12-20261214'/('acknowledgements/h2/inputs-001' if h==2 else 'deliveries/h3-inputs-20261214-001')
     pins=json.loads((registration/'pins.json').read_text())
-    verified=bundle.verify(args.inputs,pins['completion_sha256'],pins['provenance_sha256'])
-    require(verified['cases']==9024 and verified['hydrophone']==h,'Incomplete input population')
+    # The independently published full validation is already pinned in Git.
+    # Authenticate it here; the Julia consumer rehashes every case/object on use.
+    for name in ('completion','provenance','reference','verification'):
+        extension='.toml' if name in ('completion','reference') else '.json'
+        require(bundle.sha(args.inputs/(name+extension))==pins[name+'_sha256'],'Registered input pin differs: '+name)
+    verified=json.loads((registration/'verification.json').read_text())
+    require(bundle.sha(registration/'verification.json')==pins['verification_sha256'] and
+            verified['status']=='passed' and verified['cases']==9024 and verified['hydrophone']==h and
+            verified['N']==2048 and verified['rate']=='1/2' and verified['population_complete'],
+            'Incomplete or foreign input validation')
     commit=subprocess.check_output(['git','-C',str(REPO),'rev-parse','HEAD'],text=True).strip()
     files={}
     for directory in (HERE,HERE.parent/'receiver-compatibility-n1024'):

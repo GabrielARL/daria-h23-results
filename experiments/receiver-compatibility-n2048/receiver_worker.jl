@@ -44,6 +44,11 @@ function authenticate_completed(index,id)
     saved=IC.read_state(path)
     saved.run_sha256==RUN_SHA && saved.case_index==index && saved.receiver==RECEIVER || error("Resume registration differs")
     r["run_sha256"]==RUN_SHA && r["case_index"]==index && r["status"]=="complete" || error("Resume identity differs")
+    b=B.bind(RUN["input_root"],RUN["hydrophone"])
+    expected=b.ref["cases"][id]
+    all(get(saved.input_identity,k,nothing)==v for (k,v) in expected) || error("Resumed physical input identity differs")
+    saved.input_identity==r["input_identity"] && saved.source_commit==RUN["source_commit"] || error("Resumed provenance differs")
+    RECEIVER=="daria" ? S.validate_raw(saved.raw) : IC.validate_raw(saved.raw;code_n=12240)
     true
 end
 function run_case(runtime,cache,index)

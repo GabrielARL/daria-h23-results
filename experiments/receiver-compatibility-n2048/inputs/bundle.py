@@ -45,6 +45,14 @@ def population(h):
     return [(f'{p}-snr{s:02d}-red{c}-h{h}-f{f:02d}', p,c,s,f)
             for p in PAYLOAD for c in range(1,5) for s in range(0,31,2) for f in range(1,48)]
 
+def runtime_paths(package, julia=None, depot=None):
+    """Resolve an existing offline runtime without changing the package layout."""
+    julia = (julia or package/'runtime/julia/bin/julia.exe').resolve()
+    depot = (depot or package/'runtime/depot').resolve()
+    require(julia.is_file(), 'Julia executable missing; supply --julia')
+    require(depot.is_dir(), 'Julia depot missing; supply --depot')
+    return julia, depot
+
 def verify(out, completion_sha, provenance_sha):
     import numpy as np
     require(sha(out/'completion.toml') == completion_sha, 'External completion pin differs')
@@ -111,6 +119,7 @@ def verify(out, completion_sha, provenance_sha):
 def generate(args):
     out=args.output.resolve(); package=args.package.resolve()
     require(not out.exists(), 'Use a new output directory')
+    julia,depot=runtime_paths(package,args.julia,args.depot)
     indices=[1,2,3009,3010,6017,6018] if args.sample else list(range(1,9025))
     source_manifest=BASE/'sources/runtime/manifest.json'
     manifest=json.loads(source_manifest.read_text())
@@ -132,6 +141,8 @@ def generate(args):
     envroot=package/'app/scaffolds/h2/frozen/environment'
     for name in ('Project.toml','Manifest.toml'):
         path=envroot/name;sources['environment/'+name]=dict(path=str(path),sha256=sha(path))
+    campaign=package/'app/scaffolds/h2/campaign.toml'
+    sources['scaffold/campaign.toml']=dict(path=str(campaign),sha256=sha(campaign))
     require(shutil.disk_usage(out.parent).free>12*1024**3,'Insufficient generation budget')
     for directory in ('objects','cases','source_snapshot'):
         (out/directory).mkdir(parents=True,exist_ok=False)
@@ -143,18 +154,22 @@ def generate(args):
         producer_hostname=socket.gethostname(),producer_commit=subprocess.check_output(
             ['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(),runtime_revision=REVISION,
         N=2048,rate='1/2',hydrophone=args.hydrophone,case_indices=indices,sources=sources,
-        configs=CONFIG,captures=CAPTURE,graph_sha256=GRAPH,receiver_solves=0,offline=True)
+        configs=CONFIG,captures=CAPTURE,graph_sha256=GRAPH,receiver_solves=0,offline=True,
+        execution=dict(julia=str(julia),julia_sha256=sha(julia),depot=str(depot),project=str(envroot),
+                       julia_threads=1,gc_threads=1,blas_threads=1,fftw_threads=1,compiled_modules=False))
     write_json(out/'provenance.json',provenance);provenance_sha=sha(out/'provenance.json')
-    env=dict(os.environ,DARIA_PACKAGE_ROOT=str(package),JULIA_DEPOT_PATH=str(package/'runtime/depot'),
+    env=dict(os.environ,DARIA_PACKAGE_ROOT=str(package),JULIA_DEPOT_PATH=str(depot),
         JULIA_PKG_OFFLINE='true',JULIA_PKG_PRECOMPILE_AUTO='0',JULIA_NUM_THREADS='1',
-        OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',FFTW_NUM_THREADS='1')
-    julia=package/'runtime/julia/bin/julia.exe'
-    command=[str(julia),'--startup-file=no','--threads=1','--gcthreads=1',f'--project={envroot}',
+        JULIA_LOAD_PATH=os.pathsep.join(('@','@stdlib')),JULIA_HEAP_SIZE_HINT='1000M',
+        OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',FFTW_NUM_THREADS='1')
+    command=[str(julia),'--startup-file=no','--compiled-modules=no','--threads=1','--gcthreads=1',
+             '--heap-size-hint=1000M',f'--project={envroot}',
              str(HERE/'export_inputs.jl'),str(package),str(out),str(args.hydrophone),
              ','.join(map(str,indices)) if args.sample else '1:9024',provenance_sha]
     started=time.monotonic()
     with (out/'generator.stdout.log').open('x') as log,(out/'generator.stderr.log').open('x') as err:
-        result=subprocess.run(command,env=env,stdout=log,stderr=err)
+        result=subprocess.run(command,env=env,stdout=log,stderr=err,
+                              creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
     require(result.returncode==0, f'Generator failed: {out}/generator.stderr.log')
     for entry in sources.values():require(sha(entry['path'])==entry['sha256'], 'Live source changed during generation')
     pins=dict(completion_sha256=sha(out/'completion.toml'),provenance_sha256=provenance_sha)
@@ -168,6 +183,8 @@ def main():
     run=sub.add_parser('generate');run.add_argument('--package',type=Path,default=Path('C:/DARIA_H23'))
     run.add_argument('--output',type=Path,required=True);run.add_argument('--hydrophone',type=int,choices=(1,2,3),required=True)
     run.add_argument('--sample',action='store_true')
+    run.add_argument('--julia',type=Path,help='Existing Julia executable; defaults to package/runtime/julia/bin/julia.exe')
+    run.add_argument('--depot',type=Path,help='Existing offline Julia depot; defaults to package/runtime/depot')
     check=sub.add_parser('verify');check.add_argument('--output',type=Path,required=True)
     check.add_argument('--completion-sha',required=True);check.add_argument('--provenance-sha',required=True)
     args=parser.parse_args()

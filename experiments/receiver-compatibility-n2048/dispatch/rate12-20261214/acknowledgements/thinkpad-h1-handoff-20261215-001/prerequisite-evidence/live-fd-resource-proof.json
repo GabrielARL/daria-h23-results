@@ -1,0 +1,96 @@
+{
+  "numerical_lock": "/tmp/jadejcade-r3-exclusive.lock",
+  "numerical_lock_device": 2051,
+  "numerical_lock_inode": 5242898,
+  "processes": [
+    {
+      "command": [
+        "/usr/bin/python3.11",
+        "-B",
+        "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/run_prerequisites.py",
+        "run",
+        "--recipe",
+        "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/prerequisite-recipe.json",
+        "--recipe-sha256",
+        "8a7b8de38987cef849827a924095493d0e6119d4222e390e9f90d8fae9b491d4"
+      ],
+      "numerical_lock_descriptors": [
+        4
+      ],
+      "pid": 93865
+    },
+    {
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/prerequisites/daria-all-pilots.rss.txt",
+        "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia",
+        "--startup-file=no",
+        "--threads=1",
+        "--gcthreads=1",
+        "--project=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/runtime-package/app/scaffolds/h2/frozen/environment",
+        "-e",
+        "\nusing SHA\npath = ENV[\"DARIA_IRIS_NUMERICAL_LOCK\"]\npath == \"/tmp/jadejcade-r3-exclusive.lock\" || error(\"Wrong global numerical lock\")\nfd = parse(Int, ENV[\"DARIA_NUMERICAL_LOCK_FD\"])\ncontroller = parse(Int, ENV[\"DARIA_CONTROLLER_PID\"])\na, b = stat(path), stat(\"/proc/self/fd/$fd\")\n(a.device, a.inode) == (b.device, b.inode) || error(\"Inherited numerical descriptor differs\")\nowned = any(eachline(\"/proc/locks\")) do line\n    x = split(line)\n    length(x) >= 6 && x[2] == \"FLOCK\" && x[4] == \"WRITE\" &&\n        x[5] == string(controller) && last(split(x[6], ':')) == string(a.inode)\nend\nowned || error(\"Parent numerical lock ownership missing\")\nccall(:flock, Cint, (Cint,Cint), fd, 2|4) == 0 || error(\"Inherited lock not exclusive\")\ninclude(ARGS[1])\n",
+        "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/frozen-source/experiments/receiver-compatibility-n2048/test_daria.jl"
+      ],
+      "numerical_lock_descriptors": [
+        4
+      ],
+      "pid": 93895
+    },
+    {
+      "command": [
+        "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia",
+        "--startup-file=no",
+        "--threads=1",
+        "--gcthreads=1",
+        "--project=/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/runtime-package/app/scaffolds/h2/frozen/environment",
+        "-e",
+        "\nusing SHA\npath = ENV[\"DARIA_IRIS_NUMERICAL_LOCK\"]\npath == \"/tmp/jadejcade-r3-exclusive.lock\" || error(\"Wrong global numerical lock\")\nfd = parse(Int, ENV[\"DARIA_NUMERICAL_LOCK_FD\"])\ncontroller = parse(Int, ENV[\"DARIA_CONTROLLER_PID\"])\na, b = stat(path), stat(\"/proc/self/fd/$fd\")\n(a.device, a.inode) == (b.device, b.inode) || error(\"Inherited numerical descriptor differs\")\nowned = any(eachline(\"/proc/locks\")) do line\n    x = split(line)\n    length(x) >= 6 && x[2] == \"FLOCK\" && x[4] == \"WRITE\" &&\n        x[5] == string(controller) && last(split(x[6], ':')) == string(a.inode)\nend\nowned || error(\"Parent numerical lock ownership missing\")\nccall(:flock, Cint, (Cint,Cint), fd, 2|4) == 0 || error(\"Inherited lock not exclusive\")\ninclude(ARGS[1])\n",
+        "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/frozen-source/experiments/receiver-compatibility-n2048/test_daria.jl"
+      ],
+      "numerical_lock_descriptors": [
+        4
+      ],
+      "pid": 93896
+    },
+    {
+      "command": [
+        "/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/bin/julia",
+        "-C",
+        "native",
+        "-J/home/gabiel/.julia/juliaup/julia-1.12.6+0.x64.linux.gnu/lib/julia/sys.so",
+        "-g1",
+        "--startup-file=no",
+        "--output-o",
+        "/home/gabiel/.julia/compiled/v1.12/StyledStrings/jl_CP02eI",
+        "--output-ji",
+        "/home/gabiel/.julia/compiled/v1.12/StyledStrings/jl_CPKCYt",
+        "--output-incremental=yes",
+        "--startup-file=no",
+        "--history-file=no",
+        "--warn-overwrite=yes",
+        "--color=auto",
+        "-"
+      ],
+      "numerical_lock_descriptors": [
+        4
+      ],
+      "pid": 93908
+    }
+  ],
+  "service": {
+    "ActiveState": "active",
+    "CPUQuotaPerSecUSec": "1s",
+    "MainPID": "93865",
+    "MemoryHigh": "2936012800",
+    "MemoryMax": "3670016000",
+    "MemorySwapMax": "0",
+    "Nice": "10",
+    "Result": "success",
+    "SubState": "running"
+  },
+  "status": "passed",
+  "verified_utc": "2026-12-15T08:13:14.053127+00:00"
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "status": "ready_for_parent_launch",
+  "receiver_runs": 0,
+  "authorization": "H3-R12-IRIS-FINAL752-20261215-001",
+  "config_sha256": "736aecb04dd85fb48bc60ba1a83086630b9bd0c3a245ab5af923b15c76a8b8a7",
+  "source_commit": "4605e5f283b317c1ab4cb9000f0466257a290995",
+  "frozen_source": "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-h3-final752-20261215-001/frozen-source-003",
+  "source_head_and_tracked_files_verified": true,
+  "prepared_source_files_verified": 293,
+  "prepared_source_bytes": 9723025,
+  "python_static_mock_tests_passed": 20,
+  "julia_AST_parse_passed": true,
+  "julia_module_include_and_source_guard_passed": true,
+  "check_only_result": {
+    "status": "passed",
+    "receiver_runs": 0,
+    "cases": 752,
+    "route_free": true
+  },
+  "independent_review": {
+    "status": "passed",
+    "agent": "h3_publication_package",
+    "tests_rerun": 20,
+    "source_and_scope_check_repeated": true
+  },
+  "unit": "iris-bp-r12-h3-final752-20261215-001",
+  "systemd_launch_argv": [
+    "systemd-run",
+    "--user",
+    "--unit=iris-bp-r12-h3-final752-20261215-001",
+    "--property=Type=exec",
+    "--property=Restart=no",
+    "--property=Nice=10",
+    "--property=CPUQuota=100%",
+    "--property=MemoryHigh=2800M",
+    "--property=MemoryMax=3500M",
+    "--property=MemorySwapMax=0",
+    "--property=KillMode=mixed",
+    "--property=TimeoutStopSec=300",
+    "--working-directory=/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-h3-final752-20261215-001",
+    "/usr/bin/python3.11",
+    "-B",
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-h3-final752-20261215-001/controller_final752.py",
+    "--config",
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-h3-final752-20261215-001/config.json",
+    "--config-sha256",
+    "736aecb04dd85fb48bc60ba1a83086630b9bd0c3a245ab5af923b15c76a8b8a7"
+  ],
+  "preflight": {
+    "new_cases": 2,
+    "native_full_raw_and_bp_scratch_exact_required": true,
+    "state_roundtrip_before_scoring_required": true,
+    "peak_RSS_measured_required": true,
+    "peak_RSS_limit_bytes": 2936012800
+  },
+  "production": {
+    "remaining_new_cases": 750,
+    "same_output_resume_authenticated_preflight": true,
+    "retained_state_budget": "max(5 MB, 1.5 times measured maximum plus 64 KiB) per remaining case",
+    "minimum_free_disk_bytes": 10737418240,
+    "workers": 1,
+    "numerical_threads": 1,
+    "automatic_failure_retry": false
+  },
+  "old_completed_cases_rerun": 0,
+  "prior_results_modified": false,
+  "source_file_changes": "No changes to scientific source. New wrappers only replace private reference admission, canonical bundle loader, bounded orchestration, source closure and explicit pre-score persistence guard.",
+  "parent_launch_required": true
+}

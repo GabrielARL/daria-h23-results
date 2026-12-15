@@ -1,0 +1,55 @@
+schema_version = 1
+registration_id = "h3-r05-new-tail-8273-9024-20261215-001"
+authorization = "User: final 752 remain pending input references. fix this and run"
+scope = "New prospective input registration; not recovered historical reference records"
+historical_reference = false
+production_receiver_solves = 0
+ofdm_n = 1024
+rate_numerator = 1
+rate_denominator = 2
+hydrophone = 3
+case_start = 8273
+case_end = 9024
+case_count = 752
+frames = 47
+snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+pilot = "p15"
+capture = 4
+payload_bits = 3554
+payload_seed_rule = "4 + 100000 * capture + frame"
+noise_seed_rule = "4 + 10000000 + 100000 * capture + 1000 * hydrophone + frame"
+noise_power_rule = "mean(abs2, replayed) / 10.0^(Float64(snr_db) / 10.0)"
+noise_distribution = "randn(MersenneTwister(noise_seed), ComplexF64, length(replayed))"
+snapshot_policy = "Original 47-frame support.snapshots schedule, generated using wrapped all-zero probe"
+graph_sha256 = "a49e36c5a206667dc92b1a920eacdd04ad28789aa831b40d4a3467f5b7b20a34"
+source_commit = "e3a994d5dcfdb78ba5eba14876b0e65b17f80735"
+runner_sha256 = "5e211e78631f2fd1c1e5a1f675643f69951d680eb6b2d5177de155ec86553611"
+reserve_bytes = 10737418240
+remaining_receiver_budget_bytes = 3384000000
+input_budget_bytes = 536870912
+margin_bytes = 268435456
+overlap_case_ids = ["p05-snr00-red4-h3-f01", "p05-snr00-red4-h3-f47", "p05-snr30-red4-h3-f01", "p05-snr30-red4-h3-f47", "p15-snr00-red3-h3-f01", "p15-snr00-red3-h3-f47", "p15-snr30-red3-h3-f01", "p15-snr30-red3-h3-f47"]
+
+[paths]
+source = "/home/gabiel/Documents/GitHub/CAJODE_simulations-worktrees/r3-cajode-paper-fill-001-20261120"
+data = "/home/gabiel/Documents/GitHub/JadeJcade/usb_transfer/DARIA_H23_WINDOWS_4CORE_001/inputs/data"
+configs = "/home/gabiel/Documents/GitHub/daria-h23-results-s2log-h3-tail-publish/experiments/receiver-compatibility-n1024/requests/h3-r05-canonical-inputs-6000-20261213-001/configs"
+old_source_provenance = "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-h3-r05-canonical-tail-6001-8272-20261214-001/source-provenance.toml"
+h1_reference = "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-20261213-001/references/h1.toml"
+h3_reference = "/home/gabiel/Documents/GitHub/JadeJcade-runs/iris-bp-r12-20261213-001/references/h3.toml"
+canonical_evidence = "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-h3-r05-canonical-tail-6001-8272-20261214-001-provenance-junav2"
+baseline_evidence = "/home/gabiel/Documents/GitHub/JadeJcade-runs/daria-h3-r05-canonical-tail-6001-8272-20261214-001-provenance-baseline"
+sonique = "/home/gabiel/Documents/GitHub/BP/sonique-worktrees/jcade-paper-590347-20261004"
+
+[pins]
+old_source_provenance = "abfc5e2055ae96f854be5af72eeb777692c167d05bdc599c6ca11639bfcb3084"
+h1_reference = "e72091bde10e7db415c95a3ae3073a7e21a803d250bc9fb018ea7fb7bc85a71b"
+h3_reference = "70d92c46d2ec004f6bcc0b50e9a10d42135c78aad81e95398da16be4b79ac45d"
+
+[capture_sha256]
+red_3 = "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179"
+red_4 = "115ac3d1ae8b067858192f32a3fcfd073ee0220b3e2d0f5a6dc1dc7460bd27aa"
+
+[config_sha256]
+p05 = "1c27ca27f97da080493c9c6667d28b5a1ddb8c6b18f598d1ed03f6dc93802dc3"
+p15 = "47a8d49aefa7978815014058500a8d39d1692c65d6e5ea85522dd11b9db98960"

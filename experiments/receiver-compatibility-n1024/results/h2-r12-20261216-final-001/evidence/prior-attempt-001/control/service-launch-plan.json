@@ -1,0 +1,34 @@
+{
+  "authorization": "RUN-01",
+  "scope": "H2 N=1024 rate=1/2 unfinished cases only",
+  "unit": "daria-iris-n1024-r12-h2-remaining-20261215-001.service",
+  "config_sha256": "079158595ae6680d64822b56847951a5eabc7beda276358757932b311422b41e",
+  "daria_run_sha256": "aabad934c311fd52a5b74f4c19916a5f6809ccf98d39d43e51535dbb99879ea3",
+  "iris_run_sha256": "41a7901f58b0ae416b69fbdd128e00af0127fb6082a8a70b8f78591d6374be3d",
+  "daria_case_interval": [8988, 9024],
+  "iris_case_interval": [8273, 9024],
+  "receiver_order": ["daria", "iris"],
+  "global_numerical_lock": "/tmp/jadejcade-r3-exclusive.lock",
+  "lock_owned_by": "Python controller; FD inherited through GNU time by Julia",
+  "native_full_state_preflight_cases_retained": 2,
+  "minimum_free_disk_bytes": 10737418240,
+  "h1_n2048_automatically_resumed": false,
+  "automatic_failure_retry": false,
+  "service_properties": {
+    "MemoryHigh": "2800M",
+    "MemoryMax": "3500M",
+    "MemorySwapMax": "0",
+    "CPUQuota": "100%",
+    "Nice": "10",
+    "Restart": "no",
+    "RemainAfterExit": "yes",
+    "KillMode": "control-group"
+  },
+  "command": [
+    "/usr/bin/python3.11", "-B",
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/n1024-r12-h2-receivers-20261215-001/controller.py",
+    "run", "--config",
+    "/home/gabiel/Documents/GitHub/JadeJcade-runs/n1024-r12-h2-receivers-20261215-001/controller-config.json",
+    "--config-sha256", "079158595ae6680d64822b56847951a5eabc7beda276358757932b311422b41e"
+  ]
+}

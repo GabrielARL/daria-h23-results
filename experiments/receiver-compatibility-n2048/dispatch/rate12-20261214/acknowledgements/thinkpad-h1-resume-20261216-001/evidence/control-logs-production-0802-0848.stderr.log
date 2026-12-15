@@ -1,0 +1,24 @@
+ERROR: LoadError: Operator stop requested
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] main(runtime::@NamedTuple{package_root::String, scaffold::String, record::Dict{String, Any}, runtime::String, worker::Module, generic::Module, modules::@NamedTuple{replay::Module, candidate::Module, decode::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.decode_prepared), warmup::Nothing, prepare::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.PhysicalPointNMS2PassRedCurve.prepare_registered_plan), scrub::typeof(Main.RebeccaRedCurveDecoder.FixFastFullC01.PhysicalPointNMS2PassRedCurve.dynamic_scrub_issues)}, paper::@NamedTuple{campaign::Module, support::Module, lfm::Module}, cajode::Module, core::Module, contexts::Dict{String, Any}, captures::Dict{Tuple{String, String, Int64, Int64}, Any}, references::Dict{Int64, Any}})
+    @ Main ~/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/frozen-source/experiments/receiver-compatibility-n2048/receiver_worker.jl:120
+  [3] top-level scope
+    @ ~/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/frozen-source/experiments/receiver-compatibility-n2048/receiver_worker.jl:134
+  [4] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [5] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2874
+  [6] include_string(m::Module, txt::String, fname::String)
+    @ Base ./loading.jl:2884
+  [7] top-level scope
+    @ ~/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/run_receiver.jl:83
+  [8] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [10] _start()
+    @ Base ./client.jl:550
+in expression starting at /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/frozen-source/experiments/receiver-compatibility-n2048/receiver_worker.jl:134
+in expression starting at /home/gabiel/Documents/GitHub/JadeJcade-runs/daria-s2log-n2048-r12-h1-20261215-001/run_receiver.jl:82

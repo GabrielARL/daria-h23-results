@@ -1,0 +1,49 @@
+WARNING: Detected access to binding `##FrozenH2DARIA#277.S2LogCampaign` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `S2LogCampaign.F` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `##FrozenH2DARIA#277.LogErrorBackend` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `##FrozenH2DARIA#277.CanonicalH2Inputs` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+ERROR: LoadError: IOError: realpath("/home/gabiel/Documents/GitHub/daria-h23-results-s2log-r12-h1-20261213/code/app/scaffolds/h2"): no such file or directory (ENOENT)
+Stacktrace:
+  [1] _uv_error(prefix::String, c::Int32)
+    @ Base ./libuv.jl:114
+  [2] uv_error
+    @ ./libuv.jl:113 [inlined]
+  [3] realpath(path::String)
+    @ Base.Filesystem ./path.jl:506
+  [4] load_runtime(; package_root::String)
+    @ Main.var"##FrozenH2DARIA#277".S2LogCampaign.CompatibleN1024Fixtures ~/Documents/GitHub/daria-h23-results-s2log-r12-h1-20261213/experiments/receiver-compatibility-n1024/fixtures.jl:127
+  [5] load_runtime()
+    @ Main.var"##FrozenH2DARIA#277".S2LogCampaign.CompatibleN1024Fixtures ~/Documents/GitHub/daria-h23-results-s2log-r12-h1-20261213/experiments/receiver-compatibility-n1024/fixtures.jl:126
+  [6] execute(science::@NamedTuple{C::Module, F::Module, OLD::Module, B::Module}, run::Dict{String, Any}, run_path::String, run_sha::String, output::String, indices::Vector{Int64}, mode::String, reference::Dict{String, Any})
+    @ Main.H2DARIAWorker ~/Documents/GitHub/JadeJcade-runs/n1024-r12-h2-receivers-20261215-001/daria_worker.jl:231
+  [7] main()
+    @ Main.H2DARIAWorker ~/Documents/GitHub/JadeJcade-runs/n1024-r12-h2-receivers-20261215-001/daria_worker.jl:259
+  [8] top-level scope
+    @ ~/Documents/GitHub/JadeJcade-runs/n1024-r12-h2-receivers-20261215-001/daria_worker.jl:263
+  [9] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [10] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [11] _start()
+    @ Base ./client.jl:550
+in expression starting at /home/gabiel/Documents/GitHub/JadeJcade-runs/n1024-r12-h2-receivers-20261215-001/daria_worker.jl:263

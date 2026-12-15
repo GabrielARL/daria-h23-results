@@ -1,0 +1,307 @@
+schema_version = 1
+status = "passed"
+
+[configurations.p025]
+compared_fields = ["modem", "campaign", "receiver_options", "fs", "fc", "nbits", "seed", "snrs", "frames", "captures", "hydrophones"]
+constructor_options_equal = true
+effective_parameters_equal = true
+raw_toml_equal = false
+reference_configuration_sha256 = "9ca314e47d95a706076dfe0bfbd2a45442e62e338d9f7414eeab3edd3eb50b42"
+reference_raw_toml = """[campaign]\nconfiguration_status = \"experiment\"\nnoise = \"awgn\"\nframes = 47\nsnr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]\nsmoke_snr_db = 30\nmodem_fs = 9600.0\nmodem_fc = 25000.0\npayload_bits = 4834\nseed = 4\npilot_fraction_reference = \"coded_bits\"\npilot_fraction = 0.024509803921568627\ntiming = \"known_frame_start\"\n\n[modem]\nnc = 1024\nnp = 512\nbw = 0.4\ndc0 = 1\nbpc = 2\npilot_placement = \"before_encoding\"\npilot_ratio = 0.0\ninner_pilot_ratio = 0.049019607843137254\nldpc_scope = \"frame\"\nframe_duration_s = 1.0\nframe_ofdm_symbols = 5\nframe_crc_bits = 16\nldpc_k = 5100\nldpc_n = 10200\nldpc_npc = 14\nldpc_method = \"frame_sparse\"\nldpc_seed = 169616412\n# Recorded request only: this sparse builder does not remove four-cycles.\nldpc_no4cycle = true\nbp_iterations = 8\npartial_fft_combiner = \"anchored\"\npartial_fft_parts = 4\npartial_fft_nbands = 6\njoint_steps = 20\njoint_step_size = 0.05\njoint_max_backtracks = 12\njoint_logit_clip = 8.0\njoint_ici_half_width = 1\njoint_parity_weight = 0.08\nsync = false\nsync_profile = \"rpchan\"\ncompatibility_profile = \"juna\"\n\n[lfm]\nchirp_samples = 480\nguard_samples = 480\nbandwidth_fraction = 0.8\n"""
+retired_noop_option_names = ["joint_steps", "joint_step_size", "joint_max_backtracks", "joint_logit_clip", "joint_parity_weight"]
+runtime_configuration_sha256 = "67e460685c609784631b5257b06442127fef590afc9210d0bd4ae7082aa479b5"
+runtime_raw_toml = """receiver_schema_version = 2\n\n[campaign]\nconfiguration_status = \"experiment\"\nnoise = \"awgn\"\nframes = 47\nsnr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]\nsmoke_snr_db = 30\nmodem_fs = 9600.0\nmodem_fc = 25000.0\npayload_bits = 4834\nseed = 4\npilot_fraction_reference = \"coded_bits\"\npilot_fraction = 0.024509803921568627\ntiming = \"known_frame_start\"\n\n[modem]\nnc = 1024\nnp = 512\nbw = 0.4\ndc0 = 1\nbpc = 2\npilot_placement = \"before_encoding\"\npilot_ratio = 0.0\ninner_pilot_ratio = 0.049019607843137254\nldpc_scope = \"frame\"\nframe_duration_s = 1.0\nframe_ofdm_symbols = 5\nframe_crc_bits = 16\nldpc_k = 5100\nldpc_n = 10200\nldpc_npc = 14\nldpc_method = \"frame_sparse\"\nldpc_seed = 169616412\n# Recorded request only: this sparse builder does not remove four-cycles.\nldpc_no4cycle = true\nbp_iterations = 8\npartial_fft_combiner = \"anchored\"\npartial_fft_parts = 4\npartial_fft_nbands = 6\njade_ici_half_width = 1\nsync = false\nsync_profile = \"rpchan\"\ncompatibility_profile = \"juna\"\n\n[lfm]\nchirp_samples = 480\nguard_samples = 480\nbandwidth_fraction = 0.8\n"""
+status = "passed"
+
+    [configurations.p025.effective_parameters]
+    captures = [1, 2, 3, 4]
+    fc = 25000.0
+    frames = 47
+    fs = 9600.0
+    hydrophones = [1, 2, 3]
+    nbits = 4834
+    seed = 4
+    snrs = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+
+        [configurations.p025.effective_parameters.campaign]
+        configuration_status = "experiment"
+        frames = 47
+        modem_fc = 25000.0
+        modem_fs = 9600.0
+        noise = "awgn"
+        payload_bits = 4834
+        pilot_fraction = 0.024509803921568627
+        pilot_fraction_reference = "coded_bits"
+        seed = 4
+        smoke_snr_db = 30
+        snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+        timing = "known_frame_start"
+
+        [configurations.p025.effective_parameters.constructor_options]
+        bp_iterations = 8
+        bpc = 2
+        bw = 0.4
+        compatibility_profile = "juna"
+        dc0 = 1
+        frame_crc_bits = 16
+        frame_duration_s = 1.0
+        frame_ofdm_symbols = 5
+        inner_pilot_ratio = 0.049019607843137254
+        jade_ici_half_width = 1
+        ldpc_k = 5100
+        ldpc_method = "frame_sparse"
+        ldpc_n = 10200
+        ldpc_no4cycle = true
+        ldpc_npc = 14
+        ldpc_scope = "frame"
+        ldpc_seed = 169616412
+        nc = 1024
+        np = 512
+        partial_fft_combiner = "anchored"
+        partial_fft_nbands = 6
+        partial_fft_parts = 4
+        pilot_placement = "before_encoding"
+        pilot_ratio = 0.0
+        sync = false
+        sync_profile = "rpchan"
+
+        [configurations.p025.effective_parameters.lfm]
+        bandwidth_fraction = 0.8
+        chirp_samples = 480
+        guard_samples = 480
+
+        [configurations.p025.effective_parameters.modem]
+        bp_iterations = 8
+        bpc = 2
+        bw = 0.4
+        compatibility_profile = "juna"
+        dc0 = 1
+        frame_crc_bits = 16
+        frame_duration_s = 1.0
+        frame_ofdm_symbols = 5
+        inner_pilot_ratio = 0.049019607843137254
+        jade_ici_half_width = 1
+        ldpc_k = 5100
+        ldpc_method = "frame_sparse"
+        ldpc_n = 10200
+        ldpc_no4cycle = true
+        ldpc_npc = 14
+        ldpc_scope = "frame"
+        ldpc_seed = 169616412
+        nc = 1024
+        np = 512
+        partial_fft_combiner = "anchored"
+        partial_fft_nbands = 6
+        partial_fft_parts = 4
+        pilot_placement = "before_encoding"
+        pilot_ratio = 0.0
+        sync = false
+        sync_profile = "rpchan"
+
+        [configurations.p025.effective_parameters.receiver_options]
+
+[configurations.p05]
+compared_fields = ["modem", "campaign", "receiver_options", "fs", "fc", "nbits", "seed", "snrs", "frames", "captures", "hydrophones"]
+constructor_options_equal = true
+effective_parameters_equal = true
+raw_toml_equal = false
+reference_configuration_sha256 = "1c27ca27f97da080493c9c6667d28b5a1ddb8c6b18f598d1ed03f6dc93802dc3"
+reference_raw_toml = """[campaign]\nconfiguration_status = \"experiment\"\nnoise = \"awgn\"\nframes = 47\nsnr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]\nsmoke_snr_db = 30\nmodem_fs = 9600.0\nmodem_fc = 25000.0\npayload_bits = 4574\nseed = 4\npilot_fraction_reference = \"coded_bits\"\npilot_fraction = 0.05\ntiming = \"known_frame_start\"\n\n[modem]\nnc = 1024\nnp = 512\nbw = 0.4\ndc0 = 1\nbpc = 2\npilot_placement = \"before_encoding\"\npilot_ratio = 0.0\ninner_pilot_ratio = 0.10000000000000001\nldpc_scope = \"frame\"\nframe_duration_s = 1.0\nframe_ofdm_symbols = 5\nframe_crc_bits = 16\nldpc_k = 5100\nldpc_n = 10200\nldpc_npc = 14\nldpc_method = \"frame_sparse\"\nldpc_seed = 169616412\n# Recorded request only: this sparse builder does not remove four-cycles.\nldpc_no4cycle = true\nbp_iterations = 8\npartial_fft_combiner = \"anchored\"\npartial_fft_parts = 4\npartial_fft_nbands = 6\njoint_steps = 20\njoint_step_size = 0.05\njoint_max_backtracks = 12\njoint_logit_clip = 8.0\njoint_ici_half_width = 1\njoint_parity_weight = 0.08\nsync = false\nsync_profile = \"rpchan\"\ncompatibility_profile = \"juna\"\n\n[lfm]\nchirp_samples = 480\nguard_samples = 480\nbandwidth_fraction = 0.8\n"""
+retired_noop_option_names = ["joint_steps", "joint_step_size", "joint_max_backtracks", "joint_logit_clip", "joint_parity_weight"]
+runtime_configuration_sha256 = "0051e6765fe4975b61ea703b695ff08ca3a48ac489c26be1871bc62981a9956c"
+runtime_raw_toml = """receiver_schema_version = 2\n\n[campaign]\nconfiguration_status = \"experiment\"\nnoise = \"awgn\"\nframes = 47\nsnr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]\nsmoke_snr_db = 30\nmodem_fs = 9600.0\nmodem_fc = 25000.0\npayload_bits = 4574\nseed = 4\npilot_fraction_reference = \"coded_bits\"\npilot_fraction = 0.05\ntiming = \"known_frame_start\"\n\n[modem]\nnc = 1024\nnp = 512\nbw = 0.4\ndc0 = 1\nbpc = 2\npilot_placement = \"before_encoding\"\npilot_ratio = 0.0\ninner_pilot_ratio = 0.10000000000000001\nldpc_scope = \"frame\"\nframe_duration_s = 1.0\nframe_ofdm_symbols = 5\nframe_crc_bits = 16\nldpc_k = 5100\nldpc_n = 10200\nldpc_npc = 14\nldpc_method = \"frame_sparse\"\nldpc_seed = 169616412\n# Recorded request only: this sparse builder does not remove four-cycles.\nldpc_no4cycle = true\nbp_iterations = 8\npartial_fft_combiner = \"anchored\"\npartial_fft_parts = 4\npartial_fft_nbands = 6\njade_ici_half_width = 1\nsync = false\nsync_profile = \"rpchan\"\ncompatibility_profile = \"juna\"\n\n[lfm]\nchirp_samples = 480\nguard_samples = 480\nbandwidth_fraction = 0.8\n"""
+status = "passed"
+
+    [configurations.p05.effective_parameters]
+    captures = [1, 2, 3, 4]
+    fc = 25000.0
+    frames = 47
+    fs = 9600.0
+    hydrophones = [1, 2, 3]
+    nbits = 4574
+    seed = 4
+    snrs = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+
+        [configurations.p05.effective_parameters.campaign]
+        configuration_status = "experiment"
+        frames = 47
+        modem_fc = 25000.0
+        modem_fs = 9600.0
+        noise = "awgn"
+        payload_bits = 4574
+        pilot_fraction = 0.05
+        pilot_fraction_reference = "coded_bits"
+        seed = 4
+        smoke_snr_db = 30
+        snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+        timing = "known_frame_start"
+
+        [configurations.p05.effective_parameters.constructor_options]
+        bp_iterations = 8
+        bpc = 2
+        bw = 0.4
+        compatibility_profile = "juna"
+        dc0 = 1
+        frame_crc_bits = 16
+        frame_duration_s = 1.0
+        frame_ofdm_symbols = 5
+        inner_pilot_ratio = 0.1
+        jade_ici_half_width = 1
+        ldpc_k = 5100
+        ldpc_method = "frame_sparse"
+        ldpc_n = 10200
+        ldpc_no4cycle = true
+        ldpc_npc = 14
+        ldpc_scope = "frame"
+        ldpc_seed = 169616412
+        nc = 1024
+        np = 512
+        partial_fft_combiner = "anchored"
+        partial_fft_nbands = 6
+        partial_fft_parts = 4
+        pilot_placement = "before_encoding"
+        pilot_ratio = 0.0
+        sync = false
+        sync_profile = "rpchan"
+
+        [configurations.p05.effective_parameters.lfm]
+        bandwidth_fraction = 0.8
+        chirp_samples = 480
+        guard_samples = 480
+
+        [configurations.p05.effective_parameters.modem]
+        bp_iterations = 8
+        bpc = 2
+        bw = 0.4
+        compatibility_profile = "juna"
+        dc0 = 1
+        frame_crc_bits = 16
+        frame_duration_s = 1.0
+        frame_ofdm_symbols = 5
+        inner_pilot_ratio = 0.1
+        jade_ici_half_width = 1
+        ldpc_k = 5100
+        ldpc_method = "frame_sparse"
+        ldpc_n = 10200
+        ldpc_no4cycle = true
+        ldpc_npc = 14
+        ldpc_scope = "frame"
+        ldpc_seed = 169616412
+        nc = 1024
+        np = 512
+        partial_fft_combiner = "anchored"
+        partial_fft_nbands = 6
+        partial_fft_parts = 4
+        pilot_placement = "before_encoding"
+        pilot_ratio = 0.0
+        sync = false
+        sync_profile = "rpchan"
+
+        [configurations.p05.effective_parameters.receiver_options]
+
+[configurations.p15]
+compared_fields = ["modem", "campaign", "receiver_options", "fs", "fc", "nbits", "seed", "snrs", "frames", "captures", "hydrophones"]
+constructor_options_equal = true
+effective_parameters_equal = true
+raw_toml_equal = false
+reference_configuration_sha256 = "47a8d49aefa7978815014058500a8d39d1692c65d6e5ea85522dd11b9db98960"
+reference_raw_toml = """[campaign]\nconfiguration_status = \"experiment\"\nnoise = \"awgn\"\nframes = 47\nsnr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]\nsmoke_snr_db = 30\nmodem_fs = 9600.0\nmodem_fc = 25000.0\npayload_bits = 3554\nseed = 4\npilot_fraction_reference = \"coded_bits\"\npilot_fraction = 0.15\ntiming = \"known_frame_start\"\n\n[modem]\nnc = 1024\nnp = 512\nbw = 0.4\ndc0 = 1\nbpc = 2\npilot_placement = \"before_encoding\"\npilot_ratio = 0.0\ninner_pilot_ratio = 0.29999999999999999\nldpc_scope = \"frame\"\nframe_duration_s = 1.0\nframe_ofdm_symbols = 5\nframe_crc_bits = 16\nldpc_k = 5100\nldpc_n = 10200\nldpc_npc = 14\nldpc_method = \"frame_sparse\"\nldpc_seed = 169616412\n# Recorded request only: this sparse builder does not remove four-cycles.\nldpc_no4cycle = true\nbp_iterations = 8\npartial_fft_combiner = \"anchored\"\npartial_fft_parts = 4\npartial_fft_nbands = 6\njoint_steps = 20\njoint_step_size = 0.05\njoint_max_backtracks = 12\njoint_logit_clip = 8.0\njoint_ici_half_width = 1\njoint_parity_weight = 0.08\nsync = false\nsync_profile = \"rpchan\"\ncompatibility_profile = \"juna\"\n\n[lfm]\nchirp_samples = 480\nguard_samples = 480\nbandwidth_fraction = 0.8\n"""
+retired_noop_option_names = ["joint_steps", "joint_step_size", "joint_max_backtracks", "joint_logit_clip", "joint_parity_weight"]
+runtime_configuration_sha256 = "0b94f5c585e73d564ca778f154c177a3fa490e35732d8a00e984c0c0a029cea2"
+runtime_raw_toml = """receiver_schema_version = 2\n\n[campaign]\nconfiguration_status = \"experiment\"\nnoise = \"awgn\"\nframes = 47\nsnr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]\nsmoke_snr_db = 30\nmodem_fs = 9600.0\nmodem_fc = 25000.0\npayload_bits = 3554\nseed = 4\npilot_fraction_reference = \"coded_bits\"\npilot_fraction = 0.15\ntiming = \"known_frame_start\"\n\n[modem]\nnc = 1024\nnp = 512\nbw = 0.4\ndc0 = 1\nbpc = 2\npilot_placement = \"before_encoding\"\npilot_ratio = 0.0\ninner_pilot_ratio = 0.29999999999999999\nldpc_scope = \"frame\"\nframe_duration_s = 1.0\nframe_ofdm_symbols = 5\nframe_crc_bits = 16\nldpc_k = 5100\nldpc_n = 10200\nldpc_npc = 14\nldpc_method = \"frame_sparse\"\nldpc_seed = 169616412\n# Recorded request only: this sparse builder does not remove four-cycles.\nldpc_no4cycle = true\nbp_iterations = 8\npartial_fft_combiner = \"anchored\"\npartial_fft_parts = 4\npartial_fft_nbands = 6\njade_ici_half_width = 1\nsync = false\nsync_profile = \"rpchan\"\ncompatibility_profile = \"juna\"\n\n[lfm]\nchirp_samples = 480\nguard_samples = 480\nbandwidth_fraction = 0.8\n"""
+status = "passed"
+
+    [configurations.p15.effective_parameters]
+    captures = [1, 2, 3, 4]
+    fc = 25000.0
+    frames = 47
+    fs = 9600.0
+    hydrophones = [1, 2, 3]
+    nbits = 3554
+    seed = 4
+    snrs = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0]
+
+        [configurations.p15.effective_parameters.campaign]
+        configuration_status = "experiment"
+        frames = 47
+        modem_fc = 25000.0
+        modem_fs = 9600.0
+        noise = "awgn"
+        payload_bits = 3554
+        pilot_fraction = 0.15
+        pilot_fraction_reference = "coded_bits"
+        seed = 4
+        smoke_snr_db = 30
+        snr_db = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+        timing = "known_frame_start"
+
+        [configurations.p15.effective_parameters.constructor_options]
+        bp_iterations = 8
+        bpc = 2
+        bw = 0.4
+        compatibility_profile = "juna"
+        dc0 = 1
+        frame_crc_bits = 16
+        frame_duration_s = 1.0
+        frame_ofdm_symbols = 5
+        inner_pilot_ratio = 0.3
+        jade_ici_half_width = 1
+        ldpc_k = 5100
+        ldpc_method = "frame_sparse"
+        ldpc_n = 10200
+        ldpc_no4cycle = true
+        ldpc_npc = 14
+        ldpc_scope = "frame"
+        ldpc_seed = 169616412
+        nc = 1024
+        np = 512
+        partial_fft_combiner = "anchored"
+        partial_fft_nbands = 6
+        partial_fft_parts = 4
+        pilot_placement = "before_encoding"
+        pilot_ratio = 0.0
+        sync = false
+        sync_profile = "rpchan"
+
+        [configurations.p15.effective_parameters.lfm]
+        bandwidth_fraction = 0.8
+        chirp_samples = 480
+        guard_samples = 480
+
+        [configurations.p15.effective_parameters.modem]
+        bp_iterations = 8
+        bpc = 2
+        bw = 0.4
+        compatibility_profile = "juna"
+        dc0 = 1
+        frame_crc_bits = 16
+        frame_duration_s = 1.0
+        frame_ofdm_symbols = 5
+        inner_pilot_ratio = 0.3
+        jade_ici_half_width = 1
+        ldpc_k = 5100
+        ldpc_method = "frame_sparse"
+        ldpc_n = 10200
+        ldpc_no4cycle = true
+        ldpc_npc = 14
+        ldpc_scope = "frame"
+        ldpc_seed = 169616412
+        nc = 1024
+        np = 512
+        partial_fft_combiner = "anchored"
+        partial_fft_nbands = 6
+        partial_fft_parts = 4
+        pilot_placement = "before_encoding"
+        pilot_ratio = 0.0
+        sync = false
+        sync_profile = "rpchan"
+
+        [configurations.p15.effective_parameters.receiver_options]
+
+[official_sources.normalize_options]
+path = "/home/gabiel/Documents/GitHub/daria-h23-results-s2log-r12-h1-20261213/experiments/receiver-compatibility-n1024/sources/runtime/cache/sonique/research/jade/experiments/receiver_schema.jl"
+sha256 = "45e71974790b42065279ba92d922a43ca39170d63f825a3a20fe35eb7d2f6a85"
+
+[official_sources.read_configuration]
+path = "/home/gabiel/Documents/GitHub/daria-h23-results-s2log-r12-h1-20261213/experiments/receiver-compatibility-n1024/sources/runtime/cache/sonique/research/jade/experiments/two_lfm/red_replay_support.jl"
+sha256 = "a3f73b944f68edc46eab0dfdb8226c7c59319cd0d7e28ac0cc3b2459b6f08905"

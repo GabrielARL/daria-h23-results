@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "job_id": "TAKEOVER-IRIS-R12-H3-8273-9024",
+  "attempt": "iris-bp-r12-h3-final752-20261215-001",
+  "state": "stopped_before_first_receiver_case",
+  "last_worker_progress_utc": "2026-12-15T06:02:29.510",
+  "completed_cases": 0,
+  "case_receipts": 0,
+  "saved_receiver_states": 0,
+  "native_gate_states": 0,
+  "other_numerical_workers_observed": 0,
+  "reason": "TMPDIR=/dev/shm changed the native controller's default lock path. Its /dev/shm lock was not the shared /tmp lock checked by the bounded controller. The parent stopped this attempt during initialization before the first receiver case.",
+  "expected_lock": "/tmp/jadejcade-r3-exclusive.lock",
+  "observed_lock": "/dev/shm/jadejcade-r3-exclusive.lock",
+  "worker_progress": "paused; STOP requested; completed_cases=0",
+  "controller_failure": "Authenticated count differs: the stopped preflight had zero cases rather than the required two.",
+  "scientific_receiver_failure": false,
+  "systemd_main_pid_after_stop": 0,
+  "both_numerical_locks_released": true,
+  "old_artifacts_preserved": true,
+  "automatic_retry": false,
+  "reviewed_followup": "Use a separate attempt/output with DARIA_IRIS_NUMERICAL_LOCK explicitly pinned to /tmp/jadejcade-r3-exclusive.lock and regression tests proving agreement between native lock resolution and the admission guard. Preserve all attempt-001 records; no completed case exists to rerun.",
+  "artifact_sha256": {
+    "config.json": "736aecb04dd85fb48bc60ba1a83086630b9bd0c3a245ab5af923b15c76a8b8a7",
+    "control/failure.json": "671d7b0617211f8f6a042f146143485fc9e86dad25d338cab41a0127a6369c3b",
+    "control/launch.json": "0f7c1896bede972f8af2b8be92ab55b8acc1871309c2bedfc0773ad9b73d648b",
+    "output/progress.toml": "373b56bf33cc4eec313ab598f10f4078fe63ac17e598527cccbd01377408678a",
+    "output/run.toml": "790d9e647d5728a80ed86a740823c42367b5dd03f157e6f6212273d3502fe8ee",
+    "output/controller_launch.json": "84210608c2712d7c8ecfab7a11856e8a7bd73d7747a6ed78bdc2892ea5ac3025",
+    "output/STOP": "6e1b79c9e2d6ecd24e6d51d6b5dadb7255e6b79ea62e586dbbd0350539863534"
+  }
+}

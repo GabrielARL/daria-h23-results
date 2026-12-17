@@ -45,10 +45,13 @@ end
 
 """All source/configuration/type/graph guards precede the first physical array."""
 function validate_all_contexts(runtime)
-    runtime.modules.replay.JadeJcade.ReceiverCore === runtime.core || error("Mixed receiver type universes")
+    jadejcade = Base.invokelatest(getproperty, runtime.modules.replay, :JadeJcade)
+    receiver_core = Base.invokelatest(getproperty, jadejcade, :ReceiverCore)
+    receiver_core === runtime.core || error("Mixed receiver type universes")
+    modulation_type = Base.invokelatest(getproperty, runtime.core, :Modulation)
     for pilot in ("p025", "p05", "p15")
         context = configuration_context(runtime, pilot)
-        isa(context.receivers.jade, runtime.core.Modulation) || error("Foreign modem type")
+        isa(context.receivers.jade, modulation_type) || error("Foreign modem type")
         fixture = (; runtime, context, case=(; waveform=ComplexF64[], noise_power=0., case_id="geometry-only"))
         rc = receiver_context(fixture)
         count(rc.fixed) == KNOWN_BITS[pilot] || error("Quarter-rate known-bit coordinates differ")

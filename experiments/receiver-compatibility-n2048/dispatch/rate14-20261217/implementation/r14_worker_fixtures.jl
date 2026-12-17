@@ -1,6 +1,7 @@
 module CompatibleN2048Fixtures
 using LinearAlgebra, Random, SHA, Statistics, TOML
 const BASE = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "receiver-compatibility-n1024"))
+const REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", "..", "..", "..", ".."))
 include(joinpath(BASE, "fixtures.jl"))
 const Legacy = CompatibleN1024Fixtures
 const PAYLOAD_BITS = Dict("p025" => 2744, "p05" => 2432, "p15" => 1208)

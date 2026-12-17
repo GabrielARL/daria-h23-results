@@ -85,9 +85,6 @@ def prepare(args):
             tracked=subprocess.run(['git','-C',str(REPO),'cat-file','blob',commit+':'+relative],capture_output=True)
             require(tracked.returncode==0 and hashlib.sha256(tracked.stdout).hexdigest()==bundle.sha(p),'Uncommitted source: '+relative)
             files[str(p)]=bundle.sha(p)
-    prep_fixture=HERE.parent/'preparation-20261217-001'/'fixtures_r14.jl'
-    require(prep_fixture.is_file(),'R14 fixture source missing')
-    files[str(prep_fixture)]=bundle.sha(prep_fixture)
     manifest=json.loads((HERE.parents[3]/'receiver-compatibility-n1024/sources/runtime/manifest.json').read_text())
     require(manifest['revision']==bundle.REVISION,'Frozen runtime revision changed')
     for entry in manifest['files']:

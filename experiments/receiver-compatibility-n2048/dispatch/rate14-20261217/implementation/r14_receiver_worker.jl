@@ -9,7 +9,7 @@ function source_guard()
     end
 end
 source_guard()
-include(joinpath(@__DIR__, "..", "preparation-20261217-001", "fixtures_r14.jl"))
+include("r14_worker_fixtures.jl")
 include("r14_decoder_context.jl")
 include("r14_input_bundle.jl")
 include("r14_daria_adapter.jl")

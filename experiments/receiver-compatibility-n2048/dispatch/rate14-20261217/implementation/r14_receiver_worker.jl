@@ -10,7 +10,6 @@ function source_guard()
 end
 source_guard()
 include("r14_worker_fixtures.jl")
-include("r14_decoder_context.jl")
 include("r14_input_bundle.jl")
 include("r14_daria_adapter.jl")
 include("state_store.jl")

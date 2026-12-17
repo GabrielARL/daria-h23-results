@@ -93,7 +93,7 @@ def prepare(args):
         files[str(p)]=entry['sha256']
     project=package/'app/scaffolds/h2/frozen/environment'
     for name in ('Project.toml','Manifest.toml'):files[str(project/name)]=bundle.sha(project/name)
-    for name in ('r14_input_bundle.jl','r14_decoder_context.jl','r14_daria_adapter.jl','r14_receiver_worker.jl','r14_controller.py'):
+    for name in ('r14_input_bundle.jl','r14_daria_adapter.jl','r14_receiver_worker.jl','r14_worker_fixtures.jl','r14_controller.py'):
         require(str(HERE/name) in files,'Source closure incomplete')
     root.mkdir();(root/'source_snapshot').mkdir()
     for path,digest in files.items():

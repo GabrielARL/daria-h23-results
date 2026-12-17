@@ -7,6 +7,10 @@ unstarted H1 quarter-rate receivers off the ThinkPad and onto the other two
 machines. Each runs its own quarter-rate hydrophone first, then its H1 share.
 All rate-1/2 assignments and results remain unchanged.
 
+For the current Windows preparation and completion-verification blockers, see
+[Unblocking the two Windows machines](UNBLOCKING_20261217.md). That handoff does
+not arm this queue or change its assignments.
+
 | Machine | Quarter-rate work order | H1 share | H1 cases per receiver |
 |---|---|---|---:|
 | `gabiel-ThinkPad-L440` | None; its rate-1/2 H1 work stays here | None | 0 |
@@ -61,7 +65,7 @@ They specify LDPC n=12,240/k=3,060, three OFDM symbols, and payloads
 
 1. Finish and authenticate both existing N=2048 rate-1/2 jobs for the owner's
    primary hydrophone (H2 on BIIAJA2, H3 on Acer), then both own quarter-rate jobs
-   before its H1 share. ThinkPad's unfinished rate-1/2 H1 is not a cross-host gate.
+   before its H1 share. ThinkPad's rate-1/2 H1 is not a cross-host gate.
    A stopped/failed process or a storage hold is not completion. Preserve and
    explicitly review failed attempts; do not automatically retry or skip them.
 2. Pull this queue into a publication/preparation checkout, then run:

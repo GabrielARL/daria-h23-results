@@ -45,7 +45,7 @@ function configuration_context(runtime, pilot)
     plan = (; modem=receivers.jade, code, layouts, payload_length=settings.nbits,
             fc=settings.fc, fs=settings.fs)
     lfm_config = settings.config["lfm"]
-    geometry = lfm.Geometry(fs=settings.fs,
+    geometry = Base.invokelatest(lfm.Geometry; fs=settings.fs,
         chirp_samples=Int(lfm_config["chirp_samples"]),
         guard_samples=Int(lfm_config["guard_samples"]),
         bandwidth=Float64(lfm_config["bandwidth_fraction"]))

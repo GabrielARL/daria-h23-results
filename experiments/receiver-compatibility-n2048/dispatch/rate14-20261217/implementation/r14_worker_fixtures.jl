@@ -4,6 +4,8 @@ const BASE = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "receiver-compa
 const REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", "..", "..", "..", ".."))
 include(joinpath(BASE, "fixtures.jl"))
 const Legacy = CompatibleN1024Fixtures
+const input_digest = Legacy.input_digest
+const score_word = Legacy.score_word
 const PAYLOAD_BITS = Dict("p025" => 2744, "p05" => 2432, "p15" => 1208)
 const KNOWN_BITS = Dict("p025" => 300, "p05" => 612, "p15" => 1836)
 const CONFIG_SHA = Dict("p025" => "4ed84a63c68184d71bc52432477829f230b21200dcaf6d012602f3eab500b7f6",

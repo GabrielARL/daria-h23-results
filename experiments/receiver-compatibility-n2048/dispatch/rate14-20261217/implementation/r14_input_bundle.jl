@@ -53,7 +53,9 @@ function materialize(runtime, root, h, index)
     require(identity["configuration_sha256"] == F.CONFIG_SHA[pilot] && identity["graph_sha256"] == GRAPH &&
             identity["payload_bits"] == F.PAYLOAD_BITS[pilot] && identity["payload_seed"] == 4 + 100000 * capture + frame &&
             identity["noise_seed"] == 4 + 10000000 + 100000 * capture + 1000 * h + frame, "Input pins/seeds differ")
-    context = get!(runtime.contexts, "n2048/r14/" * pilot) do F.configuration_context(runtime, pilot) end
+    context = get!(runtime.contexts, "n2048/r14/" * pilot) do
+        F.configuration_context(runtime, pilot)
+    end
     require(context.graph.parity_sha256 == GRAPH && context.code.n == 12240 && context.code.k == 3060 && length(context.plan.layouts) == 3 && context.settings.fs == row["sample_rate_hz"], "Receiver geometry differs")
     a = Dict(name => read_array(b, row["arrays"][name], name, identity) for name in FIVE)
     require(length(a["payload"]) == F.PAYLOAD_BITS[pilot] && length(a["transmitted"]) == 9600 && length(a["received"]) == length(a["replayed"]) == length(a["noise"]), "Input lengths differ")

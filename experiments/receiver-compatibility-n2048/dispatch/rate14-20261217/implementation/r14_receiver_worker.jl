@@ -11,6 +11,7 @@ end
 source_guard()
 include("r14_worker_fixtures.jl")
 include("r14_input_bundle.jl")
+include(joinpath(CompatibleN2048Fixtures.BASE, "s2_log_campaign.jl"))
 include("r14_daria_adapter.jl")
 include("state_store.jl")
 include(joinpath(CompatibleN2048Fixtures.BASE,"iris_campaign.jl"))

@@ -287,16 +287,16 @@ function receiver_context(fixture;cache=Dict{Symbol,Any}())
     # Rate-1/2 plans do not carry DARIA's materialized physical problem. The
     # known message pilots have the same code-coordinate mapping at both rates.
     fixed=falses(p.code.n); fixed_bits=falses(p.code.n)
-    for position in core._message_pilot_positions(p.modem,p.code.k)
+    for position in Base.invokelatest(core._message_pilot_positions,p.modem,p.code.k)
         bit=p.code.invperm[p.code.n-p.code.k+position]
         fixed[bit]=true
-        fixed_bits[bit]=core._known_inner_bit(p.modem,position)
+        fixed_bits[bit]=Base.invokelatest(core._known_inner_bit,p.modem,position)
     end
     if hasproperty(p,:physical)
         fixed==p.physical.fixed && fixed_bits==p.physical.fixed_bits ||
             error("Known pilot coordinate mapping differs from physical plan")
     end
-    accept_word=word -> Bool(core._frame_crc_valid_from_metrics(p.modem,p.code,
+    accept_word=word -> Bool(Base.invokelatest(core._frame_crc_valid_from_metrics,p.modem,p.code,
                             ifelse.(word,1.0,-1.0),p.payload_length))
     extract=word -> payload_from_word(core,p,word)
     (; core,modules=rt.modules,cajode=rt.cajode,plan=p,waveform=fixture.case.waveform,

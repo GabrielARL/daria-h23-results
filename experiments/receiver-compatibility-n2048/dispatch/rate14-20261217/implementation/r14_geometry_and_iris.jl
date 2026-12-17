@@ -15,4 +15,9 @@ for pilot in ("p025", "p05", "p15")
     prepared = IA.prepare_variant!(:iris_bp, rc)
     prepared.modem.nc == 2048 && prepared.modem.bp_iterations == 8 || error("IRIS modem settings differ")
 end
+if haskey(ENV, "N2048_GEOMETRY_TEST_RECEIPT")
+    open(ENV["N2048_GEOMETRY_TEST_RECEIPT"], "w") do io
+        write(io, "status = \"passed\"\nN = 2048\nrate = \"1/4\"\ncode_n = 12240\ncode_k = 3060\n")
+    end
+end
 println("R14_GEOMETRY_IRIS_GATES_PASSED")

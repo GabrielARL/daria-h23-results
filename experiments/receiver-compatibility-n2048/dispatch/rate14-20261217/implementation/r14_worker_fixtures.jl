@@ -20,7 +20,7 @@ function configuration_context(runtime, pilot)
         replay = runtime.modules.replay
         support, lfm = runtime.paper.support, runtime.paper.lfm
         configuration = "n2048-" * pilot
-        path = joinpath(@__DIR__, "configs", configuration * ".toml")
+        path = joinpath(@__DIR__, "..", "configs", configuration * ".toml")
         sha_file(path) == CONFIG_SHA[pilot] || error("Quarter-rate configuration changed")
         settings = Base.invokelatest(support.read_configuration, path)
         Base.invokelatest(replay.check_geometry, settings)

@@ -23,7 +23,7 @@ SOURCE_PINS = {
     N1024 + 'fixtures.jl': '5b2f8b877a8b0d6cf53c7a89efbdd3b605b3a56dacc241b9006b90718c35c44f',
     N1024 + 'runtime_compatibility.jl': '791f379aa9f42fa541e0856495c2f835adac2e9c098ea6ab0d52e150c80e305f',
     N1024 + 'sources/runtime/manifest.json': V.RUNTIME_MANIFEST_SHA,
-    N2048 + 'fixtures.jl': 'b39cc868e86ffbe9940d29cb4c74457c708231ade3182f6506a302d8de8eefea',
+    N2048 + 'fixtures.jl': 'b4e56ad31400c433e64e3a27ad8fe68ef6ad0a704f89ac5647b0ea951bc9fbc8',
     N2048 + 'inputs/export_inputs.jl': '2862b9e219109ad46a2044cc9da5c8788e94353f8f356d3f7ac6d618330edbfd',
 }
 RESERVE, TEMP_RESERVE, MAX_RSS = 10 * 1024**3, 512 * 1024**2, 2 * 1024**3

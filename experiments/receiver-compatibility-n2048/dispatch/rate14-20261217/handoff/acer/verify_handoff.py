@@ -153,8 +153,15 @@ def check_runtime_manifest(root, sources, entry):
                 all(part not in ("", ".", "..") for part in relative.split("/")) and
                 "\\" not in relative, "Unsafe runtime manifest path")
         key = "runtime/" + relative[len("cache/"):]
-        require(key not in expected, "Repeated runtime manifest path")
-        expected[key] = digest(item["sha256"])
+        value = digest(item["sha256"])
+        if key in expected:
+            # The pinned runtime manifest contains one historical alias twice.
+            # It is safe only when both entries resolve to the same immutable
+            # bytes; conflicting duplicate paths must still be rejected.
+            require(expected[key] == value,
+                    "Conflicting repeated runtime manifest path")
+            continue
+        expected[key] = value
     require({key for key in sources if key.startswith("runtime/")} == set(expected),
             "Incomplete or extra runtime source closure")
     for key, value in expected.items():

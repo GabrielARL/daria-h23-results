@@ -12,10 +12,13 @@ until the physical subset is transferred to this host.
 
 ## Acer download procedure
 
-Publish the two prepared parts as assets on the GitHub Release tag
-`n2048-r14-h1-acer-inputs-20261218-001` (the release asset URLs use the same
-tag and filenames). Acer should download both assets into a fresh directory;
-`curl.exe` supports retries and resume if the connection drops:
+The two parts are published on the GitHub Release
+`n2048-r14-h1-acer-inputs-20261218-001`. Acer should download both assets into
+a fresh directory; `curl.exe` supports retries and resume if the connection
+drops:
+
+- [part001](https://github.com/GabrielARL/daria-h23-results/releases/download/n2048-r14-h1-acer-inputs-20261218-001/n2048-r14-h1-acer-inputs-20261218-001.tar.gz.part001)
+- [part002](https://github.com/GabrielARL/daria-h23-results/releases/download/n2048-r14-h1-acer-inputs-20261218-001/n2048-r14-h1-acer-inputs-20261218-001.tar.gz.part002)
 
 ```powershell
 $base = 'https://github.com/GabrielARL/daria-h23-results/releases/download/n2048-r14-h1-acer-inputs-20261218-001'
@@ -32,9 +35,9 @@ tar -xzf n2048-r14-h1-acer-inputs-20261218-001.tar.gz -C C:\DARIA_R14_ACER_H1_HA
 The archive expands to `C:\DARIA_R14_ACER_H1_HANDOFF_20261218_001\subset`.
 After extraction, Acer must run the published verifier with the independently
 registered completion, provenance, reference, preparation, source-inventory,
-exporter and source-commit pins. The release must be uploaded and its server
-asset sizes/digests recorded before these URLs are sent to Acer; this commit
-does not claim that a remote download or launch has occurred.
+exporter and source-commit pins. GitHub's server-reported sizes and SHA-256
+digests are recorded in `release.json`. Remote extraction, verifier execution
+and receiver launch are still pending Acer's acknowledgement.
 
 After transfer, run the published Acer handoff verifier, then perform two real
 preflight cases for DARIA and IRIS, record the memory/storage budget and host

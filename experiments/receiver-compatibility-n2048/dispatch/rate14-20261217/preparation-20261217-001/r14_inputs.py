@@ -227,6 +227,30 @@ def producer_lock(path):
         path.unlink()  # Only our authenticated O_EXCL marker; never an Acer byte-lock file.
 
 
+@contextlib.contextmanager
+def acer_h3_lock(path):
+    """Hold Acer's pre-existing Windows byte-lock without deleting it."""
+    require(os.name == 'nt' and socket.gethostname().upper() == V.OWNERS[3],
+            'Acer H3 generation must run on the registered Acer host')
+    path = Path(path)
+    require(path.is_file() and not path.is_symlink(),
+            'Acer H3 requires its existing regular byte-lock file')
+    import msvcrt
+    with path.open('a+b') as stream:
+        stream.seek(0, os.SEEK_END)
+        require(stream.tell() >= 1, 'Acer H3 byte-lock must contain a byte')
+        stream.seek(0)
+        try:
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise ValueError('Acer H3 numerical byte-lock is already held') from exc
+        try:
+            yield None
+        finally:
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def runtime_environment(prep, depot):
     overrides = dict(DARIA_PACKAGE_ROOT=prep['package'], JULIA_DEPOT_PATH=str(depot), JULIA_PKG_OFFLINE='true',
         JULIA_PKG_PRECOMPILE_AUTO='0', JULIA_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1',
@@ -316,7 +340,7 @@ def generate(args):
     import numpy  # Fail before numerical work if the independent verifier is unavailable.
     host = socket.gethostname()
     validate_owner(args.hydrophone, host)
-    require(args.hydrophone in (1, 2), 'This preparation supports only BIIA H1/H2 production; Acer H3 lock registration is still required')
+    require(args.hydrophone in (1, 2, 3), 'Unknown hydrophone assignment')
     prep_path = Path(args.preparation).resolve()
     prep = check(prep_path, args.preparation_sha256)
     require(prep['tooling_committed_verified'] is True, 'Draft preparation may run geometry only, never produce physical inputs')
@@ -324,7 +348,8 @@ def generate(args):
     julia, depot = Path(args.julia).resolve(), Path(args.depot).resolve()
     require(julia.is_file() and depot.is_dir(), 'Supply the installed offline Julia 1.12.6 and depot')
     indices = V.selection(args.mode)
-    with producer_lock(args.lock) as lock_fd:
+    lock_context = acer_h3_lock(args.lock) if args.hydrophone == 3 else producer_lock(args.lock)
+    with lock_context as lock_fd:
         if args.mode == 'full':
             require(args.sample_output and args.sample_verification_sha256, 'Full generation requires an independently verified sample')
             sample = Path(args.sample_output)

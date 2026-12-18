@@ -266,7 +266,8 @@ class MetadataTests(unittest.TestCase):
     def test_num_dependencies_checked_before_generation(self):
         source = Path(P.__file__).read_text()
         self.assertLess(source.index('import numpy  # Fail'), source.index('run_process(command, env, out, lock_fd)', source.index('def generate(')))
-        self.assertIn("require(args.hydrophone in (1, 2)", source)
+        self.assertIn("require(args.hydrophone in (1, 2, 3)", source)
+        self.assertIn("def acer_h3_lock", source)
         self.assertIn("prep['tooling_committed_verified'] is True", source)
         self.assertIn("'Full generation requires an independently verified sample'", source)
 

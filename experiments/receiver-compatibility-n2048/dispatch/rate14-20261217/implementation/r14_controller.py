@@ -40,7 +40,7 @@ def prepare(args):
     root=args.output.resolve();package=args.package.resolve()
     require(not root.exists(),'Use a fresh execution output root')
     require(shutil.disk_usage(root.parent).free>RESERVE+1024**3,'Insufficient disk budget')
-    require(args.hydrophone==2,'This first R14 worker is assigned to BIIA H2')
+    require(args.hydrophone in (1, 2, 3),'Unknown hydrophone assignment')
     h=args.hydrophone
     pins=json.loads((args.inputs/'pins.json').read_text())
     for name in ('completion','provenance','reference','verification'):

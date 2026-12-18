@@ -3,9 +3,6 @@ using TOML, SHA, Statistics
 using ..CompatibleN2048Fixtures
 const F = CompatibleN2048Fixtures
 const GRAPH = "49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997"
-const PINS = Dict(2 => ("8adb9e62d071b316e9a17410b6cb80d2921e2ad00dbf0b966783e6bcd52d18dc",
-                       "b09944db480ca17006185e4750c9565026e14f5550cae8664c9d91767d6169bd",
-                       "814dc555c65d84e20ea4b8d68602af6dd5bc5895aabc5ec65e9e88350659a891"))
 const FIVE = ("payload", "transmitted", "replayed", "noise", "received")
 const CACHE = Dict{Tuple{String, Int}, Any}()
 require(ok, message) = ok || error(message)
@@ -15,9 +12,11 @@ function pinned(path, digest)
     require(isfile(path) && !islink(path), "Missing or symlinked input: $path")
     data = read(path); require(bytes2hex(sha256(data)) == digest, "Input hash differs: $path"); data
 end
-function bind(root, h)
-    haskey(PINS, h) || error("Only the registered BIIA H2 bundle is supported")
-    root = realpath(root); pins = PINS[h]
+function bind(root, h, completion_sha256, provenance_sha256, reference_sha256)
+    h in (1, 2, 3) || error("Unknown hydrophone assignment")
+    pins = (String(completion_sha256), String(provenance_sha256), String(reference_sha256))
+    all(x -> occursin(r"^[a-f0-9]{64}$", x), pins) || error("External input pins are required")
+    root = realpath(root)
     donebytes = pinned(joinpath(root, "completion.toml"), pins[1])
     pinned(joinpath(root, "provenance.json"), pins[2])
     refbytes = pinned(joinpath(root, "reference.toml"), pins[3])
@@ -44,8 +43,8 @@ function read_array(b, info, name, identity)
     name == "payload" && (require(all(x -> x <= 1, data), "Nonbinary payload"); return BitVector(data .== 1))
     values = copy(reinterpret(ComplexF64, data)); require(all(isfinite, values), "Nonfinite input"); values
 end
-function materialize(runtime, root, h, index)
-    b = bind(root, h); require(index in 1:9024, "Case outside population")
+function materialize(runtime, root, h, index, completion_sha256, provenance_sha256, reference_sha256)
+    b = bind(root, h, completion_sha256, provenance_sha256, reference_sha256); require(index in 1:9024, "Case outside population")
     id = b.done["metadata"]["case_ids"][index]; row = TOML.parse(String(pinned(joinpath(b.root, "cases", id * ".toml"), b.done["cases"][id])))
     identity = b.ref["cases"][id]; pilot = row["pilot"]; capture = row["capture"]; frame = row["frame"]; snr = row["snr_db"]
     require(row["case_id"] == id && row["population_case_index"] == index && row["N"] == 2048 && row["rate"] == "1/4" &&

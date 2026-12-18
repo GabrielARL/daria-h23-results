@@ -1,10 +1,10 @@
 # Quarter-rate inputs: prepare the source, test a sample, then export
 
-These tools prepare receiver-independent N=2048, rate-1/4 inputs on
-`DESKTOP-BIIAJA2` for H1 or H2. They do not implement or launch a receiver,
-register a campaign, change assignments, or arm the queue. H1 has one complete
-9,024-case population, produced on BIIA; Acer receives its existing Red3–4
-share from that population.
+These tools prepare receiver-independent N=2048, rate-1/4 inputs on the
+registered producer for H1, H2 or H3. They do not implement or launch a
+receiver, register a campaign, change assignments, or arm the queue. H1 has
+one complete 9,024-case population, produced on BIIA; Acer receives its
+existing Red3–4 share from that population.
 
 The direct frozen configuration path uses LDPC `(n,k)=(12240,3060)`, three
 OFDM symbols, and the pinned quarter-rate graph. It avoids the generic Rebecca
@@ -22,11 +22,17 @@ test establishes physical-sample success, full-input registration, receiver
 equivalence or BER performance. The 24-case sample and the full export below
 still have to be validated on the assigned producer.
 
-**Acer H3 generation is unsupported by this preparer.** Its existing Windows
-byte-lock differs from BIIA's exclusive-create marker. A separately validated
-lock/process-lifetime adapter is required before H3 generation; substituting
-BIIA's lock path is forbidden. Acer's [H1 intake checker](../handoff/acer/README.md)
-does not generate H3 inputs.
+**Acer H3 generation uses a separate Windows byte-lock adapter.** Run the
+generation only on the registered `DESKTOP-S3CP09N` host, against Acer's
+pre-existing non-empty numerical lock file. The adapter acquires one byte with
+`msvcrt.locking`, never replaces or deletes the lock, and rejects a held or
+symlinked file. Do not substitute BIIA's exclusive-create marker and do not
+run H3 generation on BIIA.
+
+On Acer, after the source/sample gates pass, invoke the same `generate` command
+with `--hydrophone 3 --lock <Acer's existing byte-lock path>`. The generated
+bundle must still pass the independent sample/full verification and external
+pin registration before any receiver preflight.
 
 ## Before running on BIIA
 

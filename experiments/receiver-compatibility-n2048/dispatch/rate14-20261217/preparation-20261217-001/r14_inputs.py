@@ -251,6 +251,13 @@ def acer_h3_lock(path):
             msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
 
 
+def geometry_lock(path):
+    """Use the registered numerical lock for the local producer host."""
+    if os.name == 'nt' and socket.gethostname().upper() == V.OWNERS[3]:
+        return acer_h3_lock(path)
+    return producer_lock(path)
+
+
 def runtime_environment(prep, depot):
     overrides = dict(DARIA_PACKAGE_ROOT=prep['package'], JULIA_DEPOT_PATH=str(depot), JULIA_PKG_OFFLINE='true',
         JULIA_PKG_PRECOMPILE_AUTO='0', JULIA_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1',
@@ -288,7 +295,7 @@ def geometry(args):
     out = fresh(args.output)
     julia, depot = Path(args.julia).resolve(), Path(args.depot).resolve()
     require(julia.is_file() and depot.is_dir(), 'Supply the installed offline Julia/depot')
-    with producer_lock(args.lock) as lock_fd:
+    with geometry_lock(args.lock) as lock_fd:
         require(shutil.disk_usage(out.parent).free > RESERVE + TEMP_RESERVE, 'Disk reserve reached')
         out.mkdir()
         env, overrides = runtime_environment(prep, depot)

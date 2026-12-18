@@ -15,9 +15,9 @@ from datetime import datetime, timezone
 
 
 ALLOWED_CHANGED = {
-    "implementation/r14_controller.py",
-    "implementation/r14_input_bundle.jl",
-    "implementation/r14_receiver_worker.jl",
+    "experiments/receiver-compatibility-n2048/dispatch/rate14-20261217/implementation/r14_controller.py",
+    "experiments/receiver-compatibility-n2048/dispatch/rate14-20261217/implementation/r14_input_bundle.jl",
+    "experiments/receiver-compatibility-n2048/dispatch/rate14-20261217/implementation/r14_receiver_worker.jl",
 }
 
 

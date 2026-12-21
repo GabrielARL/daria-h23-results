@@ -22,3 +22,11 @@ configurations and both hydrophones pass the existing provenance and geometry
 gates. Large per-case states must be streamed/removed between lanes because
 the current C: volume has about 17 GB free, which is not enough for the full
 multi-lane state population at once.
+
+The opt-in N=1024 receiver override is now in
+`runtime/rebecca_physical_point_nms_2pass_pilot_grid_001/`. It reuses the
+frozen six-sweep point-MAP/normalized-min-sum cost function and generalizes
+only the pilot registry; the original frozen receiver module is unchanged.
+Preparation passed for all six N=1024 pilot geometries, and the 7% H2/Red1/
+10 dB decode smoke test completed with clean state scrubbing. N=2048 still
+requires its own generalized receiver path before those lanes can launch.

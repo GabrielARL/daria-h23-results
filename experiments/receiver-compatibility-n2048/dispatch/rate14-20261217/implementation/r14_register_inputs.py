@@ -37,8 +37,8 @@ def main():
         source_commit=json.loads((root / 'provenance.json').read_text())['source_commit'],
         input_manifest_sha256=pins['reference_sha256'], input_pins=pins,
         physical_arrays_location='local_only', archive_contains='case receipts and source snapshots; physical arrays retained locally',
-        archive_sha256=sha(archive), receiver_campaign_started=True,
-        receiver_campaign_output='C:/DARIA_R14_WORK_H2_20261217_011', receiver_campaign_receivers=['daria', 'iris'])
+        archive_sha256=sha(archive), receiver_campaign_started=False,
+        receiver_campaign_output=None, receiver_campaign_receivers=[])
     (dest / 'registration.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(record, indent=2, sort_keys=True))
 

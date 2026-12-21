@@ -1,5 +1,6 @@
 """Offline, single-worker N2048 receiver preflight and bounded campaign controller."""
 import argparse
+import contextlib
 import csv
 import ctypes
 import datetime
@@ -9,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -35,6 +37,26 @@ def write(path,value,exclusive=False):
 
 def toml(path):return tomllib.loads(Path(path).read_text(encoding='utf-8'))
 def utc():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+@contextlib.contextmanager
+def numerical_lock(path):
+    path=Path(path)
+    if os.name=='nt' and socket.gethostname().upper()=='DESKTOP-S3CP09N':
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size>=1,
+                'Acer requires its existing regular non-empty numerical byte-lock')
+        import msvcrt
+        with path.open('a+b') as stream:
+            stream.seek(0)
+            try:msvcrt.locking(stream.fileno(),msvcrt.LK_NBLCK,1)
+            except OSError as error:raise ValueError('Acer numerical byte-lock is already held') from error
+            try:yield
+            finally:
+                stream.seek(0);msvcrt.locking(stream.fileno(),msvcrt.LK_UNLCK,1)
+        return
+    with path.open('x',encoding='utf-8') as stream:
+        json.dump(dict(pid=os.getpid(),created_utc=utc()),stream);stream.flush()
+    try:yield
+    finally:path.unlink()
 
 def prepare(args):
     root=args.output.resolve();package=args.package.resolve()
@@ -123,11 +145,14 @@ def run_process(root,run,label,script,arguments=(),extra_env=None):
     for file in run['files']:
         require(bundle.sha(file['path'])==file['sha256'] and bundle.sha(root/'source_snapshot'/file['sha256'])==file['sha256'],
                 'Registered source changed: '+file['path'])
+    julia=Path(os.environ.get('DARIA_JULIA',str(Path(run['package'])/'runtime/julia/bin/julia.exe'))).resolve()
+    depot=Path(os.environ.get('DARIA_DEPOT',str(Path(run['package'])/'runtime/depot'))).resolve()
+    require(julia.is_file() and depot.is_dir(),'Supply the installed offline Julia and depot')
     env=dict(os.environ,DARIA_PACKAGE_ROOT=run['package'],DARIA_REPO_ROOT=str(REPO),DARIA_PYTHON=sys.executable,
-      JULIA_DEPOT_PATH=str(Path(run['package'])/'runtime/depot'),JULIA_PKG_OFFLINE='true',
+      JULIA_DEPOT_PATH=str(depot),JULIA_PKG_OFFLINE='true',
       JULIA_PKG_PRECOMPILE_AUTO='0',JULIA_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',FFTW_NUM_THREADS='1')
     env.update(extra_env or {})
-    command=[str(Path(run['package'])/'runtime/julia/bin/julia.exe'),'--startup-file=no','--threads=1','--gcthreads=1',
+    command=[str(julia),'--startup-file=no','--threads=1','--gcthreads=1',
              '--project='+run['project'],str(HERE/script),*map(str,arguments)]
     start=time.monotonic();peak=0
     (root/'logs').mkdir(exist_ok=True)
@@ -234,19 +259,21 @@ def main():
     parser.add_argument('--inputs',type=Path)
     parser.add_argument('--package',type=Path,default=Path('C:/DARIA_H23'))
     parser.add_argument('--hydrophone',type=int,default=2)
+    parser.add_argument('--julia',type=Path)
+    parser.add_argument('--depot',type=Path)
+    parser.add_argument('--lock',type=Path,default=LOCK)
     args=parser.parse_args()
     if args.action=='prepare':prepare(args);return
     root=args.output.resolve();run=toml(root/'run.toml')
-    with LOCK.open('x',encoding='utf-8') as f:json.dump(dict(pid=os.getpid(),root=str(root),action=args.action,created_utc=utc()),f)
-    try:
-        if args.action=='preflight':preflight(root,run)
-        else:campaign(root,run)
-    except BaseException as error:
-        write(root/'progress.json',dict(status='stopped' if (root/'STOP').exists() else 'failed',error=str(error),updated_utc=utc()))
-        if args.action=='campaign':summarize(root)
-        raise
-    finally:
-        record=json.loads(LOCK.read_text())
-        if record['pid']==os.getpid():LOCK.unlink()
+    if args.julia:os.environ['DARIA_JULIA']=str(args.julia.resolve())
+    if args.depot:os.environ['DARIA_DEPOT']=str(args.depot.resolve())
+    with numerical_lock(args.lock):
+        try:
+            if args.action=='preflight':preflight(root,run)
+            else:campaign(root,run)
+        except BaseException as error:
+            write(root/'progress.json',dict(status='stopped' if (root/'STOP').exists() else 'failed',error=str(error),updated_utc=utc()))
+            if args.action=='campaign':summarize(root)
+            raise
 
 if __name__=='__main__':main()

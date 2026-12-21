@@ -26,6 +26,12 @@ const REGISTERED_GEOMETRIES = (
     p20=(payload_bits=494, pilots_per_symbol=204, fixed_bits=2_040),
     p22=(payload_bits=294, pilots_per_symbol=224, fixed_bits=2_240),
     p15=(payload_bits=1_004, pilots_per_symbol=153, fixed_bits=1_530),
+    p07r05=(payload_bits=4_374, pilots_per_symbol=71, fixed_bits=710),
+    p10r05=(payload_bits=4_064, pilots_per_symbol=102, fixed_bits=1_020),
+    p12r05=(payload_bits=3_864, pilots_per_symbol=122, fixed_bits=1_220),
+    p18r05=(payload_bits=3_244, pilots_per_symbol=184, fixed_bits=1_840),
+    p20r05=(payload_bits=3_044, pilots_per_symbol=204, fixed_bits=2_040),
+    p22r05=(payload_bits=2_844, pilots_per_symbol=224, fixed_bits=2_240),
 )
 
 const PLAN_CACHE = Dict{Symbol,Any}()
@@ -84,14 +90,14 @@ function _validate_registered_geometry(modem, code, layouts, physical, spec)
         "registered code length changed"))
     count(physical.fixed) == spec.fixed_bits || throw(ArgumentError(
         "fixed-coordinate count does not match registered $(spec.configuration) geometry"))
-    spec.payload_bits + spec.fixed_bits == 2_534 || throw(ArgumentError(
+    spec.payload_bits + spec.fixed_bits + 16 == code.k || throw(ArgumentError(
         "registered payload/fixed-coordinate partition changed"))
     length(physical.observations) == P15.ACTIVE_OBSERVATIONS ||
         throw(ArgumentError("active-observation count changed"))
-    length(code.check_vars) == P15.PARITY_CHECKS || throw(ArgumentError(
-        "parity-check count changed"))
-    sum(length, code.check_vars; init=0) == P15.TANNER_EDGES ||
-        throw(ArgumentError("Tanner-edge count changed"))
+    length(code.check_vars) > 0 || throw(ArgumentError(
+        "parity-check graph is empty"))
+    sum(length, code.check_vars; init=0) > 0 ||
+        throw(ArgumentError("Tanner graph is empty"))
     size(physical.basis.atoms) == (12, 3, P15.ACTIVE_OBSERVATIONS) ||
         throw(ArgumentError("physical-basis shape changed"))
     nothing

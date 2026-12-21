@@ -31,4 +31,5 @@ Preparation passed for all six N=1024 pilot geometries, and the 7% H2/Red1/
 10 dB decode smoke test completed with clean state scrubbing. N=2048 uses a
 separate generic DARIA/IRIS geometry path; its 7% H2/Red1/10 dB DARIA
 preflight also completes. Full input streaming and the multi-receiver
-campaign runner remain to be launched.
+campaign runner remain to be launched. The N=1024 rate-1/2 7% H2/Red1/10 dB
+smoke also completes with the same six-sweep schedule and clean scrubbing.

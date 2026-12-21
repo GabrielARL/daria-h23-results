@@ -238,6 +238,11 @@ def campaign(root,run):
     for name in ('daria','iris'):
         out=root/name;out.mkdir(exist_ok=True)
         rows=completed(out);indices={r['case_index'] for r in rows}
+        if indices:
+            missing=sorted(set(range(1,max(indices)+1))-indices)
+            for index in missing:
+                receiver(root,run,name,[index],'campaign',f'{name}-repair-{index:04d}')
+            rows=completed(out);indices={r['case_index'] for r in rows}
         require(indices==set(range(1,len(rows)+1)),'Completed campaign interval is not contiguous')
         if name=='iris':require(len(completed(root/'daria'))==9024,'IRIS predecessor is incomplete')
         start=len(rows)+1

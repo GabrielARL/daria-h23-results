@@ -43,6 +43,15 @@ def replace_number(text: str, key: str, value: int | float) -> str:
     return updated
 
 
+def replace_list(text: str, key: str, values: list[int]) -> str:
+    rendered = "[" + ", ".join(str(value) for value in values) + "]"
+    pattern = rf"(?m)^(\s*{re.escape(key)}\s*=\s*)[^\r\n]+$"
+    updated, count = re.subn(pattern, rf"\g<1>{rendered}", text)
+    if count != 1:
+        raise ValueError(f"expected one {key} assignment, found {count}")
+    return updated
+
+
 def make_config(template: Path, output: Path, N: int, rate: str, pilot: int) -> dict:
     geometry = GEOMETRY[N]
     tones = PILOT_TONES_PER_SYMBOL[N][pilot]
@@ -56,6 +65,7 @@ def make_config(template: Path, output: Path, N: int, rate: str, pilot: int) -> 
     text = replace_number(text, "payload_bits", payload)
     text = replace_number(text, "pilot_fraction", fraction)
     text = replace_number(text, "inner_pilot_ratio", known / k)
+    text = replace_list(text, "snr_db", [10, 20, 30])
     output.write_text(text, encoding="utf-8", newline="\n")
     return {
         "nominal_percent": pilot,

@@ -58,6 +58,11 @@ function write_row(row)
     end
 end
 
+function case_key_for(context, h, red, snr, frame, receiver)
+    case_id = "$(context.pilot)-snr$(lpad(snr,2,'0'))-red$(red)-h$h-f$(lpad(frame,2,'0'))"
+    "$(case_id)-$(context.configuration)-$(receiver)"
+end
+
 function config_path(n, rate, pilot)
     name = n == 1024 ? (rate == "1/4" ? "n1024-$pilot.toml" : "n1024-r05-$pilot.toml") :
         (rate == "1/4" ? "n2048-$pilot.toml" : "n2048-r05-$pilot.toml")
@@ -121,7 +126,7 @@ function decode_one(rt, context, clean, h, red, snr, frame, receiver)
         pilot_guard=context.pilot_guard)
     acquired.diagnostics.acquired || error("acquisition failed")
     case_id = "$(context.pilot)-snr$(lpad(snr,2,'0'))-red$(red)-h$h-f$(lpad(frame,2,'0'))"
-    case_key = "$(case_id)-$(context.configuration)-$(receiver)"
+    case_key = case_key_for(context, h, red, snr, frame, receiver)
     case_key in DONE && return
     fixture = (; runtime=rt, context,
         case=(; waveform=acquired.waveform, noise_power, case_id,
@@ -216,6 +221,9 @@ function main()
         for h in HYDROPHONES, red in CAPTURES
             cc = capture_context(rt, context, h, red)
             for frame in FRAMES
+                complete_frame = all(case_key_for(context, h, red, snr, frame, receiver) in DONE
+                    for snr in SNRS, receiver in RECEIVERS)
+                complete_frame && continue
                 clean = frame_clean(rt, context, cc, h, red, frame)
                 for snr in SNRS, receiver in RECEIVERS
                     decode_one(rt, context, clean, h, red, snr, frame, receiver)

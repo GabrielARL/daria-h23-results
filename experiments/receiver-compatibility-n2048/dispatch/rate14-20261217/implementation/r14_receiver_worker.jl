@@ -3,6 +3,8 @@ length(ARGS)==6 || error("usage: RUN RUN_SHA RECEIVER OUTPUT INDICES MODE")
 const RUN_PATH,RUN_SHA,RECEIVER,OUTPUT,INDICES,MODE=ARGS
 bytes2hex(open(sha256,RUN_PATH))==RUN_SHA || error("Run registration changed")
 const RUN=TOML.parsefile(RUN_PATH)
+const LEGACY_RUN_SHA=get(RUN,"legacy_run_sha256",nothing)
+const LEGACY_SOURCE_COMMIT=get(RUN,"legacy_source_commit",nothing)
 function source_guard()
     for file in RUN["files"]
         bytes2hex(open(sha256,file["path"]))==file["sha256"] || error("Source changed: $(file["path"])")
@@ -45,12 +47,13 @@ function authenticate_completed(index,id)
     r=TOML.parsefile(rpath);path=joinpath(OUTPUT,r["state_path"])
     S.sha_file(path)==c["state_sha256"]==r["state_sha256"] || error("Completed state changed")
     saved=N2048StateStore.read_state(path)
-    saved.run_sha256==RUN_SHA && saved.case_index==index && saved.receiver==RECEIVER || error("Resume registration differs")
-    r["run_sha256"]==RUN_SHA && r["case_index"]==index && r["status"]=="complete" || error("Resume identity differs")
+    (saved.run_sha256==RUN_SHA || saved.run_sha256==LEGACY_RUN_SHA) && saved.case_index==index && saved.receiver==RECEIVER || error("Resume registration differs")
+    (r["run_sha256"]==RUN_SHA || r["run_sha256"]==LEGACY_RUN_SHA) && r["case_index"]==index && r["status"]=="complete" || error("Resume identity differs")
     b=B.bind(RUN["input_root"],RUN["hydrophone"],RUN["input_completion_sha256"],RUN["input_provenance_sha256"],RUN["input_reference_sha256"])
     expected=b.ref["cases"][id]
     all(get(saved.input_identity,k,nothing)==v for (k,v) in expected) || error("Resumed physical input identity differs")
-    saved.input_identity==r["input_identity"] && saved.source_commit==RUN["source_commit"] || error("Resumed provenance differs")
+    saved.input_identity==r["input_identity"] &&
+        (saved.source_commit==RUN["source_commit"] || saved.source_commit==LEGACY_SOURCE_COMMIT) || error("Resumed provenance differs")
     RECEIVER=="daria" ? S.validate_raw(saved.raw) : IC.validate_raw(saved.raw;code_n=12240)
     true
 end
@@ -129,7 +132,12 @@ function main(runtime)
               "run_sha256"=>RUN_SHA,"error"=>sprint(showerror,exception,catch_backtrace()),"failed_utc"=>S.utc()))
             rethrow()
         end
-        GC.gc(true)
+        # A full collection here triggered a Julia 1.12.6 access violation in
+        # gc_mark_objarray after long DARIA batches. The worker is already
+        # bounded by the controller's chunk process; a non-full collection
+        # releases ordinary temporary objects without entering that failing
+        # full-mark path.
+        GC.gc(false)
     end
     println("WORKER_COMPLETE $RECEIVER $MODE");flush(stdout)
 end

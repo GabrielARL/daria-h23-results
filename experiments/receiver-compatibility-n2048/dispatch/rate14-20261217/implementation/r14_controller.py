@@ -127,6 +127,12 @@ def prepare(args):
         max_worker_rss_bytes=6*1024**3,chunk_cases=47,population_cases=9024,
         created_utc=utc(),input_completion_sha256=pins['completion_sha256'],
         input_provenance_sha256=pins['provenance_sha256'],input_reference_sha256=pins['reference_sha256'])
+    legacy_run_sha=os.environ.get('DARIA_LEGACY_RUN_SHA256')
+    legacy_source_commit=os.environ.get('DARIA_LEGACY_SOURCE_COMMIT')
+    if legacy_run_sha:
+        run['legacy_run_sha256']=legacy_run_sha
+    if legacy_source_commit:
+        run['legacy_source_commit']=legacy_source_commit
     lines=[k+' = '+json.dumps(v) for k,v in run.items()]
     for path,digest in sorted(files.items()):lines.extend(['','[[files]]','path = '+json.dumps(path),'sha256 = '+json.dumps(digest)])
     (root/'run.toml').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')

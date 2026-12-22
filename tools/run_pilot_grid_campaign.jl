@@ -44,7 +44,9 @@ const DONE = Set{String}()
 for line in eachline(CSV_PATH)
     startswith(line, "case_id,") && continue
     isempty(line) && continue
-    push!(DONE, first(split(line, ',')))
+    fields = split(line, ',')
+    length(fields) >= 5 || continue
+    push!(DONE, "$(fields[1])-$(fields[2])-$(fields[5])")
 end
 
 function write_row(row)

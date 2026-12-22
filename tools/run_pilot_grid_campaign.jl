@@ -215,10 +215,17 @@ function main()
             "rebecca_physical_point_nms_2pass_pilot_grid_001", "geometry_generalized_receiver.jl"))
     total = length(PILOTS) * 2 * 2 * 3 * 4 * 47 * 3 * 2
     stop_after = parse(Int, get(ENV, "PILOT_GRID_STOP_AFTER", string(total)))
+    start_config = get(ENV, "PILOT_GRID_START_CONFIG", "")
+    started = isempty(start_config)
     done = length(DONE)
     for n in (1024, 2048), rate in ("1/4", "1/2"), pilot in PILOTS
         path = config_path(n, rate, pilot)
         isfile(path) || error("missing config $path")
+        configuration_name = replace(basename(path), ".toml" => "")
+        if !started
+            configuration_name == start_config || continue
+            started = true
+        end
         context = build_context(rt, path, n, rate, pilot)
         for h in HYDROPHONES, red in CAPTURES
             cc = capture_context(rt, context, h, red)

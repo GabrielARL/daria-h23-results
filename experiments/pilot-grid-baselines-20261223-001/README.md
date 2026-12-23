@@ -77,7 +77,7 @@ immutable source closure. No failed gate or failed attempt is retried in place.
 ## Published partial results
 
 [Execution 004's compact export](attempts/speed01-004/README.md) contains the
-complete 7% and 10% pilot points for both receivers at all three SNRs. Each
+complete 7%, 10% and 12% pilot points for both receivers at all three SNRs. Each
 point includes all 564 scheduled frames across H1–H3 and Red1–4. The export
 preserves the native execution 003 receipts imported into continuation 004;
 it does not mark the remaining pilot settings complete.

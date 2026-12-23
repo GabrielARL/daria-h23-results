@@ -1,6 +1,6 @@
 # Additional pilot ratios: completed points from a running campaign
 
-This partial campaign export provides the completed 7% and 10% pilot results
+This partial campaign export provides the completed 7%, 10% and 12% pilot results
 for Standard OFDM and Partial FFT at N=1024, code rate 1/4 and SNR 10, 20 and
 30 dB. Each receiver/SNR/pilot point contains all 564 scheduled frames:
 three hydrophones, four Red recordings and 47 frames per recording. The two
@@ -8,11 +8,12 @@ receivers use the existing BP decoder with an eight-iteration limit; their
 actual iteration counts remain in the receipts.
 
 Only complete 564-frame points appear in
-[pooled.csv](results/pooled/partial/pooled.csv). The export contains 3,384
-distinct received-frame cases and 6,768 receiver rows, giving 12 completed
+[pooled.csv](results/pooled/partial/pooled.csv). The export contains 5,076
+distinct received-frame cases and 10,152 receiver rows, giving 18 completed
 receiver/SNR/pilot points. The other pilot settings remain unfinished at this
 publication boundary. Coverage counts describe their progress but do not
 provide partial performance estimates.
+Coverage refers to the recorded snapshot, not live campaign progress.
 
 ## What is counted
 
@@ -37,8 +38,8 @@ payload, transmitted-waveform, channel-replay, noise, received-sample and
 corrected-sample hashes. Case coordinates include the pilot setting, SNR,
 hydrophone, recording and frame.
 
-The published subset contains 1,232 cases from native-acquisition execution
-003 and 2,152 from the SPEED-01 continuation 004. Original run hashes and
+The published subset contains 1,233 cases from native-acquisition execution
+003 and 3,843 from the SPEED-01 continuation 004. Original run hashes and
 receipt bytes are preserved. The continuation's ten-case check required exact
 corrected samples, full acquisition diagnostics, decoded words, LLRs and
 receiver traces before it was adopted. The numerical source commits are

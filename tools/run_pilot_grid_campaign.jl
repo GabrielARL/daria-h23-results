@@ -46,6 +46,7 @@ for line in eachline(CSV_PATH)
     isempty(line) && continue
     fields = strip.(split(line, ','), ['"'])
     length(fields) >= 5 || continue
+    fields[1] == "case_id" && continue
     push!(DONE, "$(fields[1])-$(fields[2])-$(fields[5])")
 end
 

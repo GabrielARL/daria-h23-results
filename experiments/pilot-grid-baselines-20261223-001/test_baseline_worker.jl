@@ -2,6 +2,28 @@ using Test, SHA, Serialization, TOML
 include("baseline_worker.jl")
 const W = PilotGridBaselineWorker
 
+module DummyAcquisition
+acquire(received, geometry; fc, pilot_guard) = (;received,geometry,fc,pilot_guard)
+end
+
+@testset "registered acquisition dispatch fails closed" begin
+    @test W.acquire_registered(DummyAcquisition,[1.0],:geometry,Dict();fc=25.0,pilot_guard=nothing) ==
+        (;received=[1.0],geometry=:geometry,fc=25.0,pilot_guard=nothing)
+    @test_throws ErrorException W.acquire_registered(DummyAcquisition,[1.0],:geometry,
+        Dict("acquisition_mode"=>"unknown");fc=25.0,pilot_guard=nothing)
+    mktempdir() do directory
+        path=joinpath(directory,"speed01_acquisition.jl")
+        W.atomic_new(io -> write(io,"registered source"),path)
+        registration=Dict("acquisition_mode"=>"speed01","implementation_root"=>directory,
+            "acquisition_file"=>path,"acquisition_sha256"=>"0"^64)
+        @test_throws ErrorException W.acquire_registered(DummyAcquisition,[1.0],:geometry,
+            registration;fc=25.0,pilot_guard=nothing)
+        registration["acquisition_file"]="other"
+        @test_throws ErrorException W.acquire_registered(DummyAcquisition,[1.0],:geometry,
+            registration;fc=25.0,pilot_guard=nothing)
+    end
+end
+
 function newly_loaded_runtime_probe()
     support = Module(gensym(:DynamicRuntime))
     Core.eval(support, :(const new_runtime_value = 29))

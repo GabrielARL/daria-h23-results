@@ -2,6 +2,7 @@
 module PilotGridBaselineWorker
 
 using Dates, LinearAlgebra, Random, Serialization, SHA, Statistics, TOML
+include(joinpath(@__DIR__, "speed01_acquisition.jl"))
 
 const PILOTS = ("p07", "p10", "p12", "p18", "p20", "p22")
 const RECEIVERS = ("standard_ofdm", "partial_fft")
@@ -196,6 +197,16 @@ function raw_decode(rt, context, receiver, name, waveform)
         allocated_bytes=timed.bytes, gc_seconds=timed.gctime)
 end
 
+function acquire_registered(lfm, received, geometry, registration; fc, pilot_guard)
+    mode = get(registration, "acquisition_mode", "native")
+    mode == "native" && return call(lfm.acquire, received, geometry; fc, pilot_guard)
+    mode == "speed01" || error("unregistered acquisition mode")
+    path = joinpath(registration["implementation_root"], "speed01_acquisition.jl")
+    registration["acquisition_file"] == path && sha_file(path) == registration["acquisition_sha256"] ||
+        error("optimized acquisition source differs from registration")
+    call(Speed01Acquisition.acquire, lfm, received, geometry; fc, pilot_guard)
+end
+
 function validate_raw(raw, context, score_context)
     length(raw.word) == context.code.n && length(raw.channel_llr) == context.code.n &&
         length(raw.posterior_llr) == context.code.n || error("saved codeword geometry changed")
@@ -226,7 +237,7 @@ function run_case(rt, fixtures, context, cc, clean, spec, registration, run_sha,
     noise = sqrt(noise_power) .* clean.unit
     received = clean.replayed + noise
     started = time_ns()
-    acquired = call(lfm.acquire, received, context.geometry; fc=context.settings.fc,
+    acquired = acquire_registered(lfm, received, context.geometry, registration; fc=context.settings.fc,
         pilot_guard=context.pilot_guard)
     acquisition_seconds = (time_ns()-started)/1e9
     geometry = Dict("fs" => Float64(context.geometry.fs),

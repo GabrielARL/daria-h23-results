@@ -33,6 +33,11 @@ CAPTURE_HASHES = (
 )
 THREAD_KEYS = ('JULIA_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'FFTW_NUM_THREADS',
                'OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'BLIS_NUM_THREADS')
+ACQUISITION_MODES = ('native', 'speed01')
+SPEED01_FILE = 'speed01_acquisition.jl'
+SPEED01_GATE_FILE = 'speed01_gate.jl'
+GATE_CHECKS = ('input_hashes_equal', 'acquisition_samples_equal',
+               'acquisition_diagnostics_equal', 'decoded_states_equal', 'payload_scores_equal')
 
 
 def need(condition, message):
@@ -208,6 +213,10 @@ def prepare(args):
     need((LOCK.stat().st_dev, LOCK.stat().st_ino) == LOCK_ID, 'Global numerical lock identity changed')
     check_space(output.parent, 1024**3)
     source_commit, grid_source = git_identity()
+    acquisition = getattr(args, 'acquisition', 'native')
+    need(acquisition in ACQUISITION_MODES, 'Unknown acquisition mode')
+    import_run = getattr(args, 'import_run', None)
+    imports = build_import_manifest(import_run, output) if import_run else None
     captures = []
     for red, digest in enumerate(CAPTURE_HASHES, 1):
         p = Path(args.data).absolute() / f'red_{red}.mat'
@@ -235,11 +244,23 @@ def prepare(args):
                   historical_sample_identity_verified=False,
                   source_commit=source_commit, original_grid_source_sha256=ORIGINAL_GRID_SHA256,
                   source_files=inventory(frozen), capture_files=captures)
+    if acquisition != 'native':
+        acquisition_path = regular(frozen / 'implementation' / SPEED01_FILE)
+        gate_path = regular(frozen / 'implementation' / SPEED01_GATE_FILE)
+        fields.update(acquisition_mode=acquisition, acquisition_file=str(acquisition_path),
+                      acquisition_sha256=sha(acquisition_path), gate_script_file=str(gate_path),
+                      gate_script_sha256=sha(gate_path))
+    if imports is not None:
+        manifest_path = output / 'import-manifest.json'
+        save_new(manifest_path, imports)
+        fields.update(import_manifest_file=str(manifest_path), import_manifest_sha256=sha(manifest_path))
     write_new(output / 'registration.toml', toml_bytes(fields))
     write_new(output / 'case-plan.toml', toml_bytes(dict(cases=all_cases())))
     save_new(output / 'preparation.json', dict(status='prepared_not_launched', registration_sha256=sha(output / 'registration.toml'),
               case_plan_sha256=sha(output / 'case-plan.toml'), input_cases=10152, receiver_decodes=20304,
               source_files=len(fields['source_files']), physical_captures_verified=4))
+    if imports is not None:
+        registration(output)
     print(json.dumps(dict(output_root=str(output), registration_sha256=sha(output / 'registration.toml'))))
 
 
@@ -267,7 +288,228 @@ def registration(output, captures=True):
              [x['capture'] for x in r['capture_files']] == [1, 2, 3, 4], 'Capture registration differs')
         check_entries(r['capture_files'])
     r['_sha256'] = sha(output / 'registration.toml')
+    mode = r.get('acquisition_mode', 'native')
+    need(mode in ACQUISITION_MODES, 'Unknown registered acquisition mode')
+    if mode == 'speed01':
+        for path_key, hash_key, filename in (
+                ('acquisition_file', 'acquisition_sha256', SPEED01_FILE),
+                ('gate_script_file', 'gate_script_sha256', SPEED01_GATE_FILE)):
+            expected = str(output / 'frozen' / 'implementation' / filename)
+            need(r.get(path_key) == expected and sha(expected) == r.get(hash_key),
+                 'Speed01 implementation or gate pin differs: ' + filename)
+    if 'import_manifest_file' in r or 'import_manifest_sha256' in r:
+        imported_completed(output, r)
     return r
+
+
+def source_complete_ids(output):
+    """A source snapshot may retain partial cases; only durable markers count."""
+    cases = {case['case_id'] for case in all_cases()}
+    result = set()
+    directory = Path(output) / 'cases'
+    if directory.exists():
+        need(directory.is_dir() and not directory.is_symlink(), 'Unsafe source case directory')
+        for entry in directory.iterdir():
+            need(entry.name in cases and entry.is_dir() and not entry.is_symlink(),
+                 'Source case directory outside registered plan: ' + str(entry))
+            need(not (entry / 'complete.toml').is_symlink(), 'Symlinked source completion marker')
+            if (entry / 'complete.toml').exists():
+                result.add(entry.name)
+    return result
+
+
+def build_import_manifest(source, destination):
+    """Authenticate completed origin cases without mutating or relabelling them.
+
+    Attempt logs and incomplete cases are preserved in the origin. They are not
+    imported, and a continuation writes any remaining cases in its own root.
+    """
+    source, destination = Path(source).absolute(), Path(destination).absolute()
+    need(source != destination and source not in destination.parents and destination not in source.parents,
+         'Import source and destination must be separate run directories')
+    r = registration(source)
+    need('import_manifest_file' not in r, 'Import origins must be direct runs, not chained continuations')
+    need(r.get('acquisition_mode', 'native') == 'native', 'This continuation imports native-acquisition origins only')
+    completed = source_complete_ids(source)
+    rows, incomplete = [], []
+    for case in all_cases():
+        directory = source / 'cases' / case['case_id']
+        if case['case_id'] not in completed:
+            if directory.exists():
+                incomplete.append(case['case_id'])
+            continue
+        marker = directory / 'complete.toml'
+        marker_sha = sha(marker)
+        marker_artifacts = toml(marker).get('artifacts')
+        completed_case(source, case, r['_sha256'])
+        rows.append(dict(case_id=case['case_id'], marker_sha256=marker_sha,
+                         artifacts=marker_artifacts))
+        need(sha(marker) == marker_sha, 'Origin completion changed during import snapshot')
+    need(source_complete_ids(source) == completed, 'Origin completed cases changed during import snapshot')
+    need(sha(source / 'registration.toml') == r['_sha256'], 'Origin registration changed during import snapshot')
+    return dict(schema_version=1, status='authenticated_import', created_utc=utc(),
+                source_run_root=str(source), source_registration_sha256=r['_sha256'],
+                source_preparation_sha256=sha(source / 'preparation.json'),
+                source_case_plan_sha256=sha(source / 'case-plan.toml'), source_source_commit=r['source_commit'],
+                source_acquisition_mode='native', imported_case_count=len(rows), cases=rows,
+                excluded_incomplete_case_ids=incomplete)
+
+
+def imported_completed(output, r):
+    """Recheck origin registrations, frozen inputs and every imported marker."""
+    if 'import_manifest_file' not in r and 'import_manifest_sha256' not in r:
+        return {}
+    output = Path(output).absolute()
+    manifest_path = output / 'import-manifest.json'
+    need(r.get('import_manifest_file') == str(manifest_path) and
+         sha(manifest_path) == r.get('import_manifest_sha256'), 'Import manifest pin differs')
+    manifest = json.loads(regular(manifest_path).read_text())
+    need(manifest.get('schema_version') == 1 and manifest.get('status') == 'authenticated_import',
+         'Import manifest schema/status differs')
+    source = Path(manifest['source_run_root']).absolute()
+    need(source != output and source not in output.parents and output not in source.parents,
+         'Import source and continuation must be separate')
+    # Do not recurse through a continuation origin. Check this before loading its
+    # registration, so a forged cycle cannot recurse indefinitely.
+    source_header = toml(source / 'registration.toml')
+    need('import_manifest_file' not in source_header, 'Chained import origin forbidden')
+    origin = registration(source)
+    need(origin['_sha256'] == manifest.get('source_registration_sha256') and
+         sha(source / 'preparation.json') == manifest.get('source_preparation_sha256') and
+         sha(source / 'case-plan.toml') == manifest.get('source_case_plan_sha256') and
+         origin['source_commit'] == manifest.get('source_source_commit') and
+         origin.get('acquisition_mode', 'native') == manifest.get('source_acquisition_mode') == 'native',
+         'Import origin registration/preparation identity differs')
+    need([x['sha256'] for x in origin['capture_files']] == [x['sha256'] for x in r['capture_files']],
+         'Import and continuation physical captures differ')
+    for label in ('project', 'package', 'configs'):
+        def relative_pins(entries, root):
+            root = Path(root)
+            return {(str(Path(entry['path']).relative_to(root)), entry['sha256'], entry['bytes'])
+                    for entry in entries if Path(entry['path']).is_relative_to(root)}
+        old_pins = relative_pins(origin['source_files'], source / 'frozen' / label)
+        new_pins = relative_pins(r['source_files'], output / 'frozen' / label)
+        need(old_pins and old_pins == new_pins, 'Import execution inputs differ: ' + label)
+    plan = {case['case_id']: case for case in all_cases()}
+    entries = manifest.get('cases')
+    need(type(entries) is list and type(manifest.get('imported_case_count')) is int and
+         manifest['imported_case_count'] == len(entries), 'Import case count differs')
+    need(all(type(entry) is dict and type(entry.get('case_id')) is str for entry in entries),
+         'Import case entry malformed')
+    ids = [entry.get('case_id') for entry in entries]
+    need(len(ids) == len(set(ids)) and all(case_id in plan for case_id in ids),
+         'Duplicate or foreign import case')
+    need(source_complete_ids(source) == set(ids), 'Origin completed-case snapshot changed')
+    result = {}
+    for entry in entries:
+        case_id = entry['case_id']
+        directory = source / 'cases' / case_id
+        marker = directory / 'complete.toml'
+        need(sha(marker) == entry.get('marker_sha256') and
+             toml(marker).get('artifacts') == entry.get('artifacts'), 'Imported completion marker changed')
+        rows = completed_case(source, plan[case_id], origin['_sha256'])
+        need(rows is not None, 'Imported completed case is missing')
+        need(sha(marker) == entry['marker_sha256'], 'Imported completion changed during validation')
+        result[case_id] = [dict(row, origin_run_root=str(source), origin_run_sha256=origin['_sha256'],
+                               origin_complete_sha256=entry['marker_sha256'],
+                               imported_into_registration_sha256=r['_sha256']) for row in rows]
+    return result
+
+
+def validate_gate_report(report, r):
+    need(r.get('acquisition_mode', 'native') == 'speed01', 'Exactness gate is only for speed01')
+    need(report.get('schema_version') == 1 and report.get('status') == 'passed',
+         'Speed01 exactness report did not pass')
+    need(report.get('registration_sha256') == r['_sha256'] and
+         report.get('acquisition_sha256') == r['acquisition_sha256'] and
+         report.get('gate_script_sha256') == r['gate_script_sha256'],
+         'Speed01 exactness report source pins differ')
+    need(all(report.get(key) is True for key in GATE_CHECKS), 'Speed01 exactness equality check missing/false')
+    cases = report.get('comparison_case_ids')
+    plan = {case['case_id']: case for case in all_cases()}
+    need(type(cases) is list and len(cases) >= 6 and len(cases) == len(set(cases)) and
+         all(case_id in plan for case_id in cases), 'Speed01 gate needs at least six distinct registered cases')
+    need({plan[case_id]['pilot'] for case_id in cases} == set(PILOTS) and
+         {plan[case_id]['hydrophone'] for case_id in cases} == {1, 2, 3},
+         'Speed01 gate must cover all six pilots and three hydrophones')
+    if 'import_manifest_file' in r:
+        manifest = json.loads(regular(r['import_manifest_file']).read_text())
+        need(report.get('source_registration_sha256') == manifest['source_registration_sha256'],
+             'Speed01 gate origin registration differs')
+
+
+def check_gate_artifacts(output, report, report_sha256=None):
+    """Authenticate the gate's retained execution evidence, not just flags."""
+    directory = Path(output).absolute() / 'speed01-gate'
+    canonical_report = directory / 'report.json'
+    canonical_sha = sha(canonical_report)
+    if report_sha256 is None:
+        report_sha256 = canonical_sha
+    need(report_sha256 == canonical_sha and json.loads(regular(canonical_report).read_text()) == report,
+         'Speed01 canonical gate report differs')
+    for filename, key in (('result.toml', 'result_sha256'), ('cases.toml', 'case_list_sha256'),
+                          ('started.json', 'started_sha256')):
+        need(sha(directory / filename) == report.get(key), 'Speed01 gate artifact pin differs: ' + filename)
+    started = json.loads(regular(directory / 'started.json').read_text())
+    need(type(report.get('source_registration_sha256')) is str and
+         re.fullmatch('[0-9a-f]{64}', report['source_registration_sha256']) is not None and
+         started.get('status') == 'started' and started.get('automatic_retry') is False and
+         all(started.get(key) == report.get(key) for key in
+             ('registration_sha256', 'source_registration_sha256', 'gate_script_sha256', 'case_list_sha256')),
+         'Speed01 gate execution source pins differ')
+    terminal = json.loads(regular(directory / 'terminal.json').read_text())
+    need(terminal.get('status') == 'passed' and type(terminal.get('exit_code')) is int and
+         terminal['exit_code'] == 0 and terminal.get('automatic_retry') is False and
+         terminal.get('report_sha256') == report_sha256, 'Speed01 gate terminal proof differs')
+    result = toml(directory / 'result.toml')
+    ids = report.get('comparison_case_ids')
+    need(type(ids) is list and type(report.get('comparison_cases')) is int and
+         report['comparison_cases'] == len(ids) and result.get('comparison_cases') == len(ids) and
+         result.get('comparison_case_ids') == ids and result.get('schema_version') == 1 and
+         result.get('status') == 'passed' and all(result.get(key) is True for key in GATE_CHECKS) and
+         result.get('registration_sha256') == report.get('registration_sha256') and
+         result.get('source_registration_sha256') == report.get('source_registration_sha256') and
+         all(report.get(key) == value for key, value in result.items()), 'Speed01 gate result/report differs')
+    plan = {case['case_id']: case for case in all_cases()}
+    selected = toml(directory / 'cases.toml').get('cases')
+    need(type(selected) is list and all(case_id in plan for case_id in ids) and
+         selected == [plan[case_id] for case_id in ids], 'Speed01 gate executed case list differs')
+    rows = result.get('cases')
+    need(type(rows) is list and all(type(row) is dict for row in rows) and
+         [row.get('case_id') for row in rows] == ids, 'Speed01 gate saved-state coverage differs')
+    for row in rows:
+        need(sha(directory / 'cases' / (row['case_id'] + '.jls')) == row.get('state_sha256'),
+             'Speed01 gate case saved-state hash differs: ' + row['case_id'])
+
+
+def check_gate(output, r):
+    if r.get('acquisition_mode', 'native') == 'native':
+        return
+    output = Path(output)
+    report_path = output / 'speed01-gate.json'
+    acceptance = json.loads(regular(output / 'gate-acceptance.json').read_text())
+    need(acceptance.get('schema_version') == 1 and acceptance.get('status') == 'accepted' and
+         acceptance.get('registration_sha256') == r['_sha256'] and
+         acceptance.get('report_sha256') == sha(report_path), 'Speed01 gate acceptance pin differs')
+    report = json.loads(regular(report_path).read_text())
+    validate_gate_report(report, r)
+    check_gate_artifacts(output, report, sha(report_path))
+
+
+def accept_gate(args):
+    output = Path(args.output).absolute()
+    r = registration(output)
+    source = regular(args.report)
+    payload = source.read_bytes()
+    report = json.loads(payload)
+    validate_gate_report(report, r)
+    check_gate_artifacts(output, report, hashlib.sha256(payload).hexdigest())
+    target = output / 'speed01-gate.json'
+    write_new(target, payload)
+    save_new(output / 'gate-acceptance.json', dict(schema_version=1, status='accepted', accepted_utc=utc(),
+             registration_sha256=r['_sha256'], report_sha256=sha(target)))
+    check_gate(output, r)
+    print(json.dumps(dict(status='accepted', report_sha256=sha(target), registration_sha256=r['_sha256'])))
 
 
 @contextmanager
@@ -370,8 +612,12 @@ def validate_attempts(output, run_sha):
 
 
 def collect_completed(output, r):
-    result = {}
+    result = imported_completed(output, r)
     for case in all_cases():
+        if case['case_id'] in result:
+            need(not (Path(output) / 'cases' / case['case_id']).exists(),
+                 'Imported case was also recomputed in continuation: ' + case['case_id'])
+            continue
         score = completed_case(output, case, r['_sha256'])
         if score is not None:
             result[case['case_id']] = score
@@ -382,6 +628,11 @@ def status(output, r, phase, completed_map=None):
     cases = all_cases()
     if completed_map is None:
         completed_map = collect_completed(output, r)
+    else:
+        imported = imported_completed(output, r)
+        for case_id, origin_rows in imported.items():
+            need(completed_map.get(case_id) == origin_rows, 'Status imported result identity differs')
+            need(not (Path(output) / 'cases' / case_id).exists(), 'Imported case has duplicate local result')
     rows = []
     for case in cases:
         for row in completed_map.get(case['case_id'], []):
@@ -391,6 +642,16 @@ def status(output, r, phase, completed_map=None):
                  updated_utc=utc(), registration_sha256=r['_sha256'], completed_inputs=completed,
                  completed_decodes=2 * completed, total_inputs=len(cases), total_decodes=2 * len(cases),
                  automatic_retry=False, historical_sample_identity_verified=False)
+    if 'import_manifest_file' in r:
+        imported_count = sum(any(row.get('imported_into_registration_sha256') == r['_sha256']
+                                 for row in rows) for rows in completed_map.values())
+        value.update(imported_inputs=imported_count, imported_decodes=2 * imported_count,
+                     new_inputs=completed-imported_count, new_decodes=2*(completed-imported_count))
+    if r.get('acquisition_mode', 'native') == 'speed01':
+        accepted = (Path(output) / 'gate-acceptance.json').exists()
+        if accepted:
+            check_gate(output, r)
+        value.update(acquisition_mode='speed01', exactness_gate='accepted' if accepted else 'pending')
     replace_json(Path(output) / 'status.json', value)
     if rows:
         fields = sorted({key for row in rows for key in row})
@@ -450,6 +711,7 @@ def execute(args):
     output = Path(args.output).absolute()
     with numerical_lock() as fd:
         r = registration(output)
+        check_gate(output, r)
         validate_attempts(output, r['_sha256'])
         cases = all_cases()
         completed_map = collect_completed(output, r)
@@ -491,6 +753,11 @@ def parser():
     prep = sub.add_parser('prepare')
     for key in ('output', 'project', 'package', 'configs', 'data', 'julia'):
         prep.add_argument('--' + key, required=True)
+    prep.add_argument('--import-run', help='Authenticate completed native-origin cases without copying/relabeling them')
+    prep.add_argument('--acquisition', choices=ACQUISITION_MODES, default='native')
+    gate = sub.add_parser('accept-gate')
+    gate.add_argument('--output', required=True)
+    gate.add_argument('--report', required=True)
     for name in ('preflight', 'campaign', 'verify', 'status'):
         command = sub.add_parser(name)
         command.add_argument('--output', required=True)
@@ -503,6 +770,8 @@ def main():
     args = parser().parse_args()
     if args.action == 'prepare':
         prepare(args)
+    elif args.action == 'accept-gate':
+        accept_gate(args)
     elif args.action in ('preflight', 'campaign'):
         execute(args)
     else:

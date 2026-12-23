@@ -44,3 +44,32 @@ not into this source checkout. A completed local sweep still needs its own
 result/provenance review before extending the paper's figure. Existing paper
 SERA points use S2-log, whereas the extended pilot grid selects older S2;
 those versions must remain identified correctly.
+
+## SPEED-01 continuation
+
+`prepare --import-run OLDROOT --acquisition speed01` creates a separate frozen
+continuation. Authenticated completed cases keep their original receipts and
+run hashes; incomplete directories and attempt logs remain in the old run.
+The old worker must be stopped before taking this immutable import snapshot.
+The native runtime, capture files, configurations and decoder implementations
+must remain byte-identical. Only the acquisition adapter changes.
+
+The adapter caches fixed front-chirp FFTs, omits an unused coarse tail
+correlation, and avoids rebuilding fixed observations and unused fit metadata.
+It retains the search, pivoted QR, pilot guard, final correction and diagnostics.
+The two-entry template cache is process-local. It does not change BP iterations,
+the numerical lock, worker count or CPU quota.
+
+Run `python3.11 -B .../run_speed01_gate.py --output NEWROOT --reference-run OLDROOT`
+under the registered service limits. The gate compares ten retained cases,
+including all six pilot settings and cases with changed arrival selections.
+It requires exact physical-array hashes, corrected sample bytes, complete
+acquisition diagnostics, decoded words, both LLR vectors and receiver traces.
+Only timing, allocation and GC fields are excluded from decoder comparisons.
+Gate states are saved and read back before payload scoring. Its paired timings
+describe warmed acquisition only, not campaign wall time or BER performance.
+
+After review, `accept-gate --output NEWROOT --report NEWROOT/speed01-gate/report.json`
+authenticates the report. Optimized preflight/campaign cannot start without it.
+Use Python `-B` for all frozen entrypoints to avoid adding bytecode to the
+immutable source closure. No failed gate or failed attempt is retried in place.

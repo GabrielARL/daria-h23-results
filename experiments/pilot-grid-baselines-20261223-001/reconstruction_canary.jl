@@ -15,7 +15,8 @@ fixture = withenv("DARIA_DATA_ROOT" => registration["data_root"]) do
     W.call(F.authenticated_fixture, rt; rate="1/4", pilot="p05", hydrophone=2,
            capture=1, snr_db=18, frame=1)
 end
-context = fixture.context
+context = merge(fixture.context, (baselines=W.call(rt.modules.replay.paper_baselines,
+                fixture.context.settings, fixture.context.code),))
 cc = W.build_capture(rt, context, registration, 2, 1)
 clean = W.clean_frame(rt, context, cc, 2, 1, 1)
 noise_power = clean.power / 10.0^1.8

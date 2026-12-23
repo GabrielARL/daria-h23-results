@@ -295,27 +295,7 @@ function run_case(rt, fixtures, context, cc, clean, spec, registration, run_sha,
     nothing
 end
 
-function main(args=ARGS)
-    length(args)==4 && args[1]=="--registration" && args[3]=="--case-list" ||
-        error("usage: baseline_worker.jl --registration RUN/registration.toml --case-list BATCH.toml")
-    VERSION==v"1.12.6" && Threads.nthreads()==1 || error("registered Julia 1.12.6 single-thread runtime required")
-    registration_path, batch_path = abspath(args[2]), abspath(args[4])
-    registration = TOML.parsefile(registration_path)
-    registration["schema_version"]==1 || error("registration schema changed")
-    verify_lock(registration)
-    verify_files(registration["source_files"])
-    verify_files(registration["capture_files"])
-    run_sha = sha_file(registration_path)
-    cases = safe_case.(TOML.parsefile(batch_path)["cases"])
-    !isempty(cases) && allunique(x.case_id for x in cases) || error("empty/duplicate case batch")
-    output = realpath(registration["output_root"])
-    realpath(dirname(registration_path))==output || error("registration belongs to another output root")
-    mkpath(joinpath(output,"cases"))
-    BLAS.set_num_threads(1)
-    fixturefile=joinpath(registration["source_root"],"fixtures.jl")
-    Base.include(@__MODULE__,fixturefile)
-    fixtures = getfield(@__MODULE__,:CompatibleN1024Fixtures)
-    rt = call(fixtures.load_runtime; package_root=registration["package_root"])
+function run_loaded_cases(rt, fixtures, cases, registration, run_sha, output, registration_path)
     contexts=Dict{String,Any}()
     capture_key=nothing; cc=nothing; frame_key=nothing; clean=nothing
     for spec in cases
@@ -339,6 +319,34 @@ function main(args=ARGS)
     verify_files(registration["source_files"])
     sha_file(registration_path)==run_sha || error("registration changed during worker execution")
     verify_lock(registration)
+end
+
+function main(args=ARGS)
+    length(args)==4 && args[1]=="--registration" && args[3]=="--case-list" ||
+        error("usage: baseline_worker.jl --registration RUN/registration.toml --case-list BATCH.toml")
+    VERSION==v"1.12.6" && Threads.nthreads()==1 || error("registered Julia 1.12.6 single-thread runtime required")
+    registration_path, batch_path = abspath(args[2]), abspath(args[4])
+    registration = TOML.parsefile(registration_path)
+    registration["schema_version"]==1 || error("registration schema changed")
+    verify_lock(registration)
+    verify_files(registration["source_files"])
+    verify_files(registration["capture_files"])
+    run_sha = sha_file(registration_path)
+    cases = safe_case.(TOML.parsefile(batch_path)["cases"])
+    !isempty(cases) && allunique(x.case_id for x in cases) || error("empty/duplicate case batch")
+    output = realpath(registration["output_root"])
+    realpath(dirname(registration_path))==output || error("registration belongs to another output root")
+    mkpath(joinpath(output,"cases"))
+    BLAS.set_num_threads(1)
+    fixturefile=joinpath(registration["source_root"],"fixtures.jl")
+    Base.include(@__MODULE__,fixturefile)
+    fixtures = call(getfield,@__MODULE__,:CompatibleN1024Fixtures)
+    rt = call(fixtures -> fixtures.load_runtime(; package_root=registration["package_root"]),fixtures)
+    # Julia 1.12 also tracks the world age of newly defined module bindings.
+    # Enter the whole driver after all dynamic runtime includes, so resolving
+    # support.apply_capture and similar bindings happens in the latest world,
+    # not only the later method invocation passed through call(...).
+    call(run_loaded_cases,rt,fixtures,cases,registration,run_sha,output,registration_path)
 end
 
 end # module

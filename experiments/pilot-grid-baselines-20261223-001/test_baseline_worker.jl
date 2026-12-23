@@ -2,6 +2,35 @@ using Test, SHA, Serialization, TOML
 include("baseline_worker.jl")
 const W = PilotGridBaselineWorker
 
+function newly_loaded_runtime_probe()
+    support = Module(gensym(:DynamicRuntime))
+    Core.eval(support, :(const new_runtime_value = 29))
+    Core.eval(support, :(new_runtime_function() = new_runtime_value))
+    # The unsupported access is only attempted in strict deprecation mode;
+    # normal Julia 1.12 warns and temporarily permits this binding lookup.
+    old_world_rejected = if Base.JLOptions().depwarn == 2
+        try
+            support.new_runtime_value
+            false
+        catch error
+            error isa UndefVarError
+        end
+    else
+        true
+    end
+    # The barrier must wrap the driver, including its module binding lookup.
+    binding = W.call(module_ -> module_.new_runtime_value,support)
+    method = W.call(module_ -> module_.new_runtime_function(),support)
+    (; old_world_rejected,binding,method)
+end
+
+@testset "dynamic runtime latest-world driver boundary" begin
+    result = newly_loaded_runtime_probe()
+    @test result.old_world_rejected
+    @test result.binding == 29
+    @test result.method == 29
+end
+
 @testset "approved case scope" begin
     record=Dict("pilot"=>"p07","hydrophone"=>1,"red"=>1,"snr_db"=>10,"frame"=>1,
         "case_id"=>"p07-snr10-red1-h1-f01")

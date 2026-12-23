@@ -1,7 +1,7 @@
 # Additional pilot ratios: two baseline receivers
 
 The user authorized this local sweep on 23 December 2026. It evaluates
-Standard OFDM and Partial FFT with eight BP iterations at N=1024, rate 1/4,
+Standard OFDM and Partial FFT with an eight-iteration BP limit at N=1024, rate 1/4,
 nominal pilot ratios 7/10/12/18/20/22%, SNR 10/20/30 dB, Red1–4, H1–H3
 and frames 1–47. There are 10,152 received-frame cases and 20,304 receiver
 evaluations. This does not launch another DARIA or IRIS campaign or edit a paper.
@@ -73,3 +73,21 @@ After review, `accept-gate --output NEWROOT --report NEWROOT/speed01-gate/report
 authenticates the report. Optimized preflight/campaign cannot start without it.
 Use Python `-B` for all frozen entrypoints to avoid adding bytecode to the
 immutable source closure. No failed gate or failed attempt is retried in place.
+
+## Published partial results
+
+[Execution 004's compact export](attempts/speed01-004/README.md) contains the
+complete 7% and 10% pilot points for both receivers at all three SNRs. Each
+point includes all 564 scheduled frames across H1–H3 and Red1–4. The export
+preserves the native execution 003 receipts imported into continuation 004;
+it does not mark the remaining pilot settings complete.
+
+`export_completed.py --run RUN004 --output FRESH_DIRECTORY` validates local
+source, capture and selected saved-state hashes before exporting complete
+pooled points. `export_completed.py --verify EXPORT_DIRECTORY` checks the
+compact publication without requiring the omitted recordings or Julia
+states. Its unit tests run with:
+
+```sh
+python3.11 -B -m unittest discover -s experiments/pilot-grid-baselines-20261223-001 -p test_export_completed.py -v
+```

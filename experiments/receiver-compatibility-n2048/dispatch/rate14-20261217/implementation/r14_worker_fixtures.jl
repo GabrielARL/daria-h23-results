@@ -75,7 +75,7 @@ end
 
 function decoder_context(fixture; cache=Dict{Symbol,Any}(), iterations=50,
                          repo_root=get(ENV, "DARIA_REPO_ROOT", REPOSITORY_ROOT))
-    fixture.rate == "1/4" || error("R14 worker requires rate 1/4")
+    fixture.rate in ("1/4", "1/2") || error("pilot-grid worker requires rate 1/4 or 1/2")
     rt = fixture.runtime; core = rt.core; plan = fixture.context.plan; waveform = fixture.case.waveform
     received = Base.invokelatest(core._require_finite_waveform, Base.invokelatest(core._complex_waveform, waveform))
     observations = Base.invokelatest(core._frame_observations, plan.modem, received, length(plan.layouts))
@@ -90,7 +90,8 @@ function decoder_context(fixture; cache=Dict{Symbol,Any}(), iterations=50,
     all(isfinite, raw_llr) || error("nonfinite canonical LLRs")
     initial_b = Float64.(raw_llr .< 0); llr = clamp.(raw_llr, -20.0, 20.0)
     initial_b[problem.fixed] .= Float64.(problem.fixed_bits[problem.fixed])
-    problem.nbits == 12240 && plan.code.k == 3060 || error("R14 LDPC geometry changed")
+    expected_k = fixture.rate == "1/4" ? 3060 : 6120
+    problem.nbits == 12240 && plan.code.k == expected_k || error("R14 LDPC geometry changed")
     accept_word = word -> Bool(Base.invokelatest(core._frame_crc_valid_from_metrics, plan.modem, plan.code,
         ifelse.(word, 1.0, -1.0), plan.payload_length))
     extract = word -> payload_from_word(core, plan, word)

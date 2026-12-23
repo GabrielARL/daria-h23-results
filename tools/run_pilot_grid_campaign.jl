@@ -216,6 +216,7 @@ function main()
     total = length(PILOTS) * 2 * 2 * 3 * 4 * 47 * 3 * 2
     stop_after = parse(Int, get(ENV, "PILOT_GRID_STOP_AFTER", string(total)))
     start_config = get(ENV, "PILOT_GRID_START_CONFIG", "")
+    receiver_filter = get(ENV, "PILOT_GRID_ONLY_RECEIVER", "")
     started = isempty(start_config)
     done = length(DONE)
     for n in (1024, 2048), rate in ("1/4", "1/2"), pilot in PILOTS
@@ -230,11 +231,13 @@ function main()
         for h in HYDROPHONES, red in CAPTURES
             cc = capture_context(rt, context, h, red)
             for frame in FRAMES
+                selected_receivers = isempty(receiver_filter) ? RECEIVERS :
+                    (Symbol(receiver_filter),)
                 complete_frame = all(case_key_for(context, h, red, snr, frame, receiver) in DONE
-                    for snr in SNRS, receiver in RECEIVERS)
+                    for snr in SNRS, receiver in selected_receivers)
                 complete_frame && continue
                 clean = frame_clean(rt, context, cc, h, red, frame)
-                for snr in SNRS, receiver in RECEIVERS
+                for snr in SNRS, receiver in selected_receivers
                     decode_one(rt, context, clean, h, red, snr, frame, receiver)
                     done += 1
                     println("COMPLETE $done/$total $(context.configuration) $receiver H$h Red$red SNR$snr F$frame")

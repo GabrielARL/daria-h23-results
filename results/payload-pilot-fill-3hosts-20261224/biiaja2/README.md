@@ -7,11 +7,13 @@ are validation evidence; they do not add completed production inputs.
 
 The separate owner assignment contains 4,509 inputs / 9,018 paired
 Standard OFDM and Partial FFT BP8 evaluations. All eight assigned preflight
-inputs passed (16 receiver evaluations), and the first campaign batch is
-running. The remaining 4,501 inputs project 3,988,421,377 bytes of growth
-against 16,868,569,088 bytes free, retaining the required 10 GiB reserve.
-These preflight results are included in the assignment total and will
-not be recomputed. The local pipeline runs offline in
+inputs passed (16 receiver evaluations). The published compact snapshot
+contains 1,884 completed inputs / 3,768 receiver evaluations from the
+campaign; the worker is still running and later batches are not included
+in this snapshot. The remaining projection at the last completed budget
+check was 2,692,990,544 bytes against 15,764,381,696 bytes free, retaining
+the required 10 GiB reserve. These results are included in the assignment
+total and will not be recomputed. The local pipeline runs offline in
 `C:\payload-biiaja2-20261224`.
 
 This directory contains scalar reports and host/source bindings only.

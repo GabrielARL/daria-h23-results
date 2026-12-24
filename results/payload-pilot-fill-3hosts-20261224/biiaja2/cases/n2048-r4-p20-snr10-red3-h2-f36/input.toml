@@ -1,0 +1,175 @@
+N = 2048
+acquisition_seconds = 1.063958494
+bp_iteration_limit = 8
+capture_sha256 = "e3e4e53e96ec361e3df492616ae3f024727f039b5e5b1405dd709c8265798179"
+case_id = "n2048-r4-p20-snr10-red3-h2-f36"
+configuration = "n2048-p20"
+configuration_sha256 = "7d3461810a5da3689091c20f0524c3b88446fb61146f9216a8dbc4c0f70266ae"
+corrected_sha256 = "d73dc7ab0623f5b6b8dbc19bccdbabb3a18ff4fcfcd2d0dfdba8e198968e2899"
+frame = 36
+graph_sha256 = "49e4096f9b26e40f9510a9f72c3fa1c988c457f8001c28765cbc6f9f33672997"
+hydrophone = 2
+noise_power = 0.08746783065736201
+noise_seed = 10302040
+noise_sha256 = "2327dbfa64d22306a403f3bea327e6f7eec5ba3ceb5b561e9588f1779cc948c7"
+payload_bits = 596
+payload_seed = 300040
+payload_sha256 = "ebd63399164c3c71ec4b6ce211eb6f3b635e37a4faf0f015b3c00e57361805d1"
+pilot = "p20"
+rate = "1/4"
+received_sha256 = "ff05ebb2bfd7c72c5ec5dd24dc9e290ebb603b456b740ea73505d5cf058ecc2f"
+reconstruction_source_sha256 = "80c84757b5b55a5fd6bd31472b5a361d4914cb4df578e8dc19fb44d9a5341fa8"
+red = 3
+reference_power = 0.8746783065736201
+replayed_sha256 = "58340da735f7972f7f2a810f2812704f63341dec324602c202bce0d72681b52b"
+run_sha256 = "e3efbb5d227e0e50a6194416c134a50ca4bee4de7634f2d48f9c617be1e88bb0"
+sample_identity_basis = "deterministic_grid_reconstruction_no_archived_grid_sample_hashes"
+schema_version = 1
+snapshot = 3415
+snr_db = 10
+transmitted_sha256 = "44f3b7c1eda52f893cd7cd2da9840e8a0fad3a8960d4e9eaa1d9ac3a5d9a6840"
+
+[acquisition]
+acquired = true
+arrival_delays_samples = [8.970946426315583, 10.951619664646268]
+arrival_search = "one short fit per admissible 10 Hz frequency region; refine the three lowest chirp residuals"
+bic_selected_id = "two_arrival"
+bound_hit = false
+carrier_correction = "fc * (1 / time_scale - 1)"
+carrier_frequency_hz = 25000.0
+cfo_limit_hz = 150
+cp_used = false
+data_pilots_used = true
+fit_residual_fraction = 0.3435760062073694
+frequency_offset_hz = 1.448608522131023
+front_arrival_gain_imag = [-0.08419204382800673, -0.06190610852738887]
+front_arrival_gain_real = [-0.13355486130515706, 0.1468718398230266]
+front_arrival_power_fraction = [0.4337582035027299, 0.44208529111704076]
+front_fit_window_samples = [0, 557]
+front_score = 0.7031101223482432
+front_start_samples = 8.970946426315583
+gain_normalization = "received packet peak amplitude"
+guard_samples = 960
+input_samples = 10005
+lfm_samples = 960
+maximum_model_order = 2
+minimum_score = 0.08
+model = "common acoustic motion; shared arrival delays with independent endpoint gains; no independent oscillator CFO estimate"
+model_order = 2
+model_selection = "BIC on unit-energy-normalized chirp windows; common normalized residual variance; 5K+1 real parameters"
+model_selection_bic = [-985.6573035261239, -2410.3402607886483]
+nominal_lfm_spacing_samples = 9120
+output_samples = 9600
+payload_samples = 7680
+scale_limit_ppm = 5000
+score_definition = "fraction of chirp-window energy explained by the selected shared-arrival model"
+selected_arrival_index = 1
+selected_candidate_id = "two_arrival"
+single_arrival_frequency_offset_hz = 12.294460232226134
+single_arrival_timing_samples = 12.048672957180814
+tail_arrival_gain_imag = [-0.017859874276459683, -0.07750843318520971]
+tail_arrival_gain_real = [-0.15531879418359032, 0.09470011269552993]
+tail_arrival_power_fraction = [0.49290924116856155, 0.30199544812559587]
+tail_fit_window_samples = [9063, 9672]
+tail_score = 0.609737865237018
+tail_start_samples = 9128.442524656493
+time_scale = 0.9999420590164668
+time_scale_ppm = -57.94098353317789
+timing_samples = 8.970946426315583
+transmit_samples = 9600
+
+    [[acquisition.candidate_corrections]]
+    acquired = true
+    arrival_delays_samples = [12.048672957180814]
+    eligibility_score = "shared_chirp_windows"
+    fit_residual_fraction = 0.6428370903522569
+    frequency_offset_hz = 12.294460232226134
+    front_arrival_gain_imag = [-0.09382596326359971]
+    front_arrival_gain_real = [-0.10513263470941674]
+    front_arrival_power_fraction = [0.34539529645557904]
+    front_score = 0.345395296455579
+    id = "original_single"
+    model_order = 1
+    original_pulse_scores = [0.35210528804428604, 0.38395897741493906]
+    parameters = [12.048672957180814, -4.482814541311823, 12.294460232226134]
+    selected_arrival_index = 1
+    tail_arrival_gain_imag = [-0.033513734873026155]
+    tail_arrival_gain_real = [0.13107128465408194]
+    tail_arrival_power_fraction = [0.368930522839907]
+    tail_score = 0.36893052283990735
+    time_scale = 0.9995084633178386
+    timing_samples = 12.048672957180814
+    [[acquisition.candidate_corrections]]
+    acquired = true
+    arrival_delays_samples = [12.049223435228772]
+    eligibility_score = "shared_chirp_windows"
+    fit_residual_fraction = 0.6428370081310708
+    frequency_offset_hz = 12.293958743359035
+    front_arrival_gain_imag = [-0.09385544854545733]
+    front_arrival_gain_real = [-0.10510497386706483]
+    front_arrival_power_fraction = [0.34539040655618963]
+    front_score = 0.34539040655618936
+    id = "best_single"
+    model_order = 1
+    original_pulse_scores = "not_reported"
+    parameters = [12.049223435228772, -4.482631777972184, 12.293958743359035]
+    selected_arrival_index = 1
+    tail_arrival_gain_imag = [-0.03308348105631087]
+    tail_arrival_gain_real = [0.13118149926339456]
+    tail_arrival_power_fraction = [0.36893557718166914]
+    tail_score = 0.368935577181669
+    time_scale = 0.9995084833576785
+    timing_samples = 12.049223435228772
+    [[acquisition.candidate_corrections]]
+    acquired = true
+    arrival_delays_samples = [8.970946426315583, 10.951619664646268]
+    eligibility_score = "shared_chirp_windows"
+    fit_residual_fraction = 0.3435760062073694
+    frequency_offset_hz = 1.448608522131023
+    front_arrival_gain_imag = [-0.08419204382800673, -0.06190610852738887]
+    front_arrival_gain_real = [-0.13355486130515706, 0.1468718398230266]
+    front_arrival_power_fraction = [0.4337582035027299, 0.44208529111704076]
+    front_score = 0.7031101223482432
+    id = "two_arrival"
+    model_order = 2
+    original_pulse_scores = "not_reported"
+    parameters = [8.970946426315583, -0.5284217698221216, 1.448608522131023]
+    selected_arrival_index = 1
+    tail_arrival_gain_imag = [-0.017859874276459683, -0.07750843318520971]
+    tail_arrival_gain_real = [-0.15531879418359032, 0.09470011269552993]
+    tail_arrival_power_fraction = [0.49290924116856155, 0.30199544812559587]
+    tail_score = 0.609737865237018
+    time_scale = 0.9999420590164668
+    timing_samples = 8.970946426315583
+
+    [acquisition.pilot_guard]
+    bic_selected_id = "two_arrival"
+    changed = false
+    selected_id = "two_arrival"
+
+        [acquisition.pilot_guard.diagnostics]
+        bic_selected_id = "two_arrival"
+        relative_margin = 0.0
+        selected_id = "two_arrival"
+        status = "bic_retained"
+
+            [[acquisition.pilot_guard.diagnostics.scores]]
+            eligible = true
+            id = "original_single"
+            score = 1.0080554190139814
+            [[acquisition.pilot_guard.diagnostics.scores]]
+            eligible = true
+            id = "best_single"
+            score = 1.0080758026471204
+            [[acquisition.pilot_guard.diagnostics.scores]]
+            eligible = true
+            id = "two_arrival"
+            score = 0.15707711990581594
+
+[geometry]
+chirp_samples = 480
+fs = 9600.0
+guard_samples = 480
+packet_samples = 9600
+payload_samples = 7680
+payload_start = 960

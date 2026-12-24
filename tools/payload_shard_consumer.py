@@ -161,7 +161,7 @@ def prepare(args):
     assigned = toml(queue / a["case_plan"])["cases"]
     shutil.copy2(queue / a["case_plan"], output / "case-plan.toml")
     names = {row["configuration"] for row in assigned}
-    assignment_file = output / queue_assignment_file.relative_to(queue)
+    assignment_file = output / "queue" / queue_assignment_file.relative_to(queue)
     reg = dict(common, output_root=str(output), owner=a["owner"], assignment_owner=a["owner"],
         execution_host=execution_host, host_alias=args.host_alias,
         input_cases=a["input_cases"], receiver_decodes=a["receiver_evaluations"],

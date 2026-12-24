@@ -17,6 +17,23 @@ if (Test-Path $Hold) { throw "BIIA predecessor is held; Acer takeover will not l
 $FinishedRecord = Get-Content -Raw $Finished | ConvertFrom-Json
 if ($FinishedRecord.status -ne 'complete') { throw "BIIA predecessor is not complete" }
 
+$AcerFinished = Join-Path $AcerOutput 'campaign-finished.json'
+$AcerHold = Join-Path $AcerOutput 'hold.json'
+$AcerStatus = Join-Path $AcerOutput 'status.json'
+if (Test-Path $AcerHold) { throw "Acer takeover is held; automatic retry is disabled" }
+if (Test-Path $AcerFinished) {
+    [pscustomobject]@{ status = 'acer_already_complete'; output = $AcerOutput; automatic_retry = $false } | ConvertTo-Json -Compress
+    exit 0
+}
+if (Test-Path $AcerStatus) {
+    $CurrentAcerStatus = Get-Content -Raw $AcerStatus | ConvertFrom-Json
+    if ($CurrentAcerStatus.status -eq 'running') {
+        [pscustomobject]@{ status = 'acer_already_running'; output = $AcerOutput; automatic_retry = $false } | ConvertTo-Json -Compress
+        exit 0
+    }
+    throw "Acer output has a nonterminal status without a completion marker; review before relaunch"
+}
+
 $Consumer = Join-Path $Repo 'tools\payload_shard_consumer.py'
 $Queue = Join-Path $Repo 'experiments\payload-pilot-fill-3hosts-20261224-001'
 $WslOutput = '/mnt/c/payload-acer-takeover-20261224'

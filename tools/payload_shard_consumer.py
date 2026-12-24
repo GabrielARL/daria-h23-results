@@ -20,8 +20,6 @@ import tomllib
 
 OWNER = "DESKTOP-BIIAJA2"
 QUEUE_ID = "PAYLOAD-PILOT-FILL-3HOSTS-20261224-001"
-ASSIGNMENT_SHA = "79f7c4ea6dc21908d1cf283c8b6b02342e22354f332c8196800476f2224a0d7b"
-PLAN_SHA = "852df771f98e183ddb95f55a9c0964fb8b27be61ee2e18092bd1358c2ef76b54"
 RESERVE = 10 * 1024**3
 INPUT_HASHES = ("payload_sha256", "transmitted_sha256", "replayed_sha256",
                 "noise_sha256", "received_sha256", "corrected_sha256")
@@ -56,17 +54,18 @@ def module(path, name):
     return obj
 
 
-def assignment(queue):
+def assignment(queue, host_alias="biiaja2"):
     Q = module(queue / "queue.py", "published_shard_queue")
     Q.verify(queue)
-    a = read(queue / "hosts/biiaja2/assignment.json")
-    need(a["owner"] == OWNER and a["queue_id"] == QUEUE_ID and
+    assignment_file = queue / f"hosts/{host_alias}/assignment.json"
+    a = read(assignment_file)
+    need(a["queue_id"] == QUEUE_ID and
          a["input_cases"] == 4509 and a["receiver_evaluations"] == 9018,
-         "Wrong host assignment")
-    need(digest(queue / a["case_csv"]) == a["case_csv_sha256"] == ASSIGNMENT_SHA and
-         digest(queue / a["case_plan"]) == a["case_plan_sha256"] == PLAN_SHA,
+         "Wrong shard population")
+    need(digest(queue / a["case_csv"]) == a["case_csv_sha256"] and
+         digest(queue / a["case_plan"]) == a["case_plan_sha256"],
          "Published owner cases changed")
-    return a
+    return a, assignment_file
 
 
 def compare_witness_rows(rows, capsule):
@@ -94,9 +93,9 @@ def prepare(args):
     need(sys.platform == "linux", "This consumer runs under WSL Linux")
     output, queue, capsule = (Path(x).resolve() for x in (args.output, args.queue, args.capsule))
     need(not output.exists(), "Use a new output directory; existing attempts are preserved")
-    need(os.environ.get("PAYLOAD_SHARD_WINDOWS_LOCK") == OWNER,
-         "Launch through the Windows host lock wrapper")
-    a = assignment(queue)
+    execution_host = os.environ.get("PAYLOAD_SHARD_WINDOWS_LOCK")
+    need(execution_host, "Launch through the Windows host lock wrapper")
+    a, queue_assignment_file = assignment(queue, args.host_alias)
     manifest = read(capsule / "CAPSULE_MANIFEST.json")
     for row in manifest["files"]:
         path = capsule / row["path"]
@@ -162,17 +161,23 @@ def prepare(args):
     assigned = toml(queue / a["case_plan"])["cases"]
     shutil.copy2(queue / a["case_plan"], output / "case-plan.toml")
     names = {row["configuration"] for row in assigned}
-    reg = dict(common, output_root=str(output), owner=OWNER, input_cases=4509, receiver_decodes=9018,
+    assignment_file = output / queue_assignment_file.relative_to(queue)
+    reg = dict(common, output_root=str(output), owner=a["owner"], assignment_owner=a["owner"],
+        execution_host=execution_host, host_alias=args.host_alias,
+        input_cases=a["input_cases"], receiver_decodes=a["receiver_evaluations"],
         configurations=[x for x in manifest["configurations"] if x["configuration"] in names],
-        case_plan_path=str(output / "case-plan.toml"), case_plan_sha256=PLAN_SHA,
-        assignment_case_plan_sha256=PLAN_SHA, assignment_file=str(output / "queue/hosts/biiaja2/assignment.json"),
-        assignment_sha256=digest(output / "queue/hosts/biiaja2/assignment.json"))
+        case_plan_path=str(output / "case-plan.toml"), case_plan_sha256=a["case_plan_sha256"],
+        assignment_case_plan_sha256=a["case_plan_sha256"], assignment_file=str(assignment_file),
+        assignment_sha256=digest(assignment_file))
     C.write_new(output / "registration.toml", C.toml_bytes(reg))
-    C.save_new(output / "host-ack.json", dict(owner=OWNER, assignment_sha256=reg["assignment_sha256"],
-        case_plan_sha256=PLAN_SHA, input_cases=4509, receiver_evaluations=9018,
+    C.save_new(output / "host-ack.json", dict(owner=a["owner"], assignment_owner=a["owner"],
+        execution_host=execution_host, host_alias=args.host_alias,
+        assignment_sha256=reg["assignment_sha256"], case_plan_sha256=a["case_plan_sha256"],
+        input_cases=a["input_cases"], receiver_evaluations=a["receiver_evaluations"],
         controller_sha256=digest(adapter / "payload_shard_consumer.py"),
         guard_sha256=digest(adapter / "payload_shard_guard.jl"), created_utc=C.utc()))
-    C.save_new(output / "authorization.json", dict(user_statement=args.authorization, owner=OWNER,
+    C.save_new(output / "authorization.json", dict(user_statement=args.authorization, owner=a["owner"],
+        execution_host=execution_host, host_alias=args.host_alias,
         scope="prepare_gate_and_launch_assigned_shard_only_if_all_gates_pass",
         registration_sha256=digest(output / "registration.toml"), automatic_retry=False,
         queue_flags_unchanged=True, created_utc=C.utc()))
@@ -185,8 +190,8 @@ def load(output):
     P.C.check_entries(r["source_files"])
     P.C.check_entries(r["capture_files"])
     need(digest(r["julia"]) == r["julia_sha256"], "Julia executable changed")
-    assignment(output / "queue")
-    need(digest(r["case_plan_path"]) == PLAN_SHA and
+    assignment(output / "queue", r["host_alias"])
+    need(digest(r["case_plan_path"]) == r["case_plan_sha256"] and
          digest(r["assignment_file"]) == r["assignment_sha256"], "Owner binding changed")
     need(read(output / "authorization.json")["registration_sha256"] == digest(output / "registration.toml"),
          "Authorization registration changed")
@@ -203,7 +208,8 @@ def disk_budget(P, r, cases, completed, maxima, output):
 
 def run(args):
     output = Path(args.output).resolve()
-    need(os.environ.get("PAYLOAD_SHARD_WINDOWS_LOCK") == OWNER, "Windows host lock required")
+    execution_host = os.environ.get("PAYLOAD_SHARD_WINDOWS_LOCK")
+    need(execution_host, "Windows host lock required")
     P, r = load(output)
     C = P.C
     lock = Path(r["lock_path"])
@@ -246,9 +252,11 @@ def run(args):
         maxima = P.observed_artifact_maxima(output, cases, set(completed))
         need(read(output / "preflight.json")["registration_sha256"] == r["_sha256"], "Preflight pin changed")
         def status(state):
-            C.replace_json(output / "status.json", dict(status=state, owner=OWNER,
+            C.replace_json(output / "status.json", dict(status=state, owner=r["owner"],
+                assignment_owner=r["assignment_owner"], execution_host=r["execution_host"],
+                host_alias=r["host_alias"],
                 complete_input_cases=len(completed), complete_receiver_evaluations=2*len(completed),
-                assigned_input_cases=4509, assigned_receiver_evaluations=9018,
+                assigned_input_cases=r["input_cases"], assigned_receiver_evaluations=r["receiver_decodes"],
                 registration_sha256=r["_sha256"], observed_utc=C.utc(), automatic_retry=False))
         status("running")
         for offset in range(0, len(cases), 141):
@@ -259,15 +267,17 @@ def run(args):
                 maxima = P.observed_artifact_maxima(output, pending, set(completed), maxima)
                 status("running")
         P.validate_attempts(output, r, completed=completed)
-        need(len(completed) == 4509, "Incomplete owner assignment")
-        C.save_new(output / "campaign-finished.json", dict(status="complete", input_cases=4509,
-            receiver_evaluations=9018, registration_sha256=r["_sha256"], completed_utc=C.utc()))
+        need(len(completed) == r["input_cases"], "Incomplete owner assignment")
+        C.save_new(output / "campaign-finished.json", dict(status="complete", input_cases=r["input_cases"],
+            receiver_evaluations=r["receiver_decodes"], registration_sha256=r["_sha256"],
+            completed_utc=C.utc()))
         status("complete")
 
 
 def windows_launch(args):
     import msvcrt
-    need(os.environ.get("COMPUTERNAME") == OWNER, "Wrong Windows execution host")
+    execution_host = os.environ.get("PAYLOAD_SHARD_WINDOWS_LOCK", OWNER)
+    need(os.environ.get("COMPUTERNAME") == execution_host, "Wrong Windows execution host")
     with open(r"C:\DARIA_H23\results\.run.lock", "a+b") as lock:
         if lock.tell() == 0:
             lock.write(b"\0")
@@ -278,7 +288,7 @@ def windows_launch(args):
             script = "/mnt/c/Users/ARL/.codex/worktrees/r14-prepare-r4-20261217/tools/payload_shard_consumer.py"
             if args.wsl_action == "run":
                 script = args.output.rstrip("/") + "/adapter/payload_shard_consumer.py"
-            cmd = ["wsl.exe", "-d", "Ubuntu", "--exec", "env", "PAYLOAD_SHARD_WINDOWS_LOCK=" + OWNER,
+            cmd = ["wsl.exe", "-d", "Ubuntu", "--exec", "env", "PAYLOAD_SHARD_WINDOWS_LOCK=" + execution_host,
                    "JULIA_DEPOT_PATH=/opt/daria-depot:/mnt/c/DARIA_H23/runtime/depot",
                    "JULIA_PKG_OFFLINE=true", "JULIA_PKG_PRECOMPILE_AUTO=0"]
             cmd += [k + "=1" for k in ("JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "FFTW_NUM_THREADS",
@@ -287,7 +297,8 @@ def windows_launch(args):
             if args.wsl_action == "prepare":
                 cmd += ["--queue", args.queue, "--capsule", "/mnt/c/payload-host",
                         "--data", "/mnt/c/DARIA_H23/inputs/data", "--julia",
-                        "/mnt/c/DARIA_H23/runtime/julia-linux/bin/julia", "--authorization", args.authorization]
+                        "/mnt/c/DARIA_H23/runtime/julia-linux/bin/julia", "--authorization", args.authorization,
+                        "--host-alias", args.host_alias]
             return subprocess.call(cmd)
         finally:
             lock.seek(0)
@@ -303,6 +314,7 @@ def main():
     parser.add_argument("--data")
     parser.add_argument("--julia")
     parser.add_argument("--authorization")
+    parser.add_argument("--host-alias", default="biiaja2")
     parser.add_argument("--wsl-action", choices=("prepare", "run"))
     args = parser.parse_args()
     if args.action == "windows":

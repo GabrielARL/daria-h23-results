@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "queue_id": "PAYLOAD-PILOT-FILL-3HOSTS-20261224-001",
+  "assignment_host_alias": "acer",
+  "assignment_owner": "DESKTOP-S3CP09N",
+  "assignment_path": "hosts/acer/assignment.json",
+  "assignment_sha256": "04998dd6f21b9bfd16da3c93242a4d472cfaa32392bff3942796663ae70359f0",
+  "case_plan_sha256": "fcb2fc2ef43cf5d106e228a712705e92fe8965d868edf447935d76a375521f7d",
+  "local_execution_host": "DESKTOP-BIIAJA2",
+  "publication_name": "acer-takeover",
+  "predecessor_output": "C:\\payload-biiaja2-20261224",
+  "takeover_output": "C:\\payload-acer-takeover-20261224",
+  "status": "queued_after_biiaja2_completion",
+  "launch_condition": "campaign-finished.json status=complete and no hold.json in predecessor output",
+  "portable_consumer": "tools/payload_shard_consumer.py",
+  "launch_wrapper": "tools/launch_acer_after_biiaja2.ps1",
+  "publication_wrapper": "tools/publish_payload_shard_increment.ps1",
+  "publication_cadence": "hourly while either campaign has newly closed attempts",
+  "required_evidence": [
+    "original input.toml, standard_ofdm.toml, partial_fft.toml and complete.toml per case",
+    "closed attempt cases/start/finish records",
+    "exact compact-file manifest and saved-state hash audit",
+    "actual-host native-versus-SPEED-01 gate and canonical witness equality",
+    "registration, frozen source bindings and launch provenance",
+    "explicit mismatch or hold report; no aggregate-only completion claim"
+  ],
+  "automatic_retry": false,
+  "sealed_assignment_modified": false
+}

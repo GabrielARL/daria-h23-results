@@ -19,7 +19,13 @@ class ConsumerTests(unittest.TestCase):
                     archive.extract(name, cls.capsule)
 
     def test_published_owner_scope(self):
-        self.assertEqual(S.assignment(QUEUE)["receiver_evaluations"], 9018)
+        assignment, _ = S.assignment(QUEUE)
+        self.assertEqual(assignment["receiver_evaluations"], 9018)
+
+    def test_acer_assignment_is_sealed_and_distinct(self):
+        assignment, _ = S.assignment(QUEUE, "acer")
+        self.assertEqual(assignment["owner"], "DESKTOP-S3CP09N")
+        self.assertNotEqual(assignment["case_plan_sha256"], "852df771f98e183ddb95f55a9c0964fb8b27be61ee2e18092bd1358c2ef76b54")
 
     def test_authentic_parent_scores_and_all_six_hashes(self):
         rows = S.toml(self.capsule / "witness/gate/result.toml")["cases"]

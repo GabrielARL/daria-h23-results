@@ -29,7 +29,14 @@ function Read-CaseIds([string]$Path) {
         ForEach-Object { $_.Matches[0].Groups[1].Value })
 }
 
-if (-not (Test-Path (Join-Path $Output 'status.json'))) { throw "Missing worker output: $Output" }
+if (-not (Test-Path (Join-Path $Output 'status.json'))) {
+    if (Test-Path $Output) {
+        [pscustomobject]@{ status = 'waiting_for_worker_status'; output = $Output; publication = $PublicationName } |
+            ConvertTo-Json -Compress
+        exit 0
+    }
+    throw "Missing worker output: $Output"
+}
 if (Test-Path (Join-Path $Output 'hold.json')) { throw "Worker is held; review hold.json before publishing" }
 if (-not (Test-Path $SourceCases)) { throw "Missing cases directory: $SourceCases" }
 

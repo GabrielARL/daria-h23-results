@@ -6,9 +6,13 @@ match the published ThinkPad witnesses exactly. These diagnostic cases
 are validation evidence; they do not add completed production inputs.
 
 The separate owner assignment contains 4,509 inputs / 9,018 paired
-Standard OFDM and Partial FFT BP8 evaluations. Eight assigned preflight
-inputs run next, followed by a measured storage gate before campaign
-batches. The local pipeline runs offline in `C:\payload-biiaja2-20261224`.
+Standard OFDM and Partial FFT BP8 evaluations. All eight assigned preflight
+inputs passed (16 receiver evaluations), and the first campaign batch is
+running. The remaining 4,501 inputs project 3,988,421,377 bytes of growth
+against 16,868,569,088 bytes free, retaining the required 10 GiB reserve.
+These preflight results are included in the assignment total and will
+not be recomputed. The local pipeline runs offline in
+`C:\payload-biiaja2-20261224`.
 
 This directory contains scalar reports and host/source bindings only.
 Full gate receiver states remain local; their hashes and durable readback
